@@ -4,6 +4,24 @@ import { Search, X, FileSearch, ChevronDown } from 'lucide-react';
 import { templates, categories } from '@/lib/templates';
 import TemplateCard from './TemplateCard';
 
+import { Handshake, Briefcase, Users, Wallet, Building2, Home, Car, Heart, Lightbulb, Files, FileText, ShieldAlert, ClipboardList } from 'lucide-react';
+
+const categoryIcons: Record<string, typeof FileText> = {
+  'Сделки с имуществом': Handshake,
+  'Услуги и работы': Briefcase,
+  'Трудовые отношения': Users,
+  'Финансы': Wallet,
+  'Бизнес': Building2,
+  'Недвижимость': Home,
+  'Транспорт': Car,
+  'Семья и личные отношения': Heart,
+  'Интеллектуальные права': Lightbulb,
+  'Корпоративные документы': Files,
+  'Доверенности и расписки': FileText,
+  'Претензии и расторжение': ShieldAlert,
+  'Приложения и акты': ClipboardList
+};
+
 export default function Catalog() {
   const [query, setQuery] = useState('');
   const [opened, setOpened] = useState<string[]>([]);
@@ -57,7 +75,8 @@ export default function Catalog() {
       {groups.length ? (
         <div className="category-groups">
           {groups.map(group => {
-            const isOpen = opened.includes(group.category) || !!query.trim();
+            const CategoryIcon = categoryIcons[group.category] || FileText;
+const isOpen = opened.includes(group.category) || !!query.trim();
 
             return (
               <section
@@ -90,8 +109,11 @@ export default function Catalog() {
                     fontWeight: 650
                   }}
                 >
-                  <span>
-                    {group.category}
+                  <span style={{display:'flex',alignItems:'center',gap:12}}>
+  <span style={{display:'flex',alignItems:'center',justifyContent:'center',width:42,height:42,borderRadius:12,background:'#F1EBFF',color:'#7546F5',flexShrink:0}}>
+    <CategoryIcon size={22} strokeWidth={1.8}/>
+  </span>
+  {group.category}
                     <span style={{
                       marginLeft: 10,
                       color: '#8b7ca9',
