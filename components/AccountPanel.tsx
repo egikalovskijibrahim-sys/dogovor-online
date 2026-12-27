@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
+import Link from 'next/link';
 import {Cloud,LogIn,LogOut,UserPlus,Users,RefreshCw,Copy,Share2,FileText,ShieldCheck} from 'lucide-react';
 import {acceptEmployeeInvite,cloudConfigured,currentUser,signIn,signOut,signUp,ensureWorkspace,listWorkspaces,saveDocument,createShare,createEmployeeInvite,listEmployeeInvites,readSession} from '@/lib/cloud';
 type LocalDoc={id:string;slug:string;title:string;updatedAt:string;content:any;cloudId?:string};
@@ -45,7 +46,7 @@ export default function AccountPanel(){
     <div className="cloud-doc-list">{docs.map(d=><div key={d.id}><span>{d.title}</span><button type="button" disabled={busy} onClick={()=>share(d)}><Share2 size={15}/> Ссылка на согласование</button></div>)}</div>
    </section>
   </>}
-  {!cloudConfigured&&docs.length>0&&<section className="account-card"><h2>Локальные документы</h2><p className="muted">Сейчас на этом устройстве сохранено документов: {docs.length}.</p><a className="button outline" href="/dogovor-online/cabinet/">Открыть «Мои документы»</a></section>}
+  {!cloudConfigured&&docs.length>0&&<section className="account-card"><h2>Локальные документы</h2><p className="muted">Сейчас на этом устройстве сохранено документов: {docs.length}.</p><Link className="button outline" href="/cabinet/">Открыть «Мои документы»</Link></section>}
   {message&&<p className="account-message"><ShieldCheck size={17}/>{message}</p>}{error&&<p className="account-error" role="alert">{error}</p>}
  </div>;
 }
