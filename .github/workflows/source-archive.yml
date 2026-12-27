@@ -12,10 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Create source ZIP
         run: |
-          zip -r dogovor-online-source.zip . \
+          zip -r /tmp/dogovor-online-source.zip . \
             -x ".git/*" "*/.git/*" "node_modules/*" "*/node_modules/*" ".next/*" "*/.next/*" ".github/workflows/source-archive.yml"
       - uses: actions/upload-artifact@v4
         with:
           name: dogovor-online-source
-          path: dogovor-online-source.zip
+          path: /tmp/dogovor-online-source.zip
           retention-days: 30
