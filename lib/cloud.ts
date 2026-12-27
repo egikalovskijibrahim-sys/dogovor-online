@@ -10,8 +10,8 @@ const SESSION_KEY='dogovor-online-cloud-session-v1';
 const base=(process.env.NEXT_PUBLIC_SUPABASE_URL||'').replace(/\/+$/,'');
 const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||'';
 export const cloudConfigured=!!(base&&key);
-export function readSession():CloudSession|null{if(typeof window==='undefined')return null;try{const s=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');return s?.access_token&&s?.refresh_token?s:null;}catch{return null;}}
-function writeSession(s:CloudSession|null){if(typeof window==='undefined')return;if(s)localStorage.setItem(SESSION_KEY,JSON.stringify({...s,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600)}));else localStorage.removeItem(SESSION_KEY);}
+export function readSession():CloudSession|null{if(typeof window==='undefined')return null;try{const s=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');return s?.access_token&&s?.refresh_token?s:null;}catch{return null;}}
+function writeSession(s:CloudSession|null){if(typeof window==='undefined')return;if(s)sessionStorage.setItem(SESSION_KEY,JSON.stringify({...s,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600)}));else sessionStorage.removeItem(SESSION_KEY);}
 class CloudError extends Error{constructor(message:string,readonly status:number){super(message);}}
 function friendlyError(msg:string):string{
  if(/invalid login credentials/i.test(msg))return 'Неверный логин или пароль.';
