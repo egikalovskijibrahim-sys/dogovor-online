@@ -14,7 +14,7 @@ export function readSession():CloudSession|null{if(typeof window==='undefined')r
 function writeSession(s:CloudSession|null){if(typeof window==='undefined')return;if(s)localStorage.setItem(SESSION_KEY,JSON.stringify({...s,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600)}));else localStorage.removeItem(SESSION_KEY);}
 class CloudError extends Error{constructor(message:string,readonly status:number){super(message);}}
 function friendlyError(msg:string):string{
- if(/invalid login credentials/i.test(msg))return 'Неверный email или пароль.';
+ if(/invalid login credentials/i.test(msg))return 'Неверный логин или пароль.';
  if(/email not confirmed/i.test(msg))return 'Сначала подтвердите email по письму. Если ссылка не открывается, запросите письмо повторно.';
  if(/email_address_not_authorized|email.*not authorized|sending.*email|email.*sending/i.test(msg))return 'Почтовый сервис пока не может отправить письмо. Обратитесь к администратору сайта или попробуйте позже.';
  if(/over_email_send_rate_limit|rate limit|too many requests|security purposes/i.test(msg))return 'Слишком много запросов. Подождите немного и попробуйте ещё раз.';
@@ -51,7 +51,7 @@ async function refresh():Promise<CloudSession|null>{
 }
 async function requireSession(){let s=readSession();if(s&&(!s.expires_at||s.expires_at<Date.now()/1000+60))s=await refresh();if(!s)throw new Error('Сначала войдите в аккаунт.');return s;}
 async function authed(path:string,options:RequestInit={}){const s=await requireSession();return request(path,options,s.access_token);}
-export async function signIn(email:string,password:string){const data=await request('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:email.trim(),password})});writeSession(data);return data as CloudSession;}
+export async function signIn(email:string,password:string){const data=await request('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:email.trim().toLowerCase()==='user'?'user@dogovor.test':email.trim(),password})});writeSession(data);return data as CloudSession;}
 function accountRedirectUrl(){return typeof window!=='undefined'?new URL(window.location.pathname.replace(/\/?$/,'/'),window.location.origin).toString():'';}
 function redirectQuery(){const redirect=accountRedirectUrl();return redirect?'?redirect_to='+encodeURIComponent(redirect):'';}
 export async function resendConfirmation(email:string){
