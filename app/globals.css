@@ -416,3 +416,11 @@
  .contract-workspace .contract-signatures>div{padding:14px}
 }
 @media(prefers-reduced-motion:reduce){.contract-workspace *, .contract-workspace *::before,.contract-workspace *::after{transition:none!important}}
+
+.builder-page .contract-workspace{--editor-field:#fff9e9}
+.contract-workspace .contract-field-repeat{border-bottom-color:#5379ad;background:#edf4ff;color:#244c82;border-radius:3px;padding:1px 5px}
+.contract-workspace .contract-folded{gap:14px;font-size:14px}
+.contract-workspace .contract-folded>span{gap:5px}
+.contract-workspace .contract-folded .quiet-btn{color:#245aa5;font-weight:650}
+.contract-workspace .contract-help summary{color:#18365e}
+.contract-workspace .contract-help ol{color:#52647c;line-height:1.7}
