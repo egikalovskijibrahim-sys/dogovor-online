@@ -12,6 +12,7 @@ function download(blob:Blob,name:string){
 }
 
 function getSpec(content:DocumentContent){
+ if(content.tables?.some(t=>t.id==='supply_rows'))return null;
  const index=content.sections.findIndex(s=>
   s.title.includes('Спецификация товара')
  );
@@ -79,6 +80,11 @@ export async function exportDocx(content:DocumentContent,name:string){
   s.text.split('\n').forEach(line=>children.push(p(line)));
  });
 
+ for(const data of content.tables||[]){
+  children.push(p(data.title,true));
+  children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:[row(data.headers,true),...data.rows.map(r=>row(r))]}));
+  if(data.total)children.push(p('Итого: '+data.total+' руб.',true));
+ }
  children.push(p('РЕКВИЗИТЫ И ПОДПИСИ СТОРОН',true,true,26));
 
  if(content.signatures.length){
@@ -132,6 +138,9 @@ export async function exportDocx(content:DocumentContent,name:string){
   }));
  }
 
+ for(const attachment of content.attachments||[]){
+  children.push(new Paragraph({children:[new PageBreak()]}),p(attachment.title,true,true,28),...attachment.lines.map(line=>p(line)));
+ }
  const doc=new Document({
   title:content.title,
   creator:'Договор.Онлайн',
@@ -218,7 +227,7 @@ export async function exportPdf(content:DocumentContent,name:string){
  }
 
   function table(rows:string[][]){
-  const widths=[10,60,30,35,35];
+  const count=rows[0]?.length||1; const widths=count===5?[10,60,30,35,35]:Array.from({length:count},(_,i)=>count>1?(i===0?9:161/(count-1)):170);
   const pageBottom=278;
   pdf.setFontSize(8);
 
@@ -263,6 +272,9 @@ export async function exportPdf(content:DocumentContent,name:string){
   paragraph(s.text);
  });
 
+ for(const data of content.tables||[]){
+  paragraph(data.title,11,true);table([data.headers,...data.rows]);if(data.total)paragraph('Итого: '+data.total+' руб.');
+ }
  paragraph('РЕКВИЗИТЫ И ПОДПИСИ СТОРОН',12,true);
 
  columns(content.signatures.map(s=>[
@@ -299,6 +311,9 @@ export async function exportPdf(content:DocumentContent,name:string){
   ]));
  }
 
+ for(const attachment of content.attachments||[]){
+  pdf.addPage();y=20;paragraph(attachment.title,13,true);attachment.lines.forEach(line=>paragraph(line));
+ }
  for(let i=1;i<=pdf.getNumberOfPages();i++){
   pdf.setPage(i);
   pdf.setFontSize(8);
