@@ -123,6 +123,11 @@ html[data-theme="dark"] .contract-workspace .contract-final-table :is(h3,p,b,str
    Keep annexes print-like and readable in both site themes. */
 .cabinet-document .contract-final-table{background:#fff!important;color:#242b33!important;border:1px solid #dce4ee!important}
 .cabinet-document .contract-final-table :is(h3,p,b,strong,span,li,td,th){color:#242b33!important}
+.cabinet-document .contract-final-table{background:#fff!important;color:#1f2937!important;border:1px solid #cbd5e1!important;border-left:4px solid #7546f5!important;border-radius:10px!important;padding:18px 20px!important;box-shadow:0 2px 8px rgba(15,23,42,.045)!important}
+.cabinet-document .contract-final-table *{color:#1f2937!important;opacity:1!important}
+.cabinet-document .contract-final-table h3{color:#111827!important;font-size:16px!important;font-weight:750!important;line-height:1.45!important;margin:0 0 14px!important;padding:0 0 10px!important;border-bottom:1px solid #e2e8f0!important}
+.cabinet-document .contract-final-table p{color:#273449!important;font-size:14px!important;font-weight:500!important;line-height:1.85!important;margin:9px 0!important;letter-spacing:.005em}
+.cabinet-document .contract-final-table p b,.cabinet-document .contract-final-table p strong{color:#111827!important;font-weight:700!important}
 html[data-theme="dark"] .contract-workspace .contract-download .button{background:#202e41;border-color:#44566e;color:#d5e0f3}
 html[data-theme="dark"] .contract-workspace .contract-download .button:hover{background:#2b4160;border-color:#779bd0;color:#e5eeff}
 html[data-theme="dark"] .contract-workspace .contract-attachment-item .quiet-btn{background:#26384e;color:var(--dark-accent)}
