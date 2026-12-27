@@ -85,6 +85,7 @@ export default function Builder({template:t}:{template:Template}){
  const complete=unresolved.length===0;
  const completion=Math.round((required.length+choices.length-unresolved.length)/Math.max(1,required.length+choices.length)*100);
  const countAnswers=choices.filter(q=>done(q,answers,custom)).length;
+ const canDownloadBlank=statusesFields.every(f=>!!values[f.id]&&f.options?.includes(values[f.id]))&&countAnswers===choices.length;
  const selectedTemplate=(q:Choice)=>{
   const a=answers[q.id];
   if(a===OMIT)return '';
@@ -109,9 +110,9 @@ export default function Builder({template:t}:{template:Template}){
  const content:DocumentContent={
   title:t.title+(values.number?.trim()?' № '+values.number.trim():''),
   meta:'г. '+fieldVal('city')+'     '+fieldVal('date'),
-  intro:partyDescription(values.status1||'',fieldVal('party1'),fieldVal('representative1'),fieldVal('authority1'))+' ('+t.parties[0]+') и '+partyDescription(values.status2||'',fieldVal('party2'),fieldVal('representative2'),fieldVal('authority2'))+' ('+t.parties[1]+')'+(unilateral?' — '+[...partyDetails[1].filter(f=>!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values.requisites2?.trim()].filter(Boolean).join('; ')+'. Сведения документа:':isForm?'. Сведения документа:':' согласовали следующие условия:'),
+  intro:partyDescription(values.status1||'',fieldVal('party1'),fieldVal('representative1'),fieldVal('authority1'))+' ('+t.parties[0]+') и '+partyDescription(values.status2||'',fieldVal('party2'),fieldVal('representative2'),fieldVal('authority2'))+' ('+t.parties[1]+')'+(unilateral?' — '+[...partyDetails[1].filter(f=>f.required||!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values.requisites2?.trim()].filter(Boolean).join('; ')+'. Сведения документа:':isForm?'. Сведения документа:':' согласовали следующие условия:'),
   sections:cleanSections,
-  signatures:(unilateral?[1]:[1,2]).map(side=>({label:t.parties[side-1],name:fieldVal('party'+side),requisites:[...partyDetails[side-1].filter(f=>!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values['requisites'+side]?.trim()||''].filter(Boolean).join('\n')}))
+  signatures:(unilateral?[1]:[1,2]).map(side=>({label:t.parties[side-1],name:fieldVal('party'+side),requisites:[...partyDetails[side-1].filter(f=>f.required||!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values['requisites'+side]?.trim()||''].filter(Boolean).join('\n')}))
  };
  function update(id:string,v:string){
   setValues(p=>{
@@ -150,10 +151,11 @@ export default function Builder({template:t}:{template:Template}){
   localStorage.setItem(key,JSON.stringify([{id,slug:t.slug,title:content.title,updatedAt:new Date().toISOString(),content},...docs.filter(d=>d.id!==id)]));
   localStorage.setItem('dogovor-online-draft-'+t.slug,JSON.stringify({values,answers,custom,documentId:id,savedAt:new Date().toISOString()}));
  }
- async function download(type:'pdf'|'docx'){
-  if(!complete){review();return;}if(busy)return;
+ async function download(type:'pdf'|'docx',blankDoc=false){
+  if(blankDoc&&!canDownloadBlank){setMessage('Выберите статусы сторон и все условия, чтобы скачать бланк.');focusIssue(unresolved.filter(id=>id.startsWith('choice_')||id.startsWith('status')));return;}
+  if(!blankDoc&&!complete){review();return;}if(busy)return;
   setBusy(type);setMessage('');
-  try{const exp=await import('@/lib/export');await (type==='pdf'?exp.exportPdf(content,t.slug):exp.exportDocx(content,t.slug));try{persist();setMessage('Файл сформирован. Документ сохранён в «Мои документы».');}catch{setMessage('Файл сформирован, но не удалось сохранить документ в кабинете.');}}
+  try{const exp=await import('@/lib/export');await (type==='pdf'?exp.exportPdf(content,t.slug):exp.exportDocx(content,t.slug+(blankDoc&&!complete?'-blank':'')));if(blankDoc&&!complete){setMessage('Бланк со свободными полями скачан. Заполните его в Word перед использованием.');return;}try{persist();setMessage('Файл сформирован. Документ сохранён в «Мои документы».');}catch{setMessage('Файл сформирован, но не удалось сохранить документ в кабинете.');}}
   catch(e){console.error(e);setMessage('Не удалось сформировать файл. Попробуйте ещё раз.');}
   finally{setBusy(null);}
  }
@@ -227,7 +229,7 @@ export default function Builder({template:t}:{template:Template}){
      {!complete?<button type="button" className="button button-red" onClick={()=>focusIssue()}>Продолжить заполнение <ArrowRight size={16}/></button>:<button type="button" className="button button-red" onClick={review}>{canShowPreview?'К началу документа':'Проверить договор'} <Check size={16}/></button>}
     </div>
     <div className="contract-side-card"><strong>Содержание</strong><nav aria-label="Разделы договора" className="contract-outline"><button onClick={()=>{setPreview(false);requestAnimationFrame(()=>document.getElementById('contract-parties')?.scrollIntoView({behavior:'smooth'}));}}><span className={'contract-status-dot '+(values.status1&&values.status2&&values.party1&&values.party2?'done':'')}/><span>Стороны договора</span></button>{model.sections.map((s,i)=><button key={i} onClick={()=>{setPreview(false);requestAnimationFrame(()=>document.getElementById('contract-section-'+i)?.scrollIntoView({behavior:'smooth'}));}}><span className={'contract-status-dot '+(!sectionMissing(s)?'done':'')}/><span>{s.title}</span></button>)}<button onClick={()=>{setPreview(false);requestAnimationFrame(()=>document.getElementById('contract-requisites')?.scrollIntoView({behavior:'smooth'}));}}><span className="contract-status-dot"/><span>Реквизиты и подписи</span></button></nav></div>
-    <div className="contract-side-card contract-download"><strong>Документ</strong><button className="button outline" type="button" disabled={!!busy} onClick={()=>download('docx')}>{busy==='docx'?<LoaderCircle className="spin" size={17}/>:<Download size={17}/>} Word (DOCX)</button><button className="button outline" type="button" disabled={!!busy} onClick={()=>download('pdf')}>{busy==='pdf'?<LoaderCircle className="spin" size={17}/>:<Download size={17}/>} PDF</button><small>Файл будет доступен после заполнения обязательных условий и полей.</small><button type="button" className="quiet-btn" onClick={()=>setReset(v=>!v)}><RotateCcw size={15}/> Начать заново</button>{reset&&<div className="contract-reset"><p>Очистить все поля и ответы?</p><button type="button" className="button button-red button-small" onClick={()=>{setValues({});setAnswers({});setCustom({});setPreview(false);setErrors([]);savedId.current=null;setReset(false);setMessage('');}}>Очистить</button><button type="button" className="button outline button-small" onClick={()=>setReset(false)}>Отмена</button></div>}</div>
+    <div className="contract-side-card contract-download"><strong>Документ</strong><button className="button outline" type="button" disabled={!!busy} onClick={()=>download('docx')}>{busy==='docx'?<LoaderCircle className="spin" size={17}/>:<Download size={17}/>} Word (DOCX)</button><button className="button outline" type="button" disabled={!!busy} onClick={()=>download('pdf')}>{busy==='pdf'?<LoaderCircle className="spin" size={17}/>:<Download size={17}/>} PDF</button><small>Готовый документ доступен после заполнения обязательных условий и полей.</small>{!complete&&<><button className="button outline" type="button" disabled={!!busy} onClick={()=>download('docx',true)}>Word: заполнить на устройстве</button><small>Выберите все условия и статусы сторон; незаполненные реквизиты останутся в бланке.</small></>}<button type="button" className="quiet-btn" onClick={()=>setReset(v=>!v)}><RotateCcw size={15}/> Начать заново</button>{reset&&<div className="contract-reset"><p>Очистить все поля и ответы?</p><button type="button" className="button button-red button-small" onClick={()=>{setValues({});setAnswers({});setCustom({});setPreview(false);setErrors([]);savedId.current=null;setReset(false);setMessage('');}}>Очистить</button><button type="button" className="button outline button-small" onClick={()=>setReset(false)}>Отмена</button></div>}</div>
     <details className="contract-side-card contract-help"><summary>Как заполнить документ <ChevronDown size={15}/></summary><ol><li>Укажите стороны и их реквизиты.</li><li>Выберите варианты условий; заполните появившиеся поля.</li><li>Проверьте текст и скачайте файл.</li></ol></details>
     {related.length>0&&<div className="contract-side-card"><strong>Связанные шаблоны</strong>{related.map(x=><Link key={x.slug} className="contract-related" href={'/templates/'+x.slug+'/'}>{x.title}<ArrowRight size={15}/></Link>)}</div>}
     <div className="contract-privacy"><LockKeyhole size={15}/> Черновик хранится в браузере.</div>
