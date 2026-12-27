@@ -45,6 +45,14 @@ with sync_playwright() as p:
     page.locator('#number').fill('123');page.locator('#city').fill('Казань');page.locator('#date').fill('2026-12-27')
     party(page,1,'ООО Тест','Юридическое лицо')
     page.locator('#representative1').fill('Иванов Иван Иванович')
+    # Cyrillic names should fit the inline field without manual horizontal scrolling.
+    assert page.locator('#representative1').evaluate("""el => {
+        const style = getComputedStyle(el);
+        const context = document.createElement('canvas').getContext('2d');
+        context.font = [style.fontWeight, style.fontSize, style.fontFamily].join(' ');
+        const space = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        return space + 2 >= context.measureText(el.value).width;
+    }"""), 'The representative name is clipped in the inline field'
     page.locator('#authority1').fill('Устава')
     party(page,2,'Петров Пётр Петрович','Самозанятый')
     page.locator('#subject').fill('Разработка дизайн-макета')

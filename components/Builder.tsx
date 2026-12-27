@@ -65,7 +65,7 @@ function InlineField({field,value,error,onChange,readOnly=false}:{field:Field;va
  if(field.table)return <TableField field={field} value={value} error={error} onChange={onChange}/>;
  const props={id:field.id,'aria-label':field.label,'aria-invalid':error,value,disabled:readOnly,onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>)=>onChange(e.target.value)};
  return <span className={'contract-field '+(field.type==='textarea'?'contract-field-long ':'')+(error?'invalid ':'')+(value?'filled':'')}>
-  {field.type==='textarea'?<textarea {...props} rows={Math.max(2,Math.min(6,Math.ceil(value.length/65)))} placeholder={field.placeholder||field.label} maxLength={3000}/>:field.type==='select'?<select {...props}><option value="">Выбрать: {field.label}</option>{field.options?.map(o=><option key={o}>{o}</option>)}</select>:<input {...props} type={field.type==='date'?'date':'text'} placeholder={field.placeholder||field.label} maxLength={500} style={field.type==='date'?undefined:{width:Math.min(36,Math.max(9,(value||field.placeholder||field.label).length*.78))+'ch'}}/>}
+  {field.type==='textarea'?<textarea {...props} rows={Math.max(2,Math.min(6,Math.ceil(value.length/65)))} placeholder={field.placeholder||field.label} maxLength={3000}/>:field.type==='select'?<select {...props}><option value="">Выбрать: {field.label}</option>{field.options?.map(o=><option key={o}>{o}</option>)}</select>:<input {...props} type={field.type==='date'?'date':'text'} placeholder={field.placeholder||field.label} maxLength={500} title={value||field.placeholder||field.label} style={field.type==='date'?undefined:{width:Math.min(56,Math.max(7,Math.ceil((value||field.placeholder||field.label).length*1.05)+3))+'ch'}}/>}
   {error&&<span className="field-error">Заполните поле</span>}
  </span>;
 }
@@ -227,14 +227,18 @@ export default function Builder({template:t}:{template:Template}){
   return <InlineField key={key||id} field={f} value={values[id]||''} onChange={v=>update(id,v)} readOnly={answers.supply_list==='Таблица нескольких позиций'&&['goods_name','goods_quantity','goods_unit','unit_price','price'].includes(id)} error={errors.includes(id)}/>;
  }
  function renderText(s:string,allowChoices=true):ReactNode[]{
-  const parts:ReactNode[]=[];let last=0;
+  const parts:ReactNode[]=[];let last=0,endsWithBlockField=false;
   const pattern=new RegExp(tokenPattern.source,'g');
   for(const m of s.matchAll(pattern)){
    const i=m.index||0;if(i>last)parts.push(<span key={'t'+last}>{s.slice(last,i)}</span>);
+   const f=m[1]==='field'?byField.get(m[2]):undefined;
+   endsWithBlockField=!conditionsOnly&&!renderedFields.has(m[2])&&!!f&&(f.type==='textarea'||!!f.table);
    parts.push(m[1]==='field'?renderField(m[2],'f'+i):allowChoices?renderChoice(m[2],'q'+i):null);
    last=i+m[0].length;
   }
-  if(last<s.length)parts.push(<span key={'t'+last}>{s.slice(last)}</span>);
+  // A full-width control already ends the visual paragraph. Keep legal punctuation
+  // in materialize()/preview/export rather than rendering a lonely dot below it.
+  if(last<s.length&&!(endsWithBlockField&&/^\s*[.]\s*$/.test(s.slice(last))))parts.push(<span key={'t'+last}>{s.slice(last)}</span>);
   return parts;
  }
  function renderChoice(id:string,key?:string):ReactNode{
