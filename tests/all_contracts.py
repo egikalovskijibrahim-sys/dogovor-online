@@ -26,11 +26,13 @@ async def main():
                         if not await q.count(): break
                         await q.first.locator('label.contract-option').first.click()
                     else: raise AssertionError('Unresolved question loop')
-                    inputs=page.locator('.contract-paper .contract-field input, .contract-paper .contract-field textarea, .contract-paper .contract-field select')
+                    inputs=page.locator('.contract-paper .contract-field input, .contract-paper .contract-field textarea, .contract-paper .contract-field select, .contract-paper .contract-table-editor input')
                     for f in await inputs.all():
-                        if not await f.is_visible() or await f.input_value(): continue
+                        if not await f.is_visible() or not await f.is_enabled() or await f.input_value(): continue
                         if await f.evaluate('(el)=>el.tagName')=='SELECT':
                             await f.select_option(index=1)
+                        elif await f.get_attribute('inputmode')=='decimal':
+                            await f.fill('2')
                         elif await f.get_attribute('type')=='date':
                             await f.fill('2026-12-27')
                         else:
