@@ -85,9 +85,8 @@ export async function exportDocx(content:DocumentContent,name:string){
   children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:[row(data.headers,true),...data.rows.map(r=>row(r))]}));
   if(data.total)children.push(p('Итого: '+data.total+' руб.',true));
  }
- children.push(p('РЕКВИЗИТЫ И ПОДПИСИ СТОРОН',true,true,26));
-
  if(content.signatures.length){
+  children.push(p('РЕКВИЗИТЫ И ПОДПИСИ СТОРОН',true,true,26));
   children.push(new Table({
    width:{size:100,type:WidthType.PERCENTAGE},
    rows:[new TableRow({
@@ -203,6 +202,7 @@ export async function exportPdf(content:DocumentContent,name:string){
  }
 
   function columns(groups:string[][]){
+  if(!groups.length)return;
   pdf.setFontSize(9);
 
   const gap=10;
@@ -212,18 +212,15 @@ export async function exportPdf(content:DocumentContent,name:string){
    pdf.splitTextToSize(line,width-4) as string[]
   ));
 
-  const height=Math.max(...wrapped.map(x=>x.length))*5+8;
-  ensure(height);
-
-  wrapped.forEach((group,i)=>{
-   const x=20+i*(width+gap);
-
-   group.forEach((line,j)=>{
-    pdf.text(line,x,y+j*5);
+  const lineCount=Math.max(...wrapped.map(x=>x.length));
+  for(let j=0;j<lineCount;j++){
+   ensure(5);
+   wrapped.forEach((group,i)=>{
+    const text=group[j];if(text)pdf.text(text,20+i*(width+gap),y);
    });
-  });
-
-  y+=height+5;
+   y+=5;
+  }
+  y+=8;
  }
 
   function table(rows:string[][]){
@@ -275,7 +272,7 @@ export async function exportPdf(content:DocumentContent,name:string){
  for(const data of content.tables||[]){
   paragraph(data.title,11,true);table([data.headers,...data.rows]);if(data.total)paragraph('Итого: '+data.total+' руб.');
  }
- paragraph('РЕКВИЗИТЫ И ПОДПИСИ СТОРОН',12,true);
+ if(content.signatures.length)paragraph('РЕКВИЗИТЫ И ПОДПИСИ СТОРОН',12,true);
 
  columns(content.signatures.map(s=>[
   `${s.label}: ${s.name}`,
