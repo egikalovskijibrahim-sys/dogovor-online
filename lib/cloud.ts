@@ -41,3 +41,6 @@ export async function acceptEmployeeInvite(token:string){return await rpc<string
 export async function listEmployeeInvites(workspaceId:string){const s=readSession();if(!s?.access_token)throw new Error('Сначала войдите в аккаунт.');return await request('/rest/v1/workspace_invitations?select=id,email,role,token,expires_at,accepted_at&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=created_at.desc',{method:'GET'},s.access_token) as any[];}
 
 export async function listWorkspaceMembers(workspaceId:string){const s=readSession();if(!s?.access_token)throw new Error('Сначала войдите в аккаунт.');return await request('/rest/v1/workspace_members?select=user_id,role,created_at,profiles!workspace_members_profile_fkey(full_name,email)&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=created_at.asc',{method:'GET'},s.access_token) as any[];}
+
+export async function acquireSharedDocumentLock(token:string){return await request('/rest/v1/rpc/acquire_shared_document_lock',{method:'POST',body:JSON.stringify({p_token:token})}) as boolean;}
+export async function releaseSharedDocumentLock(token:string){return await request('/rest/v1/rpc/release_shared_document_lock',{method:'POST',body:JSON.stringify({p_token:token})}) as boolean;}
