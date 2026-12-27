@@ -7,17 +7,24 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const temp=mkdtempSync(join(tmpdir(),'contract-model-'));
 try {
- for(const name of ['templates','service-editor','contract-models','scenario-options','document-tables']){
-  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|document-tables)'/g,"from './$1.ts'");
+ for(const name of ['templates','service-editor','contract-models','scenario-options','functional-scenarios','document-tables']){
+  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|functional-scenarios|document-tables)'/g,"from './$1.ts'");
   writeFileSync(join(temp,name+'.ts'),code);
  }
  const {templates}=await import(pathToFileURL(join(temp,'templates.ts')).href);
  const {contractModel}=await import(pathToFileURL(join(temp,'contract-models.ts')).href);
  assert.equal(templates.length,110);
+ const audit=JSON.parse(readFileSync('docs/functional-audit.json','utf8'));
+ assert.equal(audit.templates.length,110);
+ const auditBySlug=new Map(audit.templates.map(x=>[x.slug,x]));
+ assert.equal(auditBySlug.size,110);
  let options=0;
  for(const t of templates){
   const m=contractModel(t), fs=m.fields.map(f=>f.id), qs=m.choices.map(q=>q.id);
   const text=m.sections.map(s=>s.text).join('\n');
+  const a=auditBySlug.get(t.slug);assert(a&&a.reference.startsWith('https://dogovor.ru/'));
+  assert.equal(a.questionsAfter,m.choices.length,t.slug+' audit questions');
+  assert.equal(a.optionsAfter,m.choices.reduce((n,q)=>n+q.options.length,0),t.slug+' audit options');
   assert.equal(new Set(fs).size,fs.length,t.slug+' field IDs');
   assert.equal(new Set(qs).size,qs.length,t.slug+' choice IDs');
   for(const f of fs)assert(text.includes('[[field:'+f+']]'),t.slug+' unplaced field '+f);
@@ -40,6 +47,20 @@ try {
  assert(!model('dareniye').choices.some(q=>q.id==='payment'));
  assert(!model('trudovoy').choices.some(q=>q.id==='penalty'));
  assert(!model('akt-sverki').choices.some(q=>q.id==='payment'));
- assert(!model('besprocentny-zaim').choices.some(q=>q.id==='adapt_interest'));
+ assert(!model('besprocentny-zaim').choices.some(q=>q.id==='adapt_interest'||q.id==='final_interest_frequency'));
+ const active=(m,id,a={},v={})=>{const q=m.choices.find(q=>q.id===id);return !!q&&(!q.when||q.when(a,v));};
+ const service=model('okazanie-uslug');
+ assert(!active(service,'payment',{service_price_kind:'Безвозмездно'}));
+ assert(active(service,'payment',{service_price_kind:'Фиксированная цена'}));
+ assert(service.choices.find(q=>q.id==='service_payment_method').options.includes('СБП'));
+ const storage=model('dogovor-hraneniya');
+ for(const id of ['final_storage_calc','final_storage_payment','final_storage_method']){
+  assert(!active(storage,id,{storage_paid:'Безвозмездное'}));
+  assert(active(storage,id,{storage_paid:'Платное хранение'}));
+ }
+ assert(active(car,'final_vehicle_marital',{}, {status1:'Физическое лицо'}));
+ assert(!active(car,'final_vehicle_marital',{}, {status1:'Юридическое лицо'}));
+ for(const t of templates){const m=contractModel(t);assert(new Set(m.choices.map(q=>q.id)).size===m.choices.length);assert(m.choices.some(q=>q.id.startsWith('final_')),t.slug+' final audit scenario');}
+
  console.log('PASS:',templates.length,'models,',options,'option branches; field/choice references and domain exclusions.');
 } finally {rmSync(temp,{recursive:true,force:true});}
