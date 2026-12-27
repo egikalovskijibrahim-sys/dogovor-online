@@ -72,6 +72,14 @@ create table if not exists public.document_share_links (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.document_locks (
+  document_id uuid primary key references public.documents(id) on delete cascade,
+  share_token text not null,
+  locked_by text not null default 'external',
+  locked_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '20 minutes')
+);
+
 create table if not exists public.document_reviews (
   id uuid primary key default gen_random_uuid(),
   document_id uuid not null references public.documents(id) on delete cascade,
@@ -148,11 +156,13 @@ begin
  select * into v_link from public.document_share_links where token=p_token and status='active' and expires_at>now() for update;
  if not found then raise exception 'Share link is invalid or expired'; end if;
  select * into v_doc from public.documents where id=v_link.document_id for update;
+ if not exists(select 1 from public.document_locks where document_id=v_doc.id and share_token=p_token and expires_at>now()) then raise exception 'This document is currently being edited by another party or the edit session expired'; end if;
  if v_link.mode='fields' and jsonb_typeof(p_content) is distinct from 'object' then raise exception 'Invalid document content'; end if;
  v_version:=v_doc.version+1;
  update public.documents set content=p_content,version=v_version,status=case when p_decision='approved' then 'in_review' else 'in_review' end,updated_at=now() where id=v_doc.id;
  insert into public.document_reviews(document_id,version,reviewer_label,decision,comment,content_snapshot)
  values(v_doc.id,v_version,'Контрагент',p_decision,left(coalesce(p_comment,''),4000),p_content);
+ delete from public.document_locks where document_id=v_doc.id and share_token=p_token;
  return jsonb_build_object('document_id',v_doc.id,'version',v_version,'decision',p_decision);
 end;
 $$;
@@ -164,6 +174,7 @@ alter table public.counterparties enable row level security;
 alter table public.documents enable row level security;
 alter table public.document_share_links enable row level security;
 alter table public.document_reviews enable row level security;
+alter table public.document_locks enable row level security;
 
 drop policy if exists profiles_select_self on public.profiles;
 create policy profiles_select_self on public.profiles for select to authenticated using(id=auth.uid());
@@ -277,3 +288,33 @@ grant execute on function public.accept_workspace_invite(text) to authenticated;
 
 grant usage on schema public to anon, authenticated;
 grant select,insert,update,delete on public.profiles,public.workspaces,public.workspace_members,public.workspace_invitations,public.counterparties,public.documents,public.document_share_links,public.document_reviews to authenticated;
+
+create or replace function public.acquire_shared_document_lock(p_token text)
+returns boolean language plpgsql security definer set search_path=public
+as $$
+declare v_document uuid; v_existing public.document_locks%rowtype;
+begin
+ select document_id into v_document from public.document_share_links
+ where token=p_token and status='active' and expires_at>now();
+ if v_document is null then raise exception 'Share link is invalid or expired'; end if;
+ select * into v_existing from public.document_locks where document_id=v_document for update;
+ if found and v_existing.expires_at>now() and v_existing.share_token<>p_token then return false; end if;
+ insert into public.document_locks(document_id,share_token,locked_by,locked_at,expires_at)
+ values(v_document,p_token,'external',now(),now()+interval '20 minutes')
+ on conflict(document_id) do update set share_token=excluded.share_token,locked_by='external',locked_at=now(),expires_at=now()+interval '20 minutes';
+ return true;
+end;
+$$;
+
+create or replace function public.release_shared_document_lock(p_token text)
+returns boolean language plpgsql security definer set search_path=public
+as $$
+begin
+ delete from public.document_locks where share_token=p_token;
+ return found;
+end;
+$$;
+
+
+grant execute on function public.acquire_shared_document_lock(text) to anon,authenticated;
+grant execute on function public.release_shared_document_lock(text) to anon,authenticated;
