@@ -36,7 +36,7 @@ async function request(path:string,options:RequestInit={},token?:string){
  if(token)headers.set('Authorization','Bearer '+token);
  else if(key.startsWith('eyJ'))headers.set('Authorization','Bearer '+key);
  const controller=new AbortController();
- const timer=window.setTimeout(()=>controller.abort(),12000);
+ const timer=setTimeout(()=>controller.abort(),12000);
  try{
   const response=await fetch(base+path,{...options,headers,cache:'no-store',signal:options.signal||controller.signal});
   const raw=await response.text();let data:any=null;try{data=raw?JSON.parse(raw):null;}catch{data=raw;}
@@ -46,7 +46,7 @@ async function request(path:string,options:RequestInit={},token?:string){
   if(e?.name==='AbortError')throw new Error('Сервер не ответил за 12 секунд. Проверьте интернет и повторите подключение.');
   if(e instanceof TypeError)throw new Error('Не удалось связаться с сервером. Проверьте интернет или попробуйте другую сеть.');
   throw e;
- }finally{window.clearTimeout(timer);}
+ }finally{clearTimeout(timer);}
 }
 let refreshing:Promise<CloudSession|null>|null=null;
 async function refresh():Promise<CloudSession|null>{
