@@ -85,15 +85,18 @@ export default function Builder({template:t}:{template:Template}){
  const [ready,setReady]=useState(false),[errors,setErrors]=useState<string[]>([]),[hints,setHints]=useState(true),[compact,setCompact]=useState(false),[expanded,setExpanded]=useState<string[]>([]),[preview,setPreview]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState<'pdf'|'docx'|null>(null),[reset,setReset]=useState(false),[conditionsOnly,setConditionsOnly]=useState(false);
  const savedId=useRef<string|null>(null),paperRef=useRef<HTMLElement>(null);
  const [storageUserId,setStorageUserId]=useState<string|null>(null),[storageReady,setStorageReady]=useState(false);
+ const docsKey=localDataKey('dogovor-online-documents-v1',storageUserId);
+ const draftKey=localDataKey('dogovor-online-draft-'+t.slug,storageUserId);
  useEffect(()=>{let alive=true;void currentUser().then(u=>{if(alive){setStorageUserId(u?.id||null);setStorageReady(true);}}).catch(()=>{if(alive){setStorageUserId(null);setStorageReady(true);}});return()=>{alive=false;};},[]);
  const isService=t.slug==='okazanie-uslug';
  const unilateral=['raspiska-dolga','doverennost-predstavitelstvo','pretenziya-kachestvo-uslug','pretenziya-vozvrat-deneg'].includes(t.slug);
  const isForm=['Приложения и акты','Претензии и расторжение','Доверенности и расписки'].includes(t.category);
  const related=useMemo(()=>{const same=templates.filter(x=>x.slug!==t.slug&&x.category===t.category);const preferred=isService?templates.find(x=>x.slug==='akt-uslug'):undefined;return [...(preferred?[preferred]:[]),...same.filter(x=>x.slug!==preferred?.slug)].slice(0,3);},[t,isService]);
  useEffect(()=>{
+  if(!storageReady)return;
   try{
    const docId=new URLSearchParams(window.location.search).get('document');
-   let raw=localStorage.getItem('dogovor-online-draft-'+t.slug);
+   let raw=localStorage.getItem(draftKey);
    if(docId){
     const saved=JSON.parse(localStorage.getItem(docsKey)||'[]');
     const selected=Array.isArray(saved)?saved.find(d=>d.id===docId&&d.slug===t.slug&&d.draft):null;
@@ -108,8 +111,8 @@ export default function Builder({template:t}:{template:Template}){
     setAnswers(restored);setCustom(restoredCustom);savedId.current=d.documentId||null;}
   }
   catch{} finally{setReady(true);}
- },[t.slug,model,storageReady,storageUserId]);
- useEffect(()=>{if(ready)try{localStorage.setItem('dogovor-online-draft-'+t.slug,JSON.stringify({values,answers,custom,documentId:savedId.current,savedAt:new Date().toISOString()}));}catch{}},[ready,t.slug,values,answers,custom]);
+ },[t.slug,model,storageReady,storageUserId,docsKey,draftKey]);
+ useEffect(()=>{if(ready&&storageReady)try{localStorage.setItem(draftKey,JSON.stringify({values,answers,custom,documentId:savedId.current,savedAt:new Date().toISOString()}));}catch{}},[ready,storageReady,draftKey,values,answers,custom]);
  const choices=model.choices.filter(q=>!q.when||q.when(answers,values));
  const byChoice=new Map(choices.map(q=>[q.id,q]));
  const detailsFor=(q:Choice)=>q.details?.[answers[q.id]]||[];
