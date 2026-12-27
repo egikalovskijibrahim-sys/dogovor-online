@@ -3,7 +3,7 @@ import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {Cloud,LogIn,LogOut,UserPlus,Users,RefreshCw,Copy,Share2,FileText,ShieldCheck,Download,Eye} from 'lucide-react';
 import DocumentExtras from '@/components/DocumentExtras';
-import {acceptEmployeeInvite,cloudConfigured,currentUser,signIn,signOut,signUp,consumeAuthRedirect,ensureWorkspace,listWorkspaces,saveDocument,createShare,createEmployeeInvite,listEmployeeInvites,listCounterparties,saveCounterparty,listWorkspaceMembers,listDocuments,listReviews,type CloudDocument,type CloudCounterparty,type Member,type Workspace,type EditorState,type Review} from '@/lib/cloud';
+import {acceptEmployeeInvite,cloudConfigured,currentUser,signIn,signOut,signUp,resendConfirmation,consumeAuthRedirect,ensureWorkspace,listWorkspaces,saveDocument,createShare,createEmployeeInvite,listEmployeeInvites,listCounterparties,saveCounterparty,listWorkspaceMembers,listDocuments,listReviews,type CloudDocument,type CloudCounterparty,type Member,type Workspace,type EditorState,type Review} from '@/lib/cloud';
 import type {DocumentContent} from '@/lib/templates';
 type LocalDoc={id:string;slug:string;title:string;updatedAt:string;content:DocumentContent;status?:'draft'|'ready';draft?:EditorState;cloudId?:string};
 const DOCS='dogovor-online-documents-v1',CONTACTS='dogovor-online-counterparties-v1',WORKSPACE='dogovor-cloud-workspace-v1',INVITE='dogovor-pending-invite-v1';
@@ -43,7 +43,7 @@ export default function AccountPanel(){
   async function initialise(){
    const incoming=new URLSearchParams(window.location.search).get('invite');if(incoming)sessionStorage.setItem(INVITE,incoming);
    const saved=sessionStorage.getItem(INVITE);if(saved)setInviteToken(saved);
-   if(cloudConfigured){const confirmed=await consumeAuthRedirect();await loadAccount();if(confirmed&&current)setMessage('Email подтверждён. Вы вошли в облачный кабинет.');}else setDocs(readList(DOCS));
+   if(cloudConfigured){let confirmed=false;try{confirmed=await consumeAuthRedirect();}catch(e:any){if(current)setError(e.message);}await loadAccount();if(confirmed&&current)setMessage('Email подтверждён. Вы вошли в облачный кабинет.');}else setDocs(readList(DOCS));
   }
   initialise().catch(e=>{if(current)setError(e.message);}).finally(()=>{if(current)setLoading(false);});
   const storage=(e:StorageEvent)=>{if(e.key===DOCS)setDocs(readList(DOCS));if(e.key==='dogovor-online-cloud-session-v1'&&!e.newValue){setUser(null);setWorkspaces([]);clearWorkspace();}};
@@ -51,7 +51,8 @@ export default function AccountPanel(){
   return()=>{current=false;window.removeEventListener('storage',storage);};
  },[]);
  async function run(action:()=>Promise<void>){setBusy(true);setError('');setMessage('');try{await action();}catch(e:any){setError(e?.message||'Не удалось выполнить действие.');}finally{setBusy(false);}}
- async function auth(){await run(async()=>{if(authMode==='signup'){const res=await signUp(email,password,fullName);setPassword('');if(!res?.access_token){setMessage('Регистрация отправлена. Подтвердите email по письму, затем войдите.');setAuthMode('login');return;}}else{await signIn(email,password);setPassword('');}await loadAccount();setMessage('Вы вошли в облачный кабинет.');});}
+ async function auth(){await run(async()=>{if(authMode==='signup'){const res=await signUp(email,password,fullName);setPassword('');if(!res?.access_token){setMessage('Если аккаунт ещё не подтверждён, проверьте почту. Даже если ссылка не вернула вас на сайт, попробуйте войти с паролем.');setAuthMode('login');return;}}else{await signIn(email,password);setPassword('');}await loadAccount();setMessage('Вы вошли в облачный кабинет.');});}
+ async function resend(){await run(async()=>{await resendConfirmation(email);setMessage('Если email ещё не подтверждён и отправка доступна, придёт новое письмо. Если вы уже подтверждали email — войдите с паролем.');});}
  async function logout(){await run(async()=>{await signOut();setUser(null);setWorkspaces([]);clearWorkspace();setMessage('Вы вышли из аккаунта. Локальные документы остались в этом браузере.');});}
  async function selectWorkspace(id:string){await run(async()=>{const w=workspaces.find(x=>x.id===id);if(w)await loadWorkspace(w,user);});}
  async function upload(local:LocalDoc,existing:CloudDocument[]){
@@ -87,6 +88,7 @@ export default function AccountPanel(){
    <label>Email<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label>
    <label>Пароль<input required type="password" autoComplete={authMode==='login'?'current-password':'new-password'} minLength={authMode==='signup'?8:undefined} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Не менее 8 символов"/></label>
    <button type="submit" className="button button-red" disabled={busy||!email||!password||(authMode==='signup'&&!fullName)}>{authMode==='login'?<LogIn size={17}/>:<UserPlus size={17}/>} {authMode==='login'?'Войти':'Создать аккаунт'}</button>
+   {authMode==='login'&&<div><button type="button" className="quiet-btn" disabled={busy||!email.trim()} onClick={resend}><RefreshCw size={16}/> Отправить письмо подтверждения повторно</button><p className="muted">Если ссылка из письма не вернула вас сюда, попробуйте войти с email и паролем.</p></div>}
   </form>}
   {cloudConfigured&&!loading&&user&&<>
    <section className="account-card account-user"><div><strong>{user.user_metadata?.full_name||user.email}</strong><p>{user.email}</p><small>{workspace?.name||'Рабочий кабинет'}{role?' · '+roles[role]:''}</small></div><div><button className="quiet-btn" onClick={()=>run(async()=>{await loadAccount();setMessage('Данные обновлены.');})} disabled={busy}><RefreshCw size={16}/> Обновить</button> <button className="quiet-btn" onClick={logout} disabled={busy}><LogOut size={16}/> Выйти</button></div></section>
