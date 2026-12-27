@@ -13,6 +13,7 @@ export const cloudConfigured=!!(base&&key);
 export function readSession():CloudSession|null{if(typeof window==='undefined')return null;try{const storage=window.sessionStorage;const s=JSON.parse(storage.getItem(SESSION_KEY)||'null');return s?.access_token&&s?.refresh_token?s:null;}catch{return null;}}
 function writeSession(s:CloudSession|null){if(typeof window==='undefined')return;try{const storage=window.sessionStorage;if(s)storage.setItem(SESSION_KEY,JSON.stringify({...s,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600)}));else storage.removeItem(SESSION_KEY);}catch{/* Storage may be unavailable in restricted or non-browser environments. */}}
 class CloudError extends Error{constructor(message:string,readonly status:number){super(message);}}
+class CloudTransportError extends Error{}
 function friendlyError(msg:string):string{
  if(/invalid login credentials/i.test(msg))return 'Неверный логин или пароль.';
  if(/email not confirmed/i.test(msg))return 'Сначала подтвердите email по письму. Если ссылка не открывается, запросите письмо повторно.';
@@ -43,8 +44,8 @@ async function request(path:string,options:RequestInit={},token?:string,timeoutM
   if(!response.ok)throw new CloudError(friendlyError(String(data?.error_code||'')+' '+String(data?.msg||data?.message||data?.error_description||data?.error||('Ошибка сервиса ('+response.status+').'))),response.status);
   return data;
  }catch(e:any){
-  if(e?.name==='AbortError')throw new Error('Сервер не ответил за '+(timeoutMs/1000)+' секунд. Проверьте интернет и повторите подключение.');
-  if(e instanceof TypeError)throw new Error('Не удалось связаться с сервером. Проверьте интернет или попробуйте другую сеть.');
+  if(e?.name==='AbortError')throw new CloudTransportError('Сервер не ответил за '+(timeoutMs/1000)+' секунд. Проверьте интернет и повторите подключение.');
+  if(e instanceof TypeError)throw new CloudTransportError('Не удалось связаться с сервером. Проверьте интернет или попробуйте другую сеть.');
   throw e;
  }finally{clearTimeout(timer);}
 }
@@ -116,7 +117,19 @@ export async function deleteDocument(id:string){const result=await authed('/rest
 export async function listCounterparties(workspaceId:string):Promise<CloudCounterparty[]>{return authed('/rest/v1/counterparties?select=*&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=name.asc');}
 export async function saveCounterparty(workspaceId:string,c:{name:string;inn?:string;details:Record<string,string>}){const s=await requireSession();return authed('/rest/v1/counterparties?on_conflict=workspace_id,name',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({workspace_id:workspaceId,created_by:s.user?.id,name:c.name,inn:c.inn||null,details:c.details,updated_at:new Date().toISOString()})});}
 export async function createShare(documentId:string,mode:'fields'|'full'){return rpc<string>('create_document_share',{p_document_id:documentId,p_mode:mode});}
-export async function getSharedDocument(token:string){return request('/rest/v1/rpc/get_shared_document',{method:'POST',body:JSON.stringify({p_token:token})});}
+export async function getSharedDocument(token:string){
+ const load=()=>request('/rest/v1/rpc/get_shared_document',{method:'POST',body:JSON.stringify({p_token:token})},undefined,20000);
+ const transient=(error:unknown)=>error instanceof CloudTransportError||(error instanceof CloudError&&[502,503,504].includes(error.status));
+ // This RPC only reads the shared document. A single retry is safe; do not retry review submission.
+ try{return await load();}catch(error){
+  if(!transient(error))throw error;
+  await new Promise<void>(resolve=>setTimeout(resolve,750));
+  try{return await load();}catch(retryError){
+   if(!transient(retryError))throw retryError;
+   throw new Error('Не удалось загрузить документ после двух попыток. Обновите страницу или попробуйте другую сеть.');
+  }
+ }
+}
 export async function submitSharedReview(token:string,content:DocumentContent,decision:'changes_requested'|'approved',comment:string,version:number){return request('/rest/v1/rpc/submit_shared_review',{method:'POST',body:JSON.stringify({p_token:token,p_content:content,p_decision:decision,p_comment:comment,p_expected_version:version})},undefined,30000);}
 export async function createEmployeeInvite(workspaceId:string,email:string,role:'admin'|'editor'|'viewer'){return rpc<string>('create_workspace_invite',{p_workspace_id:workspaceId,p_email:email,p_role:role});}
 export async function acceptEmployeeInvite(token:string){return rpc<string>('accept_workspace_invite',{p_token:token});}
