@@ -126,14 +126,14 @@ export default function AccountPanel(){
    {inviteToken&&<p>Войдите с email, на который получено приглашение, или зарегистрируйте аккаунт.</p>}
    {authMode==='recover'&&<><h2>Восстановление пароля</h2><p className="muted">Введите адрес аккаунта, чтобы получить ссылку для нового пароля.</p></>}
    {authMode==='signup'&&<label>Ваше имя<input required autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Имя и фамилия"/></label>}
-   <label>Email<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label>
+   <label>{authMode==='login'?'Логин или email':'Email'}<input required type={authMode==='login'?'text':'email'} autoComplete={authMode==='login'?'username':'email'} value={email} onChange={e=>setEmail(e.target.value)} placeholder={authMode==='login'?'user или name@example.com':'name@example.com'}/></label>
    {authMode!=='recover'&&<label>Пароль<input required type="password" autoComplete={authMode==='login'?'current-password':'new-password'} minLength={authMode==='signup'?8:undefined} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Не менее 8 символов"/></label>}
    {authMode==='signup'&&<><label>Повторите пароль<input type="password" required autoComplete="new-password" minLength={8} value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label>
     {confirmation&&password!==confirmation&&<p className="account-error" role="status">Пароли не совпадают.</p>}
     <label className="account-consent"><input type="checkbox" required checked={readPolicies} onChange={e=>setReadPolicies(e.target.checked)}/><span>Я ознакомился с <Link href="/terms/" target="_blank">условиями использования</Link> и <Link href="/privacy/" target="_blank">политикой обработки персональных данных</Link>.</span></label>
    </>}
    <button type="submit" className="button button-red" disabled={busy||!email.trim()||(authMode!=='recover'&&!password)||(authMode==='signup'&&(!fullName.trim()||password.length<8||password!==confirmation||!readPolicies))}>{authMode==='recover'?<RefreshCw size={17}/>:authMode==='login'?<LogIn size={17}/>:<UserPlus size={17}/>} {authMode==='recover'?'Отправить ссылку':authMode==='login'?'Войти':'Создать аккаунт'}</button>
-   {authMode==='login'&&<div><button type="button" className="quiet-btn" disabled={busy} onClick={()=>changeMode('recover')}>Забыли пароль?</button><button type="button" className="quiet-btn" disabled={busy||!email.trim()} onClick={resend}><RefreshCw size={16}/> Отправить письмо подтверждения повторно</button></div>}
+   {authMode==='login'&&<div><button type="button" className="quiet-btn" disabled={busy} onClick={()=>changeMode('recover')}>Забыли пароль?</button><button type="button" className="quiet-btn" disabled={busy||!email.trim()||email.trim().toLowerCase()==='user'} onClick={resend}><RefreshCw size={16}/> Отправить письмо подтверждения повторно</button></div>}
    {authMode==='recover'&&<button type="button" className="quiet-btn" disabled={busy} onClick={()=>changeMode('login')}>Вернуться ко входу</button>}
   </form>}
   {cloudConfigured&&!loading&&user&&!recovery&&<>
