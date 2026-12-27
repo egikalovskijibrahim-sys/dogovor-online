@@ -71,7 +71,15 @@ export default function AccountPanel(){
    if(!fullName.trim())throw new Error('Укажите имя.');
    const res=await signUp(email,password,fullName);setPassword('');setConfirmation('');setReadPolicies(false);
    if(!res?.access_token){setMessage('Проверьте почту и папку «Спам». Для входа подтвердите email по ссылке из письма, затем войдите с паролем.');setAuthMode('login');return;}
-  }else{await signIn(email,password);setPassword('');}
+  }else{
+   const session=await signIn(email,password);setPassword('');
+   if(session?.user?.id){
+    setUser(session.user);setDocs(readList(DOCS,session.user.id));setWorkspaces([]);clearWorkspace();
+    setMessage('Вход выполнен. Загружаем данные кабинета…');
+    void loadAccount().then(()=>setMessage('Вы вошли в облачный кабинет.')).catch((e:any)=>setError(e?.message||'Не удалось загрузить данные кабинета. Нажмите «Обновить».'));
+    return;
+   }
+  }
   await loadAccount();setMessage('Вы вошли в облачный кабинет.');
  });}
  async function resetPassword(){await run(async()=>{
