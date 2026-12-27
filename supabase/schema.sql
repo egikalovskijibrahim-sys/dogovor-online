@@ -457,3 +457,58 @@ drop function if exists public.handle_new_user();
 drop function if exists public.is_workspace_member(uuid);
 drop function if exists public.can_edit_workspace(uuid);
 drop function if exists public.can_admin_workspace(uuid);
+
+-- Cloud account hardening: validate actual confirmed email and current inviter rights.
+create or replace function public.accept_workspace_invite(p_token text)
+returns uuid language plpgsql security definer set search_path=''
+as $$
+declare v_inv public.workspace_invitations%rowtype; v_email text;
+begin
+ if auth.uid() is null then raise exception 'Authentication required'; end if;
+ select email into v_email from auth.users
+ where id=auth.uid() and email_confirmed_at is not null;
+ if v_email is null then raise exception 'Confirm your email before accepting an invitation'; end if;
+ select * into v_inv from public.workspace_invitations
+ where token=p_token and accepted_at is null and expires_at>now()
+ for update;
+ if not found then raise exception 'Invitation is invalid or expired'; end if;
+ if lower(v_inv.email)<>lower(v_email) then raise exception 'This invitation belongs to another email address'; end if;
+ if not exists(select 1 from public.workspace_members m where m.workspace_id=v_inv.workspace_id and m.user_id=v_inv.invited_by and m.role in ('owner','admin')) then
+  raise exception 'This invitation is no longer authorized';
+ end if;
+ insert into public.profiles(id,email) values(auth.uid(),v_email) on conflict(id) do update set email=excluded.email;
+ insert into public.workspace_members(workspace_id,user_id,role)
+ values(v_inv.workspace_id,auth.uid(),v_inv.role)
+ on conflict(workspace_id,user_id) do nothing;
+ update public.workspace_invitations set accepted_at=now() where id=v_inv.id;
+ return v_inv.workspace_id;
+end;
+$$;
+revoke all on function public.accept_workspace_invite(text) from public,anon;
+grant execute on function public.accept_workspace_invite(text) to authenticated;
+
+-- Membership and sharing mutations are only available through checked RPCs.
+drop policy if exists members_manage_admin on public.workspace_members;
+drop policy if exists share_links_manage on public.document_share_links;
+drop policy if exists invitations_manage_admin on public.workspace_invitations;
+drop policy if exists invitations_read_admin on public.workspace_invitations;
+create policy invitations_read_admin on public.workspace_invitations for select to authenticated
+ using(private.can_admin_workspace(workspace_id));
+
+-- Combine read policies and cache per-statement identity lookups.
+drop policy if exists profiles_select_self on public.profiles;
+drop policy if exists profiles_select_coworkers on public.profiles;
+drop policy if exists profiles_select_workspace on public.profiles;
+create policy profiles_select_workspace on public.profiles for select to authenticated
+ using(id=(select auth.uid()) or exists(select 1 from public.workspace_members m where m.user_id=profiles.id and private.is_workspace_member(m.workspace_id)));
+alter policy profiles_update_self on public.profiles using(id=(select auth.uid())) with check(id=(select auth.uid()));
+alter policy documents_insert on public.documents with check(private.can_edit_workspace(workspace_id) and created_by=(select auth.uid()));
+alter policy counterparties_insert on public.counterparties with check(private.can_edit_workspace(workspace_id) and created_by=(select auth.uid()));
+
+-- Index foreign keys for growing customer workspaces.
+create index if not exists counterparties_created_by_idx on public.counterparties(created_by);
+create index if not exists document_reviews_reviewer_idx on public.document_reviews(reviewer_id);
+create index if not exists document_share_links_created_by_idx on public.document_share_links(created_by);
+create index if not exists documents_created_by_idx on public.documents(created_by);
+create index if not exists workspace_invitations_invited_by_idx on public.workspace_invitations(invited_by);
+create index if not exists workspaces_owner_idx on public.workspaces(owner_id);
