@@ -144,3 +144,7 @@
 .share-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:16px 0}
 .dependent-fields{border-color:#b9c8dc;background:#fbfcfe}
 @media(max-width:680px){.invite-form{grid-template-columns:1fr}.account-user{align-items:flex-start}.cloud-doc-list>div{align-items:flex-start;flex-direction:column}.share-paper{padding:17px}.share-actions>*{width:100%;justify-content:center}}
+
+.member-list{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.member-list>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:13px}
+.member-list small{color:var(--muted);text-transform:capitalize}
