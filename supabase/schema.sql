@@ -192,7 +192,7 @@ drop policy if exists members_select_workspace on public.workspace_members;
 create policy members_select_workspace on public.workspace_members for select to authenticated using(public.is_workspace_member(workspace_id));
 create or replace function public.can_admin_workspace(p_workspace_id uuid)
 returns boolean language sql stable security definer set search_path=public
-as $ select exists(select 1 from public.workspace_members m where m.workspace_id=p_workspace_id and m.user_id=auth.uid() and m.role in ('owner','admin')); $;
+as $$ select exists(select 1 from public.workspace_members m where m.workspace_id=p_workspace_id and m.user_id=auth.uid() and m.role in ('owner','admin')); $$;
 drop policy if exists members_manage_admin on public.workspace_members;
 create policy members_manage_admin on public.workspace_members for all to authenticated
 using(public.can_admin_workspace(workspace_id))
@@ -318,3 +318,16 @@ $$;
 
 grant execute on function public.acquire_shared_document_lock(text) to anon,authenticated;
 grant execute on function public.release_shared_document_lock(text) to anon,authenticated;
+
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+revoke all on function public.create_my_workspace(text) from public, anon;
+revoke all on function public.create_document_share(uuid,text) from public, anon;
+revoke all on function public.create_workspace_invite(uuid,text,text) from public, anon;
+revoke all on function public.accept_workspace_invite(text) from public, anon;
+revoke all on function public.is_workspace_member(uuid) from public, anon;
+revoke all on function public.can_edit_workspace(uuid) from public, anon;
+revoke all on function public.can_admin_workspace(uuid) from public, anon;
+revoke all on public.workspace_invitations from authenticated;
+grant select(id,workspace_id,email,role,expires_at,accepted_at,created_at) on public.workspace_invitations to authenticated;
+grant insert(workspace_id,email,role,invited_by) on public.workspace_invitations to authenticated;
+grant delete on public.workspace_invitations to authenticated;
