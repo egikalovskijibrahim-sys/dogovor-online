@@ -86,7 +86,7 @@ const isOpen = opened.includes(group.category) || !!query.trim();
                   border: '1px solid var(--border, #e9e5f2)',
                   borderRadius: 16,
                   overflow: 'hidden',
-                  background: 'var(--card, #fff)'
+                  background: 'var(--white, #fff)'
                 }}
               >
                 <button
@@ -110,13 +110,13 @@ const isOpen = opened.includes(group.category) || !!query.trim();
                   }}
                 >
                   <span style={{display:'flex',alignItems:'center',gap:12}}>
-  <span style={{display:'flex',alignItems:'center',justifyContent:'center',width:42,height:42,borderRadius:12,background:'#F1EBFF',color:'#7546F5',flexShrink:0}}>
+  <span style={{display:'flex',alignItems:'center',justifyContent:'center',width:42,height:42,borderRadius:12,background:'var(--dark-soft, #F1EBFF)',color:'var(--dark-accent, #7546F5)',flexShrink:0}}>
     <CategoryIcon size={22} strokeWidth={1.8}/>
   </span>
   {group.category}
                     <span style={{
                       marginLeft: 10,
-                      color: '#8b7ca9',
+                      color: 'var(--dark-muted, #8b7ca9)',
                       fontSize: 13,
                       fontWeight: 500
                     }}>
@@ -130,7 +130,7 @@ const isOpen = opened.includes(group.category) || !!query.trim();
                       flexShrink: 0,
                       transition: 'transform .25s ease',
                       transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                      color: '#7546F5'
+                      color: 'var(--dark-accent, #7546F5)'
                     }}
                   />
                 </button>
