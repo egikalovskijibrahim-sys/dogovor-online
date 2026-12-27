@@ -16,7 +16,7 @@ async function request(path:string,options:RequestInit={},token?:string){
  return data;
 }
 export async function signIn(email:string,password:string){const data=await request('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});writeSession(data);return data as CloudSession;}
-export async function signUp(email:string,password:string,fullName:string){const data=await request('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password,data:{full_name:fullName}})});if(data?.access_token)writeSession(data);return data;}
+export async function signUp(email:string,password:string,fullName:string){const redirect=typeof window!=='undefined'?new URL('./',window.location.href).toString():'';const data=await request('/auth/v1/signup'+(redirect?'?redirect_to='+encodeURIComponent(redirect):''),{method:'POST',body:JSON.stringify({email,password,data:{full_name:fullName}})});if(data?.access_token)writeSession(data);return data;}
 export async function signOut(){const s=readSession();if(s)try{await request('/auth/v1/logout',{method:'POST'},s.access_token);}finally{writeSession(null);}}
 export async function currentUser(){const s=readSession();if(!s?.access_token)return null;try{return await request('/auth/v1/user',{method:'GET'},s.access_token);}catch{writeSession(null);return null;}}
 export async function rpc<T=any>(name:string,args:Record<string,any>={}){const s=readSession();if(!s?.access_token)throw new Error('Сначала войдите в аккаунт.');return await request('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args)},s.access_token) as T;}
