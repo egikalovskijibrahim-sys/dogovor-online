@@ -68,6 +68,10 @@ with sync_playwright() as p:
     choose(page,'payment','После исполнения')
     page.locator('#service_payment_when').fill('5 рабочих дней')
     select_all_questions(page)
+    with page.expect_download(timeout=30000) as event:
+        page.get_by_role('button',name='Word: заполнить на устройстве').click()
+    blank=OUT/'service-blank.docx';event.value.save_as(blank)
+    assert '________________' in zipfile.ZipFile(blank).read('word/document.xml').decode()
     fill_visible_fields(page)
     page.locator('#extra').fill('Согласовано два раунда правок.')
     page.reload(wait_until='networkidle')
