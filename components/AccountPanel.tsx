@@ -52,7 +52,7 @@ export default function AccountPanel(){
     let result:AuthRedirect=false;
     try{redirect.current??=consumeAuthRedirect();result=await redirect.current;}catch(e:any){if(current)setError(e.message);}
     if(!current)return;
-    if(result&&result.kind==='recovery'){setRecovery(result);setEmail(result.email);setDocs(readList(DOCS,result.user?.id));return;}
+    if(result&&result.kind==='recovery'){setRecovery(result);setEmail(result.email);setDocs(readList(DOCS,null));return;}
     await loadAccount();if(result&&current)setMessage('Email подтверждён. Вы вошли в облачный кабинет.');
    }else setDocs(readList(DOCS,null));
   }
