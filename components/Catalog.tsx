@@ -1,8 +1,9 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Search, X, FileSearch, ChevronDown } from 'lucide-react';
 import { templates, categories } from '@/lib/templates';
 import TemplateCard from './TemplateCard';
+import {matchesCatalogQuery} from '@/lib/catalog-search';
 
 import { Handshake, Briefcase, Users, Wallet, Building2, Home, Car, Heart, Lightbulb, Files, FileText, ShieldAlert, ClipboardList } from 'lucide-react';
 
@@ -25,12 +26,21 @@ const categoryIcons: Record<string, typeof FileText> = {
 export default function Catalog() {
   const [query, setQuery] = useState('');
   const [opened, setOpened] = useState<string[]>([]);
+  const [closedWhileSearching,setClosedWhileSearching]=useState<string[]>([]);
+  useEffect(()=>{
+    const sync=()=>{setQuery(new URLSearchParams(window.location.search).get('q')||'');setClosedWhileSearching([]);};
+    sync();
+    window.addEventListener('popstate',sync);
+    return ()=>window.removeEventListener('popstate',sync);
+  },[]);
+  function updateQuery(value:string){
+    setQuery(value);setClosedWhileSearching([]);
+    const url=new URL(window.location.href);
+    if(value.trim())url.searchParams.set('q',value);else url.searchParams.delete('q');
+    window.history.replaceState(window.history.state,'',url.toString());
+  }
 
-  const filtered = useMemo(() => templates.filter(t =>
-    !query.trim() ||
-    (t.title + ' ' + t.short + ' ' + t.description + ' ' + t.category)
-      .toLowerCase().includes(query.trim().toLowerCase())
-  ), [query]);
+  const filtered = useMemo(() => templates.filter(t => matchesCatalogQuery(t,query)), [query]);
 
   const groups = categories
     .filter(c => c !== 'Все')
@@ -41,6 +51,7 @@ export default function Catalog() {
     .filter(group => group.items.length > 0);
 
   function toggle(category: string) {
+    if(query.trim()){setClosedWhileSearching(prev=>prev.includes(category)?prev.filter(c=>c!==category):[...prev,category]);return;}
     setOpened(prev =>
       prev.includes(category)
         ? prev.filter(c => c !== category)
@@ -58,10 +69,10 @@ export default function Catalog() {
             placeholder="Поиск по названию договора"
             aria-label="Поиск по названию договора"
             value={query}
-            onChange={e => setQuery(e.target.value)}
+            onChange={e => updateQuery(e.target.value)}
           />
           {query && (
-            <button aria-label="Очистить поиск" onClick={() => setQuery('')}>
+            <button aria-label="Очистить поиск" onClick={() => updateQuery('')}>
               <X size={18} />
             </button>
           )}
@@ -76,7 +87,7 @@ export default function Catalog() {
         <div className="category-groups">
           {groups.map(group => {
             const CategoryIcon = categoryIcons[group.category] || FileText;
-const isOpen = opened.includes(group.category) || !!query.trim();
+const isOpen = query.trim()?!closedWhileSearching.includes(group.category):opened.includes(group.category);
 
             return (
               <section
@@ -157,7 +168,7 @@ const isOpen = opened.includes(group.category) || !!query.trim();
           <FileSearch size={40} />
           <h2>Ничего не найдено</h2>
           <p>Попробуйте изменить поисковый запрос.</p>
-          <button className="button" onClick={() => setQuery('')}>
+          <button className="button" onClick={() => updateQuery('')}>
             Сбросить поиск
           </button>
         </div>

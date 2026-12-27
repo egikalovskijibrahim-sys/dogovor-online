@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {matchesCatalogQuery,normalizeCatalogText} from '../lib/catalog-search.ts';
+const car={slug:'kuplya-prodazha-avto',title:'Договор купли-продажи автомобиля',short:'Продажа авто',description:'Договор между продавцом и покупателем',category:'Транспорт'};
+const loan={slug:'zaim',title:'Договор займа',short:'Заём',description:'Передача денег',category:'Финансы'};
+for(const q of ['  авто  ', 'ДКП','купля-продажа авто','автомобиль продажа','продавцом покупателем','ТРАНСПОРТ'])assert(matchesCatalogQuery(car,q),q);
+assert(matchesCatalogQuery(loan,'заем'));
+assert(matchesCatalogQuery(car,''));
+assert(!matchesCatalogQuery(car,'несуществующий договор'));
+assert(!matchesCatalogQuery(loan,'авто'));
+assert(normalizeCatalogText('Ёж — договор')==='еж договор');
+console.log('PASS: catalog query normalization, multiple terms, common aliases and no false match');
