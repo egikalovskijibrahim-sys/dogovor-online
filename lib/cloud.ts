@@ -35,3 +35,7 @@ export async function saveCounterparty(workspaceId:string,c:{name:string;inn?:st
 export async function createShare(documentId:string,mode:'fields'|'full'){return await rpc<string>('create_document_share',{p_document_id:documentId,p_mode:mode});}
 export async function getSharedDocument(token:string){return await request('/rest/v1/rpc/get_shared_document',{method:'POST',body:JSON.stringify({p_token:token})}) as any;}
 export async function submitSharedReview(token:string,content:any,decision:'changes_requested'|'approved',comment=''){return await request('/rest/v1/rpc/submit_shared_review',{method:'POST',body:JSON.stringify({p_token:token,p_content:content,p_decision:decision,p_comment:comment})}) as any;}
+
+export async function createEmployeeInvite(workspaceId:string,email:string,role:'admin'|'editor'|'viewer'){return await rpc<string>('create_workspace_invite',{p_workspace_id:workspaceId,p_email:email,p_role:role});}
+export async function acceptEmployeeInvite(token:string){return await rpc<string>('accept_workspace_invite',{p_token:token});}
+export async function listEmployeeInvites(workspaceId:string){const s=readSession();if(!s?.access_token)throw new Error('Сначала войдите в аккаунт.');return await request('/rest/v1/workspace_invitations?select=id,email,role,token,expires_at,accepted_at&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=created_at.desc',{method:'GET'},s.access_token) as any[];}
