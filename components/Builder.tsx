@@ -135,8 +135,7 @@ export default function Builder({template:t}:{template:Template}){
   if(i<0)return '';
   let result=q.texts[i]||'';
   const detail=detailsFor(q);
-  for(const f of detail)if(!result.includes(fieldRef(f.id)))result+='
-'+f.label+': '+fieldRef(f.id)+'.';
+  for(const f of detail)if(!result.includes(fieldRef(f.id)))result+='\n'+f.label+': '+fieldRef(f.id)+'.';
   return result;
  };
  const materializeFields=(s:string)=>s.replace(fieldPattern,(_m,id:string)=>fieldVal(id));
@@ -147,9 +146,7 @@ export default function Builder({template:t}:{template:Template}){
   // User-entered custom clauses are literal; they are never parsed as template tokens.
   if(answers[id]===CUSTOM)return custom[id]?.trim()||'';
   return materializeFields(selectedTemplate(q));
- }).split('
-').map(line=>line.trim().replace(/\.\s*\./g,'.')).filter(Boolean).join('
-');
+ }).split('\n').map(line=>line.trim().replace(/\.\s*\./g,'.')).filter(Boolean).join('\n');
  const cleanSections=model.sections.map(s=>({title:s.title,text:materialize(s.text)})).filter(s=>s.text.trim());
  const secondPartyRequisites=[...partyDetails[1].filter(f=>f.required||!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values.requisites2?.trim()].filter(Boolean).join('; ');
  const content:DocumentContent={
@@ -159,8 +156,7 @@ export default function Builder({template:t}:{template:Template}){
   sections:cleanSections,
   tables:fields.filter(f=>f.table).map(f=>documentTable(f,values[f.id])),
   attachments:generatedAttachments(t,answers,choices,values,fieldVal),
-  signatures:(unilateral?[1]:[1,2]).map(side=>({label:t.parties[side-1],name:fieldVal('party'+side),requisites:[...partyDetails[side-1].filter(f=>f.required||!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values['requisites'+side]?.trim()||''].filter(Boolean).join('
-')}))
+  signatures:(unilateral?[1]:[1,2]).map(side=>({label:t.parties[side-1],name:fieldVal('party'+side),requisites:[...partyDetails[side-1].filter(f=>f.required||!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values['requisites'+side]?.trim()||''].filter(Boolean).join('\n')}))
  };
  function update(id:string,v:string){
   setValues(p=>{
@@ -227,8 +223,7 @@ export default function Builder({template:t}:{template:Template}){
   setBusy(type);setMessage('');
   try{
    const exp=await import('@/lib/export');
-   const annex:DocumentContent={title:attachment.title,meta:content.meta,intro:attachment.lines[0]||content.title,sections:[{title:'Сведения',text:attachment.lines.slice(1).join('
-')}],signatures:[]};
+   const annex:DocumentContent={title:attachment.title,meta:content.meta,intro:attachment.lines[0]||content.title,sections:[{title:'Сведения',text:attachment.lines.slice(1).join('\n')}],signatures:[]};
    await(type==='pdf'?exp.exportPdf(annex,t.slug+'-'+id):exp.exportDocx(annex,t.slug+'-'+id));
    setMessage('Проект приложения сформирован.');
   }catch{setMessage('Не удалось сформировать приложение.');}
@@ -304,13 +299,11 @@ export default function Builder({template:t}:{template:Template}){
   </div>
   <div className="contract-layout">
    <article ref={paperRef} className="contract-paper" aria-label={canShowPreview?'Готовый текст договора':'Редактор договора'}>
-    {canShowPreview?<div className="contract-final"><h2>{content.title}</h2><div className="contract-meta">{content.meta}</div><p>{content.intro}</p>{content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('
-').map((p,j)=><p key={j}>{p}</p>)}</section>)}<DocumentExtras content={content}/><h3>Реквизиты и подписи</h3><div className="contract-signatures">{content.signatures.map((s,i)=><div key={i}><b>{s.label}</b><p>{s.name}</p><p>{s.requisites}</p><p>Подпись: __________________</p></div>)}</div></div>:<>
+    {canShowPreview?<div className="contract-final"><h2>{content.title}</h2><div className="contract-meta">{content.meta}</div><p>{content.intro}</p>{content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((p,j)=><p key={j}>{p}</p>)}</section>)}<DocumentExtras content={content}/><h3>Реквизиты и подписи</h3><div className="contract-signatures">{content.signatures.map((s,i)=><div key={i}><b>{s.label}</b><p>{s.name}</p><p>{s.requisites}</p><p>Подпись: __________________</p></div>)}</div></div>:<>
     <div className="contract-doc-title"><h2>{t.title}</h2><span>№ {renderField('number')}</span></div>
     <div className="contract-meta"><span>г. {renderField('city')}</span><span>{renderField('date')}</span></div>
     <section id="contract-parties" className="contract-section"><h3>{isForm?'Участники документа':'Стороны договора'}</h3><details className="contract-contacts"><summary>Загрузить или сохранить контрагента <ChevronDown size={15}/></summary><CounterpartyBook values={values} onChange={update}/></details>{partyIntro(1)}{partyIntro(2)}<p>{isForm?'Сведения и условия документа:':'Стороны заключили настоящий договор о нижеследующем.'}</p></section>
-    {model.sections.map((s,i)=><section className="contract-section" id={'contract-section-'+i} key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('
-').map((line,j)=><div className="contract-paragraph" key={j}>{renderText(line)}</div>)}</section>)}
+    {model.sections.map((s,i)=><section className="contract-section" id={'contract-section-'+i} key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((line,j)=><div className="contract-paragraph" key={j}>{renderText(line)}</div>)}</section>)}
     <section className="contract-section" id="contract-requisites"><h3>Реквизиты и подписи сторон</h3><div className="contract-signatures">{[1,2].map(side=><div key={side}><h4>{t.parties[side-1]}</h4><p>{renderField('party'+side)}</p>{['Юридическое лицо','Индивидуальный предприниматель'].includes(values['status'+side])&&<InnLookup key={'inn-'+side} initialInn={values['inn'+side]||''} allowedStatuses={[values['status'+side]]} onApply={data=>{Object.entries(data).forEach(([id,v])=>update(id+side,v));}}/>}{partyDetails[side-1].map(f=><div className="contract-requisite" key={f.id}><label htmlFor={f.id}>{f.label}{f.required?' *':''}</label>{renderField(f.id)}</div>)}<div className="contract-requisite"><label htmlFor={'requisites'+side}>Дополнительные реквизиты</label>{renderField('requisites'+side)}</div>{(!unilateral||side===1)&&<p>Подпись: __________________</p>}</div>)}</div></section>
     </>}
    </article>
