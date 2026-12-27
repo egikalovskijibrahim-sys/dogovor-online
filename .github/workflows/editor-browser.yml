@@ -32,6 +32,7 @@ jobs:
           python tests/template_coverage.py
           python tests/editor_flow.py
           python tests/all_contracts.py
+          python tests/inn_lookup.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

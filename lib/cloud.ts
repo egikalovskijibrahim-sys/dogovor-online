@@ -22,6 +22,8 @@ function friendlyError(msg:string):string{
  if(/document is being reviewed|document changed|reviewed document/i.test(msg))return 'Документ изменён или находится на согласовании. Обновите список; создайте отдельный черновик, если нужно внести изменения.';
  if(/share link is invalid/i.test(msg))return 'Ссылка недействительна, уже использована или истекла.';
  if(/invitation is invalid/i.test(msg))return 'Приглашение недействительно или истекло.';
+ if(/already a member/i.test(msg))return 'Этот сотрудник уже состоит в кабинете.';
+ if(/no longer authorized/i.test(msg))return 'Приглашение отозвано или выдано сотрудником без нужных прав.';
  if(/another email/i.test(msg))return 'Приглашение оформлено на другой email.';
  if(/permission|not allowed|row-level security/i.test(msg))return 'У вашей роли нет доступа к этому действию.';
  return msg;
@@ -93,8 +95,15 @@ export async function getSharedDocument(token:string){return request('/rest/v1/r
 export async function submitSharedReview(token:string,content:DocumentContent,decision:'changes_requested'|'approved',comment:string,version:number){return request('/rest/v1/rpc/submit_shared_review',{method:'POST',body:JSON.stringify({p_token:token,p_content:content,p_decision:decision,p_comment:comment,p_expected_version:version})});}
 export async function createEmployeeInvite(workspaceId:string,email:string,role:'admin'|'editor'|'viewer'){return rpc<string>('create_workspace_invite',{p_workspace_id:workspaceId,p_email:email,p_role:role});}
 export async function acceptEmployeeInvite(token:string){return rpc<string>('accept_workspace_invite',{p_token:token});}
-export async function listEmployeeInvites(workspaceId:string):Promise<any[]>{return authed('/rest/v1/workspace_invitations?select=id,email,role,expires_at,accepted_at&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=created_at.desc');}
+export async function listEmployeeInvites(workspaceId:string):Promise<any[]>{return authed('/rest/v1/workspace_invitations?select=id,email,role,expires_at,accepted_at,revoked_at&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=created_at.desc');}
 export async function listWorkspaceMembers(workspaceId:string):Promise<Member[]>{return authed('/rest/v1/workspace_members?select=user_id,role,created_at,profiles!workspace_members_profile_fkey(full_name,email)&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=created_at.asc');}
 export async function listReviews(documentId:string):Promise<Review[]>{return authed('/rest/v1/document_reviews?select=id,document_id,decision,version,comment,created_at&document_id=eq.'+encodeURIComponent(documentId)+'&order=created_at.desc');}
 export async function acquireSharedDocumentLock(token:string){return request('/rest/v1/rpc/acquire_shared_document_lock',{method:'POST',body:JSON.stringify({p_token:token})}) as Promise<boolean>;}
 export async function releaseSharedDocumentLock(token:string){return request('/rest/v1/rpc/release_shared_document_lock',{method:'POST',body:JSON.stringify({p_token:token})}) as Promise<boolean>;}
+
+export type EmployeeRole='admin'|'editor'|'viewer';
+export async function manageEmployee(workspaceId:string,userId:string,role:EmployeeRole|null){return rpc<void>('manage_workspace_member',{p_workspace_id:workspaceId,p_user_id:userId,p_role:role});}
+export async function revokeEmployeeInvite(workspaceId:string,inviteId:string){return rpc<void>('revoke_workspace_invite',{p_workspace_id:workspaceId,p_invite_id:inviteId});}
+export async function lookupInn(inn:string):Promise<{matches:import('./inn').InnMatch[];source:string}>{
+ return authed('/functions/v1/inn-lookup',{method:'POST',body:JSON.stringify({inn})});
+}

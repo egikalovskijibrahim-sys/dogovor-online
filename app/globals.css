@@ -668,3 +668,5 @@ body:has(.builder-page){background:#f5f7fa}
 .contract-workspace .contract-progress .button:hover,.contract-workspace .contract-bottom-bar .button-red:hover{
   background:var(--red-dark);border-color:var(--red-dark)
 }
+.employee-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.employee-actions select{max-width:190px}.member-list>div,.invite-list>div{flex-wrap:wrap;overflow-wrap:anywhere}.employee-actions .danger{color:#cf3f4f}
+.inn-lookup{border:1px solid var(--border);border-radius:8px;padding:12px;margin:10px 0;display:grid;gap:8px;font-size:13px;min-width:0}.inn-lookup label{font-weight:600}.inn-input-row{display:flex;gap:8px;flex-wrap:wrap}.inn-input-row input{flex:1;min-width:110px;width:100%;border:1px solid var(--border);border-radius:6px;padding:9px;color:inherit;background:var(--surface,#fff)}.inn-results{display:grid;gap:8px}.inn-results>div{display:grid;gap:5px;border-top:1px solid var(--border);padding-top:8px}.inn-results small{overflow-wrap:anywhere}.inn-results button{justify-self:start}.inn-lookup a{text-decoration:underline}

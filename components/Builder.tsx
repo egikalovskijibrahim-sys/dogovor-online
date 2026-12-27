@@ -2,6 +2,7 @@
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import Link from 'next/link';
 import CounterpartyBook from '@/components/CounterpartyBook';
+import InnLookup from '@/components/InnLookup';
 import {ArrowRight,Check,Download,FileText,LockKeyhole,RotateCcw,AlertCircle,Eye,LoaderCircle,ChevronDown} from 'lucide-react';
 import {basics,partyFields,templates,type Field,type Template,type Values,type Clause,type DocumentContent} from '@/lib/templates';
 import {fieldRef,choiceRef,type EditorChoice} from '@/lib/service-editor';
@@ -43,6 +44,7 @@ function partyDetailFields(t:Template,side:1|2,status:string):Field[]{
  if(!status)return [];
  if(isCompany)details.push(f('representative','Представитель организации','ФИО и должность',true),f('authority','Основание полномочий','Устав или доверенность',true));
  if(isCompany||isIP){
+  if(isCompany&&!original.some(x=>x.id==='kpp'+side))details.push(f('kpp','КПП','9 цифр'));
   if(!original.some(x=>x.id==='inn'+side))details.push(f('inn','ИНН','10 или 12 цифр',vehicleSale));
   if(!original.some(x=>x.id==='ogrn'+side))details.push(f('ogrn',isIP?'ОГРНИП':'ОГРН','Регистрационный номер',vehicleSale));
  }
@@ -297,7 +299,7 @@ export default function Builder({template:t}:{template:Template}){
     <div className="contract-meta"><span>г. {renderField('city')}</span><span>{renderField('date')}</span></div>
     <section id="contract-parties" className="contract-section"><h3>{isForm?'Участники документа':'Стороны договора'}</h3><details className="contract-contacts"><summary>Загрузить или сохранить контрагента <ChevronDown size={15}/></summary><CounterpartyBook values={values} onChange={update}/></details>{partyIntro(1)}{partyIntro(2)}<p>{isForm?'Сведения и условия документа:':'Стороны заключили настоящий договор о нижеследующем.'}</p></section>
     {model.sections.map((s,i)=><section className="contract-section" id={'contract-section-'+i} key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((line,j)=><div className="contract-paragraph" key={j}>{renderText(line)}</div>)}</section>)}
-    <section className="contract-section" id="contract-requisites"><h3>Реквизиты и подписи сторон</h3><div className="contract-signatures">{[1,2].map(side=><div key={side}><h4>{t.parties[side-1]}</h4><p>{renderField('party'+side)}</p>{partyDetails[side-1].map(f=><div className="contract-requisite" key={f.id}><label htmlFor={f.id}>{f.label}{f.required?' *':''}</label>{renderField(f.id)}</div>)}<div className="contract-requisite"><label htmlFor={'requisites'+side}>Дополнительные реквизиты</label>{renderField('requisites'+side)}</div>{(!unilateral||side===1)&&<p>Подпись: __________________</p>}</div>)}</div></section>
+    <section className="contract-section" id="contract-requisites"><h3>Реквизиты и подписи сторон</h3><div className="contract-signatures">{[1,2].map(side=><div key={side}><h4>{t.parties[side-1]}</h4><p>{renderField('party'+side)}</p>{['Юридическое лицо','Индивидуальный предприниматель'].includes(values['status'+side])&&<InnLookup key={'inn-'+side} initialInn={values['inn'+side]||''} allowedStatuses={[values['status'+side]]} onApply={data=>{Object.entries(data).forEach(([id,v])=>update(id+side,v));}}/>}{partyDetails[side-1].map(f=><div className="contract-requisite" key={f.id}><label htmlFor={f.id}>{f.label}{f.required?' *':''}</label>{renderField(f.id)}</div>)}<div className="contract-requisite"><label htmlFor={'requisites'+side}>Дополнительные реквизиты</label>{renderField('requisites'+side)}</div>{(!unilateral||side===1)&&<p>Подпись: __________________</p>}</div>)}</div></section>
     </>}
    </article>
    <aside className="contract-sidebar">
