@@ -71,7 +71,7 @@ html[data-theme="dark"] .builder-page{
 html[data-theme="dark"] .builder-page .contract-workspace{--editor-field:var(--dark-soft);--editor-accent:#91aff0;color:var(--dark-text)}
 html[data-theme="dark"] .builder-page .builder-heading h1{color:var(--dark-text)}
 html[data-theme="dark"] .builder-page .free-label{background:#253751;border-color:#49648b;color:#c8dbff}
-html[data-theme="dark"] .contract-workspace :is(.contract-toolbar,.contract-paper,.contract-side-card,.contract-bottom-bar,.contract-signatures>div,.contract-table-editor,.contract-contacts,.contract-question,.contract-result,.contract-final){
+html[data-theme="dark"] .contract-workspace :is(.contract-toolbar,.contract-paper,.contract-side-card,.contract-bottom-bar,.contract-signatures>div,.contract-table-editor,.contract-contacts,.contract-question,.contract-result,.contract-final,.contract-final-table){
  background:var(--dark-panel);border-color:var(--dark-line);color:var(--dark-text)
 }
 html[data-theme="dark"] .contract-workspace :is(.contract-doc-title h2,.contract-section h3,.contract-signatures h4,.contract-question legend,.contract-toolbar-title strong,.contract-side-card>strong,.contract-progress-top,.contract-bottom-bar b,.contract-help summary,.contract-final h2,.contract-final h3,.contract-table-editor>strong){color:var(--dark-text)}
