@@ -48,7 +48,7 @@ with sync_playwright() as p:
     light_field=field.evaluate('(el)=>getComputedStyle(el).backgroundColor')
     page.get_by_role('button',name='Включить тёмную тему').click()
     assert page.locator('html').get_attribute('data-theme')=='dark'
-    assert field.evaluate('(el)=>getComputedStyle(el).backgroundColor')!=light_field
+    page.wait_for_function("(light) => getComputedStyle(document.querySelector('#number')).backgroundColor !== light",arg=light_field)
     assert field.input_value()=='123'
     page.screenshot(path=str(OUT/'editor-dark.png'))
     page.reload(wait_until='networkidle')
