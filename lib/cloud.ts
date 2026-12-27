@@ -35,10 +35,18 @@ async function request(path:string,options:RequestInit={},token?:string){
  const headers=new Headers(options.headers);headers.set('apikey',key);headers.set('Content-Type','application/json');headers.set('Accept','application/json');
  if(token)headers.set('Authorization','Bearer '+token);
  else if(key.startsWith('eyJ'))headers.set('Authorization','Bearer '+key);
- const response=await fetch(base+path,{...options,headers,cache:'no-store'});
- const raw=await response.text();let data:any=null;try{data=raw?JSON.parse(raw):null;}catch{data=raw;}
- if(!response.ok)throw new CloudError(friendlyError(String(data?.error_code||'')+' '+String(data?.msg||data?.message||data?.error_description||data?.error||('Ошибка сервиса ('+response.status+').'))),response.status);
- return data;
+ const controller=new AbortController();
+ const timer=window.setTimeout(()=>controller.abort(),12000);
+ try{
+  const response=await fetch(base+path,{...options,headers,cache:'no-store',signal:options.signal||controller.signal});
+  const raw=await response.text();let data:any=null;try{data=raw?JSON.parse(raw):null;}catch{data=raw;}
+  if(!response.ok)throw new CloudError(friendlyError(String(data?.error_code||'')+' '+String(data?.msg||data?.message||data?.error_description||data?.error||('Ошибка сервиса ('+response.status+').'))),response.status);
+  return data;
+ }catch(e:any){
+  if(e?.name==='AbortError')throw new Error('Сервер не ответил за 12 секунд. Проверьте интернет и повторите подключение.');
+  if(e instanceof TypeError)throw new Error('Не удалось связаться с сервером. Проверьте интернет или попробуйте другую сеть.');
+  throw e;
+ }finally{window.clearTimeout(timer);}
 }
 let refreshing:Promise<CloudSession|null>|null=null;
 async function refresh():Promise<CloudSession|null>{
