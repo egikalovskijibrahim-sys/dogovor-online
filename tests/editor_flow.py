@@ -266,12 +266,26 @@ with sync_playwright() as p:
     output=final.inner_text()
     assert 'XTEST123456789012' in output and 'Тест ПТС 123' in output and 'Царапина тест' in output and '850000' in output
     assert '12345 км' not in output and 'Предоплата составляет 100000' not in output
+    assert '1. Предмет договора' in output and '2. Порядок передачи автомобиля' in output
+    assert '1.1.2. Идентификационный номер (VIN): XTEST123456789012' in output
+    assert 'Продавец Тест, физическое лицо, далее — «Продавец»' in output
+    assert 'Покупатель Тест, физическое лицо, далее — «Покупатель»' in output
+    assert 'Должность:' not in output
     with page.expect_download(timeout=30000) as event:
         page.locator('.contract-download').get_by_role('button',name='Word (DOCX)',exact=True).click()
     file=OUT/'vehicle-sale.docx';event.value.save_as(file)
     xml=zipfile.ZipFile(file).read('word/document.xml').decode()
     assert 'XTEST123456789012' in xml and 'Царапина тест' in xml
     assert '100000 до передачи' not in xml and '12345 км' not in xml
+    assert 'Должность:' not in xml and 'ФИО: __________________' not in xml
+    assert 'Times New Roman' in xml and 'w:sz w:val="28"' in xml
+    assert 'w:line="360"' in xml and 'w:firstLine="709"' in xml
+    assert 'w:left="1701"' in xml and 'w:right="850"' in xml
+    assert '1.1.2. Идентификационный номер (VIN)' in xml
+    with page.expect_download(timeout=30000) as event:
+        page.locator('.contract-download').get_by_role('button',name='PDF',exact=True).click()
+    file=OUT/'vehicle-sale.pdf';event.value.save_as(file)
+    assert file.read_bytes().startswith(b'%PDF') and file.stat().st_size>1000
     # Confirm that an annex is a separate usable project and can be downloaded as both formats.
     page.get_by_role('button',name='Редактировать',exact=True).click()
     choose(page,'acceptance','По подробному акту')

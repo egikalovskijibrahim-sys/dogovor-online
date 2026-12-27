@@ -1,5 +1,17 @@
 ﻿import type {DocumentContent} from './templates';
 
+// Customer-requested house style (not a universal statutory requirement).
+const BODY_PT=14, CELL_PT=12;
+const PAGE={width:210,height:297,left:30,right:15,top:20,bottom:20,indent:12.5};
+const MM_TO_TWIP=1440/25.4;
+const LINE_FACTOR=1.5;
+const twip=(mm:number)=>Math.round(mm*MM_TO_TWIP);
+const signatureLines=(s:DocumentContent['signatures'][number])=>[
+ `${s.label}: ${s.name}`,
+ ...s.requisites.split('\n').filter(line=>line.trim()),
+ 'Подпись: ____________________'
+];
+
 function download(blob:Blob,name:string){
  const url=URL.createObjectURL(blob);
  const a=document.createElement('a');
@@ -46,29 +58,31 @@ export async function exportDocx(content:DocumentContent,name:string){
   Table,TableRow,TableCell,WidthType,PageBreak
  }=await import('docx');
 
- const p=(text:string,bold=false,center=false,size=24)=>
+ const p=(text:string,bold=false,center=false,size=BODY_PT,body=!bold&&!center)=>
   new Paragraph({
-   alignment:center?AlignmentType.CENTER:AlignmentType.LEFT,
-   spacing:{after:140,line:300},
+   alignment:center?AlignmentType.CENTER:body?AlignmentType.JUSTIFIED:AlignmentType.LEFT,
+   spacing:{after:body?0:100,line:360},
+   indent:body?{firstLine:twip(PAGE.indent)}:undefined,
+   keepNext:bold,
    children:[new TextRun({
-    text,bold,font:'Times New Roman',size,color:'000000'
+    text,bold,font:'Times New Roman',size:size*2,color:'000000'
    })]
   });
 
  const cell=(lines:string[])=>new TableCell({
-  children:lines.map((line,i)=>p(line,i===0,false,22))
+  children:lines.map((line,i)=>p(line,i===0,false,CELL_PT,false))
  });
 
  const row=(items:string[],header=false)=>new TableRow({
   children:items.map(x=>new TableCell({
-   children:[p(x,header,false,22)]
+   children:[p(x,header,false,CELL_PT,false)]
   }))
  });
 
  const children:(InstanceType<typeof Paragraph>|InstanceType<typeof Table>)[]=[
-  p(content.title.toUpperCase(),true,true,30),
-  p(content.meta),
-  p(content.intro)
+  p(content.title.toUpperCase(),true,true,16),
+  p(content.meta,false,false,BODY_PT,false),
+  ...content.intro.split('\n').map(line=>p(line))
  ];
 
  const spec=getSpec(content);
@@ -76,7 +90,7 @@ export async function exportDocx(content:DocumentContent,name:string){
 
  content.sections.forEach((s,i)=>{
   if(spec&&i===spec.index)return;
-  children.push(p(`${++number}. ${s.title}`,true));
+  children.push(p(`${++number}. ${s.title}`,true,true));
   s.text.split('\n').forEach(line=>children.push(p(line)));
  });
 
@@ -86,18 +100,11 @@ export async function exportDocx(content:DocumentContent,name:string){
   if(data.total)children.push(p('Итого: '+data.total+' руб.',true));
  }
  if(content.signatures.length){
-  children.push(p('РЕКВИЗИТЫ И ПОДПИСИ СТОРОН',true,true,26));
+  children.push(p('РЕКВИЗИТЫ И ПОДПИСИ СТОРОН',true,true));
   children.push(new Table({
    width:{size:100,type:WidthType.PERCENTAGE},
    rows:[new TableRow({
-    children:content.signatures.map(s=>cell([
-     `${s.label}: ${s.name}`,
-     ...s.requisites.split('\n').filter(Boolean),
-     '',
-     'Должность: __________________',
-     'ФИО: ______________________',
-     'Подпись: ___________________'
-    ]))
+    children:content.signatures.map(s=>cell(signatureLines(s)))
    })]
   }));
  }
@@ -105,9 +112,9 @@ export async function exportDocx(content:DocumentContent,name:string){
  if(spec){
   children.push(
    new Paragraph({children:[new PageBreak()]}),
-   p('ПРИЛОЖЕНИЕ № 1',true,true,26),
+   p('ПРИЛОЖЕНИЕ № 1',true,true),
    p(content.title,false,true),
-   p('СПЕЦИФИКАЦИЯ ТОВАРА',true,true,28)
+   p('СПЕЦИФИКАЦИЯ ТОВАРА',true,true)
   );
 
   children.push(new Table({
@@ -130,15 +137,14 @@ export async function exportDocx(content:DocumentContent,name:string){
    rows:[new TableRow({
     children:content.signatures.map(s=>cell([
      `${s.label}: ${s.name}`,
-     'Подпись: ___________________',
-     'ФИО: ______________________'
+     'Подпись: ___________________'
     ]))
    })]
   }));
  }
 
  for(const attachment of content.attachments||[]){
-  children.push(new Paragraph({children:[new PageBreak()]}),p(attachment.title,true,true,28),...attachment.lines.map(line=>p(line)));
+  children.push(new Paragraph({children:[new PageBreak()]}),p(attachment.title,true,true),...attachment.lines.map(line=>p(line)));
  }
  const doc=new Document({
   title:content.title,
@@ -147,7 +153,7 @@ export async function exportDocx(content:DocumentContent,name:string){
    properties:{
     page:{
      size:{width:11906,height:16838},
-     margin:{top:1134,bottom:1134,left:1134,right:1134}
+     margin:{top:twip(PAGE.top),bottom:twip(PAGE.bottom),left:twip(PAGE.left),right:twip(PAGE.right)}
     }
    },
    children
@@ -160,167 +166,136 @@ export async function exportDocx(content:DocumentContent,name:string){
 export async function exportPdf(content:DocumentContent,name:string){
  const {jsPDF}=await import('jspdf');
  const pdf=new jsPDF({unit:'mm',format:'a4'});
- const response=await fetch('/dogovor-online/fonts/dejavu-sans.ttf');
-
- if(!response.ok)throw Error('Шрифт не найден');
-
- const bytes=new Uint8Array(await response.arrayBuffer());
- let binary='';
-
- for(let i=0;i<bytes.length;i+=8192){
-  binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+ // Liberation Serif is an OFL-licensed, Cyrillic-capable substitute for Times New Roman.
+ // Bundle the actual fonts so the PDF looks consistent on desktop and mobile.
+ for(const style of ['regular','bold'] as const){
+  const filename='liberation-serif-'+style+'.ttf';
+  const response=await fetch('/dogovor-online/fonts/'+filename);
+  if(!response.ok)throw Error('Шрифт не найден');
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  let binary='';
+  for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  pdf.addFileToVFS(filename,btoa(binary));
+  pdf.addFont(filename,'LiberationSerif',style==='bold'?'bold':'normal');
  }
-
- pdf.addFileToVFS('DejaVuSans.ttf',btoa(binary));
- pdf.addFont('DejaVuSans.ttf','DejaVuSans','normal');
- pdf.setFont('DejaVuSans','normal');
- pdf.setTextColor(0,0,0);
-
- let y=20;
-
- function ensure(height:number){
-  if(y+height>278){
-   pdf.addPage();
-   y=20;
-  }
- }
-
- function paragraph(text:string,size=10,center=false){
-  pdf.setFontSize(size);
-  const lines=pdf.splitTextToSize(text,170) as string[];
-  const h=size*.43+1.5;
-
-  for(const line of lines){
-   ensure(h);
-   pdf.text(line,center?105:20,y,{
-    align:center?'center':'left'
+ const width=PAGE.width-PAGE.left-PAGE.right;
+ const bottom=PAGE.height-PAGE.bottom;
+ const lineHeight=(size:number)=>size*25.4/72*LINE_FACTOR;
+ const style=(size:number,bold=false)=>{pdf.setFont('LiberationSerif',bold?'bold':'normal');pdf.setFontSize(size);pdf.setTextColor(0,0,0);};
+ let y=PAGE.top;
+ function newPage(){pdf.addPage();y=PAGE.top;}
+ function ensure(height:number){if(y+height>bottom)newPage();}
+ function paragraph(text:string,size=BODY_PT,center=false,bold=false,body=!center&&!bold){
+  style(size,bold);
+  const h=lineHeight(size);
+  const chunks=text.split('\n');
+  if(bold)ensure(h*2);
+  for(const chunk of chunks){
+   if(!chunk.trim())continue;
+   const indent=body?PAGE.indent:0;
+   const lines=pdf.splitTextToSize(chunk,width,{textIndent:indent}) as string[];
+   lines.forEach((line,i)=>{
+    ensure(h);
+    const left=PAGE.left+(i===0?indent:0);
+    const baseline=y+size*25.4/72;
+    if(center)pdf.text(line,PAGE.left+width/2,baseline,{align:'center'});
+    else if(body&&i<lines.length-1){
+     const words=line.trim().split(/\s+/);
+     if(words.length>1){
+      const spaces=(width-(i===0?indent:0)-words.reduce((total,w)=>total+pdf.getTextWidth(w),0))/(words.length-1);
+      let x=left;
+      for(let j=0;j<words.length;j++){
+       pdf.text(words[j]+(j<words.length-1?' ':''),x,baseline);
+       x+=pdf.getTextWidth(words[j])+spaces;
+      }
+     }else pdf.text(line,left,baseline);
+    }else pdf.text(line,left,baseline);
+    y+=h;
    });
-   y+=h;
   }
-
-  y+=3;
+  if(bold||center)y+=1.7;
  }
-
-  function columns(groups:string[][]){
+ function columns(groups:string[][]){
   if(!groups.length)return;
-  pdf.setFontSize(9);
-
-  const gap=10;
-  const width=(170-gap*(groups.length-1))/groups.length;
-
-  const wrapped=groups.map(group=>group.flatMap(line=>
-   pdf.splitTextToSize(line,width-4) as string[]
-  ));
-
+  const gap=6,colWidth=(width-gap*(groups.length-1))/groups.length,h=lineHeight(CELL_PT);
+  const wrapped=groups.map(group=>group.flatMap((line,i)=>{
+   style(CELL_PT,i===0);
+   return (pdf.splitTextToSize(line,colWidth) as string[]).map(text=>({text,bold:i===0}));
+  }));
   const lineCount=Math.max(...wrapped.map(x=>x.length));
   for(let j=0;j<lineCount;j++){
-   ensure(5);
-   wrapped.forEach((group,i)=>{
-    const text=group[j];if(text)pdf.text(text,20+i*(width+gap),y);
-   });
-   y+=5;
+   ensure(h);
+   wrapped.forEach((group,i)=>{const part=group[j];if(part){style(CELL_PT,part.bold);pdf.text(part.text,PAGE.left+i*(colWidth+gap),y+CELL_PT*25.4/72);}});
+   y+=h;
   }
-  y+=8;
+  y+=3;
  }
-
-  function table(rows:string[][]){
-  const count=rows[0]?.length||1; const widths=count===5?[10,60,30,35,35]:Array.from({length:count},(_,i)=>count>1?(i===0?9:161/(count-1)):170);
-  const pageBottom=278;
-  pdf.setFontSize(8);
-
-  for(const row of rows){
-   const wrapped=row.map((value,i)=>
-    pdf.splitTextToSize(value,widths[i]-4) as string[]
-   );
-
-   const height=Math.max(10,...wrapped.map(v=>v.length*4+5));
-
-   if(y+height>pageBottom){
-    pdf.addPage();
-    y=20;
-   }
-
-   let x=20;
-
-   row.forEach((value,i)=>{
-    pdf.rect(x,y,widths[i],height);
-    wrapped[i].forEach((line,j)=>{
-     pdf.text(line,x+2,y+4+j*4);
+ function table(rows:string[][]){
+  const count=rows[0]?.length||1;
+  const widths=rows[0]?.[0]==='№'&&count>1?[12,...Array.from({length:count-1},()=> (width-12)/(count-1))]:Array.from({length:count},()=>width/count);
+  const size=CELL_PT,h=lineHeight(size);
+  for(let ri=0;ri<rows.length;ri++){
+   style(size,ri===0);
+   const wrapped=rows[ri].map((value,i)=>pdf.splitTextToSize(value,widths[i]-4) as string[]);
+   const length=Math.max(1,...wrapped.map(v=>v.length));
+   let offset=0;
+   // Split rows that cannot fit on one physical page, rather than clipping them.
+   while(offset<length){
+    ensure(h+4);
+    const countHere=Math.max(1,Math.min(length-offset,Math.floor((bottom-y-4)/h)));
+    const height=countHere*h+4;
+    let x=PAGE.left;
+    wrapped.forEach((lines,i)=>{
+     pdf.rect(x,y,widths[i],height);
+     lines.slice(offset,offset+countHere).forEach((line,j)=>pdf.text(line,x+2,y+2+size*25.4/72+j*h));
+     x+=widths[i];
     });
-    x+=widths[i];
-   });
-
-   y+=height;
+    y+=height;offset+=countHere;
+    if(offset<length)newPage();
+   }
   }
-
-  y+=6;
+  y+=3;
  }
-
  const spec=getSpec(content);
  let number=0;
-
- paragraph(content.title.toUpperCase(),15,true);
- paragraph(content.meta);
+ paragraph(content.title.toUpperCase(),16,true,true);
+ paragraph(content.meta,BODY_PT,false,false,false);
  paragraph(content.intro);
-
  content.sections.forEach((s,i)=>{
   if(spec&&i===spec.index)return;
-  paragraph(`${++number}. ${s.title}`,11);
+  paragraph(`${++number}. ${s.title}`,BODY_PT,true,true);
   paragraph(s.text);
  });
-
  for(const data of content.tables||[]){
-  paragraph(data.title,11,true);table([data.headers,...data.rows]);if(data.total)paragraph('Итого: '+data.total+' руб.');
+  paragraph(data.title,BODY_PT,true,true);table([data.headers,...data.rows]);if(data.total)paragraph('Итого: '+data.total+' руб.',BODY_PT,false,true);
  }
- if(content.signatures.length)paragraph('РЕКВИЗИТЫ И ПОДПИСИ СТОРОН',12,true);
-
- columns(content.signatures.map(s=>[
-  `${s.label}: ${s.name}`,
-  ...s.requisites.split('\n').filter(Boolean),
-  '',
-  'Должность: __________________',
-  'ФИО: _______________________',
-  'Подпись: ____________________'
- ]));
-
+ if(content.signatures.length){
+  paragraph('РЕКВИЗИТЫ И ПОДПИСИ СТОРОН',BODY_PT,true,true);
+  columns(content.signatures.map(signatureLines));
+ }
  if(spec){
-  pdf.addPage();
-  y=20;
-
-  paragraph('ПРИЛОЖЕНИЕ № 1',13,true);
-  paragraph(content.title,10,true);
-  paragraph('СПЕЦИФИКАЦИЯ ТОВАРА',14,true);
-
+  newPage();
+  paragraph('ПРИЛОЖЕНИЕ № 1',BODY_PT,true,true);
+  paragraph(content.title,BODY_PT,true);
+  paragraph('СПЕЦИФИКАЦИЯ ТОВАРА',BODY_PT,true,true);
   table([
    ['№','Наименование','Кол-во','Цена','Сумма'],
    ['1',spec.goods,spec.quantity,spec.unitPrice,spec.total],
-   ['','ИТОГО','','',spec.total]
+   ['','','','ИТОГО',spec.total]
   ]);
-
   paragraph(`Качество: ${spec.quality}`);
   paragraph(`Срок поставки: ${spec.term}`);
-  paragraph('ПОДПИСИ СТОРОН',12,true);
-
-  columns(content.signatures.map(s=>[
-   `${s.label}: ${s.name}`,
-   'Подпись: ____________________',
-   'ФИО: _______________________'
-  ]));
+  if(content.signatures.length){
+   paragraph('ПОДПИСИ СТОРОН',BODY_PT,true,true);
+   columns(content.signatures.map(s=>[`${s.label}: ${s.name}`,'Подпись: ____________________']));
+  }
  }
-
  for(const attachment of content.attachments||[]){
-  pdf.addPage();y=20;paragraph(attachment.title,13,true);attachment.lines.forEach(line=>paragraph(line));
+  newPage();paragraph(attachment.title,BODY_PT,true,true);attachment.lines.forEach(line=>paragraph(line));
  }
  for(let i=1;i<=pdf.getNumberOfPages();i++){
-  pdf.setPage(i);
-  pdf.setFontSize(8);
-  pdf.text(`${i} / ${pdf.getNumberOfPages()}`,190,287,{align:'right'});
+  pdf.setPage(i);style(10);pdf.text(`${i} / ${pdf.getNumberOfPages()}`,PAGE.width-PAGE.right,PAGE.height-10,{align:'right'});
  }
-
- pdf.setProperties({
-  title:content.title,
-  creator:'Договор.Онлайн'
- });
-
+ pdf.setProperties({title:content.title,creator:'Договор.Онлайн'});
  pdf.save(name+'.pdf');
 }

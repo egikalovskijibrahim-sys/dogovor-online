@@ -287,5 +287,34 @@ function commonFields(t:Template,c:Config):ContractModel {
 export function contractModel(t:Template):ContractModel{
  if(t.slug==='okazanie-uslug')return completeFunctionalScenarios(t,'serviceBase',enhanceModel(t,'serviceBase',{fields:serviceFields,choices:serviceChoices,sections:serviceSections}));
  const c=configs[t.slug];if(!c)throw new Error('Нет индивидуальной схемы: '+t.slug);
- return completeFunctionalScenarios(t,c.kind,enhanceModel(t,c.kind,commonFields(t,c)));
+ const model=completeFunctionalScenarios(t,c.kind,enhanceModel(t,c.kind,commonFields(t,c)));
+ if(c.kind==='vehicleSale'){
+  // Keep existing field and choice IDs so saved drafts remain compatible.
+  const subject=model.sections[0];
+  const stateIndex=model.sections.findIndex(s=>s.title==='Состояние и правовой статус транспорта');
+  const state=stateIndex>0?model.sections.splice(stateIndex,1)[0]:undefined;
+  subject.title='Предмет договора';
+  subject.text=[
+   '1.1. Продавец обязуется передать Покупателю в собственность автомобиль с указанными ниже характеристиками. Покупатель обязуется принять автомобиль и уплатить цену, установленную договором.',
+   '1.1.1. Марка и модель: '+r('vehicle_model')+'.',
+   '1.1.2. Идентификационный номер (VIN): '+r('vin')+'.',
+   '1.1.3. Год изготовления: '+r('vehicle_year')+'.',
+   '1.1.4. Паспорт транспортного средства: '+r('pts')+'; сведения о выдаче: '+r('pts_issue')+'.',
+   '1.1.5. Свидетельство о регистрации транспортного средства: '+r('sts')+'; сведения о выдаче: '+r('sts_issue')+'.',
+   '1.1.6. Государственный регистрационный знак: '+r('vehicle_plate')+'.',
+   '1.1.7. Номер двигателя: '+r('engine_number')+'.',
+   '1.1.8. Номер шасси (рамы): '+r('chassis_number')+'.',
+   '1.1.9. Номер кузова: '+r('body_number')+'.',
+   '1.1.10. Цвет кузова: '+r('vehicle_color')+'.',
+   '1.1.11. Мощность двигателя (л. с.): '+r('vehicle_power')+'.',
+   ...(state?[state.text]:[])
+  ].join('\n');
+  const transfer=model.sections.find(s=>s.title==='Передача имущества');
+  if(transfer)transfer.title='Порядок передачи автомобиля';
+  const labels:Record<string,string>={vin:'Идентификационный номер (VIN)',vehicle_year:'Год изготовления',vehicle_color:'Цвет кузова',vehicle_plate:'Государственный регистрационный знак'};
+  model.fields=model.fields.map(f=>labels[f.id]?{...f,label:labels[f.id]}:f);
+  const condition=model.choices.find(q=>q.id==='vehicle_condition');
+  if(condition)condition.omit=true;
+ }
+ return model;
 }
