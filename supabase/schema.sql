@@ -262,6 +262,7 @@ begin
  for update;
  if not found then raise exception 'Invitation is invalid or expired'; end if;
  if lower(v_inv.email)<>lower(coalesce(auth.jwt()->>'email','')) then raise exception 'This invitation belongs to another email address'; end if;
+ insert into public.profiles(id,email) values(auth.uid(),auth.jwt()->>'email') on conflict(id) do update set email=excluded.email;
  insert into public.workspace_members(workspace_id,user_id,role)
  values(v_inv.workspace_id,auth.uid(),v_inv.role)
  on conflict(workspace_id,user_id) do update set role=excluded.role;
