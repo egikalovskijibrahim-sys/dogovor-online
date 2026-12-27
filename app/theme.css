@@ -56,6 +56,14 @@ html[data-theme="dark"] :is(.cabinet-tag.warn){background:#3b2c20;color:#f0cb99}
 html[data-theme="dark"] :is(.account-error,.share-alert.error,.field-error){background:#3f212c;color:#ffafb8}
 html[data-theme="dark"] :is(.danger,.cabinet-doc-actions .danger){color:#ffa9b4}
 html[data-theme="dark"] .share-paper section textarea.changed{background:#38232c;border-color:#bd6678}
+/* Shared-review previews are outside the builder workspace. Keep annexes,
+   table cells and read-only document text legible in either theme. */
+.share-paper .contract-final-table{color:var(--ink)}
+html[data-theme="dark"] .share-paper .contract-final-table{background:var(--dark-soft);border-color:var(--dark-line);color:var(--dark-text)}
+html[data-theme="dark"] .share-paper .contract-table-scroll :is(td,th){border-color:var(--dark-line);color:var(--dark-text)}
+html[data-theme="dark"] .share-paper .contract-table-scroll th{background:var(--dark-hover)}
+.share-paper section textarea:disabled{opacity:1;color:inherit;-webkit-text-fill-color:currentColor;cursor:default}
+
 html[data-theme="dark"] :is(.brand-dot,.kicker,.template-category,.catalog-header h1 span){color:#fa8999}
 html[data-theme="dark"] :is(.text-link,.card-arrow,.feature svg,.step-top,.faq-items summary svg,.export-download){color:var(--dark-accent)}
 html[data-theme="dark"] .template-card:hover{border-color:#749bda}
