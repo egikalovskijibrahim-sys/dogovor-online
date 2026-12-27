@@ -118,6 +118,11 @@ html[data-theme="dark"] .contract-workspace .contract-final p{color:var(--dark-t
 .contract-workspace .contract-final-table :is(h3,p,b,strong,span,li,td,th){color:#242b33!important}
 html[data-theme="dark"] .contract-workspace .contract-final-table{background:var(--dark-panel)!important;color:var(--dark-text)!important;border-color:var(--dark-line)!important}
 html[data-theme="dark"] .contract-workspace .contract-final-table :is(h3,p,b,strong,span,li,td,th){color:var(--dark-text)!important}
+
+/* Saved-document preview lives in the cabinet modal, outside .contract-workspace.
+   Keep annexes print-like and readable in both site themes. */
+.cabinet-document .contract-final-table{background:#fff!important;color:#242b33!important;border:1px solid #dce4ee!important}
+.cabinet-document .contract-final-table :is(h3,p,b,strong,span,li,td,th){color:#242b33!important}
 html[data-theme="dark"] .contract-workspace .contract-download .button{background:#202e41;border-color:#44566e;color:#d5e0f3}
 html[data-theme="dark"] .contract-workspace .contract-download .button:hover{background:#2b4160;border-color:#779bd0;color:#e5eeff}
 html[data-theme="dark"] .contract-workspace .contract-attachment-item .quiet-btn{background:#26384e;color:var(--dark-accent)}
