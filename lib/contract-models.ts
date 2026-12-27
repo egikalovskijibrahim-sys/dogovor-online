@@ -1,4 +1,5 @@
 import type {Field, Clause, Template} from './templates';
+import {enhanceModel} from './scenario-options';
 import {fieldRef as r, choiceRef as a, type EditorChoice, serviceChoices, serviceFields, serviceSections} from './service-editor';
 
 export type ContractModel = {fields: Field[]; choices: EditorChoice[]; sections: Clause[]};
@@ -283,7 +284,7 @@ function commonFields(t:Template,c:Config):ContractModel {
  return {fields,choices,sections};
 }
 export function contractModel(t:Template):ContractModel{
- if(t.slug==='okazanie-uslug')return {fields:serviceFields,choices:serviceChoices,sections:serviceSections};
+ if(t.slug==='okazanie-uslug')return enhanceModel(t,'serviceBase',{fields:serviceFields,choices:serviceChoices,sections:serviceSections});
  const c=configs[t.slug];if(!c)throw new Error('Нет индивидуальной схемы: '+t.slug);
- return commonFields(t,c);
+ return enhanceModel(t,c.kind,commonFields(t,c));
 }
