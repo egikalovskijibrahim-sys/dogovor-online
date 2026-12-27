@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useMemo,useState} from 'react';
+import Link from 'next/link';
 import {Download,FileText,Search,Trash2,Eye,CalendarDays,FolderOpen} from 'lucide-react';
 import type {DocumentContent} from '@/lib/templates';
 type Saved={id:string;slug:string;title:string;updatedAt:string;content:DocumentContent};
@@ -23,7 +24,7 @@ export default function DocumentCabinet(){
   <div className="cabinet-head"><div><span className="kicker">ЛИЧНЫЕ ДОКУМЕНТЫ</span><h1>Мои документы</h1><p>Сохранённые на этом устройстве документы и черновики.</p></div><div className="cabinet-count"><FolderOpen size={20}/><strong>{docs.length}</strong><span>документов</span></div></div>
   <div className="cabinet-local-note">Данные хранятся в локальном браузере. Для синхронизации между устройствами и общего доступа потребуется подключить серверный аккаунт.</div>
   <label className="cabinet-search"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Поиск по документам"/></label>
-  {!ready?<div className="cabinet-empty">Загружаем документы…</div>:filtered.length===0?<div className="cabinet-empty"><FileText size={34}/><h2>{docs.length?'Ничего не найдено':'Пока нет сохранённых документов'}</h2><p>{docs.length?'Измените поисковый запрос.':'Создайте договор в каталоге — он появится здесь после скачивания.'}</p><a className="button button-red" href="/templates/">Перейти к шаблонам</a></div>:<div className="cabinet-list">{filtered.map(doc=><article className="cabinet-doc" key={doc.id}>
+  {!ready?<div className="cabinet-empty">Загружаем документы…</div>:filtered.length===0?<div className="cabinet-empty"><FileText size={34}/><h2>{docs.length?'Ничего не найдено':'Пока нет сохранённых документов'}</h2><p>{docs.length?'Измените поисковый запрос.':'Создайте договор в каталоге — он появится здесь после скачивания.'}</p><Link className="button button-red" href="/templates/">Перейти к шаблонам</Link></div>:<div className="cabinet-list">{filtered.map(doc=><article className="cabinet-doc" key={doc.id}>
    <div className="cabinet-doc-icon"><FileText size={23}/></div><div className="cabinet-doc-main"><h2>{doc.title}</h2><p><CalendarDays size={14}/> {new Date(doc.updatedAt).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'})}</p></div>
    <div className="cabinet-doc-actions"><button type="button" onClick={()=>setActive(doc)}><Eye size={16}/> Просмотр</button><button type="button" disabled={busy===doc.id+'docx'} onClick={()=>download(doc,'docx')}><Download size={16}/> Word</button><button type="button" disabled={busy===doc.id+'pdf'} onClick={()=>download(doc,'pdf')}><Download size={16}/> PDF</button><button type="button" className="danger" aria-label="Удалить документ" onClick={()=>remove(doc.id)}><Trash2 size={16}/></button></div>
   </article>)}</div>}
