@@ -15,7 +15,8 @@ function writeSession(s:CloudSession|null){if(typeof window==='undefined')return
 class CloudError extends Error{constructor(message:string,readonly status:number){super(message);}}
 function friendlyError(msg:string):string{
  if(/invalid login credentials/i.test(msg))return 'Неверный email или пароль.';
- if(/email not confirmed/i.test(msg))return 'Сначала подтвердите email по письму.';
+ if(/email not confirmed/i.test(msg))return 'Сначала подтвердите email по письму. Если ссылка не открывается, запросите письмо повторно.';
+ if(/over_email_send_rate_limit|rate limit|too many requests|security purposes/i.test(msg))return 'Слишком много запросов. Подождите немного и попробуйте ещё раз.';
  if(/email.*not authorized|email.*rate limit|sending.*email/i.test(msg))return 'Отправка письма сейчас недоступна. Проверьте настройки почтового сервиса или попробуйте позже.';
  if(/invalid.*refresh|refresh token|jwt expired/i.test(msg))return 'Сессия истекла. Войдите повторно.';
  if(/document is being reviewed|document changed|reviewed document/i.test(msg))return 'Документ изменён или находится на согласовании. Обновите список; создайте отдельный черновик, если нужно внести изменения.';
@@ -47,17 +48,22 @@ async function refresh():Promise<CloudSession|null>{
 async function requireSession(){let s=readSession();if(s&&(!s.expires_at||s.expires_at<Date.now()/1000+60))s=await refresh();if(!s)throw new Error('Сначала войдите в аккаунт.');return s;}
 async function authed(path:string,options:RequestInit={}){const s=await requireSession();return request(path,options,s.access_token);}
 export async function signIn(email:string,password:string){const data=await request('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:email.trim(),password})});writeSession(data);return data as CloudSession;}
+function accountRedirectUrl(){return typeof window!=='undefined'?new URL(window.location.pathname.replace(/\/?$/,'/'),window.location.origin).toString():'';}
+function redirectQuery(){const redirect=accountRedirectUrl();return redirect?'?redirect_to='+encodeURIComponent(redirect):'';}
+export async function resendConfirmation(email:string){
+ const address=email.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address))throw new Error('Укажите корректный email.');
+ return request('/auth/v1/resend'+redirectQuery(),{method:'POST',body:JSON.stringify({type:'signup',email:address})});
+}
 export async function signUp(email:string,password:string,fullName:string){
  if(password.length<8)throw new Error('Пароль должен содержать не менее 8 символов.');
- const redirect=typeof window!=='undefined'?new URL(window.location.pathname,window.location.origin).toString():'';
- const data=await request('/auth/v1/signup'+(redirect?'?redirect_to='+encodeURIComponent(redirect):''),{method:'POST',body:JSON.stringify({email:email.trim(),password,data:{full_name:fullName.trim()}})});
+ const data=await request('/auth/v1/signup'+redirectQuery(),{method:'POST',body:JSON.stringify({email:email.trim(),password,data:{full_name:fullName.trim()}})});
  if(data?.access_token)writeSession(data);return data;
 }
 export async function consumeAuthRedirect(){
  if(typeof window==='undefined'||!window.location.hash)return false;
  const params=new URLSearchParams(window.location.hash.slice(1));
  const access=params.get('access_token'),refreshToken=params.get('refresh_token');
- if(params.get('error')||params.get('error_description')){window.history.replaceState({},'',window.location.pathname+window.location.search);throw new Error('Ссылка подтверждения недействительна или истекла. Попробуйте войти или запросить новое письмо.');}
+ if(params.get('error')||params.get('error_description')){window.history.replaceState({},'',window.location.pathname+window.location.search);throw new Error('Ссылка уже использована или истекла. Если email подтверждён, просто войдите с паролем. Иначе запросите новое письмо.');}
  if(!access||!refreshToken)return false;
  window.history.replaceState({},'',window.location.pathname+window.location.search);
  const user=await request('/auth/v1/user',{method:'GET'},access);
