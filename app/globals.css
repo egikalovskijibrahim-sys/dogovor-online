@@ -148,3 +148,5 @@
 .member-list{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
 .member-list>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:13px}
 .member-list small{color:var(--muted);text-transform:capitalize}
+
+.share-paper section textarea.changed{border-color:#d94747;background:#fff7f7;box-shadow:inset 3px 0 #d94747}
