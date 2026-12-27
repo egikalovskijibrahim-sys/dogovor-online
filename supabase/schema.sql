@@ -21,7 +21,8 @@ create table if not exists public.workspace_members (
   user_id uuid not null references auth.users(id) on delete cascade,
   role text not null default 'editor' check (role in ('owner','admin','editor','viewer')),
   created_at timestamptz not null default now(),
-  primary key(workspace_id,user_id)
+  primary key(workspace_id,user_id),
+  constraint workspace_members_profile_fkey foreign key(user_id) references public.profiles(id) on delete cascade
 );
 
 create table if not exists public.workspace_invitations (
@@ -166,6 +167,8 @@ alter table public.document_reviews enable row level security;
 
 drop policy if exists profiles_select_self on public.profiles;
 create policy profiles_select_self on public.profiles for select to authenticated using(id=auth.uid());
+drop policy if exists profiles_select_coworkers on public.profiles;
+create policy profiles_select_coworkers on public.profiles for select to authenticated using(exists(select 1 from public.workspace_members m where m.user_id=profiles.id and public.is_workspace_member(m.workspace_id)));
 drop policy if exists profiles_update_self on public.profiles;
 create policy profiles_update_self on public.profiles for update to authenticated using(id=auth.uid()) with check(id=auth.uid());
 
@@ -227,17 +230,6 @@ drop trigger if exists on_auth_user_created_profile on auth.users;
 create trigger on_auth_user_created_profile after insert on auth.users
 for each row execute procedure public.handle_new_user();
 
-create table if not exists public.workspace_invitations (
-  id uuid primary key default gen_random_uuid(),
-  workspace_id uuid not null references public.workspaces(id) on delete cascade,
-  email text not null,
-  role text not null check (role in ('admin','editor','viewer')),
-  token text not null unique default encode(gen_random_bytes(32),'hex'),
-  invited_by uuid not null references auth.users(id),
-  accepted_at timestamptz,
-  expires_at timestamptz not null default (now() + interval '7 days'),
-  created_at timestamptz not null default now()
-);
 alter table public.workspace_invitations enable row level security;
 drop policy if exists invitations_manage_admin on public.workspace_invitations;
 create policy invitations_manage_admin on public.workspace_invitations for all to authenticated
@@ -281,3 +273,6 @@ $$;
 grant execute on function public.can_admin_workspace(uuid) to authenticated;
 grant execute on function public.create_workspace_invite(uuid,text,text) to authenticated;
 grant execute on function public.accept_workspace_invite(text) to authenticated;
+
+grant usage on schema public to anon, authenticated;
+grant select,insert,update,delete on public.profiles,public.workspaces,public.workspace_members,public.workspace_invitations,public.counterparties,public.documents,public.document_share_links,public.document_reviews to authenticated;
