@@ -3,7 +3,7 @@ import {useEffect,useState} from 'react';
 type Values=Record<string,string>;
 type Contact={id:string;name:string;values:Values};
 type Props={values:Values;onChange:(id:string,value:string)=>void};
-const fields=(side:1|2)=>['status','party','representative','authority','passport','requisites','inn','ogrn','address','bank','bik','account'].map(key=>key+side);
+const fields=(side:1|2)=>['status','party','representative','authority','passport','passport_issuer','passport_date','citizenship','identity_document','residence_basis','requisites','inn','ogrn','address','bank','bik','account'].map(key=>key+side);
 export default function CounterpartyBook({values,onChange}:Props){
  const [contacts,setContacts]=useState<Contact[]>([]);
  const [ready,setReady]=useState(false);

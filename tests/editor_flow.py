@@ -113,6 +113,36 @@ with sync_playwright() as p:
         else: assert file.read_bytes().startswith(b'%PDF')
     page.goto(BASE+'/cabinet/',wait_until='networkidle')
     assert page.locator('.cabinet-doc h2').filter(has_text='Договор оказания услуг').count()==1
+    # Local cabinet: real search, manual signature/execution, deadlines, analytics and calculator.
+    page.get_by_role('textbox',name='Поиск по документам').fill('Разработка дизайн-макета')
+    assert page.locator('.cabinet-doc').count()==1
+    page.get_by_role('textbox',name='Поиск по документам').fill('Договор которого не существует')
+    assert page.locator('.cabinet-doc').count()==0
+    page.get_by_role('textbox',name='Поиск по документам').fill('')
+    page.locator('.cabinet-doc').filter(has_text='Договор оказания услуг').get_by_role('button',name='Статус и сроки').click()
+    dialog=page.get_by_role('dialog',name='Статус и сроки')
+    dialog.get_by_label('Договор подписан').check()
+    dialog.get_by_label('Окончание действия').fill('2027-01-15')
+    dialog.get_by_label('Срок исполнения').fill('2027-01-20')
+    dialog.get_by_role('button',name='Сохранить статус и сроки').click()
+    assert page.locator('.cabinet-doc').get_by_text('Подписан',exact=True).is_visible()
+    page.get_by_role('button',name='Учёт сроков',exact=True).click()
+    assert page.locator('.cabinet-date-row').count()==2
+    page.get_by_role('button',name='Аналитика',exact=True).click()
+    assert page.locator('.cabinet-stat-grid').get_by_text('Подписано',exact=True).is_visible()
+    page.get_by_role('button',name='Контрагенты',exact=True).click()
+    page.get_by_role('button',name='Добавить',exact=True).click()
+    contact=page.get_by_role('dialog',name='Карточка контрагента')
+    contact.get_by_label('Наименование / ФИО').fill('Тестовый контрагент для кабинета')
+    contact.get_by_label('ИНН',exact=True).fill('0000000000')
+    contact.get_by_role('button',name='Сохранить карточку').click()
+    assert page.get_by_text('Тестовый контрагент для кабинета',exact=True).is_visible()
+    page.get_by_role('button',name='Расчёты',exact=True).click()
+    page.get_by_label('Сумма, ₽').fill('10000')
+    page.get_by_label('Аванс, %').fill('25')
+    assert '2 500,00' in page.locator('.cabinet-calc-result').inner_text()
+    page.reload(wait_until='networkidle')
+    assert page.locator('.cabinet-doc').get_by_text('Подписан',exact=True).is_visible()
     # Generic template uses the same editor and real-time amount calculation.
     page.goto(BASE+'/templates/dogovor-postavki/',wait_until='networkidle')
     assert page.locator('.contract-question').count()>5
