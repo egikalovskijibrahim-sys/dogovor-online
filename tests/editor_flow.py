@@ -18,7 +18,7 @@ def fill_visible_fields(page):
         tag=field.evaluate('(el)=>el.tagName')
         if tag=='SELECT':
             field.select_option(index=1)
-        elif field.get_attribute('inputmode')=='decimal': field.fill('2')
+        elif field.get_attribute('inputmode') in ('decimal','numeric'): field.fill('2')
         elif field.get_attribute('type')=='date': field.fill('2026-12-27')
         else: field.fill('Согласованные сведения')
 def select_all_questions(page):
@@ -201,9 +201,14 @@ with sync_playwright() as p:
     choose(page,'vehicle_condition','Имеются')
     page.locator('#vehicle_defects').fill('Царапина тест')
     choose(page,'payment','Частичная предоплата')
-    page.locator('#pay_advance').fill('100000 до передачи')
+    page.locator('#structured_advance_amount').fill('100000')
+    page.locator('#structured_advance_date').fill('2026-12-27')
+    page.locator('#structured_balance_amount').fill('750000')
+    page.locator('#structured_balance_days').fill('5')
+    page.locator('#structured_balance_unit').select_option('рабочих дней')
+    page.locator('#structured_balance_event').select_option('подписания документа о приёмке')
     choose(page,'payment','После исполнения')
-    assert page.locator('#pay_advance').count()==0
+    assert page.locator('#structured_advance_amount').count()==0 and page.locator('#structured_balance_unit').count()==0
     page.locator('#city').fill('Казань')
     page.locator('#date').fill('2026-12-27')
     party(page,1,'Продавец Тест');party(page,2,'Покупатель Тест')
@@ -214,7 +219,7 @@ with sync_playwright() as p:
     assert final.is_visible()
     output=final.inner_text()
     assert 'XTEST123456789012' in output and 'Тест ПТС 123' in output and 'Царапина тест' in output and '850000' in output
-    assert '12345 км' not in output and '100000 до передачи' not in output
+    assert '12345 км' not in output and 'Предоплата составляет 100000' not in output
     with page.expect_download(timeout=30000) as event:
         page.locator('.contract-download').get_by_role('button',name='Word (DOCX)',exact=True).click()
     file=OUT/'vehicle-sale.docx';event.value.save_as(file)

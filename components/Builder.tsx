@@ -18,7 +18,12 @@ const choicePattern=/\[\[choice:([\w-]+)\]\]/g;
 const dateText=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v.split('-').reverse().join('.'):v;
 const uniqueFields=(fs:Field[])=>Array.from(new Map(fs.map(f=>[f.id,f])).values());
 const blank=(v?:string)=>!v?.trim();
-const fieldDone=(field:Field,value?:string)=>field.table?validTable(value,field.table):!blank(value);
+const fieldDone=(field:Field,value?:string)=>{
+ if(field.table)return validTable(value,field.table);
+ if(blank(value))return false;
+ if(field.numeric){const raw=value!.replace(/\s/g,'').replace(',','.');if(!/^\d+(?:\.\d+)?$/.test(raw))return false;const n=Number(raw);return Number.isFinite(n)&&n>=(field.numeric.min??0)&&n<=(field.numeric.max??Number.MAX_SAFE_INTEGER)&&(!field.numeric.integer||Number.isInteger(n));}
+ return true;
+};
 const optionList=(q:Choice)=>Array.from(new Set([...q.options,...(q.omit?[OMIT]:[]),...(q.custom!==false?[CUSTOM]:[])]));
 const done=(q:Choice,answers:Values,custom:Values)=>optionList(q).includes(answers[q.id])&&(answers[q.id]!==CUSTOM||!blank(custom[q.id]));
 const statuses=['Физическое лицо','Индивидуальный предприниматель','Юридическое лицо'];
@@ -65,8 +70,8 @@ function InlineField({field,value,error,onChange,readOnly=false}:{field:Field;va
  if(field.table)return <TableField field={field} value={value} error={error} onChange={onChange}/>;
  const props={id:field.id,'aria-label':field.label,'aria-invalid':error,value,disabled:readOnly,onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>)=>onChange(e.target.value)};
  return <span className={'contract-field '+(field.type==='textarea'?'contract-field-long ':'')+(error?'invalid ':'')+(value?'filled':'')}>
-  {field.type==='textarea'?<textarea {...props} rows={Math.max(2,Math.min(6,Math.ceil(value.length/65)))} placeholder={field.placeholder||field.label} maxLength={3000}/>:field.type==='select'?<select {...props}><option value="">Выбрать: {field.label}</option>{field.options?.map(o=><option key={o}>{o}</option>)}</select>:<input {...props} type={field.type==='date'?'date':'text'} placeholder={field.placeholder||field.label} maxLength={500} title={value||field.placeholder||field.label} style={field.type==='date'?undefined:{width:Math.min(60,Math.max(8,Math.ceil((value||field.placeholder||field.label).length*1.13)+3))+'ch'}}/>}
-  {error&&<span className="field-error">Заполните поле</span>}
+  {field.type==='textarea'?<textarea {...props} rows={Math.max(2,Math.min(6,Math.ceil(value.length/65)))} placeholder={field.placeholder||field.label} maxLength={3000}/>:field.type==='select'?<select {...props}><option value="">Выбрать: {field.label}</option>{field.options?.map(o=><option key={o}>{o}</option>)}</select>:<input {...props} type={field.type==='date'?'date':'text'} placeholder={field.placeholder||field.label} inputMode={field.numeric?(field.numeric.integer?'numeric':'decimal'):undefined} maxLength={500} title={value||field.placeholder||field.label} style={field.type==='date'?undefined:{width:Math.min(60,Math.max(8,Math.ceil((value||field.placeholder||field.label).length*1.13)+3))+'ch'}}/>}
+  {error&&<span className="field-error">{field.numeric?"Введите корректное число":"Заполните поле"}</span>}
  </span>;
 }
 
@@ -88,7 +93,13 @@ export default function Builder({template:t}:{template:Template}){
     const selected=Array.isArray(saved)?saved.find(d=>d.id===docId&&d.slug===t.slug&&d.draft):null;
     if(selected)raw=JSON.stringify({...selected.draft,documentId:selected.id});
    }
-   if(raw){const d=JSON.parse(raw);setValues(d.values||{});const restored=Object.fromEntries(Object.entries(d.answers||{}).filter(([id,answer])=>{const q=model.choices.find(item=>item.id===id);return !!q&&optionList(q).includes(String(answer));})) as Values;for(const q of model.choices){if(q.id.startsWith('adapt_')&&!restored[q.id]){const existing=d.values?.[q.id.slice(6)];if(existing?.trim())if(q.options.includes(existing))restored[q.id]=existing;}}setAnswers(restored);setCustom(d.custom||{});savedId.current=d.documentId||null;}
+   if(raw){const d=JSON.parse(raw);setValues(d.values||{});const restored=Object.fromEntries(Object.entries(d.answers||{}).filter(([id,answer])=>{const q=model.choices.find(item=>item.id===id);return !!q&&optionList(q).includes(String(answer));})) as Values;for(const q of model.choices){if(q.id.startsWith('adapt_')&&!restored[q.id]){const existing=d.values?.[q.id.slice(6)];if(existing?.trim())if(q.options.includes(existing))restored[q.id]=existing;}}const restoredCustom={...(d.custom||{})};
+    if(!d.values?.structured_advance_amount&&['Частичная предоплата','Частичный аванс'].includes(restored.payment)&&model.choices.find(q=>q.id==='payment')?.details?.[restored.payment]?.some(f=>f.id==='structured_advance_amount')){
+     const legacyAdvance=d.values?.pay_advance||d.values?.service_advance,legacyBalance=d.values?.pay_balance||d.values?.service_payment_when;
+     if(legacyAdvance&&legacyBalance){restored.payment=CUSTOM;restoredCustom.payment='Аванс — '+legacyAdvance+'; остаток оплачивается '+legacyBalance+'.';}
+    }
+    if(d.values?.pay_dates&&!restored.employment_pay_days&&model.choices.some(q=>q.id==='employment_pay_days'))restored.employment_pay_days='По согласованному порядку';
+    setAnswers(restored);setCustom(restoredCustom);savedId.current=d.documentId||null;}
   }
   catch{} finally{setReady(true);}
  },[t.slug,model]);

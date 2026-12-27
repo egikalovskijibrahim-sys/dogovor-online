@@ -31,7 +31,7 @@ async def main():
                         if not await f.is_visible() or not await f.is_enabled() or await f.input_value(): continue
                         if await f.evaluate('(el)=>el.tagName')=='SELECT':
                             await f.select_option(index=1)
-                        elif await f.get_attribute('inputmode')=='decimal':
+                        elif await f.get_attribute('inputmode') in ('decimal','numeric'):
                             await f.fill('2')
                         elif await f.get_attribute('type')=='date':
                             await f.fill('2026-12-27')

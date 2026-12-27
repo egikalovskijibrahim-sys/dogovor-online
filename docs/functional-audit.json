@@ -9,9 +9,9 @@
       "match": "same-purpose",
       "observedQuestionGroups": 22,
       "questionsBefore": 19,
-      "questionsAfter": 28,
+      "questionsAfter": 32,
       "optionsBefore": 52,
-      "optionsAfter": 82
+      "optionsAfter": 104
     },
     {
       "slug": "dogovor-hraneniya",
@@ -33,7 +33,7 @@
       "questionsBefore": 14,
       "questionsAfter": 24,
       "optionsBefore": 44,
-      "optionsAfter": 80
+      "optionsAfter": 83
     },
     {
       "slug": "dogovor-soprovozhdeniya",
@@ -44,7 +44,7 @@
       "questionsBefore": 14,
       "questionsAfter": 24,
       "optionsBefore": 44,
-      "optionsAfter": 80
+      "optionsAfter": 83
     },
     {
       "slug": "dogovor-perevozki-gruza",
@@ -55,7 +55,7 @@
       "questionsBefore": 15,
       "questionsAfter": 30,
       "optionsBefore": 41,
-      "optionsAfter": 80
+      "optionsAfter": 83
     },
     {
       "slug": "dogovor-arendy-instrumenta",
@@ -77,7 +77,7 @@
       "questionsBefore": 17,
       "questionsAfter": 30,
       "optionsBefore": 51,
-      "optionsAfter": 92
+      "optionsAfter": 95
     },
     {
       "slug": "dogovor-sozdaniya-logotipa",
@@ -88,7 +88,7 @@
       "questionsBefore": 17,
       "questionsAfter": 30,
       "optionsBefore": 51,
-      "optionsAfter": 92
+      "optionsAfter": 95
     },
     {
       "slug": "dogovor-fotosyomki",
@@ -99,7 +99,7 @@
       "questionsBefore": 17,
       "questionsAfter": 30,
       "optionsBefore": 51,
-      "optionsAfter": 92
+      "optionsAfter": 95
     },
     {
       "slug": "dogovor-videosemki",
@@ -110,7 +110,7 @@
       "questionsBefore": 17,
       "questionsAfter": 30,
       "optionsBefore": 51,
-      "optionsAfter": 92
+      "optionsAfter": 95
     },
     {
       "slug": "dogovor-vedeniya-socsetey",
@@ -121,7 +121,7 @@
       "questionsBefore": 17,
       "questionsAfter": 30,
       "optionsBefore": 51,
-      "optionsAfter": 92
+      "optionsAfter": 95
     },
     {
       "slug": "dogovor-dizayna",
@@ -132,7 +132,7 @@
       "questionsBefore": 16,
       "questionsAfter": 29,
       "optionsBefore": 49,
-      "optionsAfter": 90
+      "optionsAfter": 93
     },
     {
       "slug": "dogovor-konsultacii",
@@ -143,7 +143,7 @@
       "questionsBefore": 14,
       "questionsAfter": 24,
       "optionsBefore": 44,
-      "optionsAfter": 80
+      "optionsAfter": 83
     },
     {
       "slug": "dogovor-montazha",
@@ -154,7 +154,7 @@
       "questionsBefore": 19,
       "questionsAfter": 28,
       "optionsBefore": 56,
-      "optionsAfter": 91
+      "optionsAfter": 94
     },
     {
       "slug": "dogovor-remonta-pomeshcheniya",
@@ -165,7 +165,7 @@
       "questionsBefore": 19,
       "questionsAfter": 28,
       "optionsBefore": 56,
-      "optionsAfter": 91
+      "optionsAfter": 94
     },
     {
       "slug": "dogovor-stroitelstva",
@@ -176,7 +176,7 @@
       "questionsBefore": 20,
       "questionsAfter": 29,
       "optionsBefore": 58,
-      "optionsAfter": 93
+      "optionsAfter": 96
     },
     {
       "slug": "dogovor-uborki-pomeshcheniya",
@@ -187,7 +187,7 @@
       "questionsBefore": 15,
       "questionsAfter": 25,
       "optionsBefore": 46,
-      "optionsAfter": 82
+      "optionsAfter": 85
     },
     {
       "slug": "dogovor-arendy-kvartiry",
@@ -253,7 +253,7 @@
       "questionsBefore": 15,
       "questionsAfter": 25,
       "optionsBefore": 46,
-      "optionsAfter": 82
+      "optionsAfter": 85
     },
     {
       "slug": "reklamnye-uslugi",
@@ -264,7 +264,7 @@
       "questionsBefore": 17,
       "questionsAfter": 30,
       "optionsBefore": 51,
-      "optionsAfter": 92
+      "optionsAfter": 95
     },
     {
       "slug": "tehnicheskaya-podderzhka",
@@ -275,7 +275,7 @@
       "questionsBefore": 15,
       "questionsAfter": 25,
       "optionsBefore": 46,
-      "optionsAfter": 82
+      "optionsAfter": 85
     },
     {
       "slug": "prokat",
@@ -295,9 +295,9 @@
       "match": "same-purpose",
       "observedQuestionGroups": 14,
       "questionsBefore": 12,
-      "questionsAfter": 23,
+      "questionsAfter": 27,
       "optionsBefore": 24,
-      "optionsAfter": 49
+      "optionsAfter": 58
     },
     {
       "slug": "prodazha-garazha",
@@ -308,7 +308,7 @@
       "questionsBefore": 13,
       "questionsAfter": 21,
       "optionsBefore": 35,
-      "optionsAfter": 59
+      "optionsAfter": 66
     },
     {
       "slug": "prodazha-zemli",
@@ -319,7 +319,7 @@
       "questionsBefore": 13,
       "questionsAfter": 21,
       "optionsBefore": 35,
-      "optionsAfter": 59
+      "optionsAfter": 66
     },
     {
       "slug": "franshiza",
@@ -352,7 +352,7 @@
       "questionsBefore": 15,
       "questionsAfter": 25,
       "optionsBefore": 46,
-      "optionsAfter": 82
+      "optionsAfter": 85
     },
     {
       "slug": "obuchenie",
@@ -363,7 +363,7 @@
       "questionsBefore": 14,
       "questionsAfter": 24,
       "optionsBefore": 40,
-      "optionsAfter": 72
+      "optionsAfter": 75
     },
     {
       "slug": "organizaciya-meropriyatiya",
@@ -374,7 +374,7 @@
       "questionsBefore": 15,
       "questionsAfter": 25,
       "optionsBefore": 46,
-      "optionsAfter": 82
+      "optionsAfter": 85
     },
     {
       "slug": "dostavka-tovarov",
@@ -385,7 +385,7 @@
       "questionsBefore": 15,
       "questionsAfter": 30,
       "optionsBefore": 41,
-      "optionsAfter": 80
+      "optionsAfter": 83
     },
     {
       "slug": "arenda-parkinga",
@@ -407,7 +407,7 @@
       "questionsBefore": 20,
       "questionsAfter": 29,
       "optionsBefore": 58,
-      "optionsAfter": 93
+      "optionsAfter": 96
     },
     {
       "slug": "perevod-dokumentov",
@@ -418,7 +418,7 @@
       "questionsBefore": 15,
       "questionsAfter": 25,
       "optionsBefore": 46,
-      "optionsAfter": 82
+      "optionsAfter": 85
     },
     {
       "slug": "landshaftnye-raboty",
@@ -429,7 +429,7 @@
       "questionsBefore": 19,
       "questionsAfter": 28,
       "optionsBefore": 56,
-      "optionsAfter": 91
+      "optionsAfter": 94
     },
     {
       "slug": "izgotovlenie-mebeli",
@@ -440,7 +440,7 @@
       "questionsBefore": 20,
       "questionsAfter": 29,
       "optionsBefore": 58,
-      "optionsAfter": 93
+      "optionsAfter": 96
     },
     {
       "slug": "arenda-reklamnogo-mesta",
@@ -462,7 +462,7 @@
       "questionsBefore": 10,
       "questionsAfter": 19,
       "optionsBefore": 24,
-      "optionsAfter": 49
+      "optionsAfter": 52
     },
     {
       "slug": "arenda-garazha",
@@ -528,7 +528,7 @@
       "questionsBefore": 20,
       "questionsAfter": 29,
       "optionsBefore": 58,
-      "optionsAfter": 93
+      "optionsAfter": 96
     },
     {
       "slug": "repetitorstvo",
@@ -539,7 +539,7 @@
       "questionsBefore": 14,
       "questionsAfter": 24,
       "optionsBefore": 40,
-      "optionsAfter": 72
+      "optionsAfter": 75
     },
     {
       "slug": "fotograf-uslugi",
@@ -550,7 +550,7 @@
       "questionsBefore": 17,
       "questionsAfter": 30,
       "optionsBefore": 51,
-      "optionsAfter": 92
+      "optionsAfter": 95
     },
     {
       "slug": "videosemka",
@@ -561,7 +561,7 @@
       "questionsBefore": 17,
       "questionsAfter": 30,
       "optionsBefore": 51,
-      "optionsAfter": 92
+      "optionsAfter": 95
     },
     {
       "slug": "smm-uslugi",
@@ -572,7 +572,7 @@
       "questionsBefore": 17,
       "questionsAfter": 30,
       "optionsBefore": 51,
-      "optionsAfter": 92
+      "optionsAfter": 95
     },
     {
       "slug": "seo-uslugi",
@@ -583,7 +583,7 @@
       "questionsBefore": 17,
       "questionsAfter": 30,
       "optionsBefore": 51,
-      "optionsAfter": 92
+      "optionsAfter": 95
     },
     {
       "slug": "razrabotka-mobilnogo-prilozheniya",
@@ -594,7 +594,7 @@
       "questionsBefore": 17,
       "questionsAfter": 30,
       "optionsBefore": 51,
-      "optionsAfter": 92
+      "optionsAfter": 95
     },
     {
       "slug": "partnerstvo",
@@ -682,7 +682,7 @@
       "questionsBefore": 17,
       "questionsAfter": 30,
       "optionsBefore": 51,
-      "optionsAfter": 92
+      "optionsAfter": 95
     },
     {
       "slug": "buhgalterskie-uslugi",
@@ -693,7 +693,7 @@
       "questionsBefore": 15,
       "questionsAfter": 25,
       "optionsBefore": 46,
-      "optionsAfter": 82
+      "optionsAfter": 85
     },
     {
       "slug": "kliningovye-uslugi",
@@ -704,7 +704,7 @@
       "questionsBefore": 15,
       "questionsAfter": 25,
       "optionsBefore": 46,
-      "optionsAfter": 82
+      "optionsAfter": 85
     },
     {
       "slug": "procentny-zaim",
@@ -770,7 +770,7 @@
       "questionsBefore": 13,
       "questionsAfter": 19,
       "optionsBefore": 35,
-      "optionsAfter": 57
+      "optionsAfter": 64
     },
     {
       "slug": "arenda",
@@ -792,7 +792,7 @@
       "questionsBefore": 23,
       "questionsAfter": 30,
       "optionsBefore": 63,
-      "optionsAfter": 95
+      "optionsAfter": 102
     },
     {
       "slug": "trudovoy",
@@ -801,9 +801,9 @@
       "match": "same-purpose",
       "observedQuestionGroups": 23,
       "questionsBefore": 6,
-      "questionsAfter": 16,
+      "questionsAfter": 23,
       "optionsBefore": 13,
-      "optionsAfter": 28
+      "optionsAfter": 42
     },
     {
       "slug": "podryad",
@@ -814,7 +814,7 @@
       "questionsBefore": 19,
       "questionsAfter": 28,
       "optionsBefore": 56,
-      "optionsAfter": 91
+      "optionsAfter": 94
     },
     {
       "slug": "zaim",
@@ -834,9 +834,9 @@
       "match": "same-purpose",
       "observedQuestionGroups": 22,
       "questionsBefore": 19,
-      "questionsAfter": 28,
+      "questionsAfter": 32,
       "optionsBefore": 52,
-      "optionsAfter": 82
+      "optionsAfter": 104
     },
     {
       "slug": "bezvozmezdnoe-polzovanie",
@@ -900,9 +900,9 @@
       "match": "same-purpose",
       "observedQuestionGroups": 18,
       "questionsBefore": 20,
-      "questionsAfter": 29,
+      "questionsAfter": 33,
       "optionsBefore": 52,
-      "optionsAfter": 80
+      "optionsAfter": 96
     },
     {
       "slug": "dareniye",
@@ -935,7 +935,7 @@
       "questionsBefore": 19,
       "questionsAfter": 28,
       "optionsBefore": 56,
-      "optionsAfter": 91
+      "optionsAfter": 94
     },
     {
       "slug": "razrabotka-sayta",
@@ -946,7 +946,7 @@
       "questionsBefore": 17,
       "questionsAfter": 30,
       "optionsBefore": 51,
-      "optionsAfter": 92
+      "optionsAfter": 95
     },
     {
       "slug": "dizayn-uslugi",
@@ -957,7 +957,7 @@
       "questionsBefore": 16,
       "questionsAfter": 29,
       "optionsBefore": 49,
-      "optionsAfter": 90
+      "optionsAfter": 93
     },
     {
       "slug": "perevozka-gruza",
@@ -968,7 +968,7 @@
       "questionsBefore": 15,
       "questionsAfter": 30,
       "optionsBefore": 41,
-      "optionsAfter": 80
+      "optionsAfter": 83
     },
     {
       "slug": "agentskiy-dogovor",
@@ -979,7 +979,7 @@
       "questionsBefore": 10,
       "questionsAfter": 21,
       "optionsBefore": 26,
-      "optionsAfter": 53
+      "optionsAfter": 56
     },
     {
       "slug": "dogovor-komissii",
@@ -990,7 +990,7 @@
       "questionsBefore": 10,
       "questionsAfter": 21,
       "optionsBefore": 25,
-      "optionsAfter": 52
+      "optionsAfter": 55
     },
     {
       "slug": "dogovor-porucheniya",
@@ -1001,7 +1001,7 @@
       "questionsBefore": 10,
       "questionsAfter": 21,
       "optionsBefore": 25,
-      "optionsAfter": 52
+      "optionsAfter": 55
     },
     {
       "slug": "licenzionny-dogovor",
@@ -1023,7 +1023,7 @@
       "questionsBefore": 16,
       "questionsAfter": 29,
       "optionsBefore": 49,
-      "optionsAfter": 90
+      "optionsAfter": 93
     },
     {
       "slug": "distancionny-trudovoy",
@@ -1032,9 +1032,9 @@
       "match": "same-purpose",
       "observedQuestionGroups": 20,
       "questionsBefore": 6,
-      "questionsAfter": 16,
+      "questionsAfter": 23,
       "optionsBefore": 12,
-      "optionsAfter": 27
+      "optionsAfter": 41
     },
     {
       "slug": "raspiska-dolga",
@@ -1144,7 +1144,7 @@
       "questionsBefore": 20,
       "questionsAfter": 29,
       "optionsBefore": 58,
-      "optionsAfter": 93
+      "optionsAfter": 96
     },
     {
       "slug": "dogovor-postavki-oborudovaniya",
@@ -1153,9 +1153,9 @@
       "match": "same-purpose",
       "observedQuestionGroups": 22,
       "questionsBefore": 19,
-      "questionsAfter": 28,
+      "questionsAfter": 33,
       "optionsBefore": 52,
-      "optionsAfter": 82
+      "optionsAfter": 105
     },
     {
       "slug": "dogovor-podpiski-servis",
@@ -1166,7 +1166,7 @@
       "questionsBefore": 15,
       "questionsAfter": 25,
       "optionsBefore": 46,
-      "optionsAfter": 82
+      "optionsAfter": 85
     },
     {
       "slug": "dogovor-konsultacionnyh-uslug",
@@ -1177,7 +1177,7 @@
       "questionsBefore": 14,
       "questionsAfter": 24,
       "optionsBefore": 44,
-      "optionsAfter": 80
+      "optionsAfter": 83
     },
     {
       "slug": "dogovor-hraneniya-platnogo",

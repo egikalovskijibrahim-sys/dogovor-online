@@ -1,6 +1,7 @@
 import type {Field,Template} from './templates';
 import type {ContractModel} from './contract-models';
 import {fieldRef as f,choiceRef as q,type EditorChoice} from './service-editor';
+import {tableField} from './document-tables';
 
 type Answers=Record<string,string>;
 type Variant=[string,string,Field[]?];
@@ -41,6 +42,35 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
   for(const s of m.sections)s.text=s.text.split('\n').filter(line=>line.trim()!==q(id)).join('\n');
   section.text=section.text.replace(q(anchor),before?q(id)+'\n'+q(anchor):q(anchor)+'\n'+q(id));
  };
+ // Use distinct controls for payment components. Keep the existing option IDs
+ // stable, and preserve old drafts with the migration in the editor.
+ const replaceVariant=(id:string,label:string,body:string,fields:Field[])=>{
+  const c=get(id);if(!c)return;const i=c.options.indexOf(label);if(i<0)return;
+  c.texts[i]=body;c.details={...c.details,[label]:fields};
+ };
+ const amount=(id:string,label:string,max?:number):Field=>({...field(id,label),numeric:{min:0,max}});
+ const duration=(id:string):Field=>({...field(id,'Количество единиц срока'),numeric:{min:1,integer:true}});
+ const periodUnit=(id:string):Field=>({id,label:'Единица срока',type:'select',options:['календарных дней','рабочих дней','недель','месяцев'],required:true});
+ const advanceLabel=kind==='serviceBase'?'Частичный аванс':'Частичная предоплата';
+ if(get('payment')){
+  replaceVariant('payment',advanceLabel,
+    'Предоплата составляет '+f('structured_advance_amount')+' руб. и перечисляется не позднее '+f('structured_advance_date')+'. Оставшаяся сумма '+f('structured_balance_amount')+' руб. перечисляется в течение '+f('structured_balance_days')+' '+f('structured_balance_unit')+' после '+f('structured_balance_event')+'.',
+    [amount('structured_advance_amount','Сумма аванса, ₽'),field('structured_advance_date','Крайняя дата аванса','date'),amount('structured_balance_amount','Остаток к оплате, ₽'),duration('structured_balance_days'),periodUnit('structured_balance_unit'),{id:'structured_balance_event',label:'От какого события считать срок',type:'select',options:['передачи товара или результата','подписания документа о приёмке','получения счёта','исполнения обязательства'],required:true}]);
+  variants('payment',[
+   ['Аванс в процентах','Предоплата составляет '+f('advance_percent')+'% согласованной цены и перечисляется не позднее '+f('advance_percent_date')+'. Остаток цены перечисляется в течение '+f('advance_percent_days')+' '+f('advance_percent_unit')+' после исполнения обязательства.',[amount('advance_percent','Размер аванса, %',100),field('advance_percent_date','Дата предоплаты','date'),duration('advance_percent_days'),periodUnit('advance_percent_unit')]],
+   ['После выставления счёта','Оплата производится в течение '+f('invoice_days')+' '+f('invoice_unit')+' после получения счёта.',[duration('invoice_days'),periodUnit('invoice_unit')]],
+   ['По таблице платежей','Суммы и сроки расчётов определяются следующей таблицей: '+f('structured_payment_rows')+'.',[tableField('structured_payment_rows','График расчётов',[{label:'Дата или событие'},{label:'Сумма, ₽',numeric:true},{label:'Назначение платежа'}])]]
+  ]);
+ }
+ const taxId=kind==='serviceBase'?'service_tax':'tax';
+ if(get(taxId)){
+  variants(taxId,[
+   ['В том числе НДС','Согласованная цена включает НДС: ставка '+f('vat_included_rate')+'%, сумма налога '+f('vat_included_sum')+' руб.',[amount('vat_included_rate','Применимая ставка, %',100),amount('vat_included_sum','Сумма НДС, ₽')]],
+   ['НДС сверх цены','НДС начисляется сверх согласованной цены по ставке '+f('vat_extra_rate')+'%; сумма налога '+f('vat_extra_sum')+' руб.',[amount('vat_extra_rate','Применимая ставка, %',100),amount('vat_extra_sum','Сумма НДС, ₽')]],
+   ['Освобождение или необлагаемая операция','НДС не предъявляется по следующему основанию: '+f('vat_exemption_basis')+'.',[text('vat_exemption_basis','Основание неприменения НДС')]],
+   ['Нулевая ставка','Стороны указывают ставку НДС 0%; основание применения: '+f('vat_zero_basis')+'.',[field('vat_zero_basis','Основание применения нулевой ставки')]]
+  ]);
+ }
  const fee=['service','serviceBase','work','digital','education','cargo'].includes(kind);
  const rent=['rent','housing','vehicleRent','freeUse'].includes(kind);
  const loan=['loan','interestLoan','freeLoan'].includes(kind);
@@ -144,6 +174,17 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
  }
  // Transfer and party-specific assurances for sale/gift/exchange.
  if(kind==='vehicleSale'||kind==='vehicleGift'){
+  insert('vehicle_encumbrance',[
+   choice('vehicle_capacity','Подтверждают ли стороны способность самостоятельно заключить сделку?',[
+    ['Подтверждают','Стороны подтверждают способность самостоятельно выразить волю при заключении сделки.'],
+    detail('Указать обстоятельства','vehicle_capacity_terms','Представительство или иные обстоятельства','Стороны указывают следующие обстоятельства заключения сделки:','textarea')],{omit:true}),
+   choice('vehicle_voluntary','Подтверждают ли стороны добровольность сделки?',[
+    ['Подтверждают','Стороны подтверждают добровольность заключения договора и понимание его условий.'],
+    detail('Иная формулировка','vehicle_voluntary_terms','Согласованное заверение','Согласованное заверение сторон:','textarea')],{omit:true}),
+   choice('vehicle_disputes','Есть ли известные споры о принадлежности транспортного средства?',[
+    ['Не известны','Передающей стороне не известны споры о принадлежности транспорта.'],
+    detail('Известны','vehicle_dispute_description','Сведения о споре','Передающая сторона сообщает о следующих обстоятельствах:','textarea')],{omit:true})
+  ]);
   insert('vehicle_equipment',[choice('final_vehicle_trailer','Передаётся ли прицеп или иное дополнительное имущество?',[
    ['Не передаётся','Отдельный прицеп не входит в предмет сделки.'],
    detail('Передаётся','final_trailer_description','Идентификаторы прицепа и комплектность','Вместе с автомобилем передаётся следующее имущество:','textarea')],{omit:true}),
@@ -152,6 +193,11 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
     detail('Совместное имущество','final_vehicle_consent','Сведения о согласии и его оформлении','Сторона сообщает, что вопрос согласия на распоряжение совместным имуществом урегулирован следующим образом:','textarea')
    ],{omit:true,when:partyPerson(1)}),
    optional('final_vehicle_assurances','Дополнительные заверения сторон о сделке','Какие факты подтверждает каждая сторона','Стороны дают согласованные заверения:')]);
+  insert('final_vehicle_marital',[choice('vehicle_spouse_consent','Как оформлено согласие на распоряжение совместным имуществом?',[
+   ['Согласие получено','Передающая сторона подтверждает получение требуемого согласия.'],
+   detail('Отдельный документ','vehicle_consent_document','Дата, реквизиты и форма согласия','Сведения о документе, подтверждающем согласие:'),
+   detail('Иной порядок','vehicle_consent_alternative','Согласованные обстоятельства','Передающая сторона сообщает следующие обстоятельства:','textarea')
+  ],{when:(a,v)=>a.final_vehicle_marital==='Совместное имущество'&&partyPerson(1)(a,v)})]);
   if(kind==='vehicleSale')insert('penalty',[sanction('final_car_transfer_delay','Ответственность за просрочку передачи автомобиля','Нарушение согласованного срока передачи'),sanction('final_car_payment_delay','Ответственность за просрочку оплаты автомобиля','Нарушение согласованного срока расчёта')]);
  }
  if(['sale','gift','exchange','vehicleGift','preliminary'].includes(kind)){
@@ -167,6 +213,42 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
   insert('transfer',[optional('final_property_registration','Порядок государственной регистрации','Кто подаёт документы, сроки и расходы','Стороны согласовали следующий порядок оформления перехода права:'),optional('final_property_occupancy','Сведения о пользователях и освобождении объекта','Пользователи и сроки освобождения помещения','Порядок фактического освобождения и передачи имущества:')]);
  }
  if(kind==='supply'){
+  insert('supply_list',[choice('supply_goods_kind','Как определяется вид поставляемого товара?',[
+   ['Существующий товар','Поставка относится к согласованному товару, имеющемуся в наличии.'],
+   detail('Товар под изготовление или закупку','supply_goods_production','Характеристики и требования к будущему товару','Поставщик обеспечивает изготовление или закупку товара согласно следующим требованиям:','textarea'),
+   detail('Различные виды товаров','supply_goods_mixed','Условия по отдельным позициям','В отношении отдельных позиций действуют следующие условия:','textarea')],{omit:true})],true);
+  // The basic supply scheme already has a cadence question. Move it into the
+  // goods section rather than adding a contradictory second choice.
+  const cadence=get('specific_condition');
+  if(cadence&&t.slug!=='dogovor-postavki-oborudovaniya'){
+   variants('specific_condition',[
+    detail('Регулярная поставка','supply_cadence_interval','Периодичность и объём каждой поставки','Товар поставляется регулярно по следующим параметрам:','textarea'),
+    detail('По согласованному графику','supply_cadence_schedule','График и объём партий','Товар поставляется по следующему графику:','textarea'),
+    detail('Согласно приложению','supply_cadence_annex','Номер или название приложения','Партии определяются в приложении:')
+   ]);
+   reorder('supply_list','specific_condition');
+  }else{
+   insert('supply_list',[choice('supply_cadence','Как планируются партии оборудования?',[
+    ['Один раз','Поставка оборудования производится одной партией.'],
+    detail('Регулярно','supply_cadence_interval','Периодичность','Партии поставляются с периодичностью:'),
+    detail('По графику','supply_cadence_schedule','График партий','Поставка осуществляется по согласованному графику:','textarea'),
+    detail('По заявкам','supply_cadence_request','Порядок согласования заявок','Поставка осуществляется по заявкам:','textarea')])]);
+  }
+  insert('delivery',[choice('supply_delivery_organizer','Кто организует перевозку до места передачи?',[
+   ['Поставщик','Перевозку до места передачи организует поставщик.'],
+   ['Покупатель','Перевозку до места передачи организует покупатель.'],
+   detail('Согласованный перевозчик','supply_carrier','Наименование перевозчика и порядок взаимодействия','Перевозку выполняет согласованный перевозчик:','textarea')
+  ],{when:chosen('delivery','Доставка','По этапам поставки')}),
+   choice('supply_risk','Когда распределяется риск случайной утраты товара?',[
+    ['При передаче покупателю','Стороны согласовали переход риска при фактической передаче товара покупателю.'],
+    ['При передаче перевозчику','Стороны согласовали переход риска при передаче товара перевозчику.'],
+    detail('Особое событие','supply_risk_event','Событие перехода риска','Переход риска определяется следующим событием:')
+   ],{omit:true})]);
+  insert('final_validity',[choice('supply_extension','Предусмотрено ли продление действия договора?',[
+   ['Без автоматического продления','Автоматическое продление срока договора не предусмотрено.'],
+   ['Автоматическое продление','Договор продлевается на '+f('supply_extension_period')+', если одна из сторон не направит уведомление об отказе не позднее чем за '+f('supply_extension_notice')+' до окончания текущего срока.',[field('supply_extension_period','Период продления'),field('supply_extension_notice','Срок предварительного уведомления')]],
+   ['По дополнительному соглашению','Стороны могут продлить срок договора отдельным соглашением.']
+  ],{when:chosen('final_validity','До указанной даты','На определённый период')})]);
   insert('delivery',[choice('final_supply_period','От какого события начинается поставка?',[
    ['По согласованному календарному сроку','Поставка осуществляется в согласованный календарный срок.'],
    detail('По заявке покупателя','final_supply_request','Срок после получения заявки','Срок поставки исчисляется с получения заявки в течение'),
@@ -265,6 +347,34 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
    ['Оклад','Основная часть заработной платы устанавливается в форме согласованного оклада.'],['Тарифная ставка','Основная часть рассчитывается по согласованной тарифной ставке.'],detail('Сдельная система','final_wage_formula','Расценки и порядок расчёта','Согласованная система расчёта основной части:','textarea')]),
    optional('final_wage_index','Порядок индексации','Правила и применимые документы','Порядок индексации определяется следующими условиями:'),
    optional('final_job_guarantees','Дополнительные льготы и компенсации','Виды и порядок предоставления','Согласованы следующие дополнительные гарантии:')]);
+  const oldPayDates=m.fields.find(x=>x.id==='pay_dates');
+  if(oldPayDates){m.fields=m.fields.filter(x=>x.id!=='pay_dates');for(const s of m.sections)s.text=s.text.split('\n').filter(l=>!l.includes(f('pay_dates'))).join('\n');}
+  insert('work_bonus',[
+   choice('employment_payment_method','Как выплачивается заработная плата?',[
+    ['На банковский счёт','Заработная плата перечисляется по банковским реквизитам, указанным работником.'],
+    ['В месте работы','Заработная плата выплачивается в месте работы с оформлением платёжных документов.'],
+    detail('Согласованный порядок','employment_pay_method_terms','Способ и порядок выплаты','Согласованный порядок выплаты заработной платы:','textarea')]),
+   choice('employment_pay_days','Как указать даты выплаты заработной платы?',[
+    ['По согласованному порядку','Согласованные даты выплаты и порядок: '+f('pay_dates')+'.',[oldPayDates||field('pay_dates','Даты и порядок выплаты')]],
+    ['Указать отдельно','За первую половину месяца выплата производится '+f('employment_first_pay_day')+', за вторую — '+f('employment_second_pay_day')+'.',[field('employment_first_pay_day','Дата выплаты за первую половину'),field('employment_second_pay_day','Дата выплаты за вторую половину')]]
+   ])
+  ]);
+  section('Права, обязанности и защита сведений',[
+   choice('employment_personal_data','Указать порядок обработки персональных данных?',[
+    ['По применимым требованиям','Обработка персональных данных работника осуществляется в рамках применимых требований и для целей трудовых отношений.'],
+    detail('Дополнительные условия','employment_personal_data_terms','Цели, документы и порядок защиты','Дополнительные согласованные условия обработки и защиты данных:','textarea')],{omit:true}),
+   choice('employment_discipline','Закрепить порядок соблюдения трудовой дисциплины?',[
+    ['В соответствии с локальными актами','Работник соблюдает применимые правила внутреннего трудового распорядка и требования охраны труда.'],
+    detail('Дополнительные условия','employment_discipline_terms','Правила и документы','Согласованные требования к организации работы:','textarea')],{omit:true}),
+   choice('employment_liability','Указать условия материальной ответственности?',[
+    ['По применимым требованиям','Материальная ответственность определяется применимыми обязательными правилами.'],
+    detail('С учётом отдельного соглашения','employment_liability_terms','Реквизиты соглашения и обстоятельства','Сведения об отдельном соглашении, если его заключение допускается:','textarea')],{omit:true}),
+   choice('employment_confidential','Предусмотреть обязательства по конфиденциальности?',[
+    detail('Установить условия','employment_confidential_terms','Категории защищаемой информации и документы','Работник соблюдает согласованный режим защиты следующих сведений:','textarea')],{omit:true}),
+   choice('employment_termination','Указать порядок оформления прекращения трудовых отношений?',[
+    ['По общему порядку','Прекращение трудовых отношений оформляется по предусмотренным обязательным требованиям основаниям и процедурам.'],
+    detail('Дополнительные организационные условия','employment_termination_terms','Передача дел, документов и имущества','При прекращении работы стороны согласовали следующий организационный порядок:','textarea')],{omit:true})
+  ]);
   section('Документы и результаты работы',[optional('final_job_work_product','Служебные результаты интеллектуальной деятельности','Порядок фиксации и передачи служебных результатов','Стороны согласовали порядок работы со служебными результатами:'),optional('final_job_property_return','Возврат оборудования, документов и доступов','Перечень и порядок возврата','Порядок передачи и возврата имущества работодателя:')]);
  }
  if(kind==='agency'){
@@ -338,5 +448,6 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
  if(kind==='settlement'){
   insert('compensation',[optional('final_settlement_status','Сведения о семейном положении','Реквизиты брака, развода или соглашения','Стороны сообщают следующие сведения:'),optional('final_settlement_registration','Оформление перехода прав на имущество','Необходимые документы, регистрация и расходы','Согласованный порядок оформления перехода прав:'),optional('final_settlement_costs','Расходы по оформлению соглашения','Сторона и порядок оплаты расходов','Стороны согласовали распределение расходов:')]);
  }
+ m.sections=m.sections.filter(s=>s.text.trim());
  return m;
 }

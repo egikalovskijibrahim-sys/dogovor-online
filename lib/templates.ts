@@ -1,5 +1,5 @@
 ﻿import type {TableConfig,DocumentTable} from './document-tables';
-export type Field = { id:string; label:string; placeholder?:string; type?:'text'|'textarea'|'date'|'select'|'table'; table?:TableConfig; options?:string[]; required?:boolean };
+export type Field = { id:string; label:string; placeholder?:string; type?:'text'|'textarea'|'date'|'select'|'table'; table?:TableConfig; numeric?:{min?:number;max?:number;integer?:boolean}; options?:string[]; required?:boolean };
 export type Clause = {title:string; text:string};
 export type Template = {slug:string; title:string; short:string; description:string; category:string; parties:[string,string]; subjectLabel:string; subjectPlaceholder:string; fields:Field[]; clauses:Clause[]; icon:string; popular?:boolean};
 const f=(id:string,label:string,placeholder:string, type:Field['type']='text',required=true):Field=>({id,label,placeholder,type,required});
