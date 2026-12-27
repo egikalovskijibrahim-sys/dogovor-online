@@ -298,3 +298,15 @@
  .contract-toast {bottom:72px}
 }
 @media(max-width:600px){.contract-toolbar-actions {flex-wrap:wrap;justify-content:flex-end;gap:7px}.contract-toggle{font-size:11px}}
+
+/* Repeatable data tables retain the project's own document-editor styling. */
+.contract-table-editor,.contract-final-table{width:100%;min-width:0;box-sizing:border-box;margin:12px 0;padding:12px;background:#fff;border:1px solid #dce4ee;border-radius:8px}
+.contract-table-editor.invalid{border-color:#b42318}.contract-table-editor>strong{display:block;margin-bottom:9px;color:#18395a}
+.contract-table-scroll{width:100%;max-width:100%;overflow-x:auto}
+.contract-table-scroll table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}
+.contract-table-scroll td,.contract-table-scroll th{border:1px solid #dce4ee;padding:7px;vertical-align:middle;overflow-wrap:anywhere}
+.contract-table-scroll th{background:#f1f5f9;font-weight:650;color:#203d5a;min-width:76px}
+.contract-table-scroll th:first-child{min-width:28px}
+.contract-table-editor td input{width:100%;min-width:75px;border:1px solid #d5e0ea;background:#fff;border-radius:4px;padding:6px;box-sizing:border-box;color:#172e49;font-size:12px}
+.contract-table-editor td button{font-size:19px;padding:1px 7px}.contract-table-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+.contract-field-placeholder{color:#527398;background:#f2f6fb;padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
