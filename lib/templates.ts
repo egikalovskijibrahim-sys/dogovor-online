@@ -663,7 +663,7 @@ const specializedProfile = (t:Template):{fields:Field[];clauses:Clause[]}|null =
 };
 export function termFields(t:Template):Field[]{const p=specializedProfile(t);return [f('subject',t.subjectLabel,t.subjectPlaceholder,'textarea'),...t.fields,...(p?p.fields:[])];}
 export type Values=Record<string,string>;
-export type DocumentContent={title:string; meta:string; intro:string; sections:Clause[]; signatures:{label:string;name:string;requisites:string}[]};
+export type DocumentContent={title:string; meta:string; intro:string; sections:Clause[]; signatures:{label:string;name:string;requisites:string}[];specification?:{number:string;date:string;goods:string;quantity:string;unitPrice:string;total:string;quality:string;term:string}};
 const dateFormat=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)?value.split('-').reverse().join('.'):value;
 
 export function compose(t:Template,values:Values):DocumentContent{
@@ -678,40 +678,18 @@ export function compose(t:Template,values:Values):DocumentContent{
   ...(profile?profile.clauses.map(c=>({title:c.title,text:fill(c.text)})):[])
  ];
 
- if(t.slug==='dogovor-postavki'){
-  sections.push(
-   {title:'Упаковка и маркировка',text:'Требования к упаковке, таре и маркировке товара: '+value('packaging')+'.'},
-   {title:'Переход права собственности и риска',text:'Право собственности на товар и риск его случайной гибели или повреждения переходят к Покупателю: '+value('ownership')+'.'},
-   {title:'Проверка товара и претензии',text:'Покупатель проверяет количество и состояние товара при получении. Срок и порядок проверки качества после получения: '+value('inspection')+'. Порядок направления претензий и подтверждающих документов: '+value('claims')+'.'},
-   {title:'Недостатки товара, замена и возврат',text:'При обнаружении недостатков Покупатель направляет Поставщику уведомление с описанием выявленных нарушений. Сроки и порядок устранения недостатков, замены или возврата товара: '+value('defects')+'.'},
-   {title:'Ответственность за нарушение сроков',text:'Ответственность за просрочку поставки: '+value('late_delivery')+'. Ответственность за просрочку оплаты: '+value('late_payment')+'. Согласованные размеры неустойки и порядок её расчёта: '+value('penalty')+'.'},
-   {title:'Обстоятельства непреодолимой силы',text:'Сторона уведомляет другую сторону о возникновении и прекращении обстоятельств непреодолимой силы. Ответственность определяется с учётом применимого законодательства.'},
-   {title:'Изменение и расторжение договора',text:'Изменения оформляются письменным соглашением сторон. Расторжение производится по соглашению сторон либо по основаниям, предусмотренным законодательством и договором. Стороны проводят взаиморасчёты.'},
-   {title:'Порядок разрешения споров',text:'Разногласия разрешаются путём переговоров и направления письменных претензий. При недостижении соглашения спор рассматривается компетентным судом в установленном законодательством порядке.'}
-  );
- }else{
-  sections.push(
-   {title:'Ответственность сторон',text:'Стороны несут ответственность за неисполнение или ненадлежащее исполнение обязательств в соответствии с условиями настоящего договора и применимым законодательством. Возмещение убытков и уплата неустойки производятся при наличии предусмотренных законом или договором оснований.'},
-   {title:'Изменение и расторжение договора',text:'Изменения и дополнения к договору оформляются по соглашению сторон в письменной форме, если иное не предусмотрено законом. Договор может быть расторгнут по соглашению сторон, а также по иным основаниям и в порядке, предусмотренным применимым законодательством. При прекращении договора стороны производят необходимые взаиморасчёты.'},
-   {title:'Порядок разрешения споров',text:'Возникающие разногласия стороны стремятся разрешить путём переговоров. При недостижении согласия спор разрешается в установленном законом порядке. Обязательный претензионный порядок применяется в случаях, предусмотренных законом или соглашением сторон.'},
-   {title:'Обстоятельства непреодолимой силы',text:'Сторона освобождается от ответственности за нарушение обязательств, если докажет, что оно вызвано обстоятельствами непреодолимой силы в соответствии с применимым законодательством. Сторона, для которой возникли такие обстоятельства, уведомляет другую сторону в разумный срок.'}
-  );
- }
-
- if(values.extra?.trim())sections.push({title:'Дополнительные условия',text:values.extra.trim()});
-
- sections.push(
-  {title:'Заключительные положения',text:'Договор составлен в согласованной сторонами форме. Изменения и дополнения оформляются по соглашению сторон. До подписания стороны проверяют полноту условий, реквизитов и приложений.'}
- );
-
- if(t.slug==='dogovor-postavki'){
-  sections.push({
-   title:'Приложение №1 — Спецификация товара',
-   text:'К договору поставки № '+value('number')+' от '+value('date')+'. Наименование товара: '+value('goods_name')+'. Количество: '+value('goods_quantity')+'. Цена за единицу: '+value('unit_price')+' руб. Общая стоимость: '+value('price')+' руб. Требования к качеству: '+value('goods_quality')+'. Срок поставки: '+value('term')+'. Поставщик: '+value('party1')+'. Покупатель: '+value('party2')+'. Подписи сторон: __________________ / __________________.'
-  });
- }
 
  return {
+  specification:t.slug==='dogovor-postavki'?{
+   number:value('number'),
+   date:value('date'),
+   goods:value('goods_name'),
+   quantity:value('goods_quantity'),
+   unitPrice:value('unit_price'),
+   total:value('price'),
+   quality:value('goods_quality'),
+   term:value('term')
+  }:undefined,
   title:t.title+(values.number?.trim()?' № '+values.number.trim():''),
   meta:'г. '+value('city')+'     '+value('date'),
   intro:value('party1')+' ('+t.parties[0]+') и '+value('party2')+' ('+t.parties[1]+') согласовали следующие условия:',
