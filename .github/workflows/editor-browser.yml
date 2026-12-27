@@ -19,6 +19,9 @@ jobs:
           python-version: '3.12'
       - run: npm ci
       - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://auth-qa.invalid
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: qa-public
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
       - name: Exercise editor, exports and mobile layout
@@ -28,6 +31,8 @@ jobs:
           ln -s "$PWD/out/fonts" /tmp/editor-preview/fonts
           python -m http.server 3101 --bind 127.0.0.1 --directory /tmp/editor-preview &
           trap 'kill $!' EXIT
+          node --experimental-transform-types tests/auth_flow.mjs
+          python tests/account_auth.py
           node --experimental-strip-types tests/model_coverage.mjs
           python tests/template_coverage.py
           python tests/editor_flow.py

@@ -670,3 +670,6 @@ body:has(.builder-page){background:#f5f7fa}
 }
 .employee-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.employee-actions select{max-width:190px}.member-list>div,.invite-list>div{flex-wrap:wrap;overflow-wrap:anywhere}.employee-actions .danger{color:#cf3f4f}
 .inn-lookup{border:1px solid var(--border);border-radius:8px;padding:12px;margin:10px 0;display:grid;gap:8px;font-size:13px;min-width:0}.inn-lookup label{font-weight:600}.inn-input-row{display:flex;gap:8px;flex-wrap:wrap}.inn-input-row input{flex:1;min-width:110px;width:100%;border:1px solid var(--border);border-radius:6px;padding:9px;color:inherit;background:var(--surface,#fff)}.inn-results{display:grid;gap:8px}.inn-results>div{display:grid;gap:5px;border-top:1px solid var(--border);padding-top:8px}.inn-results small{overflow-wrap:anywhere}.inn-results button{justify-self:start}.inn-lookup a{text-decoration:underline}
+
+/* Compact registration acknowledgement; keep native checkbox semantics. */
+.account-card>label.account-consent{display:flex;align-items:flex-start;gap:10px;line-height:1.5;font-weight:400}.account-card .account-consent input[type=checkbox]{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--red)}.account-consent a{text-decoration:underline;text-underline-offset:3px}

@@ -16,8 +16,10 @@ class CloudError extends Error{constructor(message:string,readonly status:number
 function friendlyError(msg:string):string{
  if(/invalid login credentials/i.test(msg))return 'Неверный email или пароль.';
  if(/email not confirmed/i.test(msg))return 'Сначала подтвердите email по письму. Если ссылка не открывается, запросите письмо повторно.';
+ if(/email_address_not_authorized|email.*not authorized|sending.*email|email.*sending/i.test(msg))return 'Почтовый сервис пока не может отправить письмо. Обратитесь к администратору сайта или попробуйте позже.';
  if(/over_email_send_rate_limit|rate limit|too many requests|security purposes/i.test(msg))return 'Слишком много запросов. Подождите немного и попробуйте ещё раз.';
- if(/email.*not authorized|email.*rate limit|sending.*email/i.test(msg))return 'Отправка письма сейчас недоступна. Проверьте настройки почтового сервиса или попробуйте позже.';
+ if(/same_password|new password should be different/i.test(msg))return 'Выберите пароль, отличный от предыдущего.';
+ if(/weak_password|password.*weak/i.test(msg))return 'Выберите более надёжный пароль.';
  if(/invalid.*refresh|refresh token|jwt expired/i.test(msg))return 'Сессия истекла. Войдите повторно.';
  if(/document is being reviewed|document changed|reviewed document/i.test(msg))return 'Документ изменён или находится на согласовании. Обновите список; создайте отдельный черновик, если нужно внести изменения.';
  if(/share link is invalid/i.test(msg))return 'Ссылка недействительна, уже использована или истекла.';
@@ -26,7 +28,7 @@ function friendlyError(msg:string):string{
  if(/no longer authorized/i.test(msg))return 'Приглашение отозвано или выдано сотрудником без нужных прав.';
  if(/another email/i.test(msg))return 'Приглашение оформлено на другой email.';
  if(/permission|not allowed|row-level security/i.test(msg))return 'У вашей роли нет доступа к этому действию.';
- return msg;
+ return msg.trim();
 }
 async function request(path:string,options:RequestInit={},token?:string){
  if(!cloudConfigured)throw new Error('Облачный кабинет пока не подключён.');
@@ -35,7 +37,7 @@ async function request(path:string,options:RequestInit={},token?:string){
  else if(key.startsWith('eyJ'))headers.set('Authorization','Bearer '+key);
  const response=await fetch(base+path,{...options,headers,cache:'no-store'});
  const raw=await response.text();let data:any=null;try{data=raw?JSON.parse(raw):null;}catch{data=raw;}
- if(!response.ok)throw new CloudError(friendlyError(String(data?.msg||data?.message||data?.error_description||data?.error||('Ошибка сервиса ('+response.status+').'))),response.status);
+ if(!response.ok)throw new CloudError(friendlyError(String(data?.error_code||'')+' '+String(data?.msg||data?.message||data?.error_description||data?.error||('Ошибка сервиса ('+response.status+').'))),response.status);
  return data;
 }
 let refreshing:Promise<CloudSession|null>|null=null;
@@ -61,16 +63,31 @@ export async function signUp(email:string,password:string,fullName:string){
  const data=await request('/auth/v1/signup'+redirectQuery(),{method:'POST',body:JSON.stringify({email:email.trim(),password,data:{full_name:fullName.trim()}})});
  if(data?.access_token)writeSession(data);return data;
 }
-export async function consumeAuthRedirect(){
+export type RecoverySession={kind:'recovery';accessToken:string;email:string};
+export type AuthRedirect=false|{kind:'confirmed'}|RecoverySession;
+export async function requestPasswordReset(email:string){
+ const address=email.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address))throw new Error('Укажите корректный email.');
+ await request('/auth/v1/recover'+redirectQuery(),{method:'POST',body:JSON.stringify({email:address})});
+}
+export async function finishPasswordReset(recovery:RecoverySession,password:string){
+ if(!recovery.accessToken||password.length<8)throw new Error('Пароль должен содержать не менее 8 символов.');
+ await request('/auth/v1/user',{method:'PUT',body:JSON.stringify({password})},recovery.accessToken);
+ // Recovery credentials stay in memory, never in localStorage. Require fresh login.
+ writeSession(null);
+ try{await request('/auth/v1/logout?scope=local',{method:'POST'},recovery.accessToken);}catch{/* The recovery session is discarded on this device. */}
+}
+export async function consumeAuthRedirect():Promise<AuthRedirect>{
  if(typeof window==='undefined'||!window.location.hash)return false;
  const params=new URLSearchParams(window.location.hash.slice(1));
  const access=params.get('access_token'),refreshToken=params.get('refresh_token');
- if(params.get('error')||params.get('error_description')){window.history.replaceState({},'',window.location.pathname+window.location.search);throw new Error('Ссылка уже использована или истекла. Если email подтверждён, просто войдите с паролем. Иначе запросите новое письмо.');}
+ if(params.get('error')||params.get('error_description')){window.history.replaceState({},'',window.location.pathname+window.location.search);throw new Error('Ссылка уже использована или истекла. Запросите новое письмо для подтверждения email или восстановления пароля.');}
  if(!access||!refreshToken)return false;
  window.history.replaceState({},'',window.location.pathname+window.location.search);
  const user=await request('/auth/v1/user',{method:'GET'},access);
+ if(!user?.id||!user?.email)throw new Error('Не удалось подтвердить аккаунт. Запросите новое письмо.');
+ if(params.get('type')==='recovery')return {kind:'recovery',accessToken:access,email:user.email};
  writeSession({access_token:access,refresh_token:refreshToken,expires_at:Number(params.get('expires_at'))||undefined,expires_in:Number(params.get('expires_in'))||undefined,user});
- return true;
+ return {kind:'confirmed'};
 }
 export async function signOut(){const s=readSession();writeSession(null);if(s)try{await request('/auth/v1/logout',{method:'POST'},s.access_token);}catch{/* This device is signed out even when offline. */}}
 export async function currentUser(){if(!readSession())return null;try{return await authed('/auth/v1/user',{method:'GET'});}catch(e){if(!readSession()||(e instanceof CloudError&&(e.status===401||e.status===403))){writeSession(null);return null;}throw e;}}
