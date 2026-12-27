@@ -1,4 +1,4 @@
-export type Field = { id:string; label:string; placeholder?:string; type?:'text'|'textarea'|'date'|'select'; options?:string[]; required?:boolean };
+﻿export type Field = { id:string; label:string; placeholder?:string; type?:'text'|'textarea'|'date'|'select'; options?:string[]; required?:boolean };
 export type Clause = {title:string; text:string};
 export type Template = {slug:string; title:string; short:string; description:string; category:string; parties:[string,string]; subjectLabel:string; subjectPlaceholder:string; fields:Field[]; clauses:Clause[]; icon:string; popular?:boolean};
 const f=(id:string,label:string,placeholder:string, type:Field['type']='text',required=true):Field=>({id,label,placeholder,type,required});
@@ -87,15 +87,6 @@ f('price','Стоимость и порядок расчётов',price),
 f('term','Срок исполнения',term),
 f('details','Права, обязанности и порядок исполнения','Укажите согласованные условия','textarea'),
 
-f('details','Дополнительные обязанности сторон','Порядок взаимодействия и исполнения обязательств','textarea'),
-f('packaging','Упаковка и маркировка','Вид упаковки, требования к маркировке и таре','textarea'),
-f('ownership','Переход права собственности и риска','Например: после подписания УПД и передачи товара','textarea'),
-f('inspection','Проверка товара','Срок проверки количества и качества после получения','textarea'),
-f('claims','Порядок предъявления претензий','Способ уведомления, сроки и подтверждающие документы','textarea'),
-f('defects','Замена и возврат товара','Сроки устранения недостатков, замены или возврата','textarea'),
-f('late_delivery','Ответственность за просрочку поставки','Согласованная ответственность Поставщика','textarea'),
-f('late_payment','Ответственность за просрочку оплаты','Согласованная ответственность Покупателя','textarea'),
-f('penalty','Размер и расчёт неустойки','Например: процент за каждый день просрочки','textarea'),
 f('extra','Дополнительные условия','При необходимости','textarea',false)
 ],
 clauses:slug === 'dogovor-postavki' ? [
@@ -583,17 +574,34 @@ icon:'file'
  {slug:'dogovor-sotrudnichestva',title:'Соглашение о сотрудничестве',short:'Сотрудничество',description:'Фиксация направлений и порядка взаимодействия организаций или граждан.',category:'Корпоративные документы',parties:['Участник 1','Участник 2'],icon:'handshake',subjectLabel:'Цель и направления сотрудничества',subjectPlaceholder:'Проект, обязанности и ожидаемые результаты',fields:[f('duties1','Обязанности первого участника','Перечень обязанностей'),f('duties2','Обязанности второго участника','Перечень обязанностей'),f('term','Срок сотрудничества','Период'),f('communication','Порядок взаимодействия','Контакты и обмен информацией')],clauses:[{title:'Предмет сотрудничества',text:'Стороны сотрудничают по следующим направлениям: {{subject}}.'},{title:'Обязанности сторон',text:'Первый участник: {{duties1}}. Второй участник: {{duties2}}.'},{title:'Срок и взаимодействие',text:'Срок: {{term}}. Порядок взаимодействия: {{communication}}.'}]}
 ];
 export const basics:Field[]=[f('number','Номер договора','1', 'text',false),f('city','Город','Москва'),f('date','Дата договора','','date')];
-export function partyFields(t:Template):Field[]{return [f('party1',t.parties[0]+' — ФИО или наименование','Иванов Иван Иванович'),f('requisites1','Реквизиты и адрес первой стороны','По согласованию сторон','textarea',false),f('party2',t.parties[1]+' — ФИО или наименование','Петров Пётр Петрович'),f('requisites2','Реквизиты и адрес второй стороны','По согласованию сторон','textarea',false)];}
-
+export function partyFields(t:Template):Field[]{
+ const common=[
+  f('party1',t.parties[0]+' — ФИО или наименование','Иванов Иван Иванович'),
+  f('requisites1','Реквизиты и адрес первой стороны','По согласованию сторон','textarea',false),
+  f('party2',t.parties[1]+' — ФИО или наименование','Петров Пётр Петрович'),
+  f('requisites2','Реквизиты и адрес второй стороны','По согласованию сторон','textarea',false)
+ ];
+ if(t.slug!=='dogovor-postavki')return common;
+ return [
+  ...common.slice(0,2),
+  f('inn1','ИНН поставщика','10 или 12 цифр','text',false),
+  f('ogrn1','ОГРН / ОГРНИП поставщика','13 или 15 цифр','text',false),
+  f('address1','Юридический адрес поставщика','Полный адрес','textarea',false),
+  f('bank1','Банк поставщика','Наименование банка','text',false),
+  f('bik1','БИК банка поставщика','9 цифр','text',false),
+  f('account1','Расчётный счёт поставщика','20 цифр','text',false),
+  ...common.slice(2),
+  f('inn2','ИНН покупателя','10 или 12 цифр','text',false),
+  f('ogrn2','ОГРН / ОГРНИП покупателя','13 или 15 цифр','text',false),
+  f('address2','Юридический адрес покупателя','Полный адрес','textarea',false),
+  f('bank2','Банк покупателя','Наименование банка','text',false),
+  f('bik2','БИК банка покупателя','9 цифр','text',false),
+  f('account2','Расчётный счёт покупателя','20 цифр','text',false)
+ ];
+}
 const specializedProfile = (t:Template):{fields:Field[];clauses:Clause[]}|null => {
- const k = (t.slug+' '+t.title).toLowerCase();
- if (t.slug === 'dogovor-postavki') return {fields:[],clauses:[]};
- if (/zaim|займ|расписк|рассроч/.test(k))
- return {
- fields:[f('loan_return','Порядок возврата','Укажите дату, график и способ возврата'),f('loan_interest','Проценты и начисления','Укажите ставку или отсутствие процентов'),f('loan_delay','Последствия просрочки','Укажите согласованные условия')],
- clauses:[{title:'Порядок возврата средств',text:'Порядок возврата: {{loan_return}}.'},{title:'Проценты и просрочка',text:'Проценты: {{loan_interest}}. Последствия просрочки: {{loan_delay}}.'}]
- };
-
+ const k=(t.slug+' '+t.title).toLowerCase();
+ if(t.slug==='dogovor-postavki')return {fields:[],clauses:[]};
  if (/trudov|работник|трудовой/.test(k))
  return {
  fields:[f('work_place','Место работы','Укажите адрес или дистанционный формат'),f('work_schedule','Рабочее время','Укажите график и режим работы'),f('work_duties','Трудовая функция','Опишите должность и обязанности'),f('work_pay','Оплата труда','Укажите размер и периодичность выплаты')],
@@ -676,7 +684,10 @@ export function compose(t:Template,values:Values):DocumentContent{
    {title:'Переход права собственности и риска',text:'Право собственности на товар и риск его случайной гибели или повреждения переходят к Покупателю: '+value('ownership')+'.'},
    {title:'Проверка товара и претензии',text:'Покупатель проверяет количество и состояние товара при получении. Срок и порядок проверки качества после получения: '+value('inspection')+'. Порядок направления претензий и подтверждающих документов: '+value('claims')+'.'},
    {title:'Недостатки товара, замена и возврат',text:'При обнаружении недостатков Покупатель направляет Поставщику уведомление с описанием выявленных нарушений. Сроки и порядок устранения недостатков, замены или возврата товара: '+value('defects')+'.'},
-   {title:'Ответственность за нарушение сроков',text:'Ответственность за просрочку поставки: '+value('late_delivery')+'. Ответственность за просрочку оплаты: '+value('late_payment')+'. Согласованные размеры неустойки и порядок её расчёта: '+value('penalty')+'.'}
+   {title:'Ответственность за нарушение сроков',text:'Ответственность за просрочку поставки: '+value('late_delivery')+'. Ответственность за просрочку оплаты: '+value('late_payment')+'. Согласованные размеры неустойки и порядок её расчёта: '+value('penalty')+'.'},
+   {title:'Обстоятельства непреодолимой силы',text:'Сторона уведомляет другую сторону о возникновении и прекращении обстоятельств непреодолимой силы. Ответственность определяется с учётом применимого законодательства.'},
+   {title:'Изменение и расторжение договора',text:'Изменения оформляются письменным соглашением сторон. Расторжение производится по соглашению сторон либо по основаниям, предусмотренным законодательством и договором. Стороны проводят взаиморасчёты.'},
+   {title:'Порядок разрешения споров',text:'Разногласия разрешаются путём переговоров и направления письменных претензий. При недостижении соглашения спор рассматривается компетентным судом в установленном законодательством порядке.'}
   );
  }else{
   sections.push(
@@ -693,14 +704,21 @@ export function compose(t:Template,values:Values):DocumentContent{
   {title:'Заключительные положения',text:'Договор составлен в согласованной сторонами форме. Изменения и дополнения оформляются по соглашению сторон. До подписания стороны проверяют полноту условий, реквизитов и приложений.'}
  );
 
+ if(t.slug==='dogovor-postavki'){
+  sections.push({
+   title:'Приложение №1 — Спецификация товара',
+   text:'К договору поставки № '+value('number')+' от '+value('date')+'. Наименование товара: '+value('goods_name')+'. Количество: '+value('goods_quantity')+'. Цена за единицу: '+value('unit_price')+' руб. Общая стоимость: '+value('price')+' руб. Требования к качеству: '+value('goods_quality')+'. Срок поставки: '+value('term')+'. Поставщик: '+value('party1')+'. Покупатель: '+value('party2')+'. Подписи сторон: __________________ / __________________.'
+  });
+ }
+
  return {
   title:t.title+(values.number?.trim()?' № '+values.number.trim():''),
   meta:'г. '+value('city')+'     '+value('date'),
   intro:value('party1')+' ('+t.parties[0]+') и '+value('party2')+' ('+t.parties[1]+') согласовали следующие условия:',
   sections,
   signatures:[
-   {label:t.parties[0],name:value('party1'),requisites:value('requisites1','')},
-   {label:t.parties[1],name:value('party2'),requisites:value('requisites2','')}
+   {label:t.parties[0],name:value('party1'),requisites:[value('requisites1',''),...(t.slug==='dogovor-postavki'?['inn1','ogrn1','address1','bank1','bik1','account1'].map((k,i)=>values[k]?.trim()?['ИНН','ОГРН / ОГРНИП','Юридический адрес','Банк','БИК','Расчётный счёт'][i]+': '+values[k].trim():'').filter(Boolean):[])].filter(Boolean).join('\n')},
+   {label:t.parties[1],name:value('party2'),requisites:[value('requisites2',''),...(t.slug==='dogovor-postavki'?['inn2','ogrn2','address2','bank2','bik2','account2'].map((k,i)=>values[k]?.trim()?['ИНН','ОГРН / ОГРНИП','Юридический адрес','Банк','БИК','Расчётный счёт'][i]+': '+values[k].trim():'').filter(Boolean):[])].filter(Boolean).join('\n')}
   ]
  };
 }
