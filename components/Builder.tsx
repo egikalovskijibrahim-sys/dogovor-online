@@ -6,6 +6,8 @@ import {ArrowRight,Check,Download,FileText,LockKeyhole,RotateCcw,AlertCircle,Eye
 import {basics,partyFields,templates,type Field,type Template,type Values,type Clause,type DocumentContent} from '@/lib/templates';
 import {fieldRef,choiceRef,type EditorChoice} from '@/lib/service-editor';
 import {contractModel} from '@/lib/contract-models';
+import {readRows,validTable,documentTable,rowAmount} from '@/lib/document-tables';
+import DocumentExtras from '@/components/DocumentExtras';
 type Choice=EditorChoice;
 const OMIT='Не включать условие';
 const CUSTOM='Свой вариант';
@@ -15,6 +17,7 @@ const choicePattern=/\[\[choice:([\w-]+)\]\]/g;
 const dateText=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v.split('-').reverse().join('.'):v;
 const uniqueFields=(fs:Field[])=>Array.from(new Map(fs.map(f=>[f.id,f])).values());
 const blank=(v?:string)=>!v?.trim();
+const fieldDone=(field:Field,value?:string)=>field.table?validTable(value,field.table):!blank(value);
 const optionList=(q:Choice)=>Array.from(new Set([...q.options,...(q.omit?[OMIT]:[]),...(q.custom!==false?[CUSTOM]:[])]));
 const done=(q:Choice,answers:Values,custom:Values)=>optionList(q).includes(answers[q.id])&&(answers[q.id]!==CUSTOM||!blank(custom[q.id]));
 const statuses=['Физическое лицо','Индивидуальный предприниматель','Юридическое лицо'];
@@ -47,8 +50,18 @@ function partyDetailFields(t:Template,side:1|2,status:string):Field[]{
 function kBank(id:string){return /^(bank|bik|account)/.test(id);}
 const partyDescription=(status:string,name:string,rep:string,auth:string)=>status==='Юридическое лицо'?name+' в лице '+rep+', действующего на основании '+auth:status==='Индивидуальный предприниматель'?'Индивидуальный предприниматель '+name:status==='Самозанятый'?name+' (самозанятый)':name;
 
-function InlineField({field,value,error,onChange}:{field:Field;value:string;error:boolean;onChange:(value:string)=>void}){
- const props={id:field.id,'aria-label':field.label,'aria-invalid':error,value,onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>)=>onChange(e.target.value)};
+function TableField({field,value,error,onChange}:{field:Field;value:string;error:boolean;onChange:(value:string)=>void}){
+ const config=field.table!,rows=readRows(value,config);
+ const edit=(i:number,j:number,v:string)=>onChange(JSON.stringify(rows.map((r,k)=>k===i?r.map((old,l)=>l===j?v:old):r)));
+ const result=documentTable(field,value);
+ return <div id={field.id} className={'contract-table-editor '+(error?'invalid':'')} aria-label={field.label}>
+  <strong>{config.title}</strong><div className="contract-table-scroll"><table><thead><tr><th>№</th>{config.columns.map((c,i)=><th key={i}>{c.label}</th>)}{config.calculate&&<th>Сумма, ₽</th>}<th aria-label="Действия"/></tr></thead><tbody>{rows.map((row,i)=><tr key={i}><td>{i+1}</td>{row.map((v,j)=><td key={j}><input id={field.id+'-'+i+'-'+j} aria-label={config.columns[j].label+' — строка '+(i+1)} value={v} inputMode={config.columns[j].numeric?'decimal':'text'} placeholder={config.columns[j].label} maxLength={120} onChange={e=>edit(i,j,e.target.value)}/></td>)}{config.calculate&&<td>{rowAmount(row,config)?.toFixed(2)??'—'}</td>}<td><button type="button" className="quiet-btn" aria-label={'Удалить строку '+(i+1)} disabled={rows.length===1} onClick={()=>onChange(JSON.stringify(rows.filter((_,j)=>j!==i)))}>×</button></td></tr>)}</tbody></table></div>
+  <div className="contract-table-footer"><button type="button" className="button outline button-small" disabled={rows.length>=25} onClick={()=>onChange(JSON.stringify([...rows,config.columns.map(()=> '')]))}>Добавить строку</button>{config.calculate&&<b>Итого: {result.total==='________'?'—':result.total+' ₽'}</b>}</div>{error&&<small className="field-error">Заполните все ячейки таблицы корректными значениями.</small>}
+ </div>;
+}
+function InlineField({field,value,error,onChange,readOnly=false}:{field:Field;value:string;error:boolean;onChange:(value:string)=>void;readOnly?:boolean}){
+ if(field.table)return <TableField field={field} value={value} error={error} onChange={onChange}/>;
+ const props={id:field.id,'aria-label':field.label,'aria-invalid':error,value,disabled:readOnly,onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>)=>onChange(e.target.value)};
  return <span className={'contract-field '+(field.type==='textarea'?'contract-field-long ':'')+(error?'invalid ':'')+(value?'filled':'')}>
   {field.type==='textarea'?<textarea {...props} rows={Math.max(2,Math.min(6,Math.ceil(value.length/65)))} placeholder={field.placeholder||field.label} maxLength={3000}/>:field.type==='select'?<select {...props}><option value="">Выбрать: {field.label}</option>{field.options?.map(o=><option key={o}>{o}</option>)}</select>:<input {...props} type={field.type==='date'?'date':'text'} placeholder={field.placeholder||field.label} maxLength={500} style={field.type==='date'?undefined:{width:Math.min(36,Math.max(9,(value||field.placeholder||field.label).length*.78))+'ch'}}/>}
   {error&&<span className="field-error">Заполните поле</span>}
@@ -58,7 +71,7 @@ function InlineField({field,value,error,onChange}:{field:Field;value:string;erro
 export default function Builder({template:t}:{template:Template}){
  const model=useMemo(()=>contractModel(t),[t]);
  const [values,setValues]=useState<Values>({}),[answers,setAnswers]=useState<Values>({}),[custom,setCustom]=useState<Values>({});
- const [ready,setReady]=useState(false),[errors,setErrors]=useState<string[]>([]),[hints,setHints]=useState(true),[compact,setCompact]=useState(false),[expanded,setExpanded]=useState<string[]>([]),[preview,setPreview]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState<'pdf'|'docx'|null>(null),[reset,setReset]=useState(false);
+ const [ready,setReady]=useState(false),[errors,setErrors]=useState<string[]>([]),[hints,setHints]=useState(true),[compact,setCompact]=useState(false),[expanded,setExpanded]=useState<string[]>([]),[preview,setPreview]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState<'pdf'|'docx'|null>(null),[reset,setReset]=useState(false),[conditionsOnly,setConditionsOnly]=useState(false);
  const savedId=useRef<string|null>(null),paperRef=useRef<HTMLElement>(null);
  const isService=t.slug==='okazanie-uslug';
  const unilateral=['raspiska-dolga','doverennost-predstavitelstvo','pretenziya-kachestvo-uslug','pretenziya-vozvrat-deneg'].includes(t.slug);
@@ -69,7 +82,7 @@ export default function Builder({template:t}:{template:Template}){
   catch{} finally{setReady(true);}
  },[t.slug,model]);
  useEffect(()=>{if(ready)try{localStorage.setItem('dogovor-online-draft-'+t.slug,JSON.stringify({values,answers,custom,documentId:savedId.current,savedAt:new Date().toISOString()}));}catch{}},[ready,t.slug,values,answers,custom]);
- const choices=model.choices.filter(q=>!q.when||q.when(answers));
+ const choices=model.choices.filter(q=>!q.when||q.when(answers,values));
  const byChoice=new Map(choices.map(q=>[q.id,q]));
  const detailsFor=(q:Choice)=>q.details?.[answers[q.id]]||[];
  const choiceDetails=choices.flatMap(q=>detailsFor(q));
@@ -79,9 +92,9 @@ export default function Builder({template:t}:{template:Template}){
  const reqFields=partyFields(t).filter(f=>f.id==='requisites1'||f.id==='requisites2');
  const fields=uniqueFields([...basics,...statusesFields,...partyNames,...reqFields,...partyDetails.flat(),...model.fields,...choiceDetails]);
  const byField=new Map(fields.map(f=>[f.id,f]));
- const fieldVal=(id:string)=>{const f=byField.get(id),v=values[id]?.trim();return !f?'':v?dateText(v):f.required?'________________':'';};
+ const fieldVal=(id:string)=>{const f=byField.get(id),v=values[id]?.trim();return !f?'':f.table?'см. таблицу «'+f.table.title+'»':v?dateText(v):f.required?'________________':'';};
  const required=fields.filter(f=>f.required);
- const unresolved=[...required.filter(f=>blank(values[f.id])).map(f=>f.id),...choices.filter(q=>!done(q,answers,custom)).map(q=>'choice_'+q.id)];
+ const unresolved=[...required.filter(f=>!fieldDone(f,values[f.id])).map(f=>f.id),...choices.filter(q=>!done(q,answers,custom)).map(q=>'choice_'+q.id)];
  const complete=unresolved.length===0;
  const completion=Math.round((required.length+choices.length-unresolved.length)/Math.max(1,required.length+choices.length)*100);
  const countAnswers=choices.filter(q=>done(q,answers,custom)).length;
@@ -107,18 +120,33 @@ export default function Builder({template:t}:{template:Template}){
   return materializeFields(selectedTemplate(q));
  }).split('\n').map(line=>line.trim().replace(/\.\s*\./g,'.')).filter(Boolean).join('\n');
  const cleanSections=model.sections.map(s=>({title:s.title,text:materialize(s.text)})).filter(s=>s.text.trim());
+ const attachmentAct=choices.some(q=>q.id==='acceptance'&&['По акту','По подробному акту'].includes(answers[q.id]))||answers.supply_transfer_doc==='Передаточный акт'||answers.housing_inventory==='Отдельным актом';
+ const vehicleAct=t.slug==='kuplya-prodazha-avto'||t.slug==='darenie-avtomobilya';
+ const attachmentLines=[
+  'К документу: '+t.title+(values.number?' № '+values.number:'')+' от '+fieldVal('date')+'.',
+  t.parties[0]+': '+fieldVal('party1')+'. '+t.parties[1]+': '+fieldVal('party2')+'.',
+  ...(vehicleAct?['Автомобиль: '+fieldVal('vehicle_model')+'; VIN: '+fieldVal('vin')+'; регистрационный номер: '+fieldVal('vehicle_plate')+'.','ПТС/ЭПТС: '+fieldVal('pts')+'; СТС: '+fieldVal('sts')+'.']:[]),
+  'Дата фактической передачи: __________________. Место: __________________.',
+  'Фактически переданные вещи, документы или результат: __________________.',
+  'Состояние, комплектность и замечания на дату передачи: __________________.',
+  'Подписи: '+t.parties[0]+' __________________; '+t.parties[1]+' __________________.'
+ ];
  const content:DocumentContent={
   title:t.title+(values.number?.trim()?' № '+values.number.trim():''),
   meta:'г. '+fieldVal('city')+'     '+fieldVal('date'),
   intro:partyDescription(values.status1||'',fieldVal('party1'),fieldVal('representative1'),fieldVal('authority1'))+' ('+t.parties[0]+') и '+partyDescription(values.status2||'',fieldVal('party2'),fieldVal('representative2'),fieldVal('authority2'))+' ('+t.parties[1]+')'+(unilateral?' — '+[...partyDetails[1].filter(f=>f.required||!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values.requisites2?.trim()].filter(Boolean).join('; ')+'. Сведения документа:':isForm?'. Сведения документа:':' согласовали следующие условия:'),
   sections:cleanSections,
+  tables:fields.filter(f=>f.table).map(f=>documentTable(f,values[f.id])),
+  attachments:attachmentAct?[{id:'handover-act',title:'Приложение — проект акта приёма-передачи',lines:attachmentLines}]:[],
   signatures:(unilateral?[1]:[1,2]).map(side=>({label:t.parties[side-1],name:fieldVal('party'+side),requisites:[...partyDetails[side-1].filter(f=>f.required||!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values['requisites'+side]?.trim()||''].filter(Boolean).join('\n')}))
  };
  function update(id:string,v:string){
   setValues(p=>{
    const next={...p,[id]:v};
-   if(['dogovor-postavki','postavka','dogovor-postavki-oborudovaniya'].includes(t.slug)&&(id==='goods_quantity'||id==='unit_price')){
-    const quantity=Number((next.goods_quantity||'').replace(',','.').replace(/[^\d.]/g,'')),unit=Number((next.unit_price||'').replace(',','.').replace(/[^\d.]/g,''));
+   if(id==='supply_rows'&&answers.supply_list==='Таблица нескольких позиций'){const cfg=byField.get(id)?.table;if(cfg){const rows=readRows(v,cfg);const summary=documentTable(byField.get(id)!,v);next.goods_name=rows.map(r=>r[0]).filter(Boolean).join('; ');next.goods_quantity='По спецификации';next.goods_unit='По спецификации';next.unit_price='По позициям';next.price=summary.total==='________'?'':summary.total||'';}}
+   if(answers.supply_list!=='Таблица нескольких позиций'&&['dogovor-postavki','postavka','dogovor-postavki-oborudovaniya'].includes(t.slug)&&(id==='goods_quantity'||id==='unit_price')){
+    const parse=(s:string)=>/^\d+(?:[.,]\d+)?$/.test(s.trim())?Number(s.trim().replace(',','.')):NaN;
+    const quantity=parse(next.goods_quantity||''),unit=parse(next.unit_price||'');
     if(next.goods_quantity?.trim()&&next.unit_price?.trim()&&Number.isFinite(quantity)&&Number.isFinite(unit)&&quantity>0&&unit>=0)next.price=(quantity*unit).toFixed(2);
    }
    return next;
@@ -126,12 +154,23 @@ export default function Builder({template:t}:{template:Template}){
   setErrors(p=>p.filter(x=>x!==id));setMessage('');
  }
  function pick(q:Choice,option:string){
+  if(q.id==='supply_list'){
+   const keys=['goods_name','goods_quantity','goods_unit','unit_price','price'];
+   const multi=option==='Таблица нескольких позиций',wasMulti=answers.supply_list==='Таблица нескольких позиций';
+   if(multi!==wasMulti)setValues(prev=>{
+    const next={...prev};
+    if(multi){for(const key of keys)next['single_'+key]=prev[key]||'';const tf=q.details?.[option]?.find(x=>x.id==='supply_rows');if(tf?.table){const rows=readRows(prev.supply_rows,tf.table),summary=documentTable(tf,prev.supply_rows);next.goods_name=rows.map(r=>r[0]).filter(Boolean).join('; ');next.goods_quantity='По спецификации';next.goods_unit='По спецификации';next.unit_price='По позициям';next.price=summary.total==='________'?'':summary.total||'';}}
+    else for(const key of keys)next[key]=prev['single_'+key]||'';
+    return next;
+   });
+  }
   setAnswers(p=>({...p,[q.id]:option}));
   setExpanded(p=>p.filter(id=>id!==q.id));
   setErrors(p=>p.filter(x=>x!=='choice_'+q.id));setMessage('');
  }
  function focusIssue(ids=unresolved){
   setPreview(false);setErrors(ids);
+  if(conditionsOnly){const conditionIds=ids.filter(x=>x.startsWith('choice_')||x.startsWith('status'));if(conditionIds.length)ids=conditionIds;else setConditionsOnly(false);}
   // Let React mount the editor before locating the first missing field.
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    const available=ids.map(id=>document.getElementById(id)).filter((el):el is HTMLElement=>!!el).sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
@@ -140,7 +179,7 @@ export default function Builder({template:t}:{template:Template}){
  }
  function review(){
   if(!complete){setMessage('Выберите оставшиеся условия и заполните обязательные поля.');focusIssue();return;}
-  setPreview(true);setErrors([]);setMessage('');requestAnimationFrame(()=>paperRef.current?.scrollIntoView({behavior:'smooth',block:'start'}));
+  setConditionsOnly(false);setPreview(true);setErrors([]);setMessage('');requestAnimationFrame(()=>paperRef.current?.scrollIntoView({behavior:'smooth',block:'start'}));
  }
  function persist(){
   const key='dogovor-online-documents-v1',raw=localStorage.getItem(key);
@@ -162,9 +201,10 @@ export default function Builder({template:t}:{template:Template}){
  const renderedFields=new Set<string>(),renderedChoices=new Set<string>();
  function renderField(id:string,key?:string):ReactNode{
   const f=byField.get(id);if(!f)return null;
+  if(conditionsOnly)return <span className="contract-field-placeholder" key={key||id}>{values[id]&&!f.table?fieldVal(id):'['+f.label+']'}</span>;
   if(renderedFields.has(id))return <button type="button" className="contract-field-repeat" key={key||id} title={'Изменить: '+f.label} onClick={()=>{const el=document.getElementById(id);el?.scrollIntoView({behavior:'smooth',block:'center'});el?.focus();}}>{values[id]?fieldVal(id):f.label}</button>;
   renderedFields.add(id);
-  return <InlineField key={key||id} field={f} value={values[id]||''} onChange={v=>update(id,v)} error={errors.includes(id)}/>;
+  return <InlineField key={key||id} field={f} value={values[id]||''} onChange={v=>update(id,v)} readOnly={answers.supply_list==='Таблица нескольких позиций'&&['goods_name','goods_quantity','goods_unit','unit_price','price'].includes(id)} error={errors.includes(id)}/>;
  }
  function renderText(s:string,allowChoices=true):ReactNode[]{
   const parts:ReactNode[]=[];let last=0;
@@ -212,11 +252,11 @@ export default function Builder({template:t}:{template:Template}){
  return <div className="contract-workspace">
   <div className="contract-toolbar">
    <div className="contract-toolbar-title"><FileText size={20}/><div><strong>{canShowPreview?'Готовый документ':'Редактирование документа'}</strong><small>{ready?'Черновик сохраняется автоматически':'Загрузка черновика…'}</small></div></div>
-   <div className="contract-toolbar-actions"><button type="button" className="contract-toggle" aria-pressed={hints} onClick={()=>setHints(v=>!v)}><span className={'contract-switch '+(hints?'on':'')}/><span>Подсказки</span></button><button type="button" className="contract-toggle" aria-pressed={compact} onClick={()=>{setCompact(v=>!v);setExpanded([]);}}><span className={'contract-switch '+(compact?'on':'')}/><span>Свернуть выбранные</span></button><button type="button" className="button outline button-small" onClick={()=>canShowPreview?setPreview(false):review()}>{canShowPreview?'Редактировать':<><Eye size={16}/> Предпросмотр</>}</button></div>
+   <div className="contract-toolbar-actions"><button type="button" className="contract-toggle" aria-pressed={conditionsOnly} onClick={()=>{setConditionsOnly(v=>!v);setPreview(false);}}><span className={'contract-switch '+(conditionsOnly?'on':'')}/><span>Только условия</span></button><button type="button" className="contract-toggle" aria-pressed={hints} onClick={()=>setHints(v=>!v)}><span className={'contract-switch '+(hints?'on':'')}/><span>Подсказки</span></button><button type="button" className="contract-toggle" aria-pressed={compact} onClick={()=>{setCompact(v=>!v);setExpanded([]);}}><span className={'contract-switch '+(compact?'on':'')}/><span>Свернуть выбранные</span></button><button type="button" className="button outline button-small" onClick={()=>canShowPreview?setPreview(false):review()}>{canShowPreview?'Редактировать':<><Eye size={16}/> Предпросмотр</>}</button></div>
   </div>
   <div className="contract-layout">
    <article ref={paperRef} className="contract-paper" aria-label={canShowPreview?'Готовый текст договора':'Редактор договора'}>
-    {canShowPreview?<div className="contract-final"><h2>{content.title}</h2><div className="contract-meta">{content.meta}</div><p>{content.intro}</p>{content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((p,j)=><p key={j}>{p}</p>)}</section>)}<h3>Реквизиты и подписи</h3><div className="contract-signatures">{content.signatures.map((s,i)=><div key={i}><b>{s.label}</b><p>{s.name}</p><p>{s.requisites}</p><p>Подпись: __________________</p></div>)}</div></div>:<>
+    {canShowPreview?<div className="contract-final"><h2>{content.title}</h2><div className="contract-meta">{content.meta}</div><p>{content.intro}</p>{content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((p,j)=><p key={j}>{p}</p>)}</section>)}<DocumentExtras content={content}/><h3>Реквизиты и подписи</h3><div className="contract-signatures">{content.signatures.map((s,i)=><div key={i}><b>{s.label}</b><p>{s.name}</p><p>{s.requisites}</p><p>Подпись: __________________</p></div>)}</div></div>:<>
     <div className="contract-doc-title"><h2>{t.title}</h2><span>№ {renderField('number')}</span></div>
     <div className="contract-meta"><span>г. {renderField('city')}</span><span>{renderField('date')}</span></div>
     <section id="contract-parties" className="contract-section"><h3>{isForm?'Участники документа':'Стороны договора'}</h3><details className="contract-contacts"><summary>Загрузить или сохранить контрагента <ChevronDown size={15}/></summary><CounterpartyBook values={values} onChange={update}/></details>{partyIntro(1)}{partyIntro(2)}<p>{isForm?'Сведения и условия документа:':'Стороны заключили настоящий договор о нижеследующем.'}</p></section>
@@ -225,11 +265,11 @@ export default function Builder({template:t}:{template:Template}){
     </>}
    </article>
    <aside className="contract-sidebar">
-    <div className="contract-side-card contract-progress"><div className="contract-progress-top"><strong>Готовность {isForm?'документа':'договора'}</strong><b>{completion}%</b></div><div className="progress-track"><div style={{width:completion+'%'}}/></div><p>{countAnswers} из {choices.length} условий выбрано</p><p>{required.filter(f=>!blank(values[f.id])).length} из {required.length} обязательных полей</p>
+    <div className="contract-side-card contract-progress"><div className="contract-progress-top"><strong>Готовность {isForm?'документа':'договора'}</strong><b>{completion}%</b></div><div className="progress-track"><div style={{width:completion+'%'}}/></div><p>{countAnswers} из {choices.length} условий выбрано</p><p>{required.filter(f=>fieldDone(f,values[f.id])).length} из {required.length} обязательных полей</p>
      {!complete?<button type="button" className="button button-red" onClick={()=>focusIssue()}>Продолжить заполнение <ArrowRight size={16}/></button>:<button type="button" className="button button-red" onClick={review}>{canShowPreview?'К началу документа':'Проверить договор'} <Check size={16}/></button>}
     </div>
     <div className="contract-side-card"><strong>Содержание</strong><nav aria-label="Разделы договора" className="contract-outline"><button onClick={()=>{setPreview(false);requestAnimationFrame(()=>document.getElementById('contract-parties')?.scrollIntoView({behavior:'smooth'}));}}><span className={'contract-status-dot '+(values.status1&&values.status2&&values.party1&&values.party2?'done':'')}/><span>Стороны договора</span></button>{model.sections.map((s,i)=><button key={i} onClick={()=>{setPreview(false);requestAnimationFrame(()=>document.getElementById('contract-section-'+i)?.scrollIntoView({behavior:'smooth'}));}}><span className={'contract-status-dot '+(!sectionMissing(s)?'done':'')}/><span>{s.title}</span></button>)}<button onClick={()=>{setPreview(false);requestAnimationFrame(()=>document.getElementById('contract-requisites')?.scrollIntoView({behavior:'smooth'}));}}><span className="contract-status-dot"/><span>Реквизиты и подписи</span></button></nav></div>
-    <div className="contract-side-card contract-download"><strong>Документ</strong><button className="button outline" type="button" disabled={!!busy} onClick={()=>download('docx')}>{busy==='docx'?<LoaderCircle className="spin" size={17}/>:<Download size={17}/>} Word (DOCX)</button><button className="button outline" type="button" disabled={!!busy} onClick={()=>download('pdf')}>{busy==='pdf'?<LoaderCircle className="spin" size={17}/>:<Download size={17}/>} PDF</button><small>Готовый документ доступен после заполнения обязательных условий и полей.</small>{!complete&&<><button className="button outline" type="button" disabled={!!busy} onClick={()=>download('docx',true)}>Word: заполнить на устройстве</button><small>Выберите все условия и статусы сторон; незаполненные реквизиты останутся в бланке.</small></>}<button type="button" className="quiet-btn" onClick={()=>setReset(v=>!v)}><RotateCcw size={15}/> Начать заново</button>{reset&&<div className="contract-reset"><p>Очистить все поля и ответы?</p><button type="button" className="button button-red button-small" onClick={()=>{setValues({});setAnswers({});setCustom({});setPreview(false);setErrors([]);savedId.current=null;setReset(false);setMessage('');}}>Очистить</button><button type="button" className="button outline button-small" onClick={()=>setReset(false)}>Отмена</button></div>}</div>
+    <div className="contract-side-card contract-download"><strong>Документ</strong><button className="button outline" type="button" disabled={!!busy} onClick={()=>download('docx')}>{busy==='docx'?<LoaderCircle className="spin" size={17}/>:<Download size={17}/>} Word (DOCX)</button><button className="button outline" type="button" disabled={!!busy} onClick={()=>download('pdf')}>{busy==='pdf'?<LoaderCircle className="spin" size={17}/>:<Download size={17}/>} PDF</button><small>Готовый документ доступен после заполнения обязательных условий и полей.</small>{!complete&&<><button className="button outline" type="button" disabled={!!busy} onClick={()=>download('docx',true)}>Word: заполнить на устройстве</button><small>Выберите все условия и статусы сторон; незаполненные реквизиты останутся в бланке.</small></>}<button type="button" className="quiet-btn" onClick={()=>setReset(v=>!v)}><RotateCcw size={15}/> Начать заново</button>{reset&&<div className="contract-reset"><p>Что нужно очистить?</p><button type="button" className="button outline button-small" onClick={()=>{setValues(p=>({status1:p.status1||'',status2:p.status2||''}));setPreview(false);setErrors([]);savedId.current=null;setReset(false);setMessage('Поля очищены. Выбранные условия сохранены.');}}>Только поля</button><button type="button" className="button button-red button-small" onClick={()=>{setValues({});setAnswers({});setCustom({});setPreview(false);setErrors([]);savedId.current=null;setReset(false);setMessage('');}}>Поля и ответы</button><button type="button" className="button outline button-small" onClick={()=>setReset(false)}>Отмена</button></div>}</div>
     <details className="contract-side-card contract-help"><summary>Как заполнить документ <ChevronDown size={15}/></summary><ol><li>Укажите стороны и их реквизиты.</li><li>Выберите варианты условий; заполните появившиеся поля.</li><li>Проверьте текст и скачайте файл.</li></ol></details>
     {related.length>0&&<div className="contract-side-card"><strong>Связанные шаблоны</strong>{related.map(x=><Link key={x.slug} className="contract-related" href={'/templates/'+x.slug+'/'}>{x.title}<ArrowRight size={15}/></Link>)}</div>}
     <div className="contract-privacy"><LockKeyhole size={15}/> Черновик хранится в браузере.</div>
