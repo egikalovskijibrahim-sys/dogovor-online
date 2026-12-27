@@ -116,3 +116,12 @@ html[data-theme="dark"] .contract-workspace .contract-final p{color:var(--dark-t
 html[data-theme="dark"] .contract-workspace .contract-download .button{background:#202e41;border-color:#44566e;color:#d5e0f3}
 html[data-theme="dark"] .contract-workspace .contract-download .button:hover{background:#2b4160;border-color:#779bd0;color:#e5eeff}
 html[data-theme="dark"] .contract-workspace .contract-attachment-item .quiet-btn{background:#26384e;color:var(--dark-accent)}
+
+/* Cloud workspace actions wrap on narrow screens; do not alter the editor. */
+.cloud-doc-list>div{flex-wrap:wrap}
+.cloud-doc-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+.cloud-doc-actions button:disabled{opacity:.55;cursor:not-allowed}
+.cloud-doc-list>div>div:first-child{min-width:0;overflow-wrap:anywhere}
+.account-user>div:last-child{display:flex;flex-wrap:wrap;gap:8px}
+.account-card .cabinet-document{border:1px solid var(--border);border-radius:10px;padding:20px;margin-top:12px}
+.account-card .cabinet-document p,.account-card .cabinet-document h3{overflow-wrap:anywhere}

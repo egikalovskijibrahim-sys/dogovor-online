@@ -1,57 +1,112 @@
 'use client';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {Cloud,LogIn,LogOut,UserPlus,Users,RefreshCw,Copy,Share2,FileText,ShieldCheck} from 'lucide-react';
-import {acceptEmployeeInvite,cloudConfigured,currentUser,signIn,signOut,signUp,ensureWorkspace,listWorkspaces,saveDocument,createShare,createEmployeeInvite,listEmployeeInvites,listCounterparties,saveCounterparty,listWorkspaceMembers,listDocuments} from '@/lib/cloud';
-type LocalDoc={id:string;slug:string;title:string;updatedAt:string;content:any;cloudId?:string};
-const DOCS='dogovor-online-documents-v1';
+import {Cloud,LogIn,LogOut,UserPlus,Users,RefreshCw,Copy,Share2,FileText,ShieldCheck,Download,Eye} from 'lucide-react';
+import DocumentExtras from '@/components/DocumentExtras';
+import {acceptEmployeeInvite,cloudConfigured,currentUser,signIn,signOut,signUp,consumeAuthRedirect,ensureWorkspace,listWorkspaces,saveDocument,createShare,createEmployeeInvite,listEmployeeInvites,listCounterparties,saveCounterparty,listWorkspaceMembers,listDocuments,listReviews,type CloudDocument,type CloudCounterparty,type Member,type Workspace,type EditorState,type Review} from '@/lib/cloud';
+import type {DocumentContent} from '@/lib/templates';
+type LocalDoc={id:string;slug:string;title:string;updatedAt:string;content:DocumentContent;status?:'draft'|'ready';draft?:EditorState;cloudId?:string};
+const DOCS='dogovor-online-documents-v1',CONTACTS='dogovor-online-counterparties-v1',WORKSPACE='dogovor-cloud-workspace-v1',INVITE='dogovor-pending-invite-v1';
+const roles={owner:'Владелец',admin:'Администратор',editor:'Редактор',viewer:'Только просмотр'} as const;
+const statusLabels={draft:'Черновик',in_review:'На согласовании',approved:'Согласован',archived:'Архив'} as const;
+const readList=(key:string):any[]=>{try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a:[];}catch{return [];}};
+const siteLink=(path:string)=>window.location.origin+(window.location.pathname.startsWith('/dogovor-online')?'/dogovor-online':'')+path;
+function formatDate(d:string){return new Date(d).toLocaleString('ru-RU');}
 export default function AccountPanel(){
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[fullName,setFullName]=useState('');
- const [user,setUser]=useState<any>(null),[workspace,setWorkspace]=useState<any>(null),[invites,setInvites]=useState<any[]>([]),[members,setMembers]=useState<any[]>([]),[cloudContacts,setCloudContacts]=useState<any[]>([]),[cloudDocs,setCloudDocs]=useState<any[]>([]);
+ const [user,setUser]=useState<any>(null),[workspace,setWorkspace]=useState<Workspace|null>(null),[workspaces,setWorkspaces]=useState<Workspace[]>([]),[invites,setInvites]=useState<any[]>([]),[members,setMembers]=useState<Member[]>([]),[cloudContacts,setCloudContacts]=useState<CloudCounterparty[]>([]),[cloudDocs,setCloudDocs]=useState<CloudDocument[]>([]);
  const [docs,setDocs]=useState<LocalDoc[]>([]),[inviteEmail,setInviteEmail]=useState(''),[inviteRole,setInviteRole]=useState<'admin'|'editor'|'viewer'>('editor');
- const [inviteToken,setInviteToken]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
- const [authMode,setAuthMode]=useState<'login'|'signup'>('login');
- async function loadAccount(preferWorkspaceId?:string){
-  const u=await currentUser();setUser(u);
-  if(!u)return;
-  const list=await listWorkspaces();let w=list.find((x:any)=>x.id===preferWorkspaceId)||list[0];
-  const pendingInvite=typeof window!=='undefined'?new URLSearchParams(window.location.search).get('invite'):null;
-  if(!w&&!pendingInvite){const id=await ensureWorkspace();w={id,name:'Мой кабинет'};}
-  if(!w){setWorkspace(null);return;}
-  setWorkspace(w);
-  try{const pending=await listEmployeeInvites(w.id);setInvites(pending);}catch{setInvites([]);}try{setCloudContacts(await listCounterparties(w.id));}catch{setCloudContacts([]);}try{setMembers(await listWorkspaceMembers(w.id));}catch{setMembers([]);}try{setCloudDocs(await listDocuments(w.id));}catch{setCloudDocs([]);}
-  try{const raw=localStorage.getItem(DOCS);setDocs(raw?JSON.parse(raw):[]);}catch{setDocs([]);}
+ const [inviteToken,setInviteToken]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[message,setMessage]=useState(''),[error,setError]=useState(''),[link,setLink]=useState('');
+ const [authMode,setAuthMode]=useState<'login'|'signup'>('login'),[active,setActive]=useState<CloudDocument|null>(null),[reviews,setReviews]=useState<Review[]>([]);
+ const role=members.find(m=>m.user_id===user?.id)?.role??(workspace?.owner_id===user?.id?'owner':undefined);
+ const admin=role==='owner'||role==='admin',canEdit=admin||role==='editor';
+ function clearWorkspace(){setWorkspace(null);setMembers([]);setInvites([]);setCloudContacts([]);setCloudDocs([]);setActive(null);setReviews([]);setLink('');}
+ async function loadWorkspace(w:Workspace,u:any){
+  clearWorkspace();
+  const [m,contacts,documents]=await Promise.all([listWorkspaceMembers(w.id),listCounterparties(w.id),listDocuments(w.id)]);
+  setWorkspace(w);setMembers(m);setCloudContacts(contacts);setCloudDocs(documents);localStorage.setItem(WORKSPACE+':'+u.id,w.id);
+  const r=m.find(x=>x.user_id===u.id)?.role;
+  setInvites(r==='admin'||r==='owner'?await listEmployeeInvites(w.id):[]);
  }
- useEffect(()=>{const token=new URLSearchParams(window.location.search).get('invite');if(token)setInviteToken(token);if(cloudConfigured)loadAccount().catch(e=>setError(e.message));else{try{const raw=localStorage.getItem(DOCS);if(raw)setDocs(JSON.parse(raw));}catch{}}},[]);
+ async function loadAccount(preferWorkspaceId?:string){
+  setDocs(readList(DOCS));const u=await currentUser();setUser(u);
+  if(!u){clearWorkspace();setWorkspaces([]);return;}
+  let list=await listWorkspaces();
+  const pending=sessionStorage.getItem(INVITE);
+  if(!list.length&&!pending){const id=await ensureWorkspace();list=await listWorkspaces();if(!list.some(w=>w.id===id))throw new Error('Не удалось загрузить созданный кабинет.');}
+  setWorkspaces(list);
+  const w=list.find(x=>x.id===preferWorkspaceId)||list.find(x=>x.id===localStorage.getItem(WORKSPACE+':'+u.id))||list[0];
+  if(w)await loadWorkspace(w,u);else clearWorkspace();
+ }
+ useEffect(()=>{
+  let current=true;
+  async function initialise(){
+   const incoming=new URLSearchParams(window.location.search).get('invite');if(incoming)sessionStorage.setItem(INVITE,incoming);
+   const saved=sessionStorage.getItem(INVITE);if(saved)setInviteToken(saved);
+   if(cloudConfigured){const confirmed=await consumeAuthRedirect();await loadAccount();if(confirmed&&current)setMessage('Email подтверждён. Вы вошли в облачный кабинет.');}else setDocs(readList(DOCS));
+  }
+  initialise().catch(e=>{if(current)setError(e.message);}).finally(()=>{if(current)setLoading(false);});
+  const storage=(e:StorageEvent)=>{if(e.key===DOCS)setDocs(readList(DOCS));if(e.key==='dogovor-online-cloud-session-v1'&&!e.newValue){setUser(null);setWorkspaces([]);clearWorkspace();}};
+  window.addEventListener('storage',storage);
+  return()=>{current=false;window.removeEventListener('storage',storage);};
+ },[]);
  async function run(action:()=>Promise<void>){setBusy(true);setError('');setMessage('');try{await action();}catch(e:any){setError(e?.message||'Не удалось выполнить действие.');}finally{setBusy(false);}}
- async function auth(){await run(async()=>{if(authMode==='signup'){const res=await signUp(email,password,fullName);if(!res?.access_token){setMessage('Регистрация отправлена. Подтвердите email по письму, затем войдите.');return;}}else await signIn(email,password);await loadAccount();setMessage('Вы вошли в облачный кабинет.');});}
- async function logout(){await run(async()=>{await signOut();setUser(null);setWorkspace(null);setInvites([]);setMessage('Вы вышли из аккаунта.');});}
- async function syncDocs(){await run(async()=>{if(!workspace)throw new Error('Рабочий кабинет не найден.');const raw=localStorage.getItem(DOCS),local:LocalDoc[]=raw?JSON.parse(raw):[];const updated=[...local];for(let i=0;i<updated.length;i++){if(!updated[i].cloudId){const result=await saveDocument(workspace.id,{template_slug:updated[i].slug,title:updated[i].title,content:updated[i].content});const row=Array.isArray(result)?result[0]:result;updated[i]={...updated[i],cloudId:row?.id};}}localStorage.setItem(DOCS,JSON.stringify(updated));setDocs(updated);setCloudDocs(await listDocuments(workspace.id));setMessage('Документы синхронизированы с облачным кабинетом.');});}
- async function syncContacts(){await run(async()=>{if(!workspace)throw new Error('Рабочий кабинет не найден.');const raw=localStorage.getItem('dogovor-online-counterparties-v1'),local=raw?JSON.parse(raw):[];for(const c of Array.isArray(local)?local:[])await saveCounterparty(workspace.id,{name:c.name,inn:c.values?.inn||'',details:c.values||{}});setCloudContacts(await listCounterparties(workspace.id));setMessage('Карточки контрагентов синхронизированы с облаком.');});}
- async function invite(){await run(async()=>{if(!workspace)throw new Error('Рабочий кабинет не найден.');const token=await createEmployeeInvite(workspace.id,inviteEmail,inviteRole);const prefix=window.location.pathname.startsWith('/dogovor-online')?'/dogovor-online':'';const url=window.location.origin+prefix+'/account/?invite='+token;await navigator.clipboard.writeText(url);setInviteEmail('');setInvites(await listEmployeeInvites(workspace.id));setMessage('Ссылка-приглашение скопирована. Отправьте её сотруднику; он должен зарегистрироваться с указанным email.');});}
- async function accept(){await run(async()=>{const joined=await acceptEmployeeInvite(inviteToken);setInviteToken('');const u=new URL(window.location.href);u.searchParams.delete('invite');window.history.replaceState({},'',u.toString());await loadAccount(joined);setMessage('Приглашение принято. Кабинет доступен.');});}
- async function share(doc:LocalDoc){await run(async()=>{if(!workspace)throw new Error('Рабочий кабинет не найден.');let cloudId=doc.cloudId;if(!cloudId){const result=await saveDocument(workspace.id,{template_slug:doc.slug,title:doc.title,content:doc.content});const row=Array.isArray(result)?result[0]:result;cloudId=row?.id;if(!cloudId)throw new Error('Не удалось сохранить документ в облако.');const next=docs.map(d=>d.id===doc.id?{...d,cloudId}:d);setDocs(next);localStorage.setItem(DOCS,JSON.stringify(next));}const token=await createShare(cloudId,'full');const prefix=window.location.pathname.startsWith('/dogovor-online')?'/dogovor-online':'';const url=window.location.origin+prefix+'/share/?token='+token;await navigator.clipboard.writeText(url);setMessage('Ссылка для согласования скопирована. Контрагент сможет открыть документ и предложить изменения.');});}
+ async function auth(){await run(async()=>{if(authMode==='signup'){const res=await signUp(email,password,fullName);setPassword('');if(!res?.access_token){setMessage('Регистрация отправлена. Подтвердите email по письму, затем войдите.');setAuthMode('login');return;}}else{await signIn(email,password);setPassword('');}await loadAccount();setMessage('Вы вошли в облачный кабинет.');});}
+ async function logout(){await run(async()=>{await signOut();setUser(null);setWorkspaces([]);clearWorkspace();setMessage('Вы вышли из аккаунта. Локальные документы остались в этом браузере.');});}
+ async function selectWorkspace(id:string){await run(async()=>{const w=workspaces.find(x=>x.id===id);if(w)await loadWorkspace(w,user);});}
+ async function upload(local:LocalDoc,existing:CloudDocument[]){
+  if(!workspace||!canEdit)throw new Error('Нет прав на сохранение в этом кабинете.');
+  const found=existing.find(d=>d.client_id===local.id);
+  if(found&&found.client_updated_at&&Date.parse(found.client_updated_at)>=Date.parse(local.updatedAt))return found;
+  if(found&&found.status!=='draft')throw new Error('Документ «'+local.title+'» уже на согласовании или согласован. Создайте новую версию в конструкторе.');
+  return saveDocument(workspace.id,{template_slug:local.slug,title:local.title,content:local.content,clientId:local.id,clientUpdatedAt:local.updatedAt,editorState:local.draft,localStatus:local.status,previous:found});
+ }
+ async function syncDocs(){await run(async()=>{
+  if(!workspace||!canEdit)throw new Error('Нет прав на сохранение.');
+  if(!window.confirm('Загрузить локальные документы в кабинет «'+workspace.name+'»? Их смогут видеть сотрудники этого кабинета.'))return;
+  const local:LocalDoc[]=readList(DOCS),existing=await listDocuments(workspace.id);let uploaded=0,skipped=0;
+  for(const d of local){try{const saved=await upload(d,existing);const idx=existing.findIndex(x=>x.id===saved.id);if(idx>=0)existing[idx]=saved;else existing.push(saved);uploaded++;}catch(e){skipped++;}}
+  setDocs(local);setCloudDocs(await listDocuments(workspace.id));setMessage('Документы в облаке: '+uploaded+'.'+(skipped?' Не загружено: '+skipped+' (проверьте права или состояние согласования).':''));
+ });}
+ async function syncContacts(){await run(async()=>{if(!workspace||!canEdit)throw new Error('Нет прав на сохранение.');if(!window.confirm('Загрузить локальные карточки в кабинет «'+workspace.name+'»?'))return;for(const c of readList(CONTACTS))await saveCounterparty(workspace.id,{name:c.name,inn:c.values?.inn||'',details:c.values||{}});setCloudContacts(await listCounterparties(workspace.id));setMessage('Карточки загружены в облако.');});}
+ async function copyUrl(url:string,msg:string){setLink(url);try{await navigator.clipboard.writeText(url);setMessage(msg+' Ссылка скопирована.');}catch{setMessage(msg+' Скопируйте ссылку ниже.');}}
+ async function invite(){await run(async()=>{if(!workspace||!admin)throw new Error('Недостаточно прав.');const token=await createEmployeeInvite(workspace.id,inviteEmail,inviteRole);setInviteEmail('');setInvites(await listEmployeeInvites(workspace.id));await copyUrl(siteLink('/account/?invite='+encodeURIComponent(token)),'Приглашение создано. Отправьте его сотруднику.');});}
+ async function accept(){await run(async()=>{const joined=await acceptEmployeeInvite(inviteToken);setInviteToken('');sessionStorage.removeItem(INVITE);const u=new URL(window.location.href);u.searchParams.delete('invite');window.history.replaceState({},'',u.toString());await loadAccount(joined);setMessage('Приглашение принято. Кабинет доступен.');});}
+ async function share(doc:CloudDocument){await run(async()=>{if(!workspace||!canEdit)throw new Error('Недостаточно прав.');if(!window.confirm('Создать ссылку на содержимое «'+doc.title+'»? Получатель сможет просмотреть весь документ и предложить изменения.'))return;const token=await createShare(doc.id,'full');setCloudDocs(await listDocuments(workspace.id));await copyUrl(siteLink('/share/?token='+encodeURIComponent(token)),'Ссылка согласования создана.');});}
+ async function preview(doc:CloudDocument){await run(async()=>{setActive(doc);setReviews(await listReviews(doc.id));});}
+ async function download(doc:CloudDocument,type:'pdf'|'docx'){await run(async()=>{const x=await import('@/lib/export');await(type==='pdf'?x.exportPdf(doc.content,doc.template_slug):x.exportDocx(doc.content,doc.template_slug));});}
+ function importDraft(doc:CloudDocument){if(!doc.editor_state)return;if(!window.confirm('Сохранить отдельную локальную копию этого договора для редактирования в конструкторе?'))return;const localId=crypto.randomUUID();const local:LocalDoc={id:localId,slug:doc.template_slug,title:doc.title,updatedAt:new Date().toISOString(),content:doc.content,draft:doc.editor_state,status:doc.local_status||'draft'};localStorage.setItem(DOCS,JSON.stringify([local,...readList(DOCS)]));window.location.href=siteLink('/templates/'+encodeURIComponent(doc.template_slug)+'/?document='+encodeURIComponent(localId));}
+ function importContact(c:CloudCounterparty){const local=readList(CONTACTS);if(local.some(x=>x.name===c.name)&&!window.confirm('Заменить локальную карточку с этим названием?'))return;localStorage.setItem(CONTACTS,JSON.stringify([{id:crypto.randomUUID(),name:c.name,values:c.details},...local.filter(x=>x.name!==c.name)]));setMessage('Карточка сохранена на этом устройстве.');}
  return <div className="account-panel">
-  <div className="account-heading"><span className="kicker">ОБЛАЧНЫЙ КАБИНЕТ</span><h1>Аккаунт и сотрудники</h1><p>Вход, синхронизация документов и совместная работа.</p></div>
-  {!cloudConfigured&&<div className="cloud-setup-warning"><Cloud size={20}/><div><strong>Облачная часть пока не подключена</strong><p>Добавьте в GitHub Actions secrets переменные NEXT_PUBLIC_SUPABASE_URL и NEXT_PUBLIC_SUPABASE_ANON_KEY, а затем выполните SQL из файла <code>supabase/schema.sql</code> в Supabase SQL Editor. Пока доступны локальные документы и карточки контрагентов.</p></div></div>}
-  {cloudConfigured&&!user?<section className="account-card"><div className="account-tabs"><button className={authMode==='login'?'active':''} onClick={()=>setAuthMode('login')}>Войти</button><button className={authMode==='signup'?'active':''} onClick={()=>setAuthMode('signup')}>Регистрация</button></div>
-   {authMode==='signup'&&<label>Ваше имя<input value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Имя и фамилия"/></label>}
-   <label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label>
-   <label>Пароль<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Не менее 8 символов"/></label>
-   <button className="button button-red" disabled={busy||!email||!password||(authMode==='signup'&&!fullName)} onClick={auth}>{authMode==='login'?<LogIn size={17}/>:<UserPlus size={17}/>} {authMode==='login'?'Войти':'Создать аккаунт'}</button>
-  </section>:null}
-  {cloudConfigured&&user&&<><section className="account-card account-user"><div><strong>{user.user_metadata?.full_name||user.email}</strong><p>{user.email}</p><small>{workspace?.name||'Рабочий кабинет'}</small></div><button className="quiet-btn" onClick={logout} disabled={busy}><LogOut size={16}/> Выйти</button></section>
-   {inviteToken&&<section className="account-card invite-accept"><h2>Приглашение в рабочий кабинет</h2><p>Если вы вошли с email, на который оформлено приглашение, примите его.</p><button className="button button-red" disabled={busy} onClick={accept}>Принять приглашение</button></section>}
-   <section className="account-card" id="employees"><div className="account-section-title"><div><Users size={20}/><h2>Сотрудники</h2></div><span>Роли доступа</span></div><p className="muted">Добавьте сотрудника по email. Ссылка действует 7 дней; приглашённый должен создать аккаунт с этим email.</p><div className="invite-form"><input type="email" value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="email сотрудника"/><select value={inviteRole} onChange={e=>setInviteRole(e.target.value as any)}><option value="admin">Администратор</option><option value="editor">Редактор</option><option value="viewer">Только просмотр</option></select><button className="button button-red" disabled={busy||!inviteEmail} onClick={invite}>Пригласить</button></div>
-    {members.length>0&&<div className="member-list">{members.map(m=><div key={m.user_id}><span>{m.profiles?.full_name||m.profiles?.email||m.user_id}</span><small>{m.role}</small></div>)}</div>}{invites.length>0&&<div className="invite-list">{invites.map(i=><div key={i.id}><span>{i.email}</span><small>{i.role} · {i.accepted_at?'принято':'ожидает'}</small></div>)}</div>}
+  <div className="account-heading"><span className="kicker">ОБЛАЧНЫЙ КАБИНЕТ</span><h1>Аккаунт и сотрудники</h1><p>Вход, документы и совместная работа.</p></div>
+  {!cloudConfigured&&<div className="cloud-setup-warning"><Cloud size={20}/><div><strong>Облачная часть пока не подключена</strong><p>Пока доступны локальные документы и карточки контрагентов.</p><Link href="/cabinet/">Мои документы</Link></div></div>}
+  {loading&&cloudConfigured&&<section className="account-card"><p>Проверяем подключение к кабинету…</p></section>}
+  {cloudConfigured&&!loading&&!user&&<form className="account-card" onSubmit={e=>{e.preventDefault();void auth();}}><div className="account-tabs"><button type="button" className={authMode==='login'?'active':''} onClick={()=>setAuthMode('login')}>Войти</button><button type="button" className={authMode==='signup'?'active':''} onClick={()=>setAuthMode('signup')}>Регистрация</button></div>
+   {inviteToken&&<p>Войдите с email, на который получено приглашение, или зарегистрируйте аккаунт.</p>}
+   {authMode==='signup'&&<label>Ваше имя<input required autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Имя и фамилия"/></label>}
+   <label>Email<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label>
+   <label>Пароль<input required type="password" autoComplete={authMode==='login'?'current-password':'new-password'} minLength={authMode==='signup'?8:undefined} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Не менее 8 символов"/></label>
+   <button type="submit" className="button button-red" disabled={busy||!email||!password||(authMode==='signup'&&!fullName)}>{authMode==='login'?<LogIn size={17}/>:<UserPlus size={17}/>} {authMode==='login'?'Войти':'Создать аккаунт'}</button>
+  </form>}
+  {cloudConfigured&&!loading&&user&&<>
+   <section className="account-card account-user"><div><strong>{user.user_metadata?.full_name||user.email}</strong><p>{user.email}</p><small>{workspace?.name||'Рабочий кабинет'}{role?' · '+roles[role]:''}</small></div><div><button className="quiet-btn" onClick={()=>run(async()=>{await loadAccount();setMessage('Данные обновлены.');})} disabled={busy}><RefreshCw size={16}/> Обновить</button> <button className="quiet-btn" onClick={logout} disabled={busy}><LogOut size={16}/> Выйти</button></div></section>
+   {workspaces.length>1&&<section className="account-card"><label>Рабочий кабинет<select disabled={busy} value={workspace?.id||''} onChange={e=>selectWorkspace(e.target.value)}>{workspaces.map(w=><option key={w.id} value={w.id}>{w.name}{w.owner_id===user.id?' (личный)':''}</option>)}</select></label></section>}
+   {inviteToken&&<section className="account-card invite-accept"><h2>Приглашение в рабочий кабинет</h2><p>Примите приглашение, если вы вошли с указанным в нём email.</p><button className="button button-red" disabled={busy} onClick={accept}>Принять приглашение</button></section>}
+   {workspace&&<>
+   <section className="account-card" id="employees"><div className="account-section-title"><div><Users size={20}/><h2>Сотрудники</h2></div><span>Роли доступа</span></div>{admin&&<><p className="muted">Ссылка действует 7 дней; сотрудник должен зарегистрироваться с указанным email.</p><div className="invite-form"><input type="email" value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="email сотрудника" aria-label="Email сотрудника"/><select aria-label="Роль сотрудника" value={inviteRole} onChange={e=>setInviteRole(e.target.value as typeof inviteRole)}><option value="admin">Администратор</option><option value="editor">Редактор</option><option value="viewer">Только просмотр</option></select><button className="button button-red" disabled={busy||!inviteEmail} onClick={invite}>Пригласить</button></div></>}
+    {members.length>0&&<div className="member-list">{members.map(m=><div key={m.user_id}><span>{m.profiles?.full_name||m.profiles?.email||m.user_id}</span><small>{roles[m.role]}</small></div>)}</div>}{invites.length>0&&<div className="invite-list">{invites.map(i=><div key={i.id}><span>{i.email}</span><small>{roles[i.role as keyof typeof roles]||i.role} · {i.accepted_at?'принято':Date.parse(i.expires_at)<Date.now()?'истекло':'ожидает'}</small></div>)}</div>}
    </section>
-   <section className="account-card"><div className="account-section-title"><div><Users size={20}/><h2>Контрагенты</h2></div><span>{cloudContacts.length} в облаке</span></div><p className="muted">Перенесите сохранённые реквизиты из браузера в защищённую базу кабинета.</p><button className="button outline" disabled={busy} onClick={syncContacts}><RefreshCw size={17}/> Синхронизировать карточки</button>{cloudContacts.length>0&&<div className="invite-list">{cloudContacts.map(c=><div key={c.id}><span>{c.name}</span><small>{c.inn||'ИНН не указан'}</small></div>)}</div>}</section>
-   <section className="account-card" id="approval"><div className="account-section-title"><div><FileText size={20}/><h2>Мои документы</h2></div><span>{docs.length} локально</span></div><p className="muted">Перенесите документы, созданные в этом браузере, в облачный кабинет. После этого можно создавать ссылки на согласование.</p><button className="button outline" disabled={busy||!docs.length} onClick={syncDocs}><RefreshCw size={17}/> Синхронизировать {docs.length} документов</button>
-    {cloudDocs.length>0&&<div className="cloud-doc-list"><strong>Документы в облаке</strong>{cloudDocs.map(d=><div key={d.id}><span>{d.title} · версия {d.version} · {d.status==='in_review'?'на согласовании':d.status==='approved'?'согласован':'черновик'}</span><small>{new Date(d.updated_at).toLocaleString('ru-RU')}</small></div>)}</div>}
-    <div className="cloud-doc-list">{docs.map(d=><div key={d.id}><span>{d.title}</span><button type="button" disabled={busy} onClick={()=>share(d)}><Share2 size={15}/> Ссылка на согласование</button></div>)}</div>
+   <section className="account-card"><div className="account-section-title"><div><Users size={20}/><h2>Контрагенты</h2></div><span>{cloudContacts.length} в облаке</span></div>{canEdit&&<button className="button outline" disabled={busy} onClick={syncContacts}><RefreshCw size={17}/> Загрузить локальные карточки</button>}{cloudContacts.length>0&&<div className="cloud-doc-list">{cloudContacts.map(c=><div key={c.id}><span>{c.name} · ИНН {c.inn||'не указан'}</span><button type="button" onClick={()=>importContact(c)}>Сохранить на устройстве</button></div>)}</div>}</section>
+   <section className="account-card" id="approval"><div className="account-section-title"><div><FileText size={20}/><h2>Документы в облаке</h2></div><span>{cloudDocs.length}</span></div>
+    {canEdit&&<><p className="muted">Загрузите сохранённые в этом браузере договоры. После входа с другого устройства они будут доступны здесь.</p><button className="button outline" disabled={busy||!docs.length} onClick={syncDocs}><RefreshCw size={17}/> Синхронизировать локальные документы ({docs.length})</button></>}
+    {!cloudDocs.length&&<p className="muted">В этом кабинете пока нет документов.</p>}
+    <div className="cloud-doc-list">{cloudDocs.map(d=><div key={d.id}><div><strong>{d.title}</strong><p className="muted">{statusLabels[d.status]} · версия {d.version} · {formatDate(d.updated_at)}</p></div><div className="cloud-doc-actions"><button type="button" disabled={busy} onClick={()=>preview(d)}><Eye size={15}/> Просмотр</button><button type="button" disabled={busy||d.local_status!=='ready'} onClick={()=>download(d,'docx')}><Download size={15}/> Word</button><button type="button" disabled={busy||d.local_status!=='ready'} onClick={()=>download(d,'pdf')}><Download size={15}/> PDF</button>{canEdit&&d.editor_state&&<button type="button" disabled={busy} onClick={()=>importDraft(d)}>Редактировать копию</button>}{canEdit&&d.local_status==='ready'&&<button type="button" disabled={busy} onClick={()=>share(d)}><Share2 size={15}/> Согласование</button>}</div></div>)}</div>
    </section>
+   </>}
   </>}
-  {!cloudConfigured&&docs.length>0&&<section className="account-card"><h2>Локальные документы</h2><p className="muted">Сейчас на этом устройстве сохранено документов: {docs.length}.</p><Link className="button outline" href="/cabinet/">Открыть «Мои документы»</Link></section>}
-  {message&&<p className="account-message"><ShieldCheck size={17}/>{message}</p>}{error&&<p className="account-error" role="alert">{error}</p>}
+  {active&&<section className="account-card"><div className="account-section-title"><h2>{active.title}</h2><button className="quiet-btn" onClick={()=>setActive(null)}>Закрыть</button></div><div className="cabinet-document"><h2>{active.content.title}</h2><p>{active.content.meta}</p><p>{active.content.intro}</p>{active.content.sections?.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3><p>{s.text}</p></section>)}<DocumentExtras content={active.content}/>{active.content.signatures?.map((s,i)=><p key={i}><strong>{s.label}</strong><br/>{s.name}<br/>{s.requisites}</p>)}</div><h3>История согласования</h3>{reviews.length?reviews.map(r=><p key={r.id}>{formatDate(r.created_at)} · {r.decision==='approved'?'Согласовано':'Запрошены изменения'} · версия {r.version}{r.comment?' — '+r.comment:''}</p>):<p>Ответов пока нет.</p>}</section>}
+  {link&&<section className="account-card"><label>Ссылка для отправки<input readOnly value={link} onFocus={e=>e.target.select()}/></label><button className="button outline" onClick={()=>copyUrl(link,'Готово.')}><Copy size={16}/> Копировать</button></section>}
+  {message&&<p className="account-message" role="status"><ShieldCheck size={17}/>{message}</p>}{error&&<p className="account-error" role="alert">{error}</p>}
+  <section className="account-card"><h2>Локальные документы</h2><p>Сейчас на этом устройстве сохранено документов: {docs.length}.</p><Link className="button outline" href="/cabinet/">Открыть «Мои документы»</Link></section>
  </div>;
 }

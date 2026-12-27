@@ -1,46 +1,94 @@
-export type CloudSession={access_token:string;refresh_token:string;expires_at?:number;user?:{id:string;email?:string}};
-export type CloudDocument={id:string;workspace_id:string;created_by:string;template_slug:string;title:string;content:any;status:string;version:number;updated_at:string;created_at:string};
-export type CloudCounterparty={id:string;workspace_id:string;created_by:string;name:string;inn?:string|null;details:Record<string,any>;updated_at:string};
+import type {DocumentContent} from './templates';
+export type CloudSession={access_token:string;refresh_token:string;expires_at?:number;expires_in?:number;user?:{id:string;email?:string;user_metadata?:{full_name?:string}}};
+export type EditorState={values:Record<string,string>;answers:Record<string,string>;custom:Record<string,string>};
+export type CloudDocument={id:string;workspace_id:string;created_by:string;template_slug:string;title:string;content:DocumentContent;status:'draft'|'in_review'|'approved'|'archived';version:number;updated_at:string;created_at:string;editor_state?:EditorState|null;client_id?:string|null;client_updated_at?:string|null;local_status?:'draft'|'ready'};
+export type CloudCounterparty={id:string;workspace_id:string;created_by:string;name:string;inn?:string|null;details:Record<string,string>;updated_at:string};
+export type Workspace={id:string;name:string;owner_id:string;created_at?:string};
+export type Member={user_id:string;role:'owner'|'admin'|'editor'|'viewer';profiles?:{full_name:string;email:string}};
+export type Review={id:string;document_id:string;decision:'approved'|'changes_requested';version:number;comment:string;created_at:string};
 const SESSION_KEY='dogovor-online-cloud-session-v1';
-export const cloudConfigured=!!(process.env.NEXT_PUBLIC_SUPABASE_URL&&process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 const base=(process.env.NEXT_PUBLIC_SUPABASE_URL||'').replace(/\/+$/,'');
-const anon=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||'';
-export function readSession():CloudSession|null{if(typeof window==='undefined')return null;try{const raw=localStorage.getItem(SESSION_KEY);return raw?JSON.parse(raw):null;}catch{return null;}}
-function writeSession(s:CloudSession|null){if(typeof window==='undefined')return;if(s)localStorage.setItem(SESSION_KEY,JSON.stringify(s));else localStorage.removeItem(SESSION_KEY);}
+const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||'';
+export const cloudConfigured=!!(base&&key);
+export function readSession():CloudSession|null{if(typeof window==='undefined')return null;try{const s=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');return s?.access_token&&s?.refresh_token?s:null;}catch{return null;}}
+function writeSession(s:CloudSession|null){if(typeof window==='undefined')return;if(s)localStorage.setItem(SESSION_KEY,JSON.stringify({...s,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600)}));else localStorage.removeItem(SESSION_KEY);}
+class CloudError extends Error{constructor(message:string,readonly status:number){super(message);}}
+function friendlyError(msg:string):string{
+ if(/invalid login credentials/i.test(msg))return 'Неверный email или пароль.';
+ if(/email not confirmed/i.test(msg))return 'Сначала подтвердите email по письму.';
+ if(/email.*not authorized|email.*rate limit|sending.*email/i.test(msg))return 'Отправка письма сейчас недоступна. Проверьте настройки почтового сервиса или попробуйте позже.';
+ if(/invalid.*refresh|refresh token|jwt expired/i.test(msg))return 'Сессия истекла. Войдите повторно.';
+ if(/document is being reviewed|document changed|reviewed document/i.test(msg))return 'Документ изменён или находится на согласовании. Обновите список; создайте отдельный черновик, если нужно внести изменения.';
+ if(/share link is invalid/i.test(msg))return 'Ссылка недействительна, уже использована или истекла.';
+ if(/invitation is invalid/i.test(msg))return 'Приглашение недействительно или истекло.';
+ if(/another email/i.test(msg))return 'Приглашение оформлено на другой email.';
+ if(/permission|not allowed|row-level security/i.test(msg))return 'У вашей роли нет доступа к этому действию.';
+ return msg;
+}
 async function request(path:string,options:RequestInit={},token?:string){
- if(!cloudConfigured)throw new Error('Облачный кабинет пока не подключён: отсутствуют настройки Supabase.');
- const headers=new Headers(options.headers);headers.set('apikey',anon);headers.set('Content-Type','application/json');headers.set('Accept','application/json');if(token)headers.set('Authorization','Bearer '+token);else headers.set('Authorization','Bearer '+anon);
- const response=await fetch(base+path,{...options,headers});
+ if(!cloudConfigured)throw new Error('Облачный кабинет пока не подключён.');
+ const headers=new Headers(options.headers);headers.set('apikey',key);headers.set('Content-Type','application/json');headers.set('Accept','application/json');
+ if(token)headers.set('Authorization','Bearer '+token);
+ else if(key.startsWith('eyJ'))headers.set('Authorization','Bearer '+key);
+ const response=await fetch(base+path,{...options,headers,cache:'no-store'});
  const raw=await response.text();let data:any=null;try{data=raw?JSON.parse(raw):null;}catch{data=raw;}
- if(!response.ok)throw new Error(data?.msg||data?.message||data?.error_description||data?.hint||'Ошибка облачного сервиса ('+response.status+').');
+ if(!response.ok)throw new CloudError(friendlyError(String(data?.msg||data?.message||data?.error_description||data?.error||('Ошибка сервиса ('+response.status+').'))),response.status);
  return data;
 }
-export async function signIn(email:string,password:string){const data=await request('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});writeSession(data);return data as CloudSession;}
-export async function signUp(email:string,password:string,fullName:string){const redirect=typeof window!=='undefined'?new URL('./',window.location.href).toString():'';const data=await request('/auth/v1/signup'+(redirect?'?redirect_to='+encodeURIComponent(redirect):''),{method:'POST',body:JSON.stringify({email,password,data:{full_name:fullName}})});if(data?.access_token)writeSession(data);return data;}
-export async function signOut(){const s=readSession();if(s)try{await request('/auth/v1/logout',{method:'POST'},s.access_token);}finally{writeSession(null);}}
-export async function currentUser(){const s=readSession();if(!s?.access_token)return null;try{return await request('/auth/v1/user',{method:'GET'},s.access_token);}catch{writeSession(null);return null;}}
-export async function rpc<T=any>(name:string,args:Record<string,any>={}){const s=readSession();if(!s?.access_token)throw new Error('Сначала войдите в аккаунт.');return await request('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args)},s.access_token) as T;}
-export async function ensureWorkspace(name='Мой кабинет'){return await rpc<string>('create_my_workspace',{p_name:name});}
-export async function listWorkspaces(){const s=readSession();if(!s?.access_token)throw new Error('Сначала войдите в аккаунт.');return await request('/rest/v1/workspaces?select=id,name,owner_id,created_at&order=created_at.asc',{method:'GET'},s.access_token) as any[];}
-export async function listDocuments(workspaceId:string){const s=readSession();if(!s?.access_token)throw new Error('Сначала войдите в аккаунт.');return await request('/rest/v1/documents?select=*&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=updated_at.desc',{method:'GET'},s.access_token) as CloudDocument[];}
-export async function saveDocument(workspaceId:string,doc:{template_slug:string;title:string;content:any;id?:string}){
- const s=readSession();if(!s?.access_token)throw new Error('Сначала войдите в аккаунт.');
- const body={workspace_id:workspaceId,created_by:s.user?.id,template_slug:doc.template_slug,title:doc.title,content:doc.content,status:'draft',updated_at:new Date().toISOString()};
- if(doc.id)return await request('/rest/v1/documents?id=eq.'+encodeURIComponent(doc.id),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({title:body.title,content:body.content,status:'draft',updated_at:body.updated_at})},s.access_token);
- return await request('/rest/v1/documents',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(body)},s.access_token);
+let refreshing:Promise<CloudSession|null>|null=null;
+async function refresh():Promise<CloudSession|null>{
+ if(refreshing)return refreshing;
+ const action=async()=>{const current=readSession();if(!current)return null;if(current.expires_at&&current.expires_at>Date.now()/1000+60)return current;
+  try{const data=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:current.refresh_token})});if(readSession()?.refresh_token!==current.refresh_token)return readSession();writeSession(data);return data as CloudSession;}catch(e){if(e instanceof CloudError&&(e.status===400||e.status===401)){if(readSession()?.refresh_token===current.refresh_token)writeSession(null);return readSession();}throw e;}
+ };
+ refreshing=(typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('dogovor-cloud-refresh',action):action()).finally(()=>{refreshing=null;});
+ return refreshing;
 }
-export async function deleteDocument(id:string){const s=readSession();if(!s?.access_token)throw new Error('Сначала войдите в аккаунт.');return await request('/rest/v1/documents?id=eq.'+encodeURIComponent(id),{method:'DELETE'},s.access_token);}
-export async function listCounterparties(workspaceId:string){const s=readSession();if(!s?.access_token)throw new Error('Сначала войдите в аккаунт.');return await request('/rest/v1/counterparties?select=*&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=name.asc',{method:'GET'},s.access_token) as CloudCounterparty[];}
-export async function saveCounterparty(workspaceId:string,c:{name:string;inn?:string;details:Record<string,any>}){const s=readSession();if(!s?.access_token)throw new Error('Сначала войдите в аккаунт.');return await request('/rest/v1/counterparties?on_conflict=workspace_id,name',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({workspace_id:workspaceId,created_by:s.user?.id,name:c.name,inn:c.inn||null,details:c.details,updated_at:new Date().toISOString()})},s.access_token);}
-export async function createShare(documentId:string,mode:'fields'|'full'){return await rpc<string>('create_document_share',{p_document_id:documentId,p_mode:mode});}
-export async function getSharedDocument(token:string){return await request('/rest/v1/rpc/get_shared_document',{method:'POST',body:JSON.stringify({p_token:token})}) as any;}
-export async function submitSharedReview(token:string,content:any,decision:'changes_requested'|'approved',comment=''){return await request('/rest/v1/rpc/submit_shared_review',{method:'POST',body:JSON.stringify({p_token:token,p_content:content,p_decision:decision,p_comment:comment})}) as any;}
-
-export async function createEmployeeInvite(workspaceId:string,email:string,role:'admin'|'editor'|'viewer'){return await rpc<string>('create_workspace_invite',{p_workspace_id:workspaceId,p_email:email,p_role:role});}
-export async function acceptEmployeeInvite(token:string){return await rpc<string>('accept_workspace_invite',{p_token:token});}
-export async function listEmployeeInvites(workspaceId:string){const s=readSession();if(!s?.access_token)throw new Error('Сначала войдите в аккаунт.');return await request('/rest/v1/workspace_invitations?select=id,email,role,expires_at,accepted_at&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=created_at.desc',{method:'GET'},s.access_token) as any[];}
-
-export async function listWorkspaceMembers(workspaceId:string){const s=readSession();if(!s?.access_token)throw new Error('Сначала войдите в аккаунт.');return await request('/rest/v1/workspace_members?select=user_id,role,created_at,profiles!workspace_members_profile_fkey(full_name,email)&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=created_at.asc',{method:'GET'},s.access_token) as any[];}
-
-export async function acquireSharedDocumentLock(token:string){return await request('/rest/v1/rpc/acquire_shared_document_lock',{method:'POST',body:JSON.stringify({p_token:token})}) as boolean;}
-export async function releaseSharedDocumentLock(token:string){return await request('/rest/v1/rpc/release_shared_document_lock',{method:'POST',body:JSON.stringify({p_token:token})}) as boolean;}
+async function requireSession(){let s=readSession();if(s&&(!s.expires_at||s.expires_at<Date.now()/1000+60))s=await refresh();if(!s)throw new Error('Сначала войдите в аккаунт.');return s;}
+async function authed(path:string,options:RequestInit={}){const s=await requireSession();return request(path,options,s.access_token);}
+export async function signIn(email:string,password:string){const data=await request('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:email.trim(),password})});writeSession(data);return data as CloudSession;}
+export async function signUp(email:string,password:string,fullName:string){
+ if(password.length<8)throw new Error('Пароль должен содержать не менее 8 символов.');
+ const redirect=typeof window!=='undefined'?new URL(window.location.pathname,window.location.origin).toString():'';
+ const data=await request('/auth/v1/signup'+(redirect?'?redirect_to='+encodeURIComponent(redirect):''),{method:'POST',body:JSON.stringify({email:email.trim(),password,data:{full_name:fullName.trim()}})});
+ if(data?.access_token)writeSession(data);return data;
+}
+export async function consumeAuthRedirect(){
+ if(typeof window==='undefined'||!window.location.hash)return false;
+ const params=new URLSearchParams(window.location.hash.slice(1));
+ const access=params.get('access_token'),refreshToken=params.get('refresh_token');
+ if(params.get('error')||params.get('error_description')){window.history.replaceState({},'',window.location.pathname+window.location.search);throw new Error('Ссылка подтверждения недействительна или истекла. Попробуйте войти или запросить новое письмо.');}
+ if(!access||!refreshToken)return false;
+ window.history.replaceState({},'',window.location.pathname+window.location.search);
+ const user=await request('/auth/v1/user',{method:'GET'},access);
+ writeSession({access_token:access,refresh_token:refreshToken,expires_at:Number(params.get('expires_at'))||undefined,expires_in:Number(params.get('expires_in'))||undefined,user});
+ return true;
+}
+export async function signOut(){const s=readSession();writeSession(null);if(s)try{await request('/auth/v1/logout',{method:'POST'},s.access_token);}catch{/* This device is signed out even when offline. */}}
+export async function currentUser(){if(!readSession())return null;try{return await authed('/auth/v1/user',{method:'GET'});}catch(e){if(!readSession()||(e instanceof CloudError&&(e.status===401||e.status===403))){writeSession(null);return null;}throw e;}}
+export async function rpc<T=any>(name:string,args:Record<string,any>={}):Promise<T>{return authed('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args)});}
+export async function ensureWorkspace(name='Мой кабинет'){return rpc<string>('create_my_workspace',{p_name:name});}
+export async function listWorkspaces():Promise<Workspace[]>{return authed('/rest/v1/workspaces?select=id,name,owner_id,created_at&order=created_at.asc');}
+export async function listDocuments(workspaceId:string):Promise<CloudDocument[]>{return authed('/rest/v1/documents?select=*&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=updated_at.desc');}
+export async function saveDocument(workspaceId:string,doc:{template_slug:string;title:string;content:DocumentContent;clientId:string;clientUpdatedAt:string;editorState?:EditorState;localStatus?:'draft'|'ready';previous?:CloudDocument}):Promise<CloudDocument>{
+ const s=await requireSession();if(!s.user?.id)throw new Error('Войдите в аккаунт повторно.');
+ const payload={title:doc.title,content:doc.content,editor_state:doc.editorState||null,client_updated_at:doc.clientUpdatedAt,local_status:doc.localStatus||'draft'};
+ let result:CloudDocument[];
+ if(doc.previous){if(doc.previous.workspace_id!==workspaceId||doc.previous.status!=='draft')throw new Error('Документ уже находится на согласовании. Сохраните новую версию отдельным черновиком.');
+ result=await authed('/rest/v1/documents?id=eq.'+encodeURIComponent(doc.previous.id)+'&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&updated_at=eq.'+encodeURIComponent(doc.previous.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(payload)});
+ }else result=await authed('/rest/v1/documents',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({...payload,workspace_id:workspaceId,created_by:s.user.id,template_slug:doc.template_slug,client_id:doc.clientId})});
+ if(!result?.[0])throw new Error('Документ не сохранён. Обновите список: возможно, он был изменён на другом устройстве.');return result[0];
+}
+export async function deleteDocument(id:string){const result=await authed('/rest/v1/documents?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=representation'}});if(!result?.length)throw new Error('Не удалось удалить документ: проверьте права доступа.');}
+export async function listCounterparties(workspaceId:string):Promise<CloudCounterparty[]>{return authed('/rest/v1/counterparties?select=*&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=name.asc');}
+export async function saveCounterparty(workspaceId:string,c:{name:string;inn?:string;details:Record<string,string>}){const s=await requireSession();return authed('/rest/v1/counterparties?on_conflict=workspace_id,name',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({workspace_id:workspaceId,created_by:s.user?.id,name:c.name,inn:c.inn||null,details:c.details,updated_at:new Date().toISOString()})});}
+export async function createShare(documentId:string,mode:'fields'|'full'){return rpc<string>('create_document_share',{p_document_id:documentId,p_mode:mode});}
+export async function getSharedDocument(token:string){return request('/rest/v1/rpc/get_shared_document',{method:'POST',body:JSON.stringify({p_token:token})});}
+export async function submitSharedReview(token:string,content:DocumentContent,decision:'changes_requested'|'approved',comment:string,version:number){return request('/rest/v1/rpc/submit_shared_review',{method:'POST',body:JSON.stringify({p_token:token,p_content:content,p_decision:decision,p_comment:comment,p_expected_version:version})});}
+export async function createEmployeeInvite(workspaceId:string,email:string,role:'admin'|'editor'|'viewer'){return rpc<string>('create_workspace_invite',{p_workspace_id:workspaceId,p_email:email,p_role:role});}
+export async function acceptEmployeeInvite(token:string){return rpc<string>('accept_workspace_invite',{p_token:token});}
+export async function listEmployeeInvites(workspaceId:string):Promise<any[]>{return authed('/rest/v1/workspace_invitations?select=id,email,role,expires_at,accepted_at&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=created_at.desc');}
+export async function listWorkspaceMembers(workspaceId:string):Promise<Member[]>{return authed('/rest/v1/workspace_members?select=user_id,role,created_at,profiles!workspace_members_profile_fkey(full_name,email)&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=created_at.asc');}
+export async function listReviews(documentId:string):Promise<Review[]>{return authed('/rest/v1/document_reviews?select=id,document_id,decision,version,comment,created_at&document_id=eq.'+encodeURIComponent(documentId)+'&order=created_at.desc');}
+export async function acquireSharedDocumentLock(token:string){return request('/rest/v1/rpc/acquire_shared_document_lock',{method:'POST',body:JSON.stringify({p_token:token})}) as Promise<boolean>;}
+export async function releaseSharedDocumentLock(token:string){return request('/rest/v1/rpc/release_shared_document_lock',{method:'POST',body:JSON.stringify({p_token:token})}) as Promise<boolean>;}
