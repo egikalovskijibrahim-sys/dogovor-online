@@ -175,8 +175,13 @@ create policy workspaces_update_admin on public.workspaces for update to authent
 
 drop policy if exists members_select_workspace on public.workspace_members;
 create policy members_select_workspace on public.workspace_members for select to authenticated using(public.is_workspace_member(workspace_id));
+create or replace function public.can_admin_workspace(p_workspace_id uuid)
+returns boolean language sql stable security definer set search_path=public
+as $ select exists(select 1 from public.workspace_members m where m.workspace_id=p_workspace_id and m.user_id=auth.uid() and m.role in ('owner','admin')); $;
 drop policy if exists members_manage_admin on public.workspace_members;
-create policy members_manage_admin on public.workspace_members for all to authenticated using(exists(select 1 from public.workspace_members x where x.workspace_id=workspace_members.workspace_id and x.user_id=auth.uid() and x.role in ('owner','admin'))) with check(exists(select 1 from public.workspace_members x where x.workspace_id=workspace_id and x.user_id=auth.uid() and x.role in ('owner','admin')));
+create policy members_manage_admin on public.workspace_members for all to authenticated
+using(public.can_admin_workspace(workspace_id))
+with check(public.can_admin_workspace(workspace_id));
 
 drop policy if exists counterparties_read on public.counterparties;
 create policy counterparties_read on public.counterparties for select to authenticated using(public.is_workspace_member(workspace_id));
@@ -190,7 +195,7 @@ create policy documents_insert on public.documents for insert to authenticated w
 drop policy if exists documents_update on public.documents;
 create policy documents_update on public.documents for update to authenticated using(public.can_edit_workspace(workspace_id)) with check(public.can_edit_workspace(workspace_id));
 drop policy if exists documents_delete on public.documents;
-create policy documents_delete on public.documents for delete to authenticated using(exists(select 1 from public.workspace_members m where m.workspace_id=documents.workspace_id and m.user_id=auth.uid() and m.role in ('owner','admin')));
+create policy documents_delete on public.documents for delete to authenticated using(public.can_admin_workspace(documents.workspace_id));
 
 drop policy if exists share_links_read on public.document_share_links;
 create policy share_links_read on public.document_share_links for select to authenticated using(exists(select 1 from public.documents d where d.id=document_id and public.is_workspace_member(d.workspace_id)));
@@ -235,7 +240,7 @@ create table if not exists public.workspace_invitations (
 alter table public.workspace_invitations enable row level security;
 drop policy if exists invitations_manage_admin on public.workspace_invitations;
 create policy invitations_manage_admin on public.workspace_invitations for all to authenticated
-using(exists(select 1 from public.workspace_members m where m.workspace_id=workspace_invitations.workspace_id and m.user_id=auth.uid() and m.role in ('owner','admin')))
+using(public.can_admin_workspace(workspace_invitations.workspace_id))
 with check(exists(select 1 from public.workspace_members m where m.workspace_id=workspace_invitations.workspace_id and m.user_id=auth.uid() and m.role in ('owner','admin')) and invited_by=auth.uid());
 
 create or replace function public.create_workspace_invite(p_workspace_id uuid,p_email text,p_role text default 'editor')
@@ -272,5 +277,6 @@ begin
 end;
 $$;
 
+grant execute on function public.can_admin_workspace(uuid) to authenticated;
 grant execute on function public.create_workspace_invite(uuid,text,text) to authenticated;
 grant execute on function public.accept_workspace_invite(text) to authenticated;
