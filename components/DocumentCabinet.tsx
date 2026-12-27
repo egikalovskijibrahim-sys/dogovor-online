@@ -1,4 +1,5 @@
 'use client';
+import DocumentExtras from '@/components/DocumentExtras';
 import {useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
 import {Download,FileText,Search,Trash2,Eye,CalendarDays,FolderOpen} from 'lucide-react';
@@ -28,6 +29,6 @@ export default function DocumentCabinet(){
    <div className="cabinet-doc-icon"><FileText size={23}/></div><div className="cabinet-doc-main"><h2>{doc.title}</h2><p><CalendarDays size={14}/> {new Date(doc.updatedAt).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'})}</p></div>
    <div className="cabinet-doc-actions"><button type="button" onClick={()=>setActive(doc)}><Eye size={16}/> Просмотр</button><button type="button" disabled={busy===doc.id+'docx'} onClick={()=>download(doc,'docx')}><Download size={16}/> Word</button><button type="button" disabled={busy===doc.id+'pdf'} onClick={()=>download(doc,'pdf')}><Download size={16}/> PDF</button><button type="button" className="danger" aria-label="Удалить документ" onClick={()=>remove(doc.id)}><Trash2 size={16}/></button></div>
   </article>)}</div>}
-  {active&&<div className="cabinet-modal" role="dialog" aria-modal="true" aria-label="Просмотр документа" onMouseDown={e=>{if(e.target===e.currentTarget)setActive(null);}}><div className="cabinet-modal-card"><div className="cabinet-modal-head"><h2>{active.title}</h2><button type="button" onClick={()=>setActive(null)}>Закрыть</button></div><div className="cabinet-document"><h2>{active.content.title}</h2><p>{active.content.meta}</p><p>{active.content.intro}</p>{active.content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3><p>{s.text}</p></section>)}<h3>Реквизиты и подписи сторон</h3>{active.content.signatures.map((s,i)=><p key={i}><strong>{s.label}</strong><br/>{s.name}<br/>{s.requisites}</p>)}</div></div></div>}
+  {active&&<div className="cabinet-modal" role="dialog" aria-modal="true" aria-label="Просмотр документа" onMouseDown={e=>{if(e.target===e.currentTarget)setActive(null);}}><div className="cabinet-modal-card"><div className="cabinet-modal-head"><h2>{active.title}</h2><button type="button" onClick={()=>setActive(null)}>Закрыть</button></div><div className="cabinet-document"><h2>{active.content.title}</h2><p>{active.content.meta}</p><p>{active.content.intro}</p>{active.content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3><p>{s.text}</p></section>)}<DocumentExtras content={active.content}/><h3>Реквизиты и подписи сторон</h3>{active.content.signatures.map((s,i)=><p key={i}><strong>{s.label}</strong><br/>{s.name}<br/>{s.requisites}</p>)}</div></div></div>}
  </div>;
 }
