@@ -238,6 +238,17 @@ const dependentFields=(answers:Record<string,string>):Field[]=>{
  if(answers.revisions==='Ограниченное число правок')add('detail_revision_count','Количество циклов правок','Например: 2 цикла');
  if(answers.probation==='Да, в пределах закона')add('detail_probation_period','Продолжительность испытательного срока','Укажите срок');
  if(answers.response==='Конкретный срок в документе')add('detail_response_period','Срок для ответа','Например: 10 календарных дней');
+ if(answers.cargo_insurance==='Страхует отправитель'||answers.cargo_insurance==='Страхует перевозчик')add('detail_cargo_insurance','Страховая сумма и страховщик','Укажите страховую сумму, страховщика и номер полиса','textarea');
+ if(answers.source_code==='Исходный код и доступы')add('detail_source_repository','Репозиторий и состав передаваемых доступов','Укажите ссылку, доступы и состав исходных файлов','textarea');
+ if(answers.hosting==='Исполнитель в рамках цены')add('detail_hosting_period','Срок размещения и поддержки сайта','Например: 12 месяцев');
+ if(answers.content_approval==='Каждая публикация отдельно')add('detail_content_approval_period','Срок согласования публикации','Например: 2 рабочих дня');
+ if(answers.support_hours==='В рабочие дни'||answers.support_hours==='По отдельному графику')add('detail_support_schedule','График технической поддержки','Укажите дни и часы работы');
+ if(answers.event_cancellation==='Возврат за вычетом подтверждённых расходов')add('detail_event_cancellation_fee','Порядок подтверждения расходов','Перечислите документы, подтверждающие расходы','textarea');
+ if(answers.spare_parts==='В пределах согласованного лимита')add('detail_spare_parts_limit','Лимит расходов на запасные части','Укажите сумму в рублях');
+ if(answers.land_restrictions==='Выпиской ЕГРН')add('detail_land_extract_date','Дата актуальной выписки ЕГРН','Выберите дату','date');
+ if(answers.vehicle_insurance==='Пользователь')add('detail_vehicle_policy','Данные страхового полиса','Укажите страховщика, номер и срок действия');
+ if(answers.loan_transfer==='Распиской о получении')add('detail_loan_receipt_date','Дата расписки','Выберите дату','date');
+ if(answers.refund_method==='На банковский счёт')add('detail_refund_account','Банковские реквизиты для возврата','Укажите БИК, счёт и банк','textarea');
  return out;
 };
 
