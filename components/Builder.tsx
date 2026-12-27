@@ -10,6 +10,8 @@ import {contractModel} from '@/lib/contract-models';
 import {readRows,validTable,documentTable,rowAmount} from '@/lib/document-tables';
 import DocumentExtras from '@/components/DocumentExtras';
 import {generatedAttachments} from '@/lib/generated-attachments';
+import {currentUser} from '@/lib/cloud';
+import {localDataKey} from '@/lib/local-data';
 type Choice=EditorChoice;
 const OMIT='Не включать условие';
 const CUSTOM='Свой вариант';
@@ -81,7 +83,7 @@ export default function Builder({template:t}:{template:Template}){
  const model=useMemo(()=>contractModel(t),[t]);
  const [values,setValues]=useState<Values>({}),[answers,setAnswers]=useState<Values>({}),[custom,setCustom]=useState<Values>({});
  const [ready,setReady]=useState(false),[errors,setErrors]=useState<string[]>([]),[hints,setHints]=useState(true),[compact,setCompact]=useState(false),[expanded,setExpanded]=useState<string[]>([]),[preview,setPreview]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState<'pdf'|'docx'|null>(null),[reset,setReset]=useState(false),[conditionsOnly,setConditionsOnly]=useState(false);
- const savedId=useRef<string|null>(null),paperRef=useRef<HTMLElement>(null);
+ const savedId=useRef<string|null>(null),paperRef=useRef<HTMLElement>(null);\n const [storageUserId,setStorageUserId]=useState<string|null>(null),[storageReady,setStorageReady]=useState(false);\n useEffect(()=>{let alive=true;void currentUser().then(u=>{if(alive){setStorageUserId(u?.id||null);setStorageReady(true);}}).catch(()=>{if(alive){setStorageUserId(null);setStorageReady(true);}});return()=>{alive=false;};},[]);
  const isService=t.slug==='okazanie-uslug';
  const unilateral=['raspiska-dolga','doverennost-predstavitelstvo','pretenziya-kachestvo-uslug','pretenziya-vozvrat-deneg'].includes(t.slug);
  const isForm=['Приложения и акты','Претензии и расторжение','Доверенности и расписки'].includes(t.category);
@@ -91,7 +93,7 @@ export default function Builder({template:t}:{template:Template}){
    const docId=new URLSearchParams(window.location.search).get('document');
    let raw=localStorage.getItem('dogovor-online-draft-'+t.slug);
    if(docId){
-    const saved=JSON.parse(localStorage.getItem('dogovor-online-documents-v1')||'[]');
+    const saved=JSON.parse(localStorage.getItem(docsKey)||'[]');
     const selected=Array.isArray(saved)?saved.find(d=>d.id===docId&&d.slug===t.slug&&d.draft):null;
     if(selected)raw=JSON.stringify({...selected.draft,documentId:selected.id});
    }
@@ -104,7 +106,7 @@ export default function Builder({template:t}:{template:Template}){
     setAnswers(restored);setCustom(restoredCustom);savedId.current=d.documentId||null;}
   }
   catch{} finally{setReady(true);}
- },[t.slug,model]);
+ },[t.slug,model,storageReady,storageUserId]);
  useEffect(()=>{if(ready)try{localStorage.setItem('dogovor-online-draft-'+t.slug,JSON.stringify({values,answers,custom,documentId:savedId.current,savedAt:new Date().toISOString()}));}catch{}},[ready,t.slug,values,answers,custom]);
  const choices=model.choices.filter(q=>!q.when||q.when(answers,values));
  const byChoice=new Map(choices.map(q=>[q.id,q]));
@@ -196,14 +198,14 @@ export default function Builder({template:t}:{template:Template}){
   setConditionsOnly(false);setPreview(true);setErrors([]);setMessage('');requestAnimationFrame(()=>paperRef.current?.scrollIntoView({behavior:'smooth',block:'start'}));
  }
  function persist(newVersion=false){
-  const key='dogovor-online-documents-v1',raw=localStorage.getItem(key);
+  if(!storageReady)throw new Error('Подождите загрузки данных аккаунта.');\n  const key=localDataKey('dogovor-online-documents-v1',storageUserId),raw=localStorage.getItem(key);
   const stored=raw?JSON.parse(raw):[];
   const docs=Array.isArray(stored)?stored:[];
   const id=!newVersion&&savedId.current?savedId.current:typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
   savedId.current=id;
   const draft={values,answers,custom};
   localStorage.setItem(key,JSON.stringify([{id,slug:t.slug,title:content.title,updatedAt:new Date().toISOString(),status:complete?'ready':'draft',content,draft},...docs.filter(d=>d.id!==id)]));
-  localStorage.setItem('dogovor-online-draft-'+t.slug,JSON.stringify({...draft,documentId:id,savedAt:new Date().toISOString()}));
+  localStorage.setItem(localDataKey('dogovor-online-draft-'+t.slug,storageUserId),JSON.stringify({...draft,documentId:id,savedAt:new Date().toISOString()}));
  }
  function save(newVersion=false){
   try{persist(newVersion);setMessage(newVersion?'Новая версия сохранена в «Мои документы».':complete?'Документ сохранён в «Мои документы».':'Черновик сохранён в «Мои документы».');}
