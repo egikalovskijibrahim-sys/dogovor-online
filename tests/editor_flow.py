@@ -111,6 +111,33 @@ with sync_playwright() as p:
     assert page.locator('.contract-final').is_visible()
     assert '15000.00' in page.locator('.contract-final').inner_text()
     assert '[[field:' not in page.locator('.contract-final').inner_text()
+    # Adaptive field rules apply across categories and remain editable.
+    for slug,choice,first,second,field,expected in [
+      ('arenda','adapt_rent_return','По акту по окончании срока','В согласованную дату','rent_return','Согласованная дата возврата'),
+      ('zaim','adapt_loan_repayment','Одним платежом','По графику','loan_repayment','График возврата тест'),
+      ('trudovoy','adapt_work_place','Дистанционно','На рабочем месте','work_place','Адрес рабочего места тест'),
+      ('akt-priema-peredachi','adapt_notice_delivery','Лично','Электронно','notice_delivery','Общий канал тест'),
+      ('dogovor-razrabotki-sayta','adapt_digital_stages','Единая сдача','По этапам','digital_stages','Этапы проекта тест'),
+    ]:
+        page.goto(BASE+'/templates/'+slug+'/',wait_until='domcontentloaded')
+        page.get_by_text('Черновик сохраняется автоматически').wait_for()
+        choose(page,choice,first)
+        assert page.locator('#'+field).count()==0,(slug,field)
+        choose(page,choice,second)
+        page.locator('#'+field).fill(expected)
+        page.get_by_role('button',name='Свернуть выбранные').click()
+        card=page.locator('#choice_'+choice)
+        assert card.locator('.contract-folded').is_visible(),slug
+        card.get_by_role('button',name='Изменить').click()
+        assert card.locator('fieldset').is_visible(),slug
+        page.get_by_role('button',name='Свернуть выбранные').click()
+        page.locator('#city').fill('Казань');page.locator('#date').fill('2026-12-27')
+        party(page,1,'Первая сторона');party(page,2,'Вторая сторона')
+        select_all_questions(page);fill_visible_fields(page)
+        assert page.locator('.contract-progress-top b').inner_text()=='100%',slug
+        page.get_by_role('button',name='Предпросмотр').click()
+        assert expected in page.locator('.contract-final').inner_text(),slug
+        assert '[[field:' not in page.locator('.contract-final').inner_text(),slug
     mobile=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
     mobile.on('pageerror',lambda err:errors.append(str(err)))
     mobile.goto(BASE+'/templates/okazanie-uslug/',wait_until='networkidle')

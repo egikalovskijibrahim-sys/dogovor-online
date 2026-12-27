@@ -3,8 +3,9 @@ import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import Link from 'next/link';
 import CounterpartyBook from '@/components/CounterpartyBook';
 import {ArrowRight,Check,Download,FileText,LockKeyhole,RotateCcw,AlertCircle,Eye,LoaderCircle,ChevronDown} from 'lucide-react';
-import {basics,partyFields,termFields,compose,type Field,type Template,type Values,type Clause,type DocumentContent} from '@/lib/templates';
+import {basics,partyFields,termFields,compose,templates,type Field,type Template,type Values,type Clause,type DocumentContent} from '@/lib/templates';
 import {serviceChoices,serviceFields,serviceSections,fieldRef,choiceRef,type EditorChoice} from '@/lib/service-editor';
+import {adaptiveFieldChoices} from '@/lib/adaptive-fields';
 type Choice=EditorChoice;
 const q=(id:string,title:string,options:string[],texts:string[]):Choice=>({id,title,options,texts});
 const choicesFor=(t:Template):Choice[]=>{
@@ -203,7 +204,7 @@ const templateSpecificChoices=(t:Template):Choice[]=>{
  if(/dogovor-vedeniya-socsetey|reklamnye-uslugi|marketingovye-uslugi/.test(k))add(q('content_approval','Как утверждается контент?',['Каждая публикация отдельно','Месячный контент-план','По брендбуку'],['Каждая публикация предварительно утверждается заказчиком.','Заказчик утверждает месячный план, материалы в его рамках размещаются без отдельного согласования.','Исполнитель размещает материалы в пределах утверждённого брендбука.']),q('ad_budget','Как учитывается рекламный бюджет?',['Заказчик платит площадкам напрямую','Аванс исполнителю с отчётом','Реклама не используется'],['Рекламные расходы оплачивает заказчик напрямую площадкам.','Заказчик перечисляет бюджет исполнителю с последующим отчётом.','Платное продвижение не предусматривается.']));
  if(/tehnicheskaya-podderzhka/.test(k))add(q('support_hours','В какое время оказывается поддержка?',['В рабочие дни','Круглосуточно','По графику'],['Поддержка оказывается в рабочие дни в согласованные часы.','Поддержка оказывается круглосуточно в пределах согласованного уровня сервиса.','Часы поддержки устанавливаются отдельным графиком.']),q('incident_priority','Как обрабатываются инциденты?',['По приоритету','В общей очереди','По регламенту'],['Обращения классифицируются по влиянию на работу системы и приоритету.','Все обращения обрабатываются по времени поступления.','Приоритет и срок реакции устанавливаются отдельным регламентом.']));
  if(/veterinarnye-uslugi/.test(k))add(q('animal_consent','Как подтверждается согласие на лечение?',['Письменно до процедуры','В экстренном случае по телефону','Перед каждым этапом'],['Владелец письменно подтверждает план процедур до начала лечения.','В экстренной ситуации согласие может быть получено по телефону с последующим подтверждением.','Согласие запрашивается перед каждым самостоятельным этапом лечения.']),q('animal_costs','Как согласуются дополнительные процедуры?',['Только после согласия','В пределах лимита','Неотложные меры без задержки'],['Дополнительные процедуры проводятся после согласования стоимости с владельцем.','Процедуры допускаются в пределах заранее согласованного лимита.','Неотложные меры выполняются без задержки с последующим уведомлением владельца.']));
- if(/dogovor-obuchenie/.test(k))add(q('education_format','В каком формате проходят занятия?',['Очно','Дистанционно','Смешанно'],['Занятия проходят очно по согласованному адресу.','Занятия проходят дистанционно на согласованной платформе.','Занятия проходят в смешанном формате.']),q('missed_lessons','Как учитываются пропущенные занятия?',['Переносятся','Считаются проведёнными при поздней отмене','Возврат оплаты'],['Пропущенное занятие переносится на согласованную дату.','При поздней отмене занятие считается проведённым, если стороны не согласовали иное.','Оплата за неоказанное занятие возвращается или засчитывается.']));
+ if(/obuchenie|репетитор/.test(k))add(q('education_format','В каком формате проходят занятия?',['Очно','Дистанционно','Смешанно'],['Занятия проходят очно по согласованному адресу.','Занятия проходят дистанционно на согласованной платформе.','Занятия проходят в смешанном формате.']),q('missed_lessons','Как учитываются пропущенные занятия?',['Переносятся','Считаются проведёнными при поздней отмене','Возврат оплаты'],['Пропущенное занятие переносится на согласованную дату.','При поздней отмене занятие считается проведённым, если стороны не согласовали иное.','Оплата за неоказанное занятие возвращается или засчитывается.']));
  if(/organizaciya-meropriyatiya/.test(k))add(q('event_cancellation','Что происходит при отмене мероприятия?',['Перенос даты','Возврат за вычетом расходов','По соглашению'],['Стороны согласуют новую дату мероприятия.','Заказчик оплачивает подтверждённые расходы, остаток аванса возвращается.','Порядок отмены определяется отдельным соглашением.']),q('event_equipment','Кто предоставляет оборудование и персонал?',['Исполнитель','Заказчик','По смете'],['Оборудование и персонал предоставляет исполнитель.','Оборудование и персонал обеспечивает заказчик.','Состав распределяется по согласованной смете.']));
  if(/remont-tehniki/.test(k))add(q('spare_parts','Как согласуются запасные части?',['После диагностики','В пределах лимита','Предоставляет заказчик'],['Исполнитель сообщает стоимость деталей; ремонт начинается после согласия заказчика.','Исполнитель приобретает детали в пределах согласованного лимита.','Запасные части предоставляет заказчик.']),q('repair_warranty','Предусмотреть гарантию на ремонт?',['Да, срок в акте','На установленные детали','Без дополнительной гарантии'],['На работы устанавливается гарантийный срок, указанный в акте.','Гарантия распространяется на детали в пределах условий производителя.','Применяются обязательные гарантии, предусмотренные законом.']));
  if(/perevod-dokumentov/.test(k))add(q('translation_review','Как проверяется перевод?',['Вычитка включена','Отдельный редактор','Без вычитки'],['В стоимость включена одна вычитка перевода.','Перевод проверяется отдельным редактором за согласованную плату.','Отдельная редакторская вычитка не входит в услуги.']),q('translation_confidentiality','Как обращаться с исходными документами?',['Не передавать третьим лицам','Редактор под NDA','Удалить копии после сдачи'],['Исполнитель не передаёт исходные документы третьим лицам.','Допускается привлечение редактора при соблюдении конфиденциальности.','После сдачи исполнитель удаляет рабочие копии, если хранение не требуется законом.']));
@@ -242,12 +243,12 @@ const dependentFields=(answers:Record<string,string>):Field[]=>{
  if(answers.source_code==='Исходный код и доступы')add('detail_source_repository','Репозиторий и состав передаваемых доступов','Укажите ссылку, доступы и состав исходных файлов','textarea');
  if(answers.hosting==='Исполнитель')add('detail_hosting_period','Срок размещения и поддержки сайта','Например: 12 месяцев');
  if(answers.content_approval==='Каждая публикация отдельно')add('detail_content_approval_period','Срок согласования публикации','Например: 2 рабочих дня');
- if(answers.support_hours==='В рабочие дни'||answers.support_hours==='По отдельному графику')add('detail_support_schedule','График технической поддержки','Укажите дни и часы работы');
- if(answers.event_cancellation==='Возврат за вычетом подтверждённых расходов')add('detail_event_cancellation_fee','Порядок подтверждения расходов','Перечислите документы, подтверждающие расходы','textarea');
- if(answers.spare_parts==='В пределах согласованного лимита')add('detail_spare_parts_limit','Лимит расходов на запасные части','Укажите сумму в рублях');
+ if(answers.support_hours==='В рабочие дни'||answers.support_hours==='По графику')add('detail_support_schedule','График технической поддержки','Укажите дни и часы работы');
+ if(answers.event_cancellation==='Возврат за вычетом расходов')add('detail_event_cancellation_fee','Порядок подтверждения расходов','Перечислите документы, подтверждающие расходы','textarea');
+ if(answers.spare_parts==='В пределах лимита')add('detail_spare_parts_limit','Лимит расходов на запасные части','Укажите сумму в рублях');
  if(answers.land_restrictions==='Выпиской ЕГРН')add('detail_land_extract_date','Дата актуальной выписки ЕГРН','Выберите дату','date');
  if(answers.vehicle_insurance==='Пользователь')add('detail_vehicle_policy','Данные страхового полиса','Укажите страховщика, номер и срок действия');
- if(answers.loan_transfer==='Распиской о получении')add('detail_loan_receipt_date','Дата расписки','Выберите дату','date');
+ if(answers.loan_transfer==='Распиской')add('detail_loan_receipt_date','Дата расписки','Выберите дату','date');
  if(answers.refund_method==='На банковский счёт')add('detail_refund_account','Банковские реквизиты для возврата','Укажите БИК, счёт и банк','textarea');
  return out;
 };
@@ -285,12 +286,20 @@ function buildModel(t:Template):EditorModel {
  const fs=uniqueFields(termFields(t));
  const ids=new Set(fs.map(f=>f.id));
  const description=(t.title+' '+t.slug+' '+t.category).toLowerCase();
- const nonContract=/акт|претензия|доверенность|расписка|расторжени|дополнительное соглашение|конфиденциальности/.test(t.title.toLowerCase());
+ const nonContract=['Приложения и акты','Претензии и расторжение','Доверенности и расписки'].includes(t.category);
  const isWork=/трудов|работник/.test(description);
  const isFree=/безвозмезд|дарени/.test(description);
  const isLoan=/займ|за[её]м|расписк|залог/.test(description);
  const relevant=(q:Choice)=>{
   if(nonContract&&coreChoices.has(q.id))return false;
+  if(q.id==='interest'&&(ids.has('interest')||!/займ|за[её]м/.test(description)||/беспроцентный|процентный/.test(t.title.toLowerCase())))return false;
+  if(q.id==='repayment'&&(!/займ|за[её]м|рассроч/.test(description)||ids.has('loan_repayment')))return false;
+  if(q.id==='rights'&&/лицензион|сублицензион|отчуждени|исключительн/.test(t.title.toLowerCase()))return false;
+  if(q.id==='workmode'&&ids.has('work_place'))return false;
+  if(q.id==='deposit'&&ids.has('deposit'))return false;
+  if(q.id==='delivery'&&ids.has('goods_delivery')&&!ids.has('delivery'))return false;
+  if(q.id==='transfer'&&ids.has('rent_transfer'))return false;
+  if(q.id==='acceptance'&&!ids.has('acceptance')&&['service_acceptance','work_acceptance','goods_acceptance','cargo_accept'].some(id=>ids.has(id)))return false;
   if(isWork&&['payment','acceptance','third','penalty','force','disputes'].includes(q.id))return false;
   if(isFree&&['payment','interest','estimate'].includes(q.id))return false;
   if(isLoan&&['payment','acceptance','third','delivery','quality','risk'].includes(q.id))return false;
@@ -309,7 +318,25 @@ function buildModel(t:Template):EditorModel {
  let sections=compose(t,markerValues).sections.map(s=>({...s}));
  // A single source of truth for selectable clauses and the corresponding exported text.
  const linked=new Set<string>();
+ const adaptive=adaptiveFieldChoices(t,fs,new Set(choices.filter(q=>linkedChoiceIds.has(q.id)).map(q=>q.id)));
+ for(const {choice,fieldId} of adaptive){
+  if(!sections.some(s=>s.text.includes(fieldRef(fieldId))))continue;
+  if(t.slug==='zaim'&&fieldId==='interest'){
+   const rate=fs.find(f=>f.id==='rate');
+   if(rate){
+    const index=choice.options.indexOf('Процентный заём');
+    choice.texts[index]+='; ставка и порядок начисления: '+fieldRef('rate');
+    choice.details={...choice.details,'Процентный заём':[{...rate,required:true}]};
+    sections=sections.map(s=>({...s,text:s.text.replaceAll(fieldRef('rate'),'')}));
+    linked.add('rate');
+   }
+  }
+  choices.push(choice);
+  linked.add(fieldId);
+  sections=sections.map(s=>({...s,text:s.text.replaceAll(fieldRef(fieldId),choiceRef(choice.id))}));
+ }
  for(const q of choices){
+  if(q.id.startsWith('adapt_'))continue;
   if(linkedChoiceIds.has(q.id)&&ids.has(q.id)&&sections.some(s=>s.text.includes(fieldRef(q.id)))){
    linked.add(q.id);
    sections=sections.map(s=>({...s,text:s.text.replaceAll(fieldRef(q.id),choiceRef(q.id))}));
@@ -365,13 +392,15 @@ function InlineField({field,value,error,onChange}:{field:Field;value:string;erro
 export default function Builder({template:t}:{template:Template}){
  const model=useMemo(()=>buildModel(t),[t]);
  const [values,setValues]=useState<Values>({}),[answers,setAnswers]=useState<Values>({}),[custom,setCustom]=useState<Values>({});
- const [ready,setReady]=useState(false),[errors,setErrors]=useState<string[]>([]),[hints,setHints]=useState(true),[preview,setPreview]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState<'pdf'|'docx'|null>(null),[reset,setReset]=useState(false);
+ const [ready,setReady]=useState(false),[errors,setErrors]=useState<string[]>([]),[hints,setHints]=useState(true),[compact,setCompact]=useState(false),[expanded,setExpanded]=useState<string[]>([]),[preview,setPreview]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState<'pdf'|'docx'|null>(null),[reset,setReset]=useState(false);
  const savedId=useRef<string|null>(null),paperRef=useRef<HTMLElement>(null);
  const isService=t.slug==='okazanie-uslug';
+ const isForm=['Приложения и акты','Претензии и расторжение','Доверенности и расписки'].includes(t.category);
+ const related=useMemo(()=>{const same=templates.filter(x=>x.slug!==t.slug&&x.category===t.category);const preferred=isService?templates.find(x=>x.slug==='akt-uslug'):undefined;return [...(preferred?[preferred]:[]),...same.filter(x=>x.slug!==preferred?.slug)].slice(0,3);},[t,isService]);
  useEffect(()=>{
-  try{const raw=localStorage.getItem('dogovor-online-draft-'+t.slug);if(raw){const d=JSON.parse(raw);setValues(d.values||{});setAnswers(d.answers||{});setCustom(d.custom||{});savedId.current=d.documentId||null;}}
+  try{const raw=localStorage.getItem('dogovor-online-draft-'+t.slug);if(raw){const d=JSON.parse(raw);setValues(d.values||{});const restored={...(d.answers||{})};for(const q of model.choices){if(q.id.startsWith('adapt_')&&!restored[q.id]){const existing=d.values?.[q.id.slice(6)];if(existing?.trim())restored[q.id]=q.options.includes(existing)?existing:'Указать вручную';}}setAnswers(restored);setCustom(d.custom||{});savedId.current=d.documentId||null;}}
   catch{} finally{setReady(true);}
- },[t.slug]);
+ },[t.slug,model]);
  useEffect(()=>{if(ready)try{localStorage.setItem('dogovor-online-draft-'+t.slug,JSON.stringify({values,answers,custom,documentId:savedId.current,savedAt:new Date().toISOString()}));}catch{}},[ready,t.slug,values,answers,custom]);
  const choices=model.choices.filter(q=>!q.when||q.when(answers));
  const byChoice=new Map(choices.map(q=>[q.id,q]));
@@ -414,7 +443,7 @@ export default function Builder({template:t}:{template:Template}){
  const content:DocumentContent={
   title:t.title+(values.number?.trim()?' № '+values.number.trim():''),
   meta:'г. '+fieldVal('city')+'     '+fieldVal('date'),
-  intro:partyDescription(values.status1||'',fieldVal('party1'),fieldVal('representative1'),fieldVal('authority1'))+' ('+t.parties[0]+') и '+partyDescription(values.status2||'',fieldVal('party2'),fieldVal('representative2'),fieldVal('authority2'))+' ('+t.parties[1]+') согласовали следующие условия:',
+  intro:partyDescription(values.status1||'',fieldVal('party1'),fieldVal('representative1'),fieldVal('authority1'))+' ('+t.parties[0]+') и '+partyDescription(values.status2||'',fieldVal('party2'),fieldVal('representative2'),fieldVal('authority2'))+' ('+t.parties[1]+')'+(isForm?'. Сведения документа:':' согласовали следующие условия:'),
   sections:cleanSections,
   signatures:[1,2].map(side=>({label:t.parties[side-1],name:fieldVal('party'+side),requisites:[...partyDetails[side-1].filter(f=>!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values['requisites'+side]?.trim()||''].filter(Boolean).join('\n')}))
  };
@@ -431,6 +460,7 @@ export default function Builder({template:t}:{template:Template}){
  }
  function pick(q:Choice,option:string){
   setAnswers(p=>({...p,[q.id]:option}));
+  setExpanded(p=>p.filter(id=>id!==q.id));
   setErrors(p=>p.filter(x=>x!=='choice_'+q.id));setMessage('');
  }
  function focusIssue(ids=unresolved){
@@ -481,14 +511,15 @@ export default function Builder({template:t}:{template:Template}){
  }
  function renderChoice(id:string,key?:string):ReactNode{
   const q=byChoice.get(id);if(!q)return null;
-  if(renderedChoices.has(id))return <span key={key||id}>{materialize(choiceRef(id))||'________________'}</span>;
+  if(renderedChoices.has(id))return <span key={key||id}>{materialize(choiceRef(id))||(answers[id]===OMIT?'':'________________')}</span>;
   renderedChoices.add(id);
   const a=answers[id],selected=done(q,answers,custom),own=a===CUSTOM;
+  const folded=compact&&selected&&!expanded.includes(id);
   return <div key={key||id} className={'contract-question '+(selected?'answered ':'')+(errors.includes('choice_'+id)?'invalid':'')} id={'choice_'+id}>
-   <fieldset><legend>{q.title}</legend>
+   {folded?<div className="contract-folded"><span><b>{q.title}</b><span>{a}</span></span><button type="button" className="quiet-btn" onClick={()=>setExpanded(p=>[...p,id])}>Изменить</button></div>:<fieldset><legend>{q.title}</legend>
     <div className="contract-options">{optionList(q).map(option=><label className={'contract-option '+(a===option?'selected':'')} key={option}><input type="radio" name={'condition_'+id} value={option} checked={a===option} onChange={()=>pick(q,option)}/><span className="contract-radio"/><span>{option}</span></label>)}</div>
-   </fieldset>
-   {hints&&q.hint&&<p className="contract-hint">{q.hint}</p>}
+   </fieldset>}
+   {!folded&&hints&&q.hint&&<p className="contract-hint">{q.hint}</p>}
    {own&&<textarea className="contract-custom" aria-label={'Своё условие: '+q.title} placeholder="Напишите собственную формулировку" value={custom[id]||''} onChange={e=>{setCustom(p=>({...p,[id]:e.target.value}));setErrors(p=>p.filter(x=>x!=='choice_'+id));}} rows={3}/>}
    {a===OMIT?<small className="contract-omitted">Это условие не попадёт в итоговый текст.</small>:a&&!own&&q.options.includes(a)&&<div className="contract-result"><span className="contract-result-icon"><Check size={14}/></span><div>{renderText(selectedTemplate(q),false)}</div></div>}
    {errors.includes('choice_'+id)&&!selected&&<p className="field-error">Выберите ответ или заполните свой вариант.</p>}
@@ -513,25 +544,26 @@ export default function Builder({template:t}:{template:Template}){
  return <div className="contract-workspace">
   <div className="contract-toolbar">
    <div className="contract-toolbar-title"><FileText size={20}/><div><strong>{canShowPreview?'Готовый документ':'Редактирование документа'}</strong><small>{ready?'Черновик сохраняется автоматически':'Загрузка черновика…'}</small></div></div>
-   <div className="contract-toolbar-actions"><button type="button" className="contract-toggle" aria-pressed={hints} onClick={()=>setHints(v=>!v)}><span className={'contract-switch '+(hints?'on':'')}/><span>Подсказки</span></button><button type="button" className="button outline button-small" onClick={()=>canShowPreview?setPreview(false):review()}>{canShowPreview?'Редактировать':<><Eye size={16}/> Предпросмотр</>}</button></div>
+   <div className="contract-toolbar-actions"><button type="button" className="contract-toggle" aria-pressed={hints} onClick={()=>setHints(v=>!v)}><span className={'contract-switch '+(hints?'on':'')}/><span>Подсказки</span></button><button type="button" className="contract-toggle" aria-pressed={compact} onClick={()=>{setCompact(v=>!v);setExpanded([]);}}><span className={'contract-switch '+(compact?'on':'')}/><span>Свернуть выбранные</span></button><button type="button" className="button outline button-small" onClick={()=>canShowPreview?setPreview(false):review()}>{canShowPreview?'Редактировать':<><Eye size={16}/> Предпросмотр</>}</button></div>
   </div>
   <div className="contract-layout">
    <article ref={paperRef} className="contract-paper" aria-label={canShowPreview?'Готовый текст договора':'Редактор договора'}>
     {canShowPreview?<div className="contract-final"><h2>{content.title}</h2><div className="contract-meta">{content.meta}</div><p>{content.intro}</p>{content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((p,j)=><p key={j}>{p}</p>)}</section>)}<h3>Реквизиты и подписи</h3><div className="contract-signatures">{content.signatures.map((s,i)=><div key={i}><b>{s.label}</b><p>{s.name}</p><p>{s.requisites}</p><p>Подпись: __________________</p></div>)}</div></div>:<>
     <div className="contract-doc-title"><h2>{t.title}</h2><span>№ {renderField('number')}</span></div>
     <div className="contract-meta"><span>г. {renderField('city')}</span><span>{renderField('date')}</span></div>
-    <section id="contract-parties" className="contract-section"><h3>Стороны договора</h3><details className="contract-contacts"><summary>Загрузить или сохранить контрагента <ChevronDown size={15}/></summary><CounterpartyBook values={values} onChange={update}/></details>{partyIntro(1)}{partyIntro(2)}<p>Стороны заключили настоящий договор о нижеследующем.</p></section>
+    <section id="contract-parties" className="contract-section"><h3>Стороны договора</h3><details className="contract-contacts"><summary>Загрузить или сохранить контрагента <ChevronDown size={15}/></summary><CounterpartyBook values={values} onChange={update}/></details>{partyIntro(1)}{partyIntro(2)}<p>{isForm?'Сведения и условия документа:':'Стороны заключили настоящий договор о нижеследующем.'}</p></section>
     {model.sections.map((s,i)=><section className="contract-section" id={'contract-section-'+i} key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((line,j)=><div className="contract-paragraph" key={j}>{renderText(line)}</div>)}</section>)}
     <section className="contract-section" id="contract-requisites"><h3>Реквизиты и подписи сторон</h3><div className="contract-signatures">{[1,2].map(side=><div key={side}><h4>{t.parties[side-1]}</h4><p>{renderField('party'+side)}</p>{partyDetails[side-1].map(f=><div className="contract-requisite" key={f.id}><label htmlFor={f.id}>{f.label}{f.required?' *':''}</label>{renderField(f.id)}</div>)}<div className="contract-requisite"><label htmlFor={'requisites'+side}>Дополнительные реквизиты</label>{renderField('requisites'+side)}</div><p>Подпись: __________________</p></div>)}</div></section>
     </>}
    </article>
    <aside className="contract-sidebar">
-    <div className="contract-side-card contract-progress"><div className="contract-progress-top"><strong>Готовность договора</strong><b>{completion}%</b></div><div className="progress-track"><div style={{width:completion+'%'}}/></div><p>{countAnswers} из {choices.length} условий выбрано</p><p>{required.filter(f=>!blank(values[f.id])).length} из {required.length} обязательных полей</p>
+    <div className="contract-side-card contract-progress"><div className="contract-progress-top"><strong>Готовность {isForm?'документа':'договора'}</strong><b>{completion}%</b></div><div className="progress-track"><div style={{width:completion+'%'}}/></div><p>{countAnswers} из {choices.length} условий выбрано</p><p>{required.filter(f=>!blank(values[f.id])).length} из {required.length} обязательных полей</p>
      {!complete?<button type="button" className="button button-red" onClick={()=>focusIssue()}>Продолжить заполнение <ArrowRight size={16}/></button>:<button type="button" className="button button-red" onClick={review}>{canShowPreview?'К началу документа':'Проверить договор'} <Check size={16}/></button>}
     </div>
     <div className="contract-side-card"><strong>Содержание</strong><nav aria-label="Разделы договора" className="contract-outline"><button onClick={()=>{setPreview(false);requestAnimationFrame(()=>document.getElementById('contract-parties')?.scrollIntoView({behavior:'smooth'}));}}><span className={'contract-status-dot '+(values.status1&&values.status2&&values.party1&&values.party2?'done':'')}/><span>Стороны договора</span></button>{model.sections.map((s,i)=><button key={i} onClick={()=>{setPreview(false);requestAnimationFrame(()=>document.getElementById('contract-section-'+i)?.scrollIntoView({behavior:'smooth'}));}}><span className={'contract-status-dot '+(!sectionMissing(s)?'done':'')}/><span>{s.title}</span></button>)}<button onClick={()=>{setPreview(false);requestAnimationFrame(()=>document.getElementById('contract-requisites')?.scrollIntoView({behavior:'smooth'}));}}><span className="contract-status-dot"/><span>Реквизиты и подписи</span></button></nav></div>
     <div className="contract-side-card contract-download"><strong>Документ</strong><button className="button outline" type="button" disabled={!!busy} onClick={()=>download('docx')}>{busy==='docx'?<LoaderCircle className="spin" size={17}/>:<Download size={17}/>} Word (DOCX)</button><button className="button outline" type="button" disabled={!!busy} onClick={()=>download('pdf')}>{busy==='pdf'?<LoaderCircle className="spin" size={17}/>:<Download size={17}/>} PDF</button><small>Файл будет доступен после заполнения обязательных условий и полей.</small><button type="button" className="quiet-btn" onClick={()=>setReset(v=>!v)}><RotateCcw size={15}/> Начать заново</button>{reset&&<div className="contract-reset"><p>Очистить все поля и ответы?</p><button type="button" className="button button-red button-small" onClick={()=>{setValues({});setAnswers({});setCustom({});setPreview(false);setErrors([]);savedId.current=null;setReset(false);setMessage('');}}>Очистить</button><button type="button" className="button outline button-small" onClick={()=>setReset(false)}>Отмена</button></div>}</div>
-    {isService&&<div className="contract-side-card"><strong>Связанный документ</strong><Link className="contract-related" href="/templates/akt-uslug/">Акт оказанных услуг <ArrowRight size={15}/></Link></div>}
+    <details className="contract-side-card contract-help"><summary>Как заполнить документ <ChevronDown size={15}/></summary><ol><li>Укажите стороны и их реквизиты.</li><li>Выберите варианты условий; заполните появившиеся поля.</li><li>Проверьте текст и скачайте файл.</li></ol></details>
+    {related.length>0&&<div className="contract-side-card"><strong>Связанные шаблоны</strong>{related.map(x=><Link key={x.slug} className="contract-related" href={'/templates/'+x.slug+'/'}>{x.title}<ArrowRight size={15}/></Link>)}</div>}
     <div className="contract-privacy"><LockKeyhole size={15}/> Черновик хранится в браузере.</div>
    </aside>
   </div>

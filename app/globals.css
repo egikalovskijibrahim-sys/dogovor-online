@@ -277,3 +277,24 @@
   .contract-layout { grid-template-columns: minmax(0, 1fr) 216px; gap: 12px; }
   .contract-paper { padding: 19px 18px 24px; }
 }
+
+/* Shared interaction tools for every template, including short forms. */
+.contract-folded {display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;line-height:1.45}
+.contract-folded>span {min-width:0;display:flex;flex-direction:column;gap:3px}
+.contract-folded>span>b {color:var(--navy)}
+.contract-folded>span>span {color:#52647c;font-size:12px}
+.contract-folded .quiet-btn {flex-shrink:0;color:var(--editor-accent);font-size:12px}
+.contract-help summary {display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:var(--navy);list-style:none}
+.contract-help summary::-webkit-details-marker {display:none}
+.contract-help[open] summary svg {transform:rotate(180deg)}
+.contract-help ol {padding-left:17px;margin:5px 0 0;font-size:12px;color:#52647c;line-height:1.65}
+.contract-related svg {flex-shrink:0}
+@media(min-width:781px){
+ .contract-bottom-bar {display:flex;position:sticky;bottom:12px;z-index:15;margin:12px 0 0 auto;width:max-content;max-width:100%;align-items:center;gap:12px;padding:8px 12px;background:#fff;border:1px solid #dbe4ef;border-radius:9px;box-shadow:0 4px 20px #14294618}
+ .contract-bottom-bar>div {display:flex;flex-direction:column;gap:2px;min-width:140px}
+ .contract-bottom-bar b {font-size:12px;color:var(--navy)}
+ .contract-bottom-bar small {font-size:11px;color:#64748b}
+ .contract-bottom-bar .button {min-height:34px;padding:6px 12px;font-size:12px}
+ .contract-toast {bottom:72px}
+}
+@media(max-width:600px){.contract-toolbar-actions {flex-wrap:wrap;justify-content:flex-end;gap:7px}.contract-toggle{font-size:11px}}
