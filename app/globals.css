@@ -200,3 +200,80 @@
 @media(max-width:1050px){.contract-layout{grid-template-columns:minmax(0,1fr) 244px;gap:15px}.contract-paper{padding:34px 25px}.contract-sidebar{gap:10px}.contract-side-card{padding:13px}}
 @media(max-width:780px){.contract-layout{display:block}.contract-sidebar{position:static;max-height:none;overflow:visible;margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.contract-progress{grid-column:1/-1}.contract-toolbar{padding:12px;gap:9px;flex-wrap:wrap}.contract-toolbar-actions{gap:12px}.contract-paper{padding:24px 18px}.contract-bottom-bar{position:fixed;z-index:20;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #d5deeb;display:flex;align-items:center;gap:8px;padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-shadow:0 -5px 20px #16375a12}.contract-bottom-bar>div{flex:1;min-width:0}.contract-bottom-bar b,.contract-bottom-bar small{display:block;font-size:12px}.contract-bottom-bar small{color:var(--muted);font-size:11px;margin-top:3px}.contract-bottom-bar .button{font-size:12px;padding:8px 12px;min-height:40px}.contract-workspace{padding-bottom:65px}.contract-toast{bottom:82px;right:14px}}
 @media(max-width:470px){.contract-paper{padding:20px 12px}.contract-question{padding:12px 10px}.contract-options{gap:7px}.contract-option{font-size:12px;padding:8px}.contract-meta{gap:6px;flex-wrap:wrap}.contract-signatures{grid-template-columns:1fr;gap:12px}.contract-sidebar{grid-template-columns:1fr}.contract-toolbar-title small{font-size:10px}.contract-toolbar-actions{width:100%;justify-content:space-between}.contract-section h3{font-size:16px}.contract-field input[type=date]{width:145px}}
+
+/* Compact desktop document workspace: more clauses visible at natural browser zoom.
+   Use responsive dimensions rather than shrinking the whole page; mobile remains touch-friendly. */
+@media (min-width: 781px) {
+  .builder-page.shell {
+    width: min(1440px, calc(100% - 48px));
+    padding-top: 18px;
+    padding-bottom: 40px;
+  }
+  .builder-page .breadcrumb { margin-bottom: 17px; }
+  .builder-page .builder-heading { gap: 10px; margin-bottom: 15px; }
+  .builder-page .builder-heading h1 {
+    font-size: clamp(24px, 2.6vw, 32px);
+    letter-spacing: -1px;
+    margin-bottom: 6px;
+  }
+  .builder-page .builder-heading p { font-size: 13px; line-height: 1.45; }
+  .builder-page .builder-heading .kicker { font-size: 10px; margin-bottom: 4px; }
+
+  .contract-toolbar { padding: 9px 13px; gap: 10px; margin-bottom: 12px; }
+  .contract-toolbar-title { gap: 8px; }
+  .contract-toolbar-title strong { font-size: 13px; }
+  .contract-toolbar-title small { font-size: 11px; margin-top: 2px; }
+  .contract-toolbar-actions { gap: 12px; }
+  .contract-toolbar .button-small { min-height: 32px; padding: 5px 10px; font-size: 12px; }
+
+  .contract-layout { grid-template-columns: minmax(0, 1fr) 240px; gap: 15px; }
+  .contract-paper { padding: 25px 28px 28px; min-height: 600px; border-top-width: 3px; }
+  .contract-doc-title { margin-bottom: 10px; gap: 7px; }
+  .contract-doc-title h2, .contract-final h2 { font-size: 21px; line-height: 1.3; }
+  .contract-meta { margin-bottom: 16px; font-size: 13px; }
+  .contract-section { padding-top: 13px; margin-top: 15px; }
+  .contract-section h3, .contract-final h3 { font-size: 15px; line-height: 1.4; margin-bottom: 9px; }
+  .contract-section p, .contract-paragraph { font-size: 13px; line-height: 1.6; }
+  .contract-paragraph { margin: 5px 0; }
+  .contract-party { margin-bottom: 9px; }
+  .contract-party .contract-paragraph { margin: 7px 0; }
+  .contract-contacts { margin-bottom: 9px; }
+  .contract-contacts summary { padding: 8px 10px; font-size: 12px; }
+
+  .contract-question { padding: 10px 12px; margin: 8px 0; }
+  .contract-question legend { font-size: 13px; line-height: 1.4; margin-bottom: 7px; }
+  .contract-options { gap: 5px; }
+  .contract-option { gap: 6px; padding: 6px 9px; font-size: 12px; line-height: 1.4; min-height: 30px; }
+  .contract-radio { width: 13px; height: 13px; flex-basis: 13px; }
+  .contract-option.selected .contract-radio { border-width: 3px; }
+  .contract-question .contract-hint { margin-top: 6px; line-height: 1.4; }
+  .contract-question .contract-result { margin-top: 8px; padding-top: 7px; gap: 7px; font-size: 13px; line-height: 1.6; }
+  .contract-result-icon { width: 19px; height: 19px; }
+  .contract-omitted { margin-top: 6px; }
+  .contract-custom { padding: 7px; margin-top: 8px; font-size: 13px; line-height: 1.5; }
+  .contract-field { margin: 1px 2px; }
+  .contract-field input, .contract-field select, .contract-field textarea { padding: 4px 6px; font-size: 13px; line-height: 1.4; }
+  .contract-field-long { margin: 3px 0; }
+  .contract-signatures { gap: 12px; }
+  .contract-signatures > div { padding: 10px; }
+  .contract-requisite { margin: 7px 0; gap: 3px; }
+  .contract-signatures h4 { margin-bottom: 6px; }
+  .contract-final h2 { margin-bottom: 15px; }
+  .contract-final section { margin: 14px 0; }
+  .contract-final p { margin: 4px 0; font-size: 14px; line-height: 1.6; }
+
+  .contract-sidebar { gap: 8px; }
+  .contract-side-card { padding: 11px; gap: 7px; }
+  .contract-side-card > strong, .contract-progress-top { font-size: 13px; }
+  .contract-progress-top b { font-size: 17px; }
+  .contract-progress .button { min-height: 34px; padding: 6px 8px; }
+  .contract-outline { gap: 0; }
+  .contract-outline button { padding: 4px 0; gap: 6px; line-height: 1.35; }
+  .contract-download .button { min-height: 34px; padding: 6px 9px; font-size: 12px; }
+  .contract-privacy, .contract-legal { padding: 5px; }
+}
+@media (min-width: 781px) and (max-width: 1050px) {
+  .builder-page.shell { width: calc(100% - 32px); }
+  .contract-layout { grid-template-columns: minmax(0, 1fr) 216px; gap: 12px; }
+  .contract-paper { padding: 19px 18px 24px; }
+}
