@@ -5,11 +5,12 @@ import {Cloud,LogIn,LogOut,UserPlus,Users,RefreshCw,Copy,Share2,FileText,ShieldC
 import DocumentExtras from '@/components/DocumentExtras';
 import {acceptEmployeeInvite,manageEmployee,revokeEmployeeInvite,deleteDocument,cloudConfigured,currentUser,signIn,signOut,signUp,resendConfirmation,consumeAuthRedirect,requestPasswordReset,finishPasswordReset,type AuthRedirect,type RecoverySession,ensureWorkspace,listWorkspaces,saveDocument,createShare,createEmployeeInvite,listEmployeeInvites,listCounterparties,saveCounterparty,listWorkspaceMembers,listDocuments,listReviews,type CloudDocument,type CloudCounterparty,type Member,type Workspace,type EditorState,type Review,type EmployeeRole} from '@/lib/cloud';
 import type {DocumentContent} from '@/lib/templates';
+import {localDataKey} from '@/lib/local-data';
 type LocalDoc={id:string;slug:string;title:string;updatedAt:string;content:DocumentContent;status?:'draft'|'ready';draft?:EditorState;cloudId?:string};
 const DOCS='dogovor-online-documents-v1',CONTACTS='dogovor-online-counterparties-v1',WORKSPACE='dogovor-cloud-workspace-v1',INVITE='dogovor-pending-invite-v1';
 const roles={owner:'Владелец',admin:'Администратор',editor:'Редактор',viewer:'Только просмотр'} as const;
 const statusLabels={draft:'Черновик',in_review:'На согласовании',approved:'Согласован',archived:'Архив'} as const;
-const readList=(key:string):any[]=>{try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a:[];}catch{return [];}};
+const readList=(key:string,userId?:string|null):any[]=>{try{const a=JSON.parse(localStorage.getItem(localDataKey(key,userId))||'[]');return Array.isArray(a)?a:[];}catch{return [];}};
 const siteLink=(path:string)=>window.location.origin+(window.location.pathname.startsWith('/dogovor-online')?'/dogovor-online':'')+path;
 function formatDate(d:string){return new Date(d).toLocaleString('ru-RU');}
 export default function AccountPanel(){
@@ -33,7 +34,7 @@ export default function AccountPanel(){
   setInvites(r==='admin'||r==='owner'?await listEmployeeInvites(w.id):[]);
  }
  async function loadAccount(preferWorkspaceId?:string){
-  setDocs(readList(DOCS));const u=await currentUser();setUser(u);
+  const u=await currentUser();setUser(u);setDocs(readList(DOCS,u?.id));
   if(!u){clearWorkspace();setWorkspaces([]);return;}
   let list=await listWorkspaces();
   const pending=sessionStorage.getItem(INVITE);
@@ -51,12 +52,12 @@ export default function AccountPanel(){
     let result:AuthRedirect=false;
     try{redirect.current??=consumeAuthRedirect();result=await redirect.current;}catch(e:any){if(current)setError(e.message);}
     if(!current)return;
-    if(result&&result.kind==='recovery'){setRecovery(result);setEmail(result.email);setDocs(readList(DOCS));return;}
+    if(result&&result.kind==='recovery'){setRecovery(result);setEmail(result.email);setDocs(readList(DOCS,result.user?.id));return;}
     await loadAccount();if(result&&current)setMessage('Email подтверждён. Вы вошли в облачный кабинет.');
-   }else setDocs(readList(DOCS));
+   }else setDocs(readList(DOCS,null));
   }
   initialise().catch(e=>{if(current)setError(e.message);}).finally(()=>{if(current)setLoading(false);});
-  const storage=(e:StorageEvent)=>{if(e.key===DOCS)setDocs(readList(DOCS));if(e.key==='dogovor-online-cloud-session-v1'&&!e.newValue){setUser(null);setWorkspaces([]);clearWorkspace();}};
+  const storage=(e:StorageEvent)=>{if(e.key===localDataKey(DOCS,user?.id))setDocs(readList(DOCS,user?.id));if(e.key==='dogovor-online-cloud-session-v1'&&!e.newValue){setUser(null);setWorkspaces([]);clearWorkspace();}};
   window.addEventListener('storage',storage);
   return()=>{current=false;window.removeEventListener('storage',storage);};
  },[]);
@@ -93,11 +94,11 @@ export default function AccountPanel(){
  async function syncDocs(){await run(async()=>{
   if(!workspace||!canEdit)throw new Error('Нет прав на сохранение.');
   if(!window.confirm('Загрузить локальные документы в кабинет «'+workspace.name+'»? Их смогут видеть сотрудники этого кабинета.'))return;
-  const local:LocalDoc[]=readList(DOCS),existing=await listDocuments(workspace.id);let uploaded=0,skipped=0;
+  const local:LocalDoc[]=readList(DOCS,user?.id),existing=await listDocuments(workspace.id);let uploaded=0,skipped=0;
   for(const d of local){try{const saved=await upload(d,existing);const idx=existing.findIndex(x=>x.id===saved.id);if(idx>=0)existing[idx]=saved;else existing.push(saved);uploaded++;}catch(e){skipped++;}}
   setDocs(local);setCloudDocs(await listDocuments(workspace.id));setMessage('Документы в облаке: '+uploaded+'.'+(skipped?' Не загружено: '+skipped+' (проверьте права или состояние согласования).':''));
  });}
- async function syncContacts(){await run(async()=>{if(!workspace||!canEdit)throw new Error('Нет прав на сохранение.');if(!window.confirm('Загрузить локальные карточки в кабинет «'+workspace.name+'»?'))return;for(const c of readList(CONTACTS))await saveCounterparty(workspace.id,{name:c.name,inn:c.values?.inn||'',details:c.values||{}});setCloudContacts(await listCounterparties(workspace.id));setMessage('Карточки загружены в облако.');});}
+ async function syncContacts(){await run(async()=>{if(!workspace||!canEdit)throw new Error('Нет прав на сохранение.');if(!window.confirm('Загрузить локальные карточки в кабинет «'+workspace.name+'»?'))return;for(const c of readList(CONTACTS,user?.id))await saveCounterparty(workspace.id,{name:c.name,inn:c.values?.inn||'',details:c.values||{}});setCloudContacts(await listCounterparties(workspace.id));setMessage('Карточки загружены в облако.');});}
  async function copyUrl(url:string,msg:string){setLink(url);try{await navigator.clipboard.writeText(url);setMessage(msg+' Ссылка скопирована.');}catch{setMessage(msg+' Скопируйте ссылку ниже.');}}
  async function changeEmployee(m:Member,next:EmployeeRole|null){if(!workspace||!canManage(m))return;if(!window.confirm(next?'Изменить права сотрудника на «'+roles[next]+'»?':'Отозвать доступ сотрудника к этому кабинету? Его аккаунт и документы останутся.'))return;await run(async()=>{await manageEmployee(workspace.id,m.user_id,next);setLink('');setMembers(await listWorkspaceMembers(workspace.id));setInvites(await listEmployeeInvites(workspace.id));setMessage(next?'Роль сотрудника изменена.':'Доступ сотрудника отозван.');});}
  async function revokeInvite(id:string){if(!workspace||!admin||!window.confirm('Отозвать приглашение? Ссылка перестанет действовать.'))return;await run(async()=>{await revokeEmployeeInvite(workspace.id,id);setLink('');setInvites(await listEmployeeInvites(workspace.id));setMessage('Приглашение отозвано.');});}
@@ -107,8 +108,8 @@ export default function AccountPanel(){
  async function removeCloudDocument(doc:CloudDocument){if(!admin||!workspace||!window.confirm('Удалить облачную копию документа «'+doc.title+'»? Локальная копия, если она есть, останется.'))return;await run(async()=>{await deleteDocument(doc.id);if(active?.id===doc.id){setActive(null);setReviews([]);}setCloudDocs(await listDocuments(workspace.id));setLink('');setMessage('Облачная копия удалена.');});}
  async function preview(doc:CloudDocument){await run(async()=>{setActive(doc);setReviews(await listReviews(doc.id));});}
  async function download(doc:CloudDocument,type:'pdf'|'docx'){await run(async()=>{const x=await import('@/lib/export');await(type==='pdf'?x.exportPdf(doc.content,doc.template_slug):x.exportDocx(doc.content,doc.template_slug));});}
- function importDraft(doc:CloudDocument){if(!doc.editor_state)return;if(!window.confirm('Сохранить отдельную локальную копию этого договора для редактирования в конструкторе?'))return;const localId=crypto.randomUUID();const local:LocalDoc={id:localId,slug:doc.template_slug,title:doc.title,updatedAt:new Date().toISOString(),content:doc.content,draft:doc.editor_state,status:doc.local_status||'draft'};localStorage.setItem(DOCS,JSON.stringify([local,...readList(DOCS)]));window.location.href=siteLink('/templates/'+encodeURIComponent(doc.template_slug)+'/?document='+encodeURIComponent(localId));}
- function importContact(c:CloudCounterparty){const local=readList(CONTACTS);if(local.some(x=>x.name===c.name)&&!window.confirm('Заменить локальную карточку с этим названием?'))return;localStorage.setItem(CONTACTS,JSON.stringify([{id:crypto.randomUUID(),name:c.name,values:c.details},...local.filter(x=>x.name!==c.name)]));setMessage('Карточка сохранена на этом устройстве.');}
+ function importDraft(doc:CloudDocument){if(!doc.editor_state)return;if(!window.confirm('Сохранить отдельную локальную копию этого договора для редактирования в конструкторе?'))return;const localId=crypto.randomUUID();const local:LocalDoc={id:localId,slug:doc.template_slug,title:doc.title,updatedAt:new Date().toISOString(),content:doc.content,draft:doc.editor_state,status:doc.local_status||'draft'};localStorage.setItem(localDataKey(DOCS,user?.id),JSON.stringify([local,...readList(DOCS,user?.id)]));window.location.href=siteLink('/templates/'+encodeURIComponent(doc.template_slug)+'/?document='+encodeURIComponent(localId));}
+ function importContact(c:CloudCounterparty){const local=readList(CONTACTS,user?.id);if(local.some(x=>x.name===c.name)&&!window.confirm('Заменить локальную карточку с этим названием?'))return;localStorage.setItem(localDataKey(CONTACTS,user?.id),JSON.stringify([{id:crypto.randomUUID(),name:c.name,values:c.details},...local.filter(x=>x.name!==c.name)]));setMessage('Карточка сохранена на этом устройстве.');}
  return <div className="account-panel">
   <div className="account-heading"><span className="kicker">ОБЛАЧНЫЙ КАБИНЕТ</span><h1>Аккаунт и сотрудники</h1><p>Вход, документы и совместная работа.</p></div>
   {!cloudConfigured&&<div className="cloud-setup-warning"><Cloud size={20}/><div><strong>Облачная часть пока не подключена</strong><p>Пока доступны локальные документы и карточки контрагентов.</p><Link href="/cabinet/">Мои документы</Link></div></div>}
