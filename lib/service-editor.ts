@@ -3,7 +3,7 @@ import type {Field,Clause} from './templates';
 export type EditorChoice={
  id:string; title:string; options:string[]; texts:string[];
  hint?:string; omit?:boolean; custom?:boolean;
- when?:(answers:Record<string,string>)=>boolean;
+ when?:(answers:Record<string,string>,values?:Record<string,string>)=>boolean;
  details?:Record<string,Field[]>;
 };
 
