@@ -30,20 +30,20 @@ function friendlyError(msg:string):string{
  if(/permission|not allowed|row-level security/i.test(msg))return 'У вашей роли нет доступа к этому действию.';
  return msg.trim();
 }
-async function request(path:string,options:RequestInit={},token?:string){
+async function request(path:string,options:RequestInit={},token?:string,timeoutMs=12000){
  if(!cloudConfigured)throw new Error('Облачный кабинет пока не подключён.');
  const headers=new Headers(options.headers);headers.set('apikey',key);headers.set('Content-Type','application/json');headers.set('Accept','application/json');
  if(token)headers.set('Authorization','Bearer '+token);
  else if(key.startsWith('eyJ'))headers.set('Authorization','Bearer '+key);
  const controller=new AbortController();
- const timer=setTimeout(()=>controller.abort(),12000);
+ const timer=setTimeout(()=>controller.abort(),timeoutMs);
  try{
   const response=await fetch(base+path,{...options,headers,cache:'no-store',signal:options.signal||controller.signal});
   const raw=await response.text();let data:any=null;try{data=raw?JSON.parse(raw):null;}catch{data=raw;}
   if(!response.ok)throw new CloudError(friendlyError(String(data?.error_code||'')+' '+String(data?.msg||data?.message||data?.error_description||data?.error||('Ошибка сервиса ('+response.status+').'))),response.status);
   return data;
  }catch(e:any){
-  if(e?.name==='AbortError')throw new Error('Сервер не ответил за 12 секунд. Проверьте интернет и повторите подключение.');
+  if(e?.name==='AbortError')throw new Error('Сервер не ответил за '+(timeoutMs/1000)+' секунд. Проверьте интернет и повторите подключение.');
   if(e instanceof TypeError)throw new Error('Не удалось связаться с сервером. Проверьте интернет или попробуйте другую сеть.');
   throw e;
  }finally{clearTimeout(timer);}
@@ -117,7 +117,7 @@ export async function listCounterparties(workspaceId:string):Promise<CloudCounte
 export async function saveCounterparty(workspaceId:string,c:{name:string;inn?:string;details:Record<string,string>}){const s=await requireSession();return authed('/rest/v1/counterparties?on_conflict=workspace_id,name',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({workspace_id:workspaceId,created_by:s.user?.id,name:c.name,inn:c.inn||null,details:c.details,updated_at:new Date().toISOString()})});}
 export async function createShare(documentId:string,mode:'fields'|'full'){return rpc<string>('create_document_share',{p_document_id:documentId,p_mode:mode});}
 export async function getSharedDocument(token:string){return request('/rest/v1/rpc/get_shared_document',{method:'POST',body:JSON.stringify({p_token:token})});}
-export async function submitSharedReview(token:string,content:DocumentContent,decision:'changes_requested'|'approved',comment:string,version:number){return request('/rest/v1/rpc/submit_shared_review',{method:'POST',body:JSON.stringify({p_token:token,p_content:content,p_decision:decision,p_comment:comment,p_expected_version:version})});}
+export async function submitSharedReview(token:string,content:DocumentContent,decision:'changes_requested'|'approved',comment:string,version:number){return request('/rest/v1/rpc/submit_shared_review',{method:'POST',body:JSON.stringify({p_token:token,p_content:content,p_decision:decision,p_comment:comment,p_expected_version:version})},undefined,30000);}
 export async function createEmployeeInvite(workspaceId:string,email:string,role:'admin'|'editor'|'viewer'){return rpc<string>('create_workspace_invite',{p_workspace_id:workspaceId,p_email:email,p_role:role});}
 export async function acceptEmployeeInvite(token:string){return rpc<string>('accept_workspace_invite',{p_token:token});}
 export async function listEmployeeInvites(workspaceId:string):Promise<any[]>{return authed('/rest/v1/workspace_invitations?select=id,email,role,expires_at,accepted_at,revoked_at&workspace_id=eq.'+encodeURIComponent(workspaceId)+'&order=created_at.desc');}
