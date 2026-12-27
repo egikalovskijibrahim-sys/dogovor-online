@@ -13,11 +13,12 @@ def party(page,i,name,status='Физическое лицо'):
     page.locator('#status'+str(i)).get_by_text(status,exact=True).click()
     page.locator('#party'+str(i)).fill(name)
 def fill_visible_fields(page):
-    for field in page.locator('.contract-paper .contract-field input, .contract-paper .contract-field textarea, .contract-paper .contract-field select').all():
-        if not field.is_visible() or field.input_value(): continue
+    for field in page.locator('.contract-paper .contract-field input, .contract-paper .contract-field textarea, .contract-paper .contract-field select, .contract-paper .contract-table-editor input').all():
+        if not field.is_visible() or not field.is_enabled() or field.input_value(): continue
         tag=field.evaluate('(el)=>el.tagName')
         if tag=='SELECT':
             field.select_option(index=1)
+        elif field.get_attribute('inputmode')=='decimal': field.fill('2')
         elif field.get_attribute('type')=='date': field.fill('2026-12-27')
         else: field.fill('Согласованные сведения')
 def select_all_questions(page):
@@ -115,6 +116,42 @@ with sync_playwright() as p:
     assert page.locator('.contract-final').is_visible()
     assert '15000.00' in page.locator('.contract-final').inner_text()
     assert '[[field:' not in page.locator('.contract-final').inner_text()
+    # Multi-line supply specification must calculate and export all rows.
+    table_page=browser.new_page(viewport={'width':1440,'height':1000},accept_downloads=True)
+    table_page.goto(BASE+'/templates/dogovor-postavki/',wait_until='networkidle')
+    table_page.get_by_text('Черновик сохраняется автоматически').wait_for()
+    choose(table_page,'supply_list','Таблица нескольких позиций')
+    for j,v in enumerate(['Товар тест А','3','шт.','120']):
+        table_page.locator('#supply_rows-0-'+str(j)).fill(v)
+    table_page.locator('#supply_rows').get_by_role('button',name='Добавить строку').click()
+    for j,v in enumerate(['Товар тест Б','2','шт.','250']):
+        table_page.locator('#supply_rows-1-'+str(j)).fill(v)
+    assert table_page.locator('#price').input_value()=='860.00'
+    assert table_page.locator('#price').is_disabled()
+    choose(table_page,'supply_list','В основных полях')
+    assert table_page.locator('#supply_rows').count()==0 and table_page.locator('#price').is_enabled()
+    choose(table_page,'supply_list','Таблица нескольких позиций')
+    assert table_page.locator('#price').input_value()=='860.00'
+    table_page.get_by_role('button',name='Только условия').click()
+    assert table_page.locator('#price').count()==0
+    table_page.get_by_role('button',name='Только условия').click()
+    assert table_page.locator('#price').input_value()=='860.00'
+    table_page.locator('#city').fill('Казань')
+    table_page.locator('#date').fill('2026-12-27')
+    party(table_page,1,'Поставщик Тест');party(table_page,2,'Покупатель Тест')
+    select_all_questions(table_page);fill_visible_fields(table_page)
+    assert table_page.locator('.contract-progress-top b').inner_text()=='100%'
+    table_page.get_by_role('button',name='Предпросмотр').click()
+    assert table_page.locator('.contract-final-table table').get_by_text('Товар тест Б',exact=True).is_visible()
+    for fmt,label in [('docx','Word (DOCX)'),('pdf','PDF')]:
+        with table_page.expect_download(timeout=30000) as event:
+            table_page.locator('.contract-download').get_by_role('button',name=label,exact=True).click()
+        file=OUT/('multi-supply.'+fmt);event.value.save_as(file)
+        if fmt=='docx':
+            xml=zipfile.ZipFile(file).read('word/document.xml').decode()
+            assert 'Товар тест А' in xml and 'Товар тест Б' in xml and '860.00' in xml and 'w:tbl' in xml
+        else: assert file.read_bytes().startswith(b'%PDF') and file.stat().st_size>1000
+    table_page.close()
     # Adaptive field rules apply across categories and remain editable.
     for slug,choice,first,second,field,expected in [
       ('arenda','adapt_rent_return','По акту по окончании срока','В согласованную дату','rent_return','Согласованная дата возврата'),
@@ -174,6 +211,18 @@ with sync_playwright() as p:
     xml=zipfile.ZipFile(file).read('word/document.xml').decode()
     assert 'XTEST123456789012' in xml and 'Царапина тест' in xml
     assert '100000 до передачи' not in xml and '12345 км' not in xml
+    page.goto(BASE+'/templates/podryad/',wait_until='domcontentloaded')
+    page.get_by_text('Черновик сохраняется автоматически').wait_for()
+    choose(page,'price_calculation','Почасовая ставка')
+    assert page.locator('#hour_price').is_visible() and page.locator('#price').count()==0
+    choose(page,'price_calculation','Безвозмездно')
+    assert page.locator('#choice_payment').count()==0 and page.locator('#hour_price').count()==0
+    choose(page,'price_calculation','Фиксированная сумма')
+    assert page.locator('#price').is_visible() and page.locator('#choice_payment').is_visible()
+    page.locator('#price').fill('9000')
+    page.get_by_role('button',name='Начать заново').click()
+    page.get_by_role('button',name='Только поля').click()
+    assert page.locator('#price').input_value()=='' and page.locator('#choice_price_calculation .contract-option.selected').inner_text()=='Фиксированная сумма'
     mobile=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
     mobile.on('pageerror',lambda err:errors.append(str(err)))
     mobile.goto(BASE+'/templates/okazanie-uslug/',wait_until='networkidle')
