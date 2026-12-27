@@ -110,7 +110,7 @@ export async function exportDocx(content:DocumentContent,name:string){
    rows:[
     row(['№','Наименование','Кол-во','Цена','Сумма'],true),
     row(['1',spec.goods,spec.quantity,spec.unitPrice,spec.total]),
-    row(['','ИТОГО','','',spec.total],true)
+    row(['','','','ИТОГО',spec.total],true)
    ]
   }));
 
@@ -193,26 +193,33 @@ export async function exportPdf(content:DocumentContent,name:string){
   y+=3;
  }
 
- function columns(groups:string[][]){
+  function columns(groups:string[][]){
   pdf.setFontSize(9);
+
+  const gap=10;
+  const width=(170-gap*(groups.length-1))/groups.length;
+
   const wrapped=groups.map(group=>group.flatMap(line=>
-   pdf.splitTextToSize(line,80) as string[]
+   pdf.splitTextToSize(line,width-4) as string[]
   ));
 
-  const height=Math.max(...wrapped.map(x=>x.length))*5+5;
+  const height=Math.max(...wrapped.map(x=>x.length))*5+8;
   ensure(height);
 
   wrapped.forEach((group,i)=>{
+   const x=20+i*(width+gap);
+
    group.forEach((line,j)=>{
-    pdf.text(line,20+i*90,y+j*5);
+    pdf.text(line,x,y+j*5);
    });
   });
 
-  y+=height;
+  y+=height+5;
  }
 
- function table(rows:string[][]){
+  function table(rows:string[][]){
   const widths=[10,60,30,35,35];
+  const pageBottom=278;
   pdf.setFontSize(8);
 
   for(const row of rows){
@@ -220,8 +227,12 @@ export async function exportPdf(content:DocumentContent,name:string){
     pdf.splitTextToSize(value,widths[i]-4) as string[]
    );
 
-   const height=Math.max(10,...wrapped.map(v=>v.length*4+4));
-   ensure(height);
+   const height=Math.max(10,...wrapped.map(v=>v.length*4+5));
+
+   if(y+height>pageBottom){
+    pdf.addPage();
+    y=20;
+   }
 
    let x=20;
 

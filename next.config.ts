@@ -1,9 +1,12 @@
-﻿import type { NextConfig } from 'next';
+﻿
+import type { NextConfig } from 'next';
+
+const isProduction = process.env.NODE_ENV === 'production';
 
 const config: NextConfig = {
-  output: 'export',
+  ...(isProduction ? { output: 'export' as const } : {}),
   trailingSlash: true,
-  basePath: '/dogovor-online',
+  ...(isProduction ? { basePath: '/dogovor-online' } : {}),
   poweredByHeader: false,
   reactStrictMode: true
 };
