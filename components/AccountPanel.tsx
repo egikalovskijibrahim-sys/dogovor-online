@@ -11,11 +11,13 @@ export default function AccountPanel(){
  const [docs,setDocs]=useState<LocalDoc[]>([]),[inviteEmail,setInviteEmail]=useState(''),[inviteRole,setInviteRole]=useState<'admin'|'editor'|'viewer'>('editor');
  const [inviteToken,setInviteToken]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const [authMode,setAuthMode]=useState<'login'|'signup'>('login');
- async function loadAccount(){
+ async function loadAccount(preferWorkspaceId?:string){
   const u=await currentUser();setUser(u);
   if(!u)return;
-  const list=await listWorkspaces();let w=list[0];
-  if(!w){const id=await ensureWorkspace();w={id,name:'Мой кабинет'};}
+  const list=await listWorkspaces();let w=list.find((x:any)=>x.id===preferWorkspaceId)||list[0];
+  const pendingInvite=typeof window!=='undefined'?new URLSearchParams(window.location.search).get('invite'):null;
+  if(!w&&!pendingInvite){const id=await ensureWorkspace();w={id,name:'Мой кабинет'};}
+  if(!w){setWorkspace(null);return;}
   setWorkspace(w);
   try{const pending=await listEmployeeInvites(w.id);setInvites(pending);}catch{setInvites([]);}try{setCloudContacts(await listCounterparties(w.id));}catch{setCloudContacts([]);}try{setMembers(await listWorkspaceMembers(w.id));}catch{setMembers([]);}try{setCloudDocs(await listDocuments(w.id));}catch{setCloudDocs([]);}
   try{const raw=localStorage.getItem(DOCS);setDocs(raw?JSON.parse(raw):[]);}catch{setDocs([]);}
@@ -27,7 +29,7 @@ export default function AccountPanel(){
  async function syncDocs(){await run(async()=>{if(!workspace)throw new Error('Рабочий кабинет не найден.');const raw=localStorage.getItem(DOCS),local:LocalDoc[]=raw?JSON.parse(raw):[];const updated=[...local];for(let i=0;i<updated.length;i++){if(!updated[i].cloudId){const result=await saveDocument(workspace.id,{template_slug:updated[i].slug,title:updated[i].title,content:updated[i].content});const row=Array.isArray(result)?result[0]:result;updated[i]={...updated[i],cloudId:row?.id};}}localStorage.setItem(DOCS,JSON.stringify(updated));setDocs(updated);setCloudDocs(await listDocuments(workspace.id));setMessage('Документы синхронизированы с облачным кабинетом.');});}
  async function syncContacts(){await run(async()=>{if(!workspace)throw new Error('Рабочий кабинет не найден.');const raw=localStorage.getItem('dogovor-online-counterparties-v1'),local=raw?JSON.parse(raw):[];for(const c of Array.isArray(local)?local:[])await saveCounterparty(workspace.id,{name:c.name,inn:c.values?.inn||'',details:c.values||{}});setCloudContacts(await listCounterparties(workspace.id));setMessage('Карточки контрагентов синхронизированы с облаком.');});}
  async function invite(){await run(async()=>{if(!workspace)throw new Error('Рабочий кабинет не найден.');const token=await createEmployeeInvite(workspace.id,inviteEmail,inviteRole);const prefix=window.location.pathname.startsWith('/dogovor-online')?'/dogovor-online':'';const url=window.location.origin+prefix+'/account/?invite='+token;await navigator.clipboard.writeText(url);setInviteEmail('');setInvites(await listEmployeeInvites(workspace.id));setMessage('Ссылка-приглашение скопирована. Отправьте её сотруднику; он должен зарегистрироваться с указанным email.');});}
- async function accept(){await run(async()=>{await acceptEmployeeInvite(inviteToken);setInviteToken('');const u=new URL(window.location.href);u.searchParams.delete('invite');window.history.replaceState({},'',u.toString());await loadAccount();setMessage('Приглашение принято. Кабинет доступен.');});}
+ async function accept(){await run(async()=>{const joined=await acceptEmployeeInvite(inviteToken);setInviteToken('');const u=new URL(window.location.href);u.searchParams.delete('invite');window.history.replaceState({},'',u.toString());await loadAccount(joined);setMessage('Приглашение принято. Кабинет доступен.');});}
  async function share(doc:LocalDoc){await run(async()=>{if(!workspace)throw new Error('Рабочий кабинет не найден.');let cloudId=doc.cloudId;if(!cloudId){const result=await saveDocument(workspace.id,{template_slug:doc.slug,title:doc.title,content:doc.content});const row=Array.isArray(result)?result[0]:result;cloudId=row?.id;if(!cloudId)throw new Error('Не удалось сохранить документ в облако.');const next=docs.map(d=>d.id===doc.id?{...d,cloudId}:d);setDocs(next);localStorage.setItem(DOCS,JSON.stringify(next));}const token=await createShare(cloudId,'full');const prefix=window.location.pathname.startsWith('/dogovor-online')?'/dogovor-online':'';const url=window.location.origin+prefix+'/share/?token='+token;await navigator.clipboard.writeText(url);setMessage('Ссылка для согласования скопирована. Контрагент сможет открыть документ и предложить изменения.');});}
  return <div className="account-panel">
   <div className="account-heading"><span className="kicker">ОБЛАЧНЫЙ КАБИНЕТ</span><h1>Аккаунт и сотрудники</h1><p>Вход, синхронизация документов и совместная работа.</p></div>
