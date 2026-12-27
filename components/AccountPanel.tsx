@@ -19,7 +19,7 @@ export default function AccountPanel(){
  const redirect=useRef<Promise<AuthRedirect>|null>(null);
  const [user,setUser]=useState<any>(null),[workspace,setWorkspace]=useState<Workspace|null>(null),[workspaces,setWorkspaces]=useState<Workspace[]>([]),[invites,setInvites]=useState<any[]>([]),[members,setMembers]=useState<Member[]>([]),[cloudContacts,setCloudContacts]=useState<CloudCounterparty[]>([]),[cloudDocs,setCloudDocs]=useState<CloudDocument[]>([]);
  const [docs,setDocs]=useState<LocalDoc[]>([]),[inviteEmail,setInviteEmail]=useState(''),[inviteRole,setInviteRole]=useState<'admin'|'editor'|'viewer'>('editor');
- const [inviteToken,setInviteToken]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[message,setMessage]=useState(''),[error,setError]=useState(''),[link,setLink]=useState('');
+ const [inviteToken,setInviteToken]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[checkDelayed,setCheckDelayed]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[link,setLink]=useState('');
  const [authMode,setAuthMode]=useState<'login'|'signup'|'recover'>('login'),[active,setActive]=useState<CloudDocument|null>(null),[reviews,setReviews]=useState<Review[]>([]);
  const role=members.find(m=>m.user_id===user?.id)?.role??(workspace?.owner_id===user?.id?'owner':undefined);
  const admin=role==='owner'||role==='admin',canEdit=admin||role==='editor';
@@ -56,7 +56,8 @@ export default function AccountPanel(){
     await loadAccount();if(result&&current)setMessage('Email подтверждён. Вы вошли в облачный кабинет.');
    }else setDocs(readList(DOCS,null));
   }
-  initialise().catch(e=>{if(current)setError(e.message);}).finally(()=>{if(current)setLoading(false);});
+  const timeout=window.setTimeout(()=>{if(current){setLoading(false);setCheckDelayed(true);}},12000);
+  initialise().catch(e=>{if(current)setError(e.message);}).finally(()=>{window.clearTimeout(timeout);if(current){setLoading(false);setCheckDelayed(false);}});
   const storage=(e:StorageEvent)=>{if(e.key===localDataKey(DOCS,user?.id))setDocs(readList(DOCS,user?.id));if(e.key==='dogovor-online-cloud-session-v1'&&!e.newValue){setUser(null);setWorkspaces([]);clearWorkspace();}};
   window.addEventListener('storage',storage);
   return()=>{current=false;window.removeEventListener('storage',storage);};
@@ -121,7 +122,8 @@ export default function AccountPanel(){
  return <div className="account-panel">
   <div className="account-heading"><span className="kicker">ОБЛАЧНЫЙ КАБИНЕТ</span><h1>Аккаунт и сотрудники</h1><p>Вход, документы и совместная работа.</p></div>
   {!cloudConfigured&&<div className="cloud-setup-warning"><Cloud size={20}/><div><strong>Облачная часть пока не подключена</strong><p>Пока доступны локальные документы и карточки контрагентов.</p><Link href="/cabinet/">Мои документы</Link></div></div>}
-  {loading&&cloudConfigured&&<section className="account-card"><p>Проверяем подключение к кабинету…</p></section>}
+  {loading&&cloudConfigured&&<section className="account-card"><p>Проверяем подключение к кабинету…</p><p className="muted">Это может занять несколько секунд.</p></section>}
+  {!loading&&checkDelayed&&cloudConfigured&&<section className="account-card"><h2>Не удалось быстро подключиться</h2><p className="muted">Проверка кабинета занимает больше обычного. Проверьте интернет и попробуйте ещё раз. Ваши локальные документы не затронуты.</p><button type="button" className="button button-red" onClick={()=>window.location.reload()}><RefreshCw size={17}/> Повторить подключение</button></section>}
   {cloudConfigured&&!loading&&recovery&&<form className="account-card" onSubmit={e=>{e.preventDefault();void resetPassword();}}>
    <h2>Новый пароль</h2><p className="muted">Восстановление аккаунта {recovery.email}. После изменения нужно войти заново.</p>
    <label>Новый пароль<input required type="password" autoComplete="new-password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Не менее 8 символов"/></label>
@@ -130,7 +132,7 @@ export default function AccountPanel(){
    <button type="submit" className="button button-red" disabled={busy||password.length<8||password!==confirmation}>Сохранить новый пароль</button>
    <button type="button" className="quiet-btn" disabled={busy} onClick={cancelRecovery}>Отмена</button>
   </form>}
-  {cloudConfigured&&!loading&&!user&&!recovery&&<form className="account-card" onSubmit={e=>{e.preventDefault();void auth();}}>
+  {cloudConfigured&&!loading&&!checkDelayed&&!user&&!recovery&&<form className="account-card" onSubmit={e=>{e.preventDefault();void auth();}}>
    <div className="account-tabs"><button type="button" disabled={busy} className={authMode==='login'?'active':''} onClick={()=>changeMode('login')}>Войти</button><button type="button" disabled={busy} className={authMode==='signup'?'active':''} onClick={()=>changeMode('signup')}>Регистрация</button></div>
    {inviteToken&&<p>Войдите с email, на который получено приглашение, или зарегистрируйте аккаунт.</p>}
    {authMode==='recover'&&<><h2>Восстановление пароля</h2><p className="muted">Введите адрес аккаунта, чтобы получить ссылку для нового пароля.</p></>}
@@ -145,7 +147,7 @@ export default function AccountPanel(){
    {authMode==='login'&&<div><button type="button" className="quiet-btn" disabled={busy} onClick={()=>changeMode('recover')}>Забыли пароль?</button><button type="button" className="quiet-btn" disabled={busy||!email.trim()||email.trim().toLowerCase()==='user'} onClick={resend}><RefreshCw size={16}/> Отправить письмо подтверждения повторно</button></div>}
    {authMode==='recover'&&<button type="button" className="quiet-btn" disabled={busy} onClick={()=>changeMode('login')}>Вернуться ко входу</button>}
   </form>}
-  {cloudConfigured&&!loading&&user&&!recovery&&<>
+  {cloudConfigured&&!loading&&!checkDelayed&&user&&!recovery&&<>
    <section className="account-card account-user"><div><strong>{user.user_metadata?.full_name||user.email}</strong><p>{user.email}</p><small>{workspace?.name||'Рабочий кабинет'}{role?' · '+roles[role]:''}</small></div><div><button className="quiet-btn" onClick={()=>run(async()=>{await loadAccount();setMessage('Данные обновлены.');})} disabled={busy}><RefreshCw size={16}/> Обновить</button> <button className="quiet-btn" onClick={logout} disabled={busy}><LogOut size={16}/> Выйти</button></div></section>
    {workspaces.length>1&&<section className="account-card"><label>Рабочий кабинет<select disabled={busy} value={workspace?.id||''} onChange={e=>selectWorkspace(e.target.value)}>{workspaces.map(w=><option key={w.id} value={w.id}>{w.name}{w.owner_id===user.id?' (личный)':''}</option>)}</select></label></section>}
    {inviteToken&&<section className="account-card invite-accept"><h2>Приглашение в рабочий кабинет</h2><p>Примите приглашение, если вы вошли с указанным в нём email.</p><button className="button button-red" disabled={busy} onClick={accept}>Принять приглашение</button></section>}
