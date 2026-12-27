@@ -38,7 +38,8 @@ function matches(doc:Saved,t:Tracking,filter:Filter,today:string,soon:string){
  }
 }
 export default function DocumentCabinet(){
- const [docs,setDocs]=useState<Saved[]>([]),[tracking,setTracking]=useState<Record<string,Tracking>>({}),[contacts,setContacts]=useState<Contact[]>([]);\n const [storageKeys,setStorageKeys]=useState<{docs:string;tracking:string;contacts:string}|null>(null);
+ const [docs,setDocs]=useState<Saved[]>([]),[tracking,setTracking]=useState<Record<string,Tracking>>({}),[contacts,setContacts]=useState<Contact[]>([]);
+ const [storageKeys,setStorageKeys]=useState<{docs:string;tracking:string;contacts:string}|null>(null);
  const [ready,setReady]=useState(false),[query,setQuery]=useState(''),[filter,setFilter]=useState<Filter>('all'),[page,setPage]=useState<Page>('documents'),[active,setActive]=useState<Saved|null>(null);
  const [selectedTracking,setSelectedTracking]=useState<Saved|null>(null),[trackDraft,setTrackDraft]=useState<Tracking|null>(null),[contactDraft,setContactDraft]=useState<Contact|null>(null);
  const [busy,setBusy]=useState<string|null>(null),[message,setMessage]=useState(''),[horizon,setHorizon]=useState('30');
