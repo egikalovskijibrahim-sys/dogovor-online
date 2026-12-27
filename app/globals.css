@@ -310,3 +310,9 @@
 .contract-table-editor td input{width:100%;min-width:75px;border:1px solid #d5e0ea;background:#fff;border-radius:4px;padding:6px;box-sizing:border-box;color:#172e49;font-size:12px}
 .contract-table-editor td button{font-size:19px;padding:1px 7px}.contract-table-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px}
 .contract-field-placeholder{color:#527398;background:#f2f6fb;padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+
+.contract-attachments .contract-attachment-item {display:flex;flex-direction:column;gap:5px;padding:9px 0;border-bottom:1px solid #e2e8f0;font-size:13px;line-height:1.4;}
+.contract-attachment-item:last-of-type{border-bottom:0}.contract-attachment-item>div{display:flex;gap:8px}
+.contract-attachment-item .quiet-btn{color:#194a80;background:#edf4fb;border-radius:5px;padding:4px 8px;font-size:12px}
+.cabinet-doc-actions>a{display:inline-flex;align-items:center;justify-content:center;color:#17476d;border:1px solid #d3dfed;border-radius:6px;padding:7px 10px;font-size:12px;font-weight:600;text-decoration:none}
+.cabinet-doc-main>small{color:#9a5705;font-weight:600}
