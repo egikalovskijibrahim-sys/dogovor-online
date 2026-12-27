@@ -43,7 +43,8 @@ create table if not exists public.counterparties (
   name text not null,
   inn text,
   details jsonb not null default '{}'::jsonb,
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  constraint counterparties_workspace_name_unique unique(workspace_id,name)
 );
 
 create table if not exists public.documents (
