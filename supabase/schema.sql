@@ -5,6 +5,7 @@ create extension if not exists pgcrypto;
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null default '',
+  email text unique,
   created_at timestamptz not null default now()
 );
 
@@ -21,6 +22,18 @@ create table if not exists public.workspace_members (
   role text not null default 'editor' check (role in ('owner','admin','editor','viewer')),
   created_at timestamptz not null default now(),
   primary key(workspace_id,user_id)
+);
+
+create table if not exists public.workspace_invitations (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references public.workspaces(id) on delete cascade,
+  email text not null,
+  role text not null check (role in ('admin','editor','viewer')),
+  token text not null unique default encode(gen_random_bytes(32),'hex'),
+  invited_by uuid not null references auth.users(id),
+  accepted_at timestamptz,
+  expires_at timestamptz not null default (now() + interval '7 days'),
+  created_at timestamptz not null default now()
 );
 
 create table if not exists public.counterparties (
@@ -83,7 +96,7 @@ as $$
 declare wid uuid;
 begin
  if auth.uid() is null then raise exception 'Authentication required'; end if;
- insert into public.profiles(id) values(auth.uid()) on conflict(id) do nothing;
+ insert into public.profiles(id,email) values(auth.uid(),auth.jwt()->>'email') on conflict(id) do update set email=excluded.email;
  select id into wid from public.workspaces where owner_id=auth.uid() order by created_at limit 1;
  if wid is null then
   insert into public.workspaces(name,owner_id) values(coalesce(nullif(trim(p_name),''),'Мой кабинет'),auth.uid()) returning id into wid;
@@ -163,7 +176,7 @@ create policy workspaces_update_admin on public.workspaces for update to authent
 drop policy if exists members_select_workspace on public.workspace_members;
 create policy members_select_workspace on public.workspace_members for select to authenticated using(public.is_workspace_member(workspace_id));
 drop policy if exists members_manage_admin on public.workspace_members;
-create policy members_manage_admin on public.workspace_members for all to authenticated using(exists(select 1 from public.workspace_members x where x.workspace_id=workspace_id and x.user_id=auth.uid() and x.role in ('owner','admin'))) with check(exists(select 1 from public.workspace_members x where x.workspace_id=workspace_id and x.user_id=auth.uid() and x.role in ('owner','admin')));
+create policy members_manage_admin on public.workspace_members for all to authenticated using(exists(select 1 from public.workspace_members x where x.workspace_id=workspace_members.workspace_id and x.user_id=auth.uid() and x.role in ('owner','admin'))) with check(exists(select 1 from public.workspace_members x where x.workspace_id=workspace_id and x.user_id=auth.uid() and x.role in ('owner','admin')));
 
 drop policy if exists counterparties_read on public.counterparties;
 create policy counterparties_read on public.counterparties for select to authenticated using(public.is_workspace_member(workspace_id));
@@ -177,7 +190,7 @@ create policy documents_insert on public.documents for insert to authenticated w
 drop policy if exists documents_update on public.documents;
 create policy documents_update on public.documents for update to authenticated using(public.can_edit_workspace(workspace_id)) with check(public.can_edit_workspace(workspace_id));
 drop policy if exists documents_delete on public.documents;
-create policy documents_delete on public.documents for delete to authenticated using(exists(select 1 from public.workspace_members m where m.workspace_id=workspace_id and m.user_id=auth.uid() and m.role in ('owner','admin')));
+create policy documents_delete on public.documents for delete to authenticated using(exists(select 1 from public.workspace_members m where m.workspace_id=documents.workspace_id and m.user_id=auth.uid() and m.role in ('owner','admin')));
 
 drop policy if exists share_links_read on public.document_share_links;
 create policy share_links_read on public.document_share_links for select to authenticated using(exists(select 1 from public.documents d where d.id=document_id and public.is_workspace_member(d.workspace_id)));
@@ -191,3 +204,73 @@ grant execute on function public.create_my_workspace(text) to authenticated;
 grant execute on function public.create_document_share(uuid,text) to authenticated;
 grant execute on function public.get_shared_document(text) to anon,authenticated;
 grant execute on function public.submit_shared_review(text,jsonb,text,text) to anon,authenticated;
+
+
+-- Keep a minimal profile row for newly registered users and employee invitations.
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path=public
+as $$
+begin
+ insert into public.profiles(id,full_name,email)
+ values(new.id,coalesce(new.raw_user_meta_data->>'full_name',''),new.email)
+ on conflict(id) do update set email=excluded.email;
+ return new;
+end;
+$$;
+drop trigger if exists on_auth_user_created_profile on auth.users;
+create trigger on_auth_user_created_profile after insert on auth.users
+for each row execute procedure public.handle_new_user();
+
+create table if not exists public.workspace_invitations (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references public.workspaces(id) on delete cascade,
+  email text not null,
+  role text not null check (role in ('admin','editor','viewer')),
+  token text not null unique default encode(gen_random_bytes(32),'hex'),
+  invited_by uuid not null references auth.users(id),
+  accepted_at timestamptz,
+  expires_at timestamptz not null default (now() + interval '7 days'),
+  created_at timestamptz not null default now()
+);
+alter table public.workspace_invitations enable row level security;
+drop policy if exists invitations_manage_admin on public.workspace_invitations;
+create policy invitations_manage_admin on public.workspace_invitations for all to authenticated
+using(exists(select 1 from public.workspace_members m where m.workspace_id=workspace_invitations.workspace_id and m.user_id=auth.uid() and m.role in ('owner','admin')))
+with check(exists(select 1 from public.workspace_members m where m.workspace_id=workspace_invitations.workspace_id and m.user_id=auth.uid() and m.role in ('owner','admin')) and invited_by=auth.uid());
+
+create or replace function public.create_workspace_invite(p_workspace_id uuid,p_email text,p_role text default 'editor')
+returns text language plpgsql security definer set search_path=public
+as $$
+declare v_token text;
+begin
+ if auth.uid() is null then raise exception 'Authentication required'; end if;
+ if p_role not in ('admin','editor','viewer') then raise exception 'Invalid role'; end if;
+ if not exists(select 1 from public.workspace_members m where m.workspace_id=p_workspace_id and m.user_id=auth.uid() and m.role in ('owner','admin')) then raise exception 'Not allowed'; end if;
+ insert into public.workspace_invitations(workspace_id,email,role,invited_by)
+ values(p_workspace_id,lower(trim(p_email)),p_role,auth.uid())
+ returning token into v_token;
+ return v_token;
+end;
+$$;
+
+create or replace function public.accept_workspace_invite(p_token text)
+returns uuid language plpgsql security definer set search_path=public
+as $$
+declare v_inv public.workspace_invitations%rowtype;
+begin
+ if auth.uid() is null then raise exception 'Authentication required'; end if;
+ select * into v_inv from public.workspace_invitations
+ where token=p_token and accepted_at is null and expires_at>now()
+ for update;
+ if not found then raise exception 'Invitation is invalid or expired'; end if;
+ if lower(v_inv.email)<>lower(coalesce(auth.jwt()->>'email','')) then raise exception 'This invitation belongs to another email address'; end if;
+ insert into public.workspace_members(workspace_id,user_id,role)
+ values(v_inv.workspace_id,auth.uid(),v_inv.role)
+ on conflict(workspace_id,user_id) do update set role=excluded.role;
+ update public.workspace_invitations set accepted_at=now() where id=v_inv.id;
+ return v_inv.workspace_id;
+end;
+$$;
+
+grant execute on function public.create_workspace_invite(uuid,text,text) to authenticated;
+grant execute on function public.accept_workspace_invite(text) to authenticated;
