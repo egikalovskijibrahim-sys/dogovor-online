@@ -46,13 +46,15 @@ with sync_playwright() as p:
     party(page,1,'ООО Тест','Юридическое лицо')
     page.locator('#representative1').fill('Иванов Иван Иванович')
     # Cyrillic names should fit the inline field without manual horizontal scrolling.
-    assert page.locator('#representative1').evaluate("""el => {
+    page.evaluate("document.fonts.ready")
+    page.wait_for_function("""() => {
+        const el = document.querySelector('#representative1');
         const style = getComputedStyle(el);
         const context = document.createElement('canvas').getContext('2d');
         context.font = [style.fontWeight, style.fontSize, style.fontFamily].join(' ');
         const space = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
         return space + 2 >= context.measureText(el.value).width;
-    }"""), 'The representative name is clipped in the inline field'
+    }""", timeout=5000)
     page.locator('#authority1').fill('Устава')
     party(page,2,'Петров Пётр Петрович','Самозанятый')
     page.locator('#subject').fill('Разработка дизайн-макета')

@@ -473,7 +473,7 @@ body:has(.builder-page){background:#f5f7fa}
 .contract-workspace .contract-doc-title h2{flex:1 1 220px;min-width:0;font-size:clamp(23px,2.3vw,30px);line-height:1.25;font-weight:700;letter-spacing:-.035em;color:#19263d;margin:0;overflow-wrap:anywhere;text-wrap:balance}
 .contract-workspace .contract-doc-title h2::before{content:none}
 .contract-workspace .contract-doc-title>span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--builder-muted);max-width:100%}
-.contract-workspace .contract-doc-title .contract-field input{min-width:7ch;max-width:min(20ch,100%);text-align:center}
+.contract-workspace .contract-doc-title .contract-field input{min-width:7ch;max-width:20ch;text-align:center}
 .contract-workspace .contract-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 24px;padding:0 0 20px;border-bottom:1px solid #e7ebf1;font-size:14px;color:var(--builder-muted);white-space:normal}
 .contract-workspace .contract-meta>span{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
 .contract-workspace .contract-meta .contract-field{margin:0;min-width:0}
@@ -534,10 +534,7 @@ body:has(.builder-page){background:#f5f7fa}
 }
 .contract-workspace .contract-field.invalid input,.contract-workspace .contract-field.invalid textarea,.contract-workspace .contract-field.invalid select{border-color:#bf4452;background:#fff7f7}
 .contract-workspace .contract-field.invalid :is(input,textarea,select):focus{box-shadow:0 0 0 3px #bf445220}
-.contract-workspace .contract-field input:not([type=date]){min-width:min(100%,7ch)}
-@supports(field-sizing:content){
-  .contract-workspace .contract-field input:not([type=date]){field-sizing:content;width:auto!important}
-}
+.contract-workspace .contract-field input:not([type=date]){min-width:7ch}
 /* Longer fields still fill the available line, while short inline values stay compact. */
 .contract-workspace .contract-field-long{display:block;width:100%;max-width:100%;margin:7px 0 8px}
 .contract-workspace .contract-field-long textarea{display:block;width:100%;min-height:72px;resize:vertical;padding:10px 12px;line-height:1.65}
@@ -556,9 +553,6 @@ body:has(.builder-page){background:#f5f7fa}
 .contract-workspace .contract-requisite>label{color:#52647c;font-size:12px;font-weight:550}
 .contract-workspace .contract-requisite .contract-field{margin:0;width:100%;max-width:100%}
 .contract-workspace .contract-requisite .contract-field input,.contract-workspace .contract-requisite .contract-field textarea,.contract-workspace .contract-requisite .contract-field select{width:100%!important}
-@supports(field-sizing:content){
-  .contract-workspace .contract-requisite .contract-field input:not([type=date]){field-sizing:fixed;width:100%!important}
-}
 .contract-workspace .contract-sidebar{gap:12px;top:18px;max-height:calc(100vh - 36px);padding:0 2px 10px;scrollbar-color:#cdd6e3 transparent}
 .contract-workspace .contract-side-card{border:1px solid var(--builder-line);border-radius:13px;padding:16px;background:#fff;box-shadow:0 2px 10px #1b2b4b05;gap:10px}
 .contract-workspace .contract-side-card>strong,.contract-workspace .contract-progress-top{color:#26354c;font-size:14px;font-weight:650;line-height:1.4}
