@@ -211,6 +211,55 @@ with sync_playwright() as p:
     xml=zipfile.ZipFile(file).read('word/document.xml').decode()
     assert 'XTEST123456789012' in xml and 'Царапина тест' in xml
     assert '100000 до передачи' not in xml and '12345 км' not in xml
+    # Confirm that an annex is a separate usable project and can be downloaded as both formats.
+    page.get_by_role('button',name='Редактировать',exact=True).click()
+    choose(page,'acceptance','По подробному акту')
+    page.locator('#vehicle_act_place').fill('Тестовое место передачи')
+    page.locator('#vehicle_act_notes').fill('Тестовая комплектность')
+    select_all_questions(page);fill_visible_fields(page)
+    assert page.locator('.contract-progress-top b').inner_text()=='100%'
+    page.get_by_role('button',name='Предпросмотр').click()
+    assert 'Тестовое место передачи' in page.locator('.contract-final').inner_text()
+    for fmt in ('docx','pdf'):
+        with page.expect_download(timeout=30000) as event:
+            page.locator('.contract-attachments').get_by_role('button',name=re.compile(r'проект акта приёма-передачи — '+('Word' if fmt=='docx' else 'PDF'))).click()
+        file=OUT/('vehicle-annex.'+fmt);event.value.save_as(file)
+        if fmt=='docx':
+            xml=zipfile.ZipFile(file).read('word/document.xml').decode()
+            assert 'Тестовое место передачи' in xml and 'XTEST123456789012' in xml
+        else: assert file.read_bytes().startswith(b'%PDF') and file.stat().st_size>1000
+    page.get_by_role('button',name='Редактировать',exact=True).click()
+    page.locator('#number').fill('Версия А')
+    page.get_by_role('button',name='Сохранить документ',exact=True).click()
+    page.locator('#number').fill('Версия Б')
+    page.get_by_role('button',name='Сохранить новой версией',exact=True).click()
+    page.goto(BASE+'/cabinet/',wait_until='networkidle')
+    assert page.locator('.cabinet-doc h2').filter(has_text='Версия А').count()==1
+    assert page.locator('.cabinet-doc h2').filter(has_text='Версия Б').count()==1
+    page.locator('.cabinet-doc').filter(has_text='Версия А').get_by_role('link',name='Редактировать').click()
+    page.get_by_text('Черновик сохраняется автоматически').wait_for()
+    assert page.locator('#number').input_value()=='Версия А'
+    # Storage price fields disappear on choosing a free service.
+    page.goto(BASE+'/templates/dogovor-hraneniya/',wait_until='domcontentloaded')
+    page.get_by_text('Черновик сохраняется автоматически').wait_for()
+    choose(page,'storage_paid','Платное хранение')
+    choose(page,'final_storage_calc','За день')
+    page.locator('#final_storage_daily').fill('1250')
+    choose(page,'storage_paid','Безвозмездное')
+    assert page.locator('#choice_final_storage_calc').count()==0
+    assert page.locator('#final_storage_daily').count()==0
+    assert page.locator('#choice_final_storage_payment').count()==0
+    # New no-payment path in the standard service constructor.
+    page.goto(BASE+'/templates/okazanie-uslug/',wait_until='domcontentloaded')
+    page.get_by_text('Черновик сохраняется автоматически').wait_for()
+    choose(page,'service_price_kind','Безвозмездно')
+    assert page.locator('#choice_payment').count()==0
+    assert page.locator('#choice_service_payment_method').count()==0
+    assert page.locator('#price').count()==0
+    choose(page,'service_price_kind','Фиксированная цена')
+    assert page.locator('#price').is_visible() and page.locator('#choice_payment').is_visible()
+    choose(page,'service_payment_method','СБП')
+    assert 'Систему быстрых платежей' in page.locator('#choice_service_payment_method').inner_text()
     page.goto(BASE+'/templates/podryad/',wait_until='domcontentloaded')
     page.get_by_text('Черновик сохраняется автоматически').wait_for()
     choose(page,'price_calculation','Почасовая ставка')
