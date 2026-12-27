@@ -3,7 +3,7 @@ import {useEffect,useState} from 'react';
 type Values=Record<string,string>;
 type Contact={id:string;name:string;values:Values};
 type Props={values:Values;onChange:(id:string,value:string)=>void};
-const fields=(side:1|2)=>side===1?['party1','requisites1','inn1','ogrn1','address1','bank1','bik1','account1']:['party2','requisites2','inn2','ogrn2','address2','bank2','bik2','account2'];
+const fields=(side:1|2)=>['status','party','representative','authority','passport','requisites','inn','ogrn','address','bank','bik','account'].map(key=>key+side);
 export default function CounterpartyBook({values,onChange}:Props){
  const [contacts,setContacts]=useState<Contact[]>([]);
  const [ready,setReady]=useState(false);
@@ -19,7 +19,7 @@ export default function CounterpartyBook({values,onChange}:Props){
  }
  function apply(id:string,side:1|2){
   const contact=contacts.find(c=>c.id===id);if(!contact)return;
-  fields(side).forEach(key=>{const target=key.replace(side===1?'1':'2','');onChange(key,contact.values[target]||'');});
+  fields(side).forEach(key=>{const target=key.replace(side===1?'1':'2','');if(Object.prototype.hasOwnProperty.call(contact.values,target))onChange(key,contact.values[target]||'');});
  }
  return <section className="counterparty-book">
   <div className="counterparty-book-head"><div><strong>Карточки контрагентов</strong><p>Сохраните реквизиты в этом браузере и подставляйте их в следующие документы.</p></div><span>Локально</span></div>

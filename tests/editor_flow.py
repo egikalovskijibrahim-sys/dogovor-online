@@ -1,0 +1,122 @@
+"""Browser-level acceptance tests for the document-first editor.
+Run against a local static build or deployed site: BASE_URL=https://... python tests/editor_flow.py.
+Requires Python Playwright and Chromium.
+"""
+import os, re, zipfile
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+BASE=os.getenv('BASE_URL','http://127.0.0.1:3101/dogovor-online').rstrip('/')
+OUT=Path(os.getenv('TEST_OUTPUT','/tmp/dogovor-editor-test'));OUT.mkdir(parents=True,exist_ok=True)
+def choose(page,id,label):
+    page.locator('#choice_'+id).get_by_text(label,exact=True).click()
+def party(page,i,name,status='Физическое лицо'):
+    page.locator('#status'+str(i)).get_by_text(status,exact=True).click()
+    page.locator('#party'+str(i)).fill(name)
+def fill_visible_fields(page):
+    for field in page.locator('.contract-paper .contract-field input, .contract-paper .contract-field textarea, .contract-paper .contract-field select').all():
+        if not field.is_visible() or field.input_value(): continue
+        tag=field.evaluate('(el)=>el.tagName')
+        if tag=='SELECT':
+            field.select_option(index=1)
+        elif field.get_attribute('type')=='date': field.fill('2026-12-27')
+        else: field.fill('Согласованные сведения')
+def select_all_questions(page):
+    for _ in range(100):
+        unresolved=page.locator('.contract-question:not(.party-question):not(.answered)')
+        if not unresolved.count(): return
+        card=unresolved.first
+        # Prefer omission where supported to check that it is not exported.
+        omit=card.get_by_text('Не включать условие',exact=True)
+        if omit.count(): omit.click()
+        else: card.locator('label.contract-option').first.click()
+    raise AssertionError('Too many/unresolved conditions')
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM') or None,args=['--no-sandbox','--disable-dev-shm-usage'])
+    page=browser.new_page(viewport={'width':1440,'height':1000},accept_downloads=True)
+    errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
+    page.goto(BASE+'/templates/okazanie-uslug/',wait_until='networkidle')
+    page.get_by_text('Черновик сохраняется автоматически').wait_for()
+    assert page.locator('.contract-question').count()>15
+    assert page.locator('.builder-steps').count()==0
+    page.screenshot(path=str(OUT/'editor-desktop.png'))
+    page.get_by_role('button',name='Предпросмотр').click()
+    assert page.locator('.invalid').count()>0
+    page.locator('#number').fill('123');page.locator('#city').fill('Казань');page.locator('#date').fill('2026-12-27')
+    party(page,1,'ООО Тест','Юридическое лицо')
+    page.locator('#representative1').fill('Иванов Иван Иванович')
+    page.locator('#authority1').fill('Устава')
+    party(page,2,'Петров Пётр Петрович','Самозанятый')
+    page.locator('#subject').fill('Разработка дизайн-макета')
+    choose(page,'service_frequency','Несколько этапов')
+    page.locator('#service_stages').fill('Этап 1 — дизайн; этап 2 — макет')
+    choose(page,'service_frequency','Регулярное обслуживание')
+    assert page.locator('#service_stages').count()==0
+    page.locator('#service_interval').fill('Еженедельно')
+    choose(page,'service_price_kind','По времени работы')
+    assert page.locator('#service_hour_rate').is_visible()
+    assert page.locator('#price').count()==0
+    page.locator('#service_hour_rate').fill('1500')
+    choose(page,'service_price_kind','Фиксированная цена')
+    assert page.locator('#service_hour_rate').count()==0
+    page.locator('#price').fill('30000')
+    choose(page,'service_acceptance_period','Установить срок')
+    assert page.locator('#choice_service_silence').count()==1
+    choose(page,'service_acceptance_period','Не устанавливать отдельный срок')
+    assert page.locator('#choice_service_silence').count()==0
+    choose(page,'third','Свой вариант')
+    page.locator('#choice_third textarea').fill('Исполнитель работает самостоятельно.')
+    choose(page,'payment','После исполнения')
+    page.locator('#service_payment_when').fill('5 рабочих дней')
+    select_all_questions(page)
+    fill_visible_fields(page)
+    page.locator('#extra').fill('Согласовано два раунда правок.')
+    page.reload(wait_until='networkidle')
+    page.get_by_text('Черновик сохраняется автоматически').wait_for()
+    assert page.locator('#subject').input_value()=='Разработка дизайн-макета'
+    assert page.locator('#price').input_value()=='30000'
+    assert page.locator('.contract-progress-top b').inner_text()=='100%'
+    page.get_by_role('button',name='Предпросмотр').click()
+    final=page.locator('.contract-final')
+    assert final.is_visible()
+    output=final.inner_text()
+    assert 'Разработка дизайн-макета' in output
+    assert '30000' in output and 'Еженедельно' in output
+    assert 'Исполнитель работает самостоятельно.' in output
+    assert '1500' not in output and 'Этап 1' not in output and 'Не включать условие' not in output
+    assert '[[field:' not in output and '[[choice:' not in output
+    assert final.locator('input,textarea').count()==0
+    page.screenshot(path=str(OUT/'editor-preview.png'))
+    for fmt,label in [('docx','Word (DOCX)'),('pdf','PDF')]:
+        with page.expect_download(timeout=30000) as event:
+            page.locator('.contract-download').get_by_role('button',name=label,exact=True).click()
+        file=OUT/('contract.'+fmt);event.value.save_as(file)
+        assert file.stat().st_size>1000
+        if fmt=='docx':
+            xml=zipfile.ZipFile(file).read('word/document.xml').decode()
+            assert 'Разработка дизайн-макета' in xml and 'Исполнитель работает самостоятельно.' in xml
+            assert '[[field:' not in xml and 'Этап 1' not in xml
+        else: assert file.read_bytes().startswith(b'%PDF')
+    page.goto(BASE+'/cabinet/',wait_until='networkidle')
+    assert page.locator('.cabinet-doc h2').filter(has_text='Договор оказания услуг').count()==1
+    # Generic template uses the same editor and real-time amount calculation.
+    page.goto(BASE+'/templates/dogovor-postavki/',wait_until='networkidle')
+    assert page.locator('.contract-question').count()>5
+    page.locator('#goods_quantity').fill('12');page.locator('#unit_price').fill('1250')
+    assert page.locator('#price').input_value()=='15000.00'
+    page.locator('#city').fill('Казань');page.locator('#date').fill('2026-12-27')
+    party(page,1,'Поставщик Тест');party(page,2,'Покупатель Тест')
+    select_all_questions(page);fill_visible_fields(page)
+    assert page.locator('.contract-progress-top b').inner_text()=='100%'
+    page.get_by_role('button',name='Предпросмотр').click()
+    assert page.locator('.contract-final').is_visible()
+    assert '15000.00' in page.locator('.contract-final').inner_text()
+    assert '[[field:' not in page.locator('.contract-final').inner_text()
+    mobile=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+    mobile.on('pageerror',lambda err:errors.append(str(err)))
+    mobile.goto(BASE+'/templates/okazanie-uslug/',wait_until='networkidle')
+    mobile.screenshot(path=str(OUT/'editor-mobile.png'))
+    assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+    assert mobile.locator('.contract-bottom-bar').is_visible()
+    assert not errors,errors
+    browser.close()
+print('PASS: service branches, custom clause, optional omission, persistence, preview, DOCX/PDF, cabinet, supply calculation, mobile.')
