@@ -142,10 +142,11 @@ export default function Builder({template:t}:{template:Template}){
   return materializeFields(selectedTemplate(q));
  }).split('\n').map(line=>line.trim().replace(/\.\s*\./g,'.')).filter(Boolean).join('\n');
  const cleanSections=model.sections.map(s=>({title:s.title,text:materialize(s.text)})).filter(s=>s.text.trim());
+ const secondPartyRequisites=[...partyDetails[1].filter(f=>f.required||!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values.requisites2?.trim()].filter(Boolean).join('; ');
  const content:DocumentContent={
   title:t.title+(values.number?.trim()?' № '+values.number.trim():''),
   meta:'г. '+fieldVal('city')+'     '+fieldVal('date'),
-  intro:partyDescription(values.status1||'',fieldVal('party1'),fieldVal('representative1'),fieldVal('authority1'))+' ('+t.parties[0]+') и '+partyDescription(values.status2||'',fieldVal('party2'),fieldVal('representative2'),fieldVal('authority2'))+' ('+t.parties[1]+')'+(unilateral?' — '+[...partyDetails[1].filter(f=>f.required||!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values.requisites2?.trim()].filter(Boolean).join('; ')+'. Сведения документа:':isForm?'. Сведения документа:':' согласовали следующие условия:'),
+  intro:partyDescription(values.status1||'',fieldVal('party1'),fieldVal('representative1'),fieldVal('authority1'))+' ('+t.parties[0]+') и '+partyDescription(values.status2||'',fieldVal('party2'),fieldVal('representative2'),fieldVal('authority2'))+' ('+t.parties[1]+')'+(unilateral?(secondPartyRequisites?' — '+secondPartyRequisites:'')+'. Сведения документа:':isForm?'. Сведения документа:':' согласовали следующие условия:'),
   sections:cleanSections,
   tables:fields.filter(f=>f.table).map(f=>documentTable(f,values[f.id])),
   attachments:generatedAttachments(t,answers,choices,values,fieldVal),

@@ -1,18 +1,22 @@
-"""End-to-end smoke: complete and preview every configured template.
+"""End-to-end smoke: complete, preview and export every configured template.
 Uses dummy test values; does not attest legal completeness or equivalence to another service."""
-import asyncio, os
+import asyncio, os, zipfile
+from xml.etree import ElementTree as ET
 from pathlib import Path
 from playwright.async_api import async_playwright
 BASE=os.getenv('BASE_URL','http://127.0.0.1:3101/dogovor-online').rstrip('/')
 PAGES=sorted(p.parent.name for p in Path('out/templates').glob('*/index.html'))
 assert len(PAGES)==110
+VERIFY_EXPORTS=os.getenv('VERIFY_EXPORTS','1')=='1'
+OUT=Path(os.getenv('TEST_OUTPUT','/tmp/dogovor-editor-test'))/'all-contracts'
+OUT.mkdir(parents=True,exist_ok=True)
 async def main():
     async with async_playwright() as p:
         browser=await p.chromium.launch(executable_path=os.getenv('CHROMIUM') or None,args=['--no-sandbox','--disable-dev-shm-usage'])
         semaphore=asyncio.Semaphore(4)
         async def test(slug):
             async with semaphore:
-                page=await browser.new_page(viewport={'width':1440,'height':900})
+                page=await browser.new_page(viewport={'width':1440,'height':900},accept_downloads=True)
                 errors=[]
                 page.on('pageerror',lambda e:errors.append(str(e)))
                 try:
@@ -29,6 +33,8 @@ async def main():
                     inputs=page.locator('.contract-paper .contract-field input, .contract-paper .contract-field textarea, .contract-paper .contract-field select, .contract-paper .contract-table-editor input')
                     for f in await inputs.all():
                         if not await f.is_visible() or not await f.is_enabled() or await f.input_value(): continue
+                        # Regression: optional details must not leave a dangling dash in a unilateral form.
+                        if slug=='raspiska-dolga' and await f.get_attribute('id') in ('passport2','address2','requisites2'): continue
                         if await f.evaluate('(el)=>el.tagName')=='SELECT':
                             await f.select_option(index=1)
                         elif await f.get_attribute('inputmode') in ('decimal','numeric'):
@@ -43,6 +49,27 @@ async def main():
                     await final.wait_for(timeout=5000)
                     text=await final.inner_text()
                     assert '[[field:' not in text and '[[choice:' not in text and 'Участник 1' in text and 'Участник 2' in text
+                    if slug=='raspiska-dolga':
+                        assert '(Передавшее лицо). Сведения документа:' in text
+                        assert '— .' not in text, 'Dangling dash before punctuation'
+                    if VERIFY_EXPORTS or slug=='raspiska-dolga':
+                        for ext,label in [('docx','Word (DOCX)'),('pdf','PDF')]:
+                            async with page.expect_download(timeout=30000) as event:
+                                await page.locator('.contract-download').get_by_role('button',name=label,exact=True).click()
+                            file=OUT/(slug+'.'+ext)
+                            await (await event.value).save_as(file)
+                            assert file.stat().st_size>1000
+                            if ext=='docx':
+                                with zipfile.ZipFile(file) as z:
+                                    assert z.testzip() is None
+                                    xml=ET.fromstring(z.read('word/document.xml'))
+                                    doc=' '.join(xml.itertext())
+                                    assert 'Участник 1' in doc and 'Участник 2' in doc
+                                    if slug=='raspiska-dolga':
+                                        assert '(Передавшее лицо). Сведения документа:' in doc and '— .' not in doc
+                                    assert '[[field:' not in doc and '[[choice:' not in doc
+                            else:
+                                assert file.read_bytes().startswith(b'%PDF')
                     assert not errors,errors
                     print('PASS',slug,flush=True)
                     return None
@@ -54,6 +81,6 @@ async def main():
         results=await asyncio.gather(*(test(slug) for slug in PAGES))
         await browser.close()
         failures=[x for x in results if x]
-        print(f'{len(PAGES)-len(failures)}/{len(PAGES)} templates completed and previewed',flush=True)
+        print(f'{len(PAGES)-len(failures)}/{len(PAGES)} templates completed and previewed'+(' with DOCX/PDF downloads' if VERIFY_EXPORTS else ''),flush=True)
         assert not failures,failures
 asyncio.run(main())
