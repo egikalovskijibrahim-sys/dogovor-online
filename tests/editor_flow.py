@@ -39,6 +39,22 @@ with sync_playwright() as p:
     page.get_by_text('Черновик сохраняется автоматически').wait_for()
     assert page.locator('.contract-question').count()>15
     assert page.locator('.builder-steps').count()==0
+    # Theme switching changes presentation only; saved preference survives reload.
+    assert page.locator('html').get_attribute('data-theme')=='light'
+    progress_button=page.locator('.contract-progress .button').first
+    assert progress_button.evaluate('(el)=>getComputedStyle(el).backgroundColor')=='rgb(200, 46, 60)'
+    field=page.locator('#number')
+    field.fill('123')
+    light_field=field.evaluate('(el)=>getComputedStyle(el).backgroundColor')
+    page.get_by_role('button',name='Включить тёмную тему').click()
+    assert page.locator('html').get_attribute('data-theme')=='dark'
+    assert field.evaluate('(el)=>getComputedStyle(el).backgroundColor')!=light_field
+    assert field.input_value()=='123'
+    page.screenshot(path=str(OUT/'editor-dark.png'))
+    page.reload(wait_until='networkidle')
+    page.get_by_role('button',name='Включить светлую тему').click()
+    assert page.locator('html').get_attribute('data-theme')=='light'
+    field.fill('')
     page.screenshot(path=str(OUT/'editor-desktop.png'))
     page.get_by_role('button',name='Предпросмотр').click()
     assert page.locator('.invalid').count()>0
