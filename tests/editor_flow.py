@@ -138,6 +138,38 @@ with sync_playwright() as p:
         page.get_by_role('button',name='Предпросмотр').click()
         assert expected in page.locator('.contract-final').inner_text(),slug
         assert '[[field:' not in page.locator('.contract-final').inner_text(),slug
+    # Vehicle sale has an independent document scenario rather than generic asset fields.
+    page.goto(BASE+'/templates/kuplya-prodazha-avto/',wait_until='domcontentloaded')
+    page.get_by_text('Черновик сохраняется автоматически').wait_for()
+    for id,value in [('vehicle_model','Тест авто'),('vin','XTEST123456789012'),('pts','Тест ПТС 123'),('sts','Тест СТС 456'),('price','850000')]:
+        page.locator('#'+id).fill(value)
+    choose(page,'mileage','Указать')
+    page.locator('#mileage_km').fill('12345')
+    choose(page,'mileage','Не включать условие')
+    assert page.locator('#mileage_km').count()==0
+    choose(page,'vehicle_condition','Имеются')
+    page.locator('#vehicle_defects').fill('Царапина тест')
+    choose(page,'payment','Частичная предоплата')
+    page.locator('#pay_advance').fill('100000 до передачи')
+    choose(page,'payment','После исполнения')
+    assert page.locator('#pay_advance').count()==0
+    page.locator('#city').fill('Казань')
+    page.locator('#date').fill('2026-12-27')
+    party(page,1,'Продавец Тест');party(page,2,'Покупатель Тест')
+    select_all_questions(page);fill_visible_fields(page)
+    assert page.locator('.contract-progress-top b').inner_text()=='100%'
+    page.get_by_role('button',name='Предпросмотр').click()
+    final=page.locator('.contract-final')
+    assert final.is_visible()
+    output=final.inner_text()
+    assert 'XTEST123456789012' in output and 'Тест ПТС 123' in output and 'Царапина тест' in output and '850000' in output
+    assert '12345 км' not in output and '100000 до передачи' not in output
+    with page.expect_download(timeout=30000) as event:
+        page.locator('.contract-download').get_by_role('button',name='Word (DOCX)',exact=True).click()
+    file=OUT/'vehicle-sale.docx';event.value.save_as(file)
+    xml=zipfile.ZipFile(file).read('word/document.xml').decode()
+    assert 'XTEST123456789012' in xml and 'Царапина тест' in xml
+    assert '100000 до передачи' not in xml and '12345 км' not in xml
     mobile=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
     mobile.on('pageerror',lambda err:errors.append(str(err)))
     mobile.goto(BASE+'/templates/okazanie-uslug/',wait_until='networkidle')
