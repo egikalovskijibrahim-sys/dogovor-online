@@ -1,4 +1,5 @@
-﻿export type Field = { id:string; label:string; placeholder?:string; type?:'text'|'textarea'|'date'|'select'; options?:string[]; required?:boolean };
+﻿import type {TableConfig,DocumentTable} from './document-tables';
+export type Field = { id:string; label:string; placeholder?:string; type?:'text'|'textarea'|'date'|'select'|'table'; table?:TableConfig; options?:string[]; required?:boolean };
 export type Clause = {title:string; text:string};
 export type Template = {slug:string; title:string; short:string; description:string; category:string; parties:[string,string]; subjectLabel:string; subjectPlaceholder:string; fields:Field[]; clauses:Clause[]; icon:string; popular?:boolean};
 const f=(id:string,label:string,placeholder:string, type:Field['type']='text',required=true):Field=>({id,label,placeholder,type,required});
@@ -687,7 +688,7 @@ const specializedProfile = (t:Template):{fields:Field[];clauses:Clause[]}|null =
 };
 export function termFields(t:Template):Field[]{const p=specializedProfile(t);return [f('subject',t.subjectLabel,t.subjectPlaceholder,'textarea'),...t.fields,...(p?p.fields:[])];}
 export type Values=Record<string,string>;
-export type DocumentContent={title:string; meta:string; intro:string; sections:Clause[]; signatures:{label:string;name:string;requisites:string}[]};
+export type DocumentContent={title:string; meta:string; intro:string; sections:Clause[]; tables?:DocumentTable[]; attachments?:{id:string;title:string;lines:string[]}[]; signatures:{label:string;name:string;requisites:string}[]};
 const dateFormat=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)?value.split('-').reverse().join('.'):value;
 
 export function compose(t:Template,values:Values):DocumentContent{
