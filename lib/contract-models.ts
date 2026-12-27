@@ -278,6 +278,7 @@ function commonFields(t:Template,c:Config):ContractModel {
   if(!choices.some(q=>q.id==='penalty'))add('Ответственность',penalty());
   add('Разногласия и уведомления',disputes());
  }
+ if(kind==='supply')add('Приложение № 1 — Спецификация товара','Наименование товара: '+r('goods_name')+'\nКоличество: '+r('goods_quantity')+' '+r('goods_unit')+'\nЦена за единицу: '+r('unit_price')+' руб.\nОбщая стоимость: '+r('price')+' руб.\nТребования к качеству: '+r('goods_quality')+'\nСрок поставки: '+a('term'));
  add('Дополнительные договорённости',F('extra','Дополнительные условия','При необходимости','textarea',true).replace('Дополнительные условия: ','').replace(/\.$/,''));
  return {fields,choices,sections};
 }
