@@ -5,6 +5,8 @@ import {useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
 import {Download,FileText,Search,Trash2,Eye,CalendarDays,FolderOpen,ChartNoAxesCombined,Calculator,Users,Share2,UserRound,Plus,ClipboardCheck} from 'lucide-react';
 import type {DocumentContent} from '@/lib/templates';
+import {currentUser} from '@/lib/cloud';
+import {localDataKey} from '@/lib/local-data';
 type Saved={id:string;slug:string;title:string;updatedAt:string;content:DocumentContent;status?:'draft'|'ready';draft?:{values:Record<string,string>;answers:Record<string,string>;custom:Record<string,string>}};
 type Tracking={signed:boolean;executed:boolean;until:string;deadline:string;note:string};
 type Contact={id:string;name:string;values:Record<string,string>};
@@ -36,13 +38,13 @@ function matches(doc:Saved,t:Tracking,filter:Filter,today:string,soon:string){
  }
 }
 export default function DocumentCabinet(){
- const [docs,setDocs]=useState<Saved[]>([]),[tracking,setTracking]=useState<Record<string,Tracking>>({}),[contacts,setContacts]=useState<Contact[]>([]);
+ const [docs,setDocs]=useState<Saved[]>([]),[tracking,setTracking]=useState<Record<string,Tracking>>({}),[contacts,setContacts]=useState<Contact[]>([]);\n const [storageKeys,setStorageKeys]=useState<{docs:string;tracking:string;contacts:string}|null>(null);
  const [ready,setReady]=useState(false),[query,setQuery]=useState(''),[filter,setFilter]=useState<Filter>('all'),[page,setPage]=useState<Page>('documents'),[active,setActive]=useState<Saved|null>(null);
  const [selectedTracking,setSelectedTracking]=useState<Saved|null>(null),[trackDraft,setTrackDraft]=useState<Tracking|null>(null),[contactDraft,setContactDraft]=useState<Contact|null>(null);
  const [busy,setBusy]=useState<string|null>(null),[message,setMessage]=useState(''),[horizon,setHorizon]=useState('30');
  const [calcAmount,setCalcAmount]=useState(''),[calcRate,setCalcRate]=useState(''),[calcMode,setCalcMode]=useState<'advance'|'vat-add'|'vat-included'>('advance');
- useEffect(()=>{try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))setDocs(parsed);}}catch{}try{const parsed=JSON.parse(localStorage.getItem(TRACKING_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))setTracking(parsed);}catch{}try{const parsed=JSON.parse(localStorage.getItem(CONTACTS_KEY)||'[]');if(Array.isArray(parsed))setContacts(parsed);}catch{}setReady(true);},[]);
- useEffect(()=>{if(ready)try{localStorage.setItem(KEY,JSON.stringify(docs));localStorage.setItem(TRACKING_KEY,JSON.stringify(tracking));localStorage.setItem(CONTACTS_KEY,JSON.stringify(contacts));}catch{setMessage('Не удалось сохранить изменения на этом устройстве. Проверьте доступ браузера к хранилищу.');}},[docs,tracking,contacts,ready]);
+ useEffect(()=>{let alive=true;void currentUser().then(u=>{if(!alive)return;const keys={docs:localDataKey(KEY,u?.id),tracking:localDataKey(TRACKING_KEY,u?.id),contacts:localDataKey(CONTACTS_KEY,u?.id)};setStorageKeys(keys);try{const raw=localStorage.getItem(keys.docs);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))setDocs(parsed);}}catch{}try{const parsed=JSON.parse(localStorage.getItem(keys.tracking)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))setTracking(parsed);}catch{}try{const parsed=JSON.parse(localStorage.getItem(keys.contacts)||'[]');if(Array.isArray(parsed))setContacts(parsed);}catch{}setReady(true);}).catch(()=>{if(alive){setStorageKeys({docs:localDataKey(KEY,null),tracking:localDataKey(TRACKING_KEY,null),contacts:localDataKey(CONTACTS_KEY,null)});setReady(true);}});return()=>{alive=false;};},[]);
+ useEffect(()=>{if(ready&&storageKeys)try{localStorage.setItem(storageKeys.docs,JSON.stringify(docs));localStorage.setItem(storageKeys.tracking,JSON.stringify(tracking));localStorage.setItem(storageKeys.contacts,JSON.stringify(contacts));}catch{setMessage('Не удалось сохранить изменения на этом устройстве. Проверьте доступ браузера к хранилищу.');}},[docs,tracking,contacts,ready,storageKeys]);
  useEffect(()=>{if(!active&&!selectedTracking&&!contactDraft)return;const close=(e:KeyboardEvent)=>{if(e.key==='Escape'){setActive(null);setSelectedTracking(null);setTrackDraft(null);setContactDraft(null);}};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[active,selectedTracking,contactDraft]);
  const today=localDate(new Date()),limit=new Date();limit.setDate(limit.getDate()+Number(horizon));const soon=localDate(limit);
  const filtered=useMemo(()=>docs.filter(d=>{const t=trackingFor(d,tracking);const contents=[d.title,d.slug,d.updatedAt,dateLabel(d.updatedAt.slice(0,10)),d.content?.meta,d.content?.intro,d.content?.sections?.map(s=>s.title+' '+s.text).join(' '),d.content?.signatures?.map(s=>s.name+' '+s.requisites).join(' '),Object.values(d.draft?.values||{}).join(' '),t.note,t.until,t.deadline].join(' ').toLowerCase();return matches(d,t,filter,today,soon)&&contents.includes(query.trim().toLowerCase());}).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)),[docs,query,tracking,filter,today,soon]);
