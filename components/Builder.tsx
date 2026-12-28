@@ -33,6 +33,7 @@ const statuses=['Физическое лицо','Индивидуальный п
 function partyStatusField(t:Template,side:1|2):Field {
  let options=[...statuses];
  if(/трудов/i.test(t.title)&&side===2)options=['Физическое лицо','Иностранный гражданин'];
+ else if(t.slug==='dogovor-arendy-kvartiry')options=[...statuses,side===1?'Самозанятый':'Иностранный гражданин'];
  else if(side===2&&(t.category==='Услуги и работы'||t.category==='Интеллектуальные права'||/услуг|работ|подряд/i.test(t.title)))options=[...statuses,'Самозанятый','Иностранный гражданин'];
  return {id:'status'+side,label:'Статус: '+t.parties[side-1],type:'select',options,required:true};
 }
@@ -50,13 +51,14 @@ function partyDetailFields(t:Template,side:1|2,status:string):Field[]{
   if(!original.some(x=>x.id==='inn'+side))details.push(f('inn','ИНН','10 или 12 цифр',vehicleSale));
   if(!original.some(x=>x.id==='ogrn'+side))details.push(f('ogrn',isIP?'ОГРНИП':'ОГРН','Регистрационный номер',vehicleSale));
  }
+ if(status==='Самозанятый'&&t.slug==='dogovor-arendy-kvartiry'&&!original.some(x=>x.id==='inn'+side))details.push(f('inn','ИНН','12 цифр'));
  if(status==='Иностранный гражданин'){details.push(f('citizenship','Гражданство','Государство',true),f('identity_document','Документ, удостоверяющий личность','Вид, номер и кем выдан',true),f('residence_basis','Основание пребывания или работы (если применимо)','Сведения о документе'));}
- if(!isCompany){
+ if(!isCompany&&!(status==='Иностранный гражданин'&&t.slug==='dogovor-arendy-kvartiry')){
   if(vehicleSale)details.push(f('passport','Серия и номер паспорта','Серия и номер',true),f('passport_issuer','Кем выдан паспорт','Орган выдачи',true),{id:'passport_date'+side,label:'Дата выдачи паспорта',type:'date',required:true});
   else details.push(f('passport','Паспортные данные','Серия, номер и кем выдан'));
  }
  if(!original.some(x=>x.id==='address'+side))details.push(f('address',isCompany?'Адрес организации':'Адрес регистрации','Полный адрес',vehicleSale));
- return uniqueFields([...details,...original.filter(x=>!['inn','ogrn','bank','bik','account'].some(k=>x.id===k+side)||isCompany||isIP||kBank(x.id))]);
+ return uniqueFields([...details,...original.filter(x=>!['inn','ogrn','bank','bik','account'].some(k=>x.id===k+side)||isCompany||isIP||(status==='Самозанятый'&&x.id==='inn'+side)||kBank(x.id))]);
 }
 function kBank(id:string){return /^(bank|bik|account)/.test(id);}
 const partyDescription=(status:string,name:string,rep:string,auth:string)=>status==='Юридическое лицо'?name+' в лице '+rep+', действующего на основании '+auth:status==='Индивидуальный предприниматель'?'Индивидуальный предприниматель '+name:status==='Самозанятый'?name+' (самозанятый)':status==='Иностранный гражданин'?name+' (иностранный гражданин)':name;
@@ -286,7 +288,7 @@ export default function Builder({template:t}:{template:Template}){
    </fieldset>}
    {!folded&&hints&&q.hint&&<p className="contract-hint">{q.hint}</p>}
    {own&&<textarea className="contract-custom" aria-label={'Своё условие: '+q.title} placeholder="Напишите собственную формулировку" value={custom[id]||''} onChange={e=>{setCustom(p=>({...p,[id]:e.target.value}));setErrors(p=>p.filter(x=>x!=='choice_'+id));}} rows={3}/>}
-   {a===OMIT?<small className="contract-omitted">Это условие не попадёт в итоговый текст.</small>:a&&!own&&q.options.includes(a)&&<div className="contract-result"><span className="contract-result-icon"><Check size={14}/></span><div>{renderText(selectedTemplate(q),false)}</div></div>}
+   {a===OMIT?<small className="contract-omitted">Это условие не попадёт в итоговый текст.</small>:a&&!own&&q.options.includes(a)&&selectedTemplate(q)&&<div className="contract-result"><span className="contract-result-icon"><Check size={14}/></span><div>{renderText(selectedTemplate(q),false)}</div></div>}
    {errors.includes('choice_'+id)&&!selected&&<p className="field-error">Выберите ответ или заполните свой вариант.</p>}
   </div>;
  }
@@ -297,7 +299,7 @@ export default function Builder({template:t}:{template:Template}){
  function partyIntro(side:1|2){
   const status=values['status'+side];
   return <div className="contract-party" id={'party-section-'+side}>{statusCard(side)}
-   {status&&<div className="contract-paragraph">{status==='Индивидуальный предприниматель'?'Индивидуальный предприниматель ':''}{renderField('party'+side)}{status==='Юридическое лицо'&&<> в лице {renderField('representative'+side)}, действующего на основании {renderField('authority'+side)}</>}{status==='Самозанятый'?' (самозанятый)':''}{isVehicleSale?<>{status==='Физическое лицо'?', физическое лицо':''}, далее — «{t.parties[side-1]}», {side===1?'с одной стороны, и':'с другой стороны,'}</>:<>, именуемый далее «{t.parties[side-1]}».</>}</div>}
+   {status&&<div className="contract-paragraph">{status==='Индивидуальный предприниматель'?'Индивидуальный предприниматель ':''}{renderField('party'+side)}{status==='Юридическое лицо'&&<> в лице {renderField('representative'+side)}, действующего на основании {renderField('authority'+side)}</>}{status==='Самозанятый'?' (самозанятый)':status==='Иностранный гражданин'?' (иностранный гражданин)':''}{isVehicleSale?<>{status==='Физическое лицо'?', физическое лицо':''}, далее — «{t.parties[side-1]}», {side===1?'с одной стороны, и':'с другой стороны,'}</>:<>, именуемый далее «{t.parties[side-1]}».</>}</div>}
   </div>;
  }
  function sectionMissing(s:Clause){

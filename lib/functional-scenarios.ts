@@ -185,6 +185,34 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
     ['Не известны','Передающей стороне не известны споры о принадлежности транспорта.'],
     detail('Известны','vehicle_dispute_description','Сведения о споре','Передающая сторона сообщает о следующих обстоятельствах:','textarea')],{omit:true})
   ]);
+  if(kind==='vehicleSale'){
+   const condition=get('vehicle_condition');
+   if(condition){
+    condition.title='Каково техническое состояние автомобиля?';
+    condition.omit=true;
+    variants('vehicle_condition',[
+     ['Технически исправен','Продавец подтверждает, что автомобиль передаётся в технически исправном состоянии.'],
+     detail('Исправен, с описанием состояния','vehicle_condition_description','Опишите состояние, износ и особенности автомобиля','Продавец подтверждает техническую исправность автомобиля и сообщает следующие сведения о его состоянии:','textarea')
+    ]);
+   }
+   variants('transfer',[
+    ['После полной оплаты','Автомобиль передаётся в срок '+f('vehicle_full_payment_transfer')+' после получения всей согласованной цены по адресу '+f('transfer_place')+'.',[field('vehicle_full_payment_transfer','Срок передачи после полной оплаты'),field('transfer_place','Место передачи')]]
+   ]);
+   // Preserve the shared answers in saved drafts; a new choice allows each
+   // party to make an independent assurance, with its own omission/custom text.
+   for(const [id,title,what] of [
+    ['vehicle_capacity','Способность заключить сделку','способность самостоятельно выразить свою волю при заключении договора'],
+    ['vehicle_voluntary','Добровольность сделки','добровольность заключения договора и понимание его условий']
+   ] as const){
+    const separate='Указать отдельно для продавца и покупателя';
+    variants(id,[[separate,'']]);
+    const independent=(side:'seller'|'buyer',party:string)=>choice(id+'_'+side,party+' — '+title.toLowerCase(),[
+     ['Подтверждает',party+' подтверждает '+what+'.'],
+     detail('Указать обстоятельства',id+'_'+side+'_terms','Уточните обстоятельства',party+' сообщает следующие обстоятельства:','textarea')
+    ],{omit:true,when:chosen(id,separate)});
+    insert(id,[independent('seller','Продавец'),independent('buyer','Покупатель')]);
+   }
+  }
   insert('vehicle_equipment',[choice('final_vehicle_trailer','Передаётся ли прицеп или иное дополнительное имущество?',[
    ['Не передаётся','Отдельный прицеп не входит в предмет сделки.'],
    detail('Передаётся','final_trailer_description','Идентификаторы прицепа и комплектность','Вместе с автомобилем передаётся следующее имущество:','textarea')],{omit:true}),

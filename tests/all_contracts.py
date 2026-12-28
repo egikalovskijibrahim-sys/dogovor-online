@@ -70,6 +70,29 @@ async def main():
                                     assert '[[field:' not in doc and '[[choice:' not in doc
                             else:
                                 assert file.read_bytes().startswith(b'%PDF')
+                    # Every template must also handle a custom clause and its omission.
+                    # Select a visible optional final-stage question without changing
+                    # the primary scenario files used for the cross-format audit.
+                    await page.get_by_role('button',name='Редактировать',exact=True).click()
+                    eligible=page.locator('.contract-question[id^="choice_final_"]').filter(
+                        has=page.get_by_text('Свой вариант',exact=True)).filter(
+                        has=page.get_by_text('Не включать условие',exact=True))
+                    assert await eligible.count(), 'No editable optional final-stage clause'
+                    question=eligible.last
+                    question_id=await question.get_attribute('id')
+                    question=page.locator('#'+question_id)
+                    marker='Проверочное индивидуальное условие исключения'
+                    await question.get_by_text('Свой вариант',exact=True).click()
+                    await question.locator('textarea.contract-custom').fill(marker)
+                    assert await page.locator('.contract-progress-top b').inner_text()=='100%'
+                    await page.get_by_role('button',name='Предпросмотр').click()
+                    assert marker in await final.inner_text(), 'Custom clause missing'
+                    await page.get_by_role('button',name='Редактировать',exact=True).click()
+                    await question.get_by_text('Не включать условие',exact=True).click()
+                    assert await question.locator('textarea.contract-custom').count()==0
+                    assert await page.locator('.contract-progress-top b').inner_text()=='100%'
+                    await page.get_by_role('button',name='Предпросмотр').click()
+                    assert marker not in await final.inner_text(), 'Omitted custom clause leaked'
                     assert not errors,errors
                     print('PASS',slug,flush=True)
                     return None
@@ -81,6 +104,6 @@ async def main():
         results=await asyncio.gather(*(test(slug) for slug in PAGES))
         await browser.close()
         failures=[x for x in results if x]
-        print(f'{len(PAGES)-len(failures)}/{len(PAGES)} templates completed and previewed'+(' with DOCX/PDF downloads' if VERIFY_EXPORTS else ''),flush=True)
+        print(f'{len(PAGES)-len(failures)}/{len(PAGES)} templates completed, previewed and custom/omit checked'+(' with DOCX/PDF downloads' if VERIFY_EXPORTS else ''),flush=True)
         assert not failures,failures
 asyncio.run(main())

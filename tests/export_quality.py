@@ -6,6 +6,7 @@ validation and not equivalence to any external contract system.
 import os
 import re
 import zipfile
+from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree as ET
 import fitz
@@ -21,6 +22,13 @@ def word_text(el):
 
 def rubles(text):
     return len(re.findall(r'(?<!\w)руб\.', text, re.I))
+
+def content_tokens(text):
+    # Ignore page numbering, wrapping, and different lengths of signature
+    # blanks. Compare every remaining word/number across the two formats.
+    text = re.sub(r'(?m)^\s*\d+\s*/\s*\d+\s*$', '', text)
+    text = re.sub(r'_+', ' ', text)
+    return Counter(re.findall(r'\w+|₽', text.casefold()))
 
 def check_pair(file):
     with zipfile.ZipFile(file) as archive:
@@ -55,6 +63,8 @@ def check_pair(file):
         assert 'руб..' not in full_word and 'руб..' not in pdf_text
         # The bundled typeface lacks the ruble glyph; both formats must express the currency.
         assert rubles(full_word) == rubles(pdf_text), (rubles(full_word),rubles(pdf_text))
+        word_tokens, pdf_tokens = content_tokens(full_word), content_tokens(pdf_text)
+        assert word_tokens == pdf_tokens, ('Content differs', dict(word_tokens - pdf_tokens), dict(pdf_tokens - word_tokens))
         assert all(abs(p.rect.width-595.28)<1 and abs(p.rect.height-841.89)<1 for p in pdf)
         # The normal-length synthetic signature block must stay on one page.
         sig_pages = [t for t in texts if heading in t]

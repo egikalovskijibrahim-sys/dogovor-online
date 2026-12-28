@@ -49,6 +49,23 @@ try {
  assert(!model('akt-sverki').choices.some(q=>q.id==='payment'));
  assert(!model('besprocentny-zaim').choices.some(q=>q.id==='adapt_interest'||q.id==='final_interest_frequency'));
  const active=(m,id,a={},v={})=>{const q=m.choices.find(q=>q.id===id);return !!q&&(!q.when||q.when(a,v));};
+ // New answers must preserve the legacy shared variants and only activate
+ // the two party-specific clauses after the explicit selection.
+ for(const id of ['vehicle_capacity','vehicle_voluntary']){
+  const q=car.choices.find(q=>q.id===id), separate='Указать отдельно для продавца и покупателя';
+  assert(q.options.includes('Подтверждают')&&q.options.includes(separate));
+  assert.equal(q.texts[q.options.indexOf(separate)],'');
+  for(const side of ['seller','buyer']){
+   assert(!active(car,id+'_'+side,{[id]:'Подтверждают'}));
+   assert(active(car,id+'_'+side,{[id]:separate}));
+   const independent=car.choices.find(q=>q.id===id+'_'+side);
+   assert(independent.omit&&independent.options.includes('Подтверждает'));
+  }
+ }
+ const condition=car.choices.find(q=>q.id==='vehicle_condition');
+ assert(condition.omit&&condition.options.includes('Имеются')&&condition.options.includes('Технически исправен'));
+ assert(condition.details['Исправен, с описанием состояния'].some(f=>f.id==='vehicle_condition_description'));
+ assert(car.choices.find(q=>q.id==='transfer').options.includes('После полной оплаты'));
  const service=model('okazanie-uslug');
  assert(!active(service,'payment',{service_price_kind:'Безвозмездно'}));
  assert(active(service,'payment',{service_price_kind:'Фиксированная цена'}));
