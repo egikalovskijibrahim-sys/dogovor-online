@@ -60,16 +60,17 @@ with sync_playwright() as p:
     assert progress_button.evaluate('(el)=>getComputedStyle(el).backgroundColor')=='rgb(200, 46, 60)'
     field=page.locator('#number')
     field.fill('123')
+    page.wait_for_function("getComputedStyle(document.querySelector('#number')).backgroundColor === 'rgb(255, 255, 255)'")
     light_field=field.evaluate('(el)=>getComputedStyle(el).backgroundColor')
     page.get_by_role('button',name='Включить тёмную тему').click()
     assert page.locator('html').get_attribute('data-theme')=='dark'
     # White paper remains legible even when the surrounding workspace is dark.
     assert page.locator('.contract-paper').get_attribute('data-paper-theme')=='light'
-    assert field.evaluate('(el)=>getComputedStyle(el).backgroundColor')==light_field
+    page.wait_for_function("(light)=>getComputedStyle(document.querySelector('#number')).backgroundColor===light",arg=light_field)
     assert page.locator('.contract-paper').evaluate('(el)=>getComputedStyle(el).backgroundColor')=='rgb(255, 255, 255)'
     page.screenshot(path=str(OUT/'editor-dark-light-paper.png'))
     page.get_by_role('button',name='Светлый лист',exact=True).click()
-    page.wait_for_function("(light) => getComputedStyle(document.querySelector('#number')).backgroundColor !== light",arg=light_field)
+    page.wait_for_function("getComputedStyle(document.querySelector('#number')).backgroundColor === 'rgb(25, 45, 70)'")
     assert field.input_value()=='123'
     page.screenshot(path=str(OUT/'editor-dark.png'))
     page.reload(wait_until='networkidle')
@@ -308,6 +309,7 @@ with sync_playwright() as p:
     page.locator('#city').fill('Казань')
     page.locator('#date').fill('2026-12-27')
     party(page,1,'Продавец Тест');party(page,2,'Покупатель Тест')
+    choose(page,'acceptance','Самим договором')
     select_all_questions(page);fill_visible_fields(page)
     assert page.locator('.contract-progress-top b').inner_text()=='100%'
     page.get_by_role('button',name='Предпросмотр').click()
@@ -351,8 +353,34 @@ with sync_playwright() as p:
         assert 'Покупатель подтверждает способность' not in pdf_text
         assert 'Тест скрываемого состояния' not in pdf_text
         assert 'Должность:' not in pdf_text
-    # Confirm that an annex is a separate usable project and can be downloaded as both formats.
+    # A payment schedule is reachable directly and exports only the selected table.
+    page.get_by_role('button',name='Настроить график платежей').click()
+    choose(page,'payment','В рассрочку')
+    page.locator('#installment_rows-0-0').fill('15.01.2027')
+    page.locator('#installment_rows-0-1').fill('850000')
+    page.locator('#installment_rows-0-2').fill('Проверочный платёж по графику')
+    select_all_questions(page);fill_visible_fields(page)
+    assert page.locator('.contract-progress-top b').inner_text()=='100%'
+    page.get_by_role('button',name='Предпросмотр').click()
+    assert 'Проверочный платёж по графику' in page.locator('.contract-final').inner_text()
+    for fmt in ('docx','pdf'):
+        with page.expect_download(timeout=30000) as event:
+            page.locator('.contract-attachments').get_by_role('button',name='Приложение — График платежей — '+('Word' if fmt=='docx' else 'PDF')).click()
+        file=OUT/('vehicle-schedule.'+fmt);event.value.save_as(file)
+        if fmt=='docx':
+            xml=zipfile.ZipFile(file).read('word/document.xml').decode()
+            assert 'Проверочный платёж по графику' in xml and '850000' in xml and '15.01.2027' in xml
+            assert 'Царапина тест' not in xml
+        else:
+            with fitz.open(file) as pdf:
+                text=' '.join(' '.join(p.get_text().split()) for p in pdf)
+                assert 'Проверочный платёж по графику' in text and '850000' in text
     page.get_by_role('button',name='Редактировать',exact=True).click()
+    choose(page,'payment','После исполнения')
+    assert page.locator('#installment_rows').count()==0
+    assert page.get_by_role('button',name='Приложение — График платежей — Word').count()==0
+    # Confirm that an annex is a separate usable project and can be downloaded as both formats.
+    page.get_by_role('button',name='Настроить акт приёма-передачи').click()
     choose(page,'acceptance','По подробному акту')
     page.locator('#vehicle_act_place').fill('Тестовое место передачи')
     page.locator('#vehicle_act_notes').fill('Тестовая комплектность')

@@ -17,6 +17,7 @@
 .builder-page .breadcrumb { margin-bottom: 18px; }
 .builder-page .builder-heading { margin-bottom: 22px; }
 .builder-page .builder-heading h1 { font-size: clamp(25px, 3vw, 36px); margin-bottom: 7px; }
+.contract-workspace { max-width: 1240px; margin-inline: auto; }
 .contract-workspace .contract-toolbar { position: relative; border-radius: 9px; }
 .contract-workspace .contract-layout { grid-template-columns: minmax(0, 1fr) 258px; gap: 22px; }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] {
@@ -47,12 +48,20 @@ html[data-theme] .contract-workspace .contract-paper[data-paper-theme] {
   --blue: var(--doc-accent);
   --navy: #183861;
   --navy-dark: #172234;
+  --dark-page: var(--doc-page);
+  --dark-panel: var(--doc-page);
+  --dark-soft: var(--doc-field);
+  --dark-hover: var(--doc-panel);
+  --dark-line: var(--doc-line);
+  --dark-text: var(--doc-ink);
+  --dark-muted: var(--doc-muted);
+  --dark-accent: var(--doc-accent);
   color-scheme: light;
   background: var(--doc-page);
   color: var(--doc-ink);
   border: 1px solid var(--doc-line);
   border-radius: 7px;
-  padding: clamp(26px,4.2vw,58px) clamp(22px,4.2vw,58px) 48px;
+  padding: clamp(26px,3.1vw,44px) clamp(22px,3.6vw,49px) 42px;
   box-shadow: 0 5px 24px #14284c0c;
   font-family: ContractSerif, "Times New Roman", serif;
 }
@@ -85,10 +94,13 @@ html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.cont
 }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-doc-title {
   display: grid;
+  grid-template-columns: minmax(0,1fr);
+  justify-content: stretch;
   justify-items: center;
+  width: 100%;
   text-align: center;
-  gap: 12px;
-  margin-bottom: 24px;
+  gap: 10px;
+  margin-bottom: 18px;
 }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-doc-title h2 {
   text-transform: none;
@@ -98,7 +110,7 @@ html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract
   max-width: 740px;
 }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-doc-title>span { justify-self: end; color: var(--doc-muted); font-family: ContractUI,Arial,sans-serif; }
-html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-meta { color: var(--doc-ink); border-color: var(--doc-line); margin-bottom: 24px; font-size: 18px; padding-bottom: 18px; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-meta { color: var(--doc-ink); border-color: var(--doc-line); margin-bottom: 18px; font-size: 17px; padding-bottom: 13px; }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-section {
   border: 0;
   margin-top: 28px;
@@ -117,7 +129,7 @@ html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.cont
 }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-paragraph { margin: 10px 0; }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-numbered-paragraph { margin-block: 8px; }
-html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-party .contract-paragraph { margin: 13px 0 22px; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-party .contract-paragraph { margin: 10px 0 18px; }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-contacts { background: var(--doc-page); border-color: var(--doc-line); border-radius: 5px; margin-bottom: 16px; }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-contacts summary { color: var(--doc-accent); background: var(--doc-page); font: 400 13px/1.5 ContractUI,Arial,sans-serif; }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-contacts summary:hover { background: var(--doc-panel); }
@@ -126,7 +138,7 @@ html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.coun
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.counterparty-row select,.counterparty-row button,.counterparty-list button,.contract-party-count select,.inn-lookup input,.inn-lookup button,.contract-table-editor td input) { background: var(--doc-plain); border-color: var(--doc-line); color: var(--doc-ink); }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-question {
   padding: 0;
-  margin: 22px 0;
+  margin: 18px 0;
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -136,7 +148,7 @@ html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract
   border: 1px solid var(--doc-line);
   border-left: 4px solid var(--doc-accent);
   border-radius: 6px;
-  padding: 17px 18px;
+  padding: 14px 16px;
   background: var(--doc-panel);
   color: var(--doc-ink);
 }
@@ -170,9 +182,9 @@ html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract
   gap: 7px;
   font: 400 12px/1.55 ContractUI,Arial,sans-serif;
   color: var(--doc-muted);
-  margin: 13px 0 0;
+  margin: 10px 0 0;
   border-top: 1px solid var(--doc-line);
-  padding-top: 11px;
+  padding-top: 9px;
 }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-hint svg { flex: none; margin-top: 2px; color: var(--doc-accent); }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-question .contract-result {
@@ -231,3 +243,6 @@ html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract
   html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.contract-field,.contract-field.filled) :is(input,textarea,select) { font-size: 16px; }
   html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-final p { text-align: left; }
 }
+
+.contract-workspace .contract-attachment-item>button.quiet-btn { display:flex; align-items:center; justify-content:space-between; text-align:left; white-space:normal; gap:7px; line-height:1.45; }
+html[data-theme="dark"] .contract-workspace .contract-attachment-item .quiet-btn { color:#d6e5fc; background:#2b3d57; }

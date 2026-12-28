@@ -27,6 +27,7 @@ with sync_playwright() as p:
             assert paper.evaluate("(el)=>getComputedStyle(el).backgroundColor")=='rgb(255, 255, 255)'
             assert 'ContractSerif' in paper.locator('.contract-doc-title h2').evaluate("(el)=>getComputedStyle(el).fontFamily")
             assert paper.locator('.contract-doc-title h2').evaluate("(el)=>getComputedStyle(el).textAlign")=='center'
+            assert paper.locator('.contract-doc-title h2').evaluate("(el)=>{const a=el.getBoundingClientRect(), b=el.closest('.contract-paper').getBoundingClientRect();return Math.abs((a.left+a.right-b.left-b.right)/2)<3}")
             assert_no_overflow(page)
             for label in page.locator('#status1 label.contract-option').all():
                 assert label.is_visible()
@@ -40,6 +41,8 @@ with sync_playwright() as p:
                 page.screenshot(path=str(OUT/f'car-{width}.png'),animations='disabled')
                 expect(page.locator('#contract-section-0 h3')).to_have_text('1. Предмет договора')
                 expect(page.locator('#contract-section-1 h3')).to_have_text('2. Порядок передачи автомобиля')
+                expect(page.get_by_role('button',name='Настроить акт приёма-передачи')).to_have_count(1)
+                expect(page.get_by_role('button',name='Настроить график платежей')).to_have_count(1)
                 mileage=page.locator('#contract-section-0 #choice_mileage')
                 mileage.get_by_text('Указать',exact=True).click()
                 mileage.locator('#mileage_km').fill('123456')
