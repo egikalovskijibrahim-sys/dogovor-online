@@ -108,7 +108,7 @@ export async function exportDocx(content:DocumentContent,name:string){
   if(data.total)children.push(p('Итого: '+data.total+' руб.',true));
  }
  if(content.signatures.length){
-  children.push(p('РЕКВИЗИТЫ И ПОДПИСИ СТОРОН',true,true));
+  children.push(p((content.signatureHeading||'Реквизиты и подписи сторон').toUpperCase(),true,true));
   children.push(new Table({
    width:{size:100,type:WidthType.PERCENTAGE},
    rows:signatureGroups(content.signatures).map((group)=>new TableRow({
@@ -292,7 +292,7 @@ export async function exportPdf(content:DocumentContent,name:string){
   paragraph(data.title,BODY_PT,true,true);table([data.headers,...data.rows]);if(data.total)paragraph('Итого: '+data.total+' руб.',BODY_PT,false,true);
  }
  if(content.signatures.length){
-  columns(content.signatures.map(signatureLines),'РЕКВИЗИТЫ И ПОДПИСИ СТОРОН');
+  columns(content.signatures.map(signatureLines),(content.signatureHeading||'Реквизиты и подписи сторон').toUpperCase());
  }
  if(spec){
   newPage();

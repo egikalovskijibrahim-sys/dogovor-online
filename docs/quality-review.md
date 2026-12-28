@@ -67,7 +67,7 @@
 | [Договор SEO-услуг](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/seo-uslugi/) | 30 → 32 | 95 → 103 | 2 | 6 | по предыдущей карте |
 | [Договор разработки мобильного приложения](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/razrabotka-mobilnogo-prilozheniya/) | 30 → 32 | 95 → 103 | 2 | 6 | по предыдущей карте |
 | [Партнёрское соглашение](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/partnerstvo/) | 29 → 31 | 78 → 86 | 2 | 6 | по предыдущей карте |
-| [Претензия о ненадлежащем качестве услуг](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/pretenziya-kachestvo-uslug/) | 5 → 12 | 8 → 18 | 7 | 0 | да |
+| [Претензия о ненадлежащем качестве услуг](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/pretenziya-kachestvo-uslug/) | 5 → 12 | 8 → 18 | 7 | 1 | да |
 | [Акт сверки взаимных расчётов](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/akt-sverki/) | 7 → 11 | 11 → 16 | 4 | 0 | да |
 | [Договор субаренды помещения](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/subarenda-pomeshcheniya/) | 28 → 30 | 73 → 81 | 2 | 6 | по предыдущей карте |
 | [Договор аренды земельного участка](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/arenda-zemelnogo-uchastka/) | 27 → 29 | 71 → 79 | 2 | 6 | по предыдущей карте |
@@ -80,7 +80,7 @@
 | [Договор беспроцентного займа](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/besprocentny-zaim/) | 20 → 22 | 58 → 66 | 2 | 6 | по предыдущей карте |
 | [Договор отчуждения исключительного права](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/peredacha-isklyuchitelnyh-prav/) | 14 → 16 | 32 → 40 | 2 | 6 | по предыдущей карте |
 | [Соглашение о разделе имущества](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/razdel-imushchestva/) | 7 → 14 | 11 → 18 | 7 | 0 | да |
-| [Претензия о возврате денежных средств](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/pretenziya-vozvrat-deneg/) | 5 → 12 | 8 → 18 | 7 | 0 | да |
+| [Претензия о возврате денежных средств](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/pretenziya-vozvrat-deneg/) | 5 → 12 | 8 → 18 | 7 | 1 | да |
 | [Договор купли-продажи](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/kuplya-prodazha/) | 19 → 21 | 64 → 72 | 2 | 6 | по предыдущей карте |
 | [Договор аренды помещения](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/arenda/) | 28 → 30 | 73 → 81 | 2 | 6 | по предыдущей карте |
 | [Договор оказания услуг](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/okazanie-uslug/) | 30 → 31 | 102 → 107 | 1 | 3 | по предыдущей карте |

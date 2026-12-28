@@ -688,7 +688,7 @@ const specializedProfile = (t:Template):{fields:Field[];clauses:Clause[]}|null =
 };
 export function termFields(t:Template):Field[]{const p=specializedProfile(t);return [f('subject',t.subjectLabel,t.subjectPlaceholder,'textarea'),...t.fields,...(p?p.fields:[])];}
 export type Values=Record<string,string>;
-export type DocumentContent={title:string; meta:string; intro:string; sections:Clause[]; tables?:DocumentTable[]; specification?:{goods:string;quantity:string;unitPrice:string;total:string;quality:string;term:string}; attachments?:{id:string;title:string;lines:string[]}[]; signatures:{label:string;name:string;requisites:string}[]};
+export type DocumentContent={title:string; meta:string; intro:string; sections:Clause[]; tables?:DocumentTable[]; signatureHeading?:string; specification?:{goods:string;quantity:string;unitPrice:string;total:string;quality:string;term:string}; attachments?:{id:string;title:string;lines:string[]}[]; signatures:{label:string;name:string;requisites:string}[]};
 const dateFormat=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)?value.split('-').reverse().join('.'):value;
 
 export function compose(t:Template,values:Values):DocumentContent{

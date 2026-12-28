@@ -50,7 +50,7 @@ async def main():
                     text=await final.inner_text()
                     assert '[[field:' not in text and '[[choice:' not in text and 'Участник 1' in text and 'Участник 2' in text
                     if slug=='raspiska-dolga':
-                        assert '(Передавшее лицо). Сведения документа:' in text
+                        assert 'Передавшее лицо: Участник 2.' in text
                         assert '— .' not in text, 'Dangling dash before punctuation'
                     if VERIFY_EXPORTS or slug=='raspiska-dolga':
                         for ext,label in [('docx','Word (DOCX)'),('pdf','PDF')]:
@@ -66,7 +66,7 @@ async def main():
                                     doc=' '.join(xml.itertext())
                                     assert 'Участник 1' in doc and 'Участник 2' in doc
                                     if slug=='raspiska-dolga':
-                                        assert '(Передавшее лицо). Сведения документа:' in doc and '— .' not in doc
+                                        assert 'Передавшее лицо: Участник 2.' in doc and '— .' not in doc
                                     assert '[[field:' not in doc and '[[choice:' not in doc
                             else:
                                 assert file.read_bytes().startswith(b'%PDF')

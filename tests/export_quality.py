@@ -15,7 +15,7 @@ ROOT = Path(os.getenv('EXPORT_DIR', '/tmp/dogovor-editor-test/all-contracts'))
 EXPECTED = int(os.getenv('EXPORT_COUNT', '110'))
 NS = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
 W = '{' + NS['w'] + '}'
-heading = 'РЕКВИЗИТЫ И ПОДПИСИ СТОРОН'
+headings = ('РЕКВИЗИТЫ И ПОДПИСИ СТОРОН','РЕКВИЗИТЫ И ПОДПИСЬ ЗАЯВИТЕЛЯ','РЕКВИЗИТЫ И ПОДПИСЬ ПОЛУЧАТЕЛЯ','РЕКВИЗИТЫ И ПОДПИСЬ ДОВЕРИТЕЛЯ')
 
 def word_text(el):
     return ''.join(t.text or '' for t in el.findall('.//w:t', NS))
@@ -65,7 +65,7 @@ def check_pair(file):
     main_section=0
     for paragraph in word.findall('./w:body/w:p', NS):
         value=word_text(paragraph).strip()
-        if value==heading:break
+        if value in headings:break
         clause=re.match(r'^(\d+)\.(\d+)(?:\.\d+)*\.\s',value)
         if clause:
             assert int(clause.group(1))==main_section,(file.name,main_section,value[:100])
@@ -83,7 +83,7 @@ def check_pair(file):
         and p.find('.//w:sz[@w:val="28"]', NS) is not None
         for p in word.findall('.//w:p', NS))
     body = list(word.find('w:body', NS))
-    signature_indices = [i for i,node in enumerate(body) if word_text(node) == heading]
+    signature_indices = [i for i,node in enumerate(body) if word_text(node) in headings]
     assert signature_indices
     expected_signatures=[]
     for i in signature_indices:
@@ -105,7 +105,7 @@ def check_pair(file):
         assert word_tokens == pdf_tokens, ('Content differs', dict(word_tokens - pdf_tokens), dict(pdf_tokens - word_tokens))
         assert all(abs(p.rect.width-595.28)<1 and abs(p.rect.height-841.89)<1 for p in pdf)
         # The normal-length synthetic signature block must stay on one page.
-        sig_pages = [t for t in texts if heading in t]
+        sig_pages = [t for t in texts if any(h in t for h in headings)]
         assert len(sig_pages)==len(expected_signatures) and all(t.count('Подпись:') >= n > 0 for t,n in zip(sig_pages,expected_signatures)), 'split signature block'
         for p in pdf:
             for b in p.get_text('dict')['blocks']:
