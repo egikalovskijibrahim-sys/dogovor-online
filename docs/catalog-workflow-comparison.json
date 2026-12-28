@@ -1,0 +1,3861 @@
+{
+  "date": "2026-12-28",
+  "scope": "Catalog-wide baseline comparison; 72 public excerpt results and 7 initial-form browser observations. Topic classification is keyword-based and incomplete. Initial counts use different conventions and must not be treated as a parity metric. Actual form branch review focused on money loans. No claim of exact UI, legal completeness or parity of all external branches.",
+  "uniqueReferencePages": 79,
+  "publicExcerptResults": 72,
+  "initialFormBrowserObservations": 7,
+  "templates": [
+    {
+      "slug": "dogovor-postavki",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-postavki",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-postavki",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "renewal",
+          "interest",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "notice",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 20
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 154,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-hraneniya",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-hraneniya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-hraneniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "payment",
+          "term",
+          "repayment",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure"
+        ],
+        "excerptQuestionHeadings": 28
+      },
+      "referencePreviouslyObservedInitialGroups": 31,
+      "standardInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialExplicitAndOptionalOptions": 132,
+      "extendedInitialGroupsExcludingPartySelectors": 31,
+      "extendedTotalGroups": 40,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-ekspertizy",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-na-okazanie-informacionnyh-uslug",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-na-okazanie-informacionnyh-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term",
+          "liability",
+          "warranty",
+          "confidentiality"
+        ],
+        "excerptQuestionHeadings": 8
+      },
+      "referencePreviouslyObservedInitialGroups": 18,
+      "standardInitialGroupsExcludingPartySelectors": 18,
+      "standardInitialExplicitAndOptionalOptions": 88,
+      "extendedInitialGroupsExcludingPartySelectors": 21,
+      "extendedTotalGroups": 28,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-soprovozhdeniya",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-na-okazanie-informacionnyh-uslug",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-na-okazanie-informacionnyh-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term",
+          "liability",
+          "warranty",
+          "confidentiality"
+        ],
+        "excerptQuestionHeadings": 8
+      },
+      "referencePreviouslyObservedInitialGroups": 18,
+      "standardInitialGroupsExcludingPartySelectors": 18,
+      "standardInitialExplicitAndOptionalOptions": 88,
+      "extendedInitialGroupsExcludingPartySelectors": 21,
+      "extendedTotalGroups": 28,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-perevozki-gruza",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-perewozki",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-perewozki",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 24
+      },
+      "referencePreviouslyObservedInitialGroups": 26,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 128,
+      "extendedInitialGroupsExcludingPartySelectors": 30,
+      "extendedTotalGroups": 32,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-arendy-instrumenta",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-arendy-dwizhimoe-imuschestwo",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-arendy-dwizhimoe-imuschestwo",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "security",
+          "liability",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 7
+      },
+      "referencePreviouslyObservedInitialGroups": 16,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 115,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 29,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-razrabotki-sayta",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-razrabotka-saita-po",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-razrabotka-saita-po",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "ip",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 23
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 105,
+      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "extendedTotalGroups": 33,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-sozdaniya-logotipa",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-na-razrabotku-dizajna",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-na-razrabotku-dizajna",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "ip",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 21
+      },
+      "referencePreviouslyObservedInitialGroups": 21,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-fotosyomki",
+      "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 5
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-videosemki",
+      "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 5
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-vedeniya-socsetey",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 4
+      },
+      "referencePreviouslyObservedInitialGroups": 14,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-dizayna",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-na-razrabotku-dizajna",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-na-razrabotku-dizajna",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "ip",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 21
+      },
+      "referencePreviouslyObservedInitialGroups": 21,
+      "standardInitialGroupsExcludingPartySelectors": 22,
+      "standardInitialExplicitAndOptionalOptions": 102,
+      "extendedInitialGroupsExcludingPartySelectors": 25,
+      "extendedTotalGroups": 32,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-konsultacii",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-okazaniya-konsultacionnyh-uslug",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-okazaniya-konsultacionnyh-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 5
+      },
+      "referencePreviouslyObservedInitialGroups": 15,
+      "standardInitialGroupsExcludingPartySelectors": 17,
+      "standardInitialExplicitAndOptionalOptions": 84,
+      "extendedInitialGroupsExcludingPartySelectors": 20,
+      "extendedTotalGroups": 27,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-montazha",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-na-prowedenie-stroitelno-montazhnyh-rabot",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-na-prowedenie-stroitelno-montazhnyh-rabot",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "liability"
+        ],
+        "excerptQuestionHeadings": 3
+      },
+      "referencePreviouslyObservedInitialGroups": 26,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "extendedTotalGroups": 33,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-remonta-pomeshcheniya",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-na-prowedenie-remontnyh-rabot",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-na-prowedenie-remontnyh-rabot",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "liability",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 6
+      },
+      "referencePreviouslyObservedInitialGroups": 27,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "extendedTotalGroups": 33,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-stroitelstva",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-stroitelynogo-podryada",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-stroitelynogo-podryada",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "liability",
+          "termination",
+          "force_majeure",
+          "warranty",
+          "confidentiality",
+          "ip"
+        ],
+        "excerptQuestionHeadings": 29
+      },
+      "referencePreviouslyObservedInitialGroups": 24,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 112,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-uborki-pomeshcheniya",
+      "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 5
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 19,
+      "standardInitialExplicitAndOptionalOptions": 91,
+      "extendedInitialGroupsExcludingPartySelectors": 22,
+      "extendedTotalGroups": 29,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-arendy-kvartiry",
+      "reference": "https://dogovor.ru/light/dogovor-arendy-kvartiry",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-arendy-kvartiry",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "repayment",
+          "security",
+          "liability",
+          "termination",
+          "dispute"
+        ],
+        "excerptQuestionHeadings": 16
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 30,
+      "standardInitialExplicitAndOptionalOptions": 142,
+      "extendedInitialGroupsExcludingPartySelectors": 33,
+      "extendedTotalGroups": 36,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-arendy-komnaty",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-nayma-komnaty",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-nayma-komnaty",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "repayment",
+          "liability",
+          "termination",
+          "dispute"
+        ],
+        "excerptQuestionHeadings": 15
+      },
+      "referencePreviouslyObservedInitialGroups": 21,
+      "standardInitialGroupsExcludingPartySelectors": 30,
+      "standardInitialExplicitAndOptionalOptions": 142,
+      "extendedInitialGroupsExcludingPartySelectors": 33,
+      "extendedTotalGroups": 36,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-arendy-doma",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-nayma-zhilogo-doma",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-nayma-zhilogo-doma",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "repayment",
+          "security",
+          "liability",
+          "dispute",
+          "warranty",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 15
+      },
+      "referencePreviouslyObservedInitialGroups": 21,
+      "standardInitialGroupsExcludingPartySelectors": 30,
+      "standardInitialExplicitAndOptionalOptions": 142,
+      "extendedInitialGroupsExcludingPartySelectors": 33,
+      "extendedTotalGroups": 36,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-arendy-motocikla",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-transportnogo-sredstva",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-arendy-transportnogo-sredstva",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "renewal",
+          "repayment",
+          "security",
+          "liability",
+          "dispute",
+          "notice",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 18
+      },
+      "referencePreviouslyObservedInitialGroups": 17,
+      "standardInitialGroupsExcludingPartySelectors": 31,
+      "standardInitialExplicitAndOptionalOptions": 138,
+      "extendedInitialGroupsExcludingPartySelectors": 34,
+      "extendedTotalGroups": 36,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-predvaritelnoy-kupli-prodazhi",
+      "reference": "https://dogovor.ru/contracts/view/predvaritelnyj-dogovor-kupli-prodazhi-kvartiry-online",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/predvaritelnyj-dogovor-kupli-prodazhi-kvartiry-online",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "liability",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 35
+      },
+      "referencePreviouslyObservedInitialGroups": 27,
+      "standardInitialGroupsExcludingPartySelectors": 21,
+      "standardInitialExplicitAndOptionalOptions": 85,
+      "extendedInitialGroupsExcludingPartySelectors": 23,
+      "extendedTotalGroups": 25,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "yuridicheskie-uslugi",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-okazaniya-yuridicheskih-uslug",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-okazaniya-yuridicheskih-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 4
+      },
+      "referencePreviouslyObservedInitialGroups": 18,
+      "standardInitialGroupsExcludingPartySelectors": 18,
+      "standardInitialExplicitAndOptionalOptions": 87,
+      "extendedInitialGroupsExcludingPartySelectors": 21,
+      "extendedTotalGroups": 28,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "reklamnye-uslugi",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 4
+      },
+      "referencePreviouslyObservedInitialGroups": 14,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 105,
+      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "extendedTotalGroups": 33,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "tehnicheskaya-podderzhka",
+      "reference": "https://dogovor.ru/contracts/view/shablon-dogowora-obsluzhiwaniya",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/shablon-dogowora-obsluzhiwaniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "liability",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 3
+      },
+      "referencePreviouslyObservedInitialGroups": 23,
+      "standardInitialGroupsExcludingPartySelectors": 19,
+      "standardInitialExplicitAndOptionalOptions": 91,
+      "extendedInitialGroupsExcludingPartySelectors": 22,
+      "extendedTotalGroups": 29,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "prokat",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-prokata",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-prokata",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "interest",
+          "repayment",
+          "security",
+          "liability",
+          "termination",
+          "force_majeure",
+          "warranty",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 10
+      },
+      "referencePreviouslyObservedInitialGroups": 23,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 111,
+      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "extendedTotalGroups": 28,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "darenie-avtomobilya",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-dareniya-awtomobilya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-dareniya-awtomobilya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "transfer",
+          "security",
+          "dispute",
+          "force_majeure",
+          "attachments",
+          "execution"
+        ],
+        "excerptQuestionHeadings": 13
+      },
+      "referencePreviouslyObservedInitialGroups": 14,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 92,
+      "extendedInitialGroupsExcludingPartySelectors": 25,
+      "extendedTotalGroups": 29,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "prodazha-garazha",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-kupli-prodazhi-garazha",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-kupli-prodazhi-garazha",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "transfer",
+          "payment",
+          "termination",
+          "dispute"
+        ],
+        "excerptQuestionHeadings": 7
+      },
+      "referencePreviouslyObservedInitialGroups": 17,
+      "standardInitialGroupsExcludingPartySelectors": 20,
+      "standardInitialExplicitAndOptionalOptions": 107,
+      "extendedInitialGroupsExcludingPartySelectors": 22,
+      "extendedTotalGroups": 24,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "prodazha-zemli",
+      "reference": "https://dogovor.ru/light/dogovor-kupli-prodazhi-zemelnogo-uchastka",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-kupli-prodazhi-zemelnogo-uchastka",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "liability",
+          "termination",
+          "dispute"
+        ],
+        "excerptQuestionHeadings": 35
+      },
+      "referencePreviouslyObservedInitialGroups": 18,
+      "standardInitialGroupsExcludingPartySelectors": 20,
+      "standardInitialExplicitAndOptionalOptions": 107,
+      "extendedInitialGroupsExcludingPartySelectors": 22,
+      "extendedTotalGroups": 24,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "franshiza",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-kommercheskoy-koncessii",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-kommercheskoy-koncessii",
+        "method": "browser-initial-form",
+        "observedTopicCategories": [],
+        "browserInitial": {
+          "groups": 17,
+          "options": 58
+        }
+      },
+      "referencePreviouslyObservedInitialGroups": 17,
+      "standardInitialGroupsExcludingPartySelectors": 21,
+      "standardInitialExplicitAndOptionalOptions": 94,
+      "extendedInitialGroupsExcludingPartySelectors": 23,
+      "extendedTotalGroups": 25,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "tovarny-znak",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-ob-otchuzhdenii-isklyuchitelnogo-prawa",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-ob-otchuzhdenii-isklyuchitelnogo-prawa",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "liability",
+          "dispute",
+          "force_majeure",
+          "ip",
+          "execution"
+        ],
+        "excerptQuestionHeadings": 18
+      },
+      "referencePreviouslyObservedInitialGroups": 12,
+      "standardInitialGroupsExcludingPartySelectors": 15,
+      "standardInitialExplicitAndOptionalOptions": 67,
+      "extendedInitialGroupsExcludingPartySelectors": 16,
+      "extendedTotalGroups": 18,
+      "advancedQuestionIds": [
+        "final_attachment_mode"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "veterinarnye-uslugi",
+      "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 5
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 19,
+      "standardInitialExplicitAndOptionalOptions": 91,
+      "extendedInitialGroupsExcludingPartySelectors": 22,
+      "extendedTotalGroups": 29,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "obuchenie",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-na-obuchenie",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-na-obuchenie",
+        "method": "browser-initial-form",
+        "observedTopicCategories": [],
+        "browserInitial": {
+          "groups": 13,
+          "options": 48
+        }
+      },
+      "referencePreviouslyObservedInitialGroups": 13,
+      "standardInitialGroupsExcludingPartySelectors": 17,
+      "standardInitialExplicitAndOptionalOptions": 76,
+      "extendedInitialGroupsExcludingPartySelectors": 20,
+      "extendedTotalGroups": 27,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "organizaciya-meropriyatiya",
+      "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 5
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 19,
+      "standardInitialExplicitAndOptionalOptions": 91,
+      "extendedInitialGroupsExcludingPartySelectors": 22,
+      "extendedTotalGroups": 29,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dostavka-tovarov",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-okazaniya-uslug-po-perevozke-gruza",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-okazaniya-uslug-po-perevozke-gruza",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "transfer",
+          "payment",
+          "tax",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure"
+        ],
+        "excerptQuestionHeadings": 18
+      },
+      "referencePreviouslyObservedInitialGroups": 24,
+      "standardInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialExplicitAndOptionalOptions": 132,
+      "extendedInitialGroupsExcludingPartySelectors": 31,
+      "extendedTotalGroups": 33,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "arenda-parkinga",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-arendy-mashino-mesta",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-arendy-mashino-mesta",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "tax",
+          "term"
+        ],
+        "excerptQuestionHeadings": 8
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 118,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 30,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "remont-tehniki",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-na-remont-oborudovaniya",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-na-remont-oborudovaniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 4
+      },
+      "referencePreviouslyObservedInitialGroups": 16,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 116,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 35,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "perevod-dokumentov",
+      "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 5
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 19,
+      "standardInitialExplicitAndOptionalOptions": 91,
+      "extendedInitialGroupsExcludingPartySelectors": 22,
+      "extendedTotalGroups": 29,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "landshaftnye-raboty",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-na-vypolnenie-rabot",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-na-vypolnenie-rabot",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "notice",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 10
+      },
+      "referencePreviouslyObservedInitialGroups": 17,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 113,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "izgotovlenie-mebeli",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-na-vypolnenie-rabot",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-na-vypolnenie-rabot",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "notice",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 10
+      },
+      "referencePreviouslyObservedInitialGroups": 17,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 116,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 35,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "arenda-reklamnogo-mesta",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-arendy",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-arendy",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "tax",
+          "dispute",
+          "notice"
+        ],
+        "excerptQuestionHeadings": 5
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 125,
+      "extendedInitialGroupsExcludingPartySelectors": 30,
+      "extendedTotalGroups": 32,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "ustupka-trebovaniya",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-ustupki-prawa-trebowaniya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-ustupki-prawa-trebowaniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "notice",
+          "confidentiality",
+          "attachments",
+          "execution"
+        ],
+        "excerptQuestionHeadings": 32
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 21,
+      "standardInitialExplicitAndOptionalOptions": 93,
+      "extendedInitialGroupsExcludingPartySelectors": 24,
+      "extendedTotalGroups": 26,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "arenda-garazha",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-garagha",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-arendy-garagha",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term",
+          "renewal",
+          "repayment",
+          "security",
+          "liability",
+          "termination",
+          "dispute",
+          "warranty",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 14
+      },
+      "referencePreviouslyObservedInitialGroups": 14,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 118,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 30,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "arenda-sklada",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-sklada",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-arendy-sklada",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "repayment",
+          "security",
+          "liability",
+          "dispute",
+          "notice"
+        ],
+        "excerptQuestionHeadings": 14
+      },
+      "referencePreviouslyObservedInitialGroups": 21,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 118,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 30,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "arenda-ofisa",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-ofisa",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-arendy-ofisa",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "repayment",
+          "security",
+          "liability",
+          "dispute",
+          "notice"
+        ],
+        "excerptQuestionHeadings": 14
+      },
+      "referencePreviouslyObservedInitialGroups": 20,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 121,
+      "extendedInitialGroupsExcludingPartySelectors": 29,
+      "extendedTotalGroups": 31,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "arenda-spectehniki",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-oborudovaniya",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-arendy-oborudovaniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "renewal",
+          "repayment",
+          "security",
+          "liability",
+          "dispute",
+          "notice"
+        ],
+        "excerptQuestionHeadings": 19
+      },
+      "referencePreviouslyObservedInitialGroups": 17,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 115,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 29,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "arenda-transporta-ekipazh",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-transportnogo-sredstva-s-ekipazhem",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-arendy-transportnogo-sredstva-s-ekipazhem",
+        "method": "browser-initial-form",
+        "observedTopicCategories": [],
+        "browserInitial": {
+          "groups": 15,
+          "options": 54
+        }
+      },
+      "referencePreviouslyObservedInitialGroups": 15,
+      "standardInitialGroupsExcludingPartySelectors": 31,
+      "standardInitialExplicitAndOptionalOptions": 137,
+      "extendedInitialGroupsExcludingPartySelectors": 34,
+      "extendedTotalGroups": 36,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "remont-avtomobilya",
+      "reference": "https://dogovor.ru/light/dogovor-na-remont-avtomobilya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-na-remont-avtomobilya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "notice",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 20
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 112,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "repetitorstvo",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-na-obuchenie",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-na-obuchenie",
+        "method": "browser-initial-form",
+        "observedTopicCategories": [],
+        "browserInitial": {
+          "groups": 13,
+          "options": 48
+        }
+      },
+      "referencePreviouslyObservedInitialGroups": 13,
+      "standardInitialGroupsExcludingPartySelectors": 18,
+      "standardInitialExplicitAndOptionalOptions": 80,
+      "extendedInitialGroupsExcludingPartySelectors": 21,
+      "extendedTotalGroups": 28,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "fotograf-uslugi",
+      "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 5
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "videosemka",
+      "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 5
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "smm-uslugi",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 4
+      },
+      "referencePreviouslyObservedInitialGroups": 14,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "seo-uslugi",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 4
+      },
+      "referencePreviouslyObservedInitialGroups": 14,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "razrabotka-mobilnogo-prilozheniya",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-razrabotka-saita-po",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-razrabotka-saita-po",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "ip",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 23
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "partnerstvo",
+      "reference": "https://dogovor.ru/contracts/view/partnerskoe-soglashenie",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/partnerskoe-soglashenie",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "renewal"
+        ],
+        "excerptQuestionHeadings": 8
+      },
+      "referencePreviouslyObservedInitialGroups": 31,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 125,
+      "extendedInitialGroupsExcludingPartySelectors": 29,
+      "extendedTotalGroups": 32,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "pretenziya-kachestvo-uslug",
+      "reference": "https://dogovor.ru/contracts/view/pretenziya-po-dogoworu-okazaniya-uslug",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/pretenziya-po-dogoworu-okazaniya-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [],
+        "excerptQuestionHeadings": 0
+      },
+      "referencePreviouslyObservedInitialGroups": 11,
+      "standardInitialGroupsExcludingPartySelectors": 9,
+      "standardInitialExplicitAndOptionalOptions": 31,
+      "extendedInitialGroupsExcludingPartySelectors": 12,
+      "extendedTotalGroups": 12,
+      "advancedQuestionIds": [
+        "review_claim_loss",
+        "review_claim_additional",
+        "review_claim_payment"
+      ],
+      "mainAnswerSubsetIds": [],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "akt-sverki",
+      "reference": "https://dogovor.ru/contracts/view/akt-sverki-vzaimnyh-raschetov",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/akt-sverki-vzaimnyh-raschetov",
+        "method": "browser-initial-form",
+        "observedTopicCategories": [],
+        "browserInitial": {
+          "groups": 11,
+          "options": 32
+        }
+      },
+      "referencePreviouslyObservedInitialGroups": 11,
+      "standardInitialGroupsExcludingPartySelectors": 11,
+      "standardInitialExplicitAndOptionalOptions": 36,
+      "extendedInitialGroupsExcludingPartySelectors": 11,
+      "extendedTotalGroups": 11,
+      "advancedQuestionIds": [],
+      "mainAnswerSubsetIds": [],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "subarenda-pomeshcheniya",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-subarendy-nezhilogo-pomeshcheniya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-subarendy-nezhilogo-pomeshcheniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "repayment",
+          "security",
+          "liability",
+          "termination",
+          "dispute",
+          "notice"
+        ],
+        "excerptQuestionHeadings": 17
+      },
+      "referencePreviouslyObservedInitialGroups": 19,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 121,
+      "extendedInitialGroupsExcludingPartySelectors": 29,
+      "extendedTotalGroups": 31,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "arenda-zemelnogo-uchastka",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-arendy-zemelnogo-uchastka",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-arendy-zemelnogo-uchastka",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "tax",
+          "term",
+          "renewal",
+          "repayment",
+          "security",
+          "liability",
+          "termination",
+          "dispute",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 22
+      },
+      "referencePreviouslyObservedInitialGroups": 18,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 118,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 30,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "arenda-avtomobilya",
+      "reference": "https://dogovor.ru/light/dogovor-arendy-avtomobilya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-arendy-avtomobilya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "renewal",
+          "repayment",
+          "security",
+          "liability",
+          "dispute",
+          "notice",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 19
+      },
+      "referencePreviouslyObservedInitialGroups": 17,
+      "standardInitialGroupsExcludingPartySelectors": 30,
+      "standardInitialExplicitAndOptionalOptions": 134,
+      "extendedInitialGroupsExcludingPartySelectors": 33,
+      "extendedTotalGroups": 35,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "polzovanie-avtomobilem",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-bezwozmezdnogo-polzowaniya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-bezwozmezdnogo-polzowaniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [],
+        "excerptQuestionHeadings": 0
+      },
+      "referencePreviouslyObservedInitialGroups": 24,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 99,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 29,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "marketingovye-uslugi",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 4
+      },
+      "referencePreviouslyObservedInitialGroups": 14,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "buhgalterskie-uslugi",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-okazaniya-buhgalterskih-uslug-obrazec",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-okazaniya-buhgalterskih-uslug-obrazec",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term",
+          "warranty",
+          "confidentiality"
+        ],
+        "excerptQuestionHeadings": 7
+      },
+      "referencePreviouslyObservedInitialGroups": 18,
+      "standardInitialGroupsExcludingPartySelectors": 18,
+      "standardInitialExplicitAndOptionalOptions": 87,
+      "extendedInitialGroupsExcludingPartySelectors": 21,
+      "extendedTotalGroups": 28,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "kliningovye-uslugi",
+      "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 5
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 19,
+      "standardInitialExplicitAndOptionalOptions": 91,
+      "extendedInitialGroupsExcludingPartySelectors": 22,
+      "extendedTotalGroups": 29,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "procentny-zaim",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-procentnogo-zayma",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-procentnogo-zayma",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "purpose",
+          "interest",
+          "repayment",
+          "security",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 16
+      },
+      "referencePreviouslyObservedInitialGroups": 15,
+      "standardInitialGroupsExcludingPartySelectors": 13,
+      "standardInitialExplicitAndOptionalOptions": 52,
+      "extendedInitialGroupsExcludingPartySelectors": 19,
+      "extendedTotalGroups": 30,
+      "advancedQuestionIds": [
+        "loan_issue_receipt",
+        "final_interest_frequency",
+        "loan_interest_calculation",
+        "loan_return_place",
+        "loan_return_receipt",
+        "final_loan_early",
+        "contract_notice",
+        "final_validity",
+        "final_execution",
+        "review_copies",
+        "final_attachment_mode"
+      ],
+      "mainAnswerSubsetIds": [
+        "loan_transfer",
+        "final_loan_disbursement",
+        "loan_interest_basis",
+        "adapt_loan_repayment",
+        "payment_method",
+        "loan_collateral",
+        "contract_end",
+        "disputes",
+        "contract_force",
+        "final_appendix"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "besprocentny-zaim",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-besprocentnogo-zayma",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-besprocentnogo-zayma",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "purpose",
+          "interest",
+          "repayment",
+          "security",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 15
+      },
+      "referencePreviouslyObservedInitialGroups": 19,
+      "standardInitialGroupsExcludingPartySelectors": 12,
+      "standardInitialExplicitAndOptionalOptions": 48,
+      "extendedInitialGroupsExcludingPartySelectors": 17,
+      "extendedTotalGroups": 27,
+      "advancedQuestionIds": [
+        "loan_issue_receipt",
+        "loan_return_place",
+        "loan_return_receipt",
+        "final_loan_early",
+        "contract_notice",
+        "final_validity",
+        "final_execution",
+        "review_copies",
+        "final_attachment_mode"
+      ],
+      "mainAnswerSubsetIds": [
+        "loan_transfer",
+        "final_loan_disbursement",
+        "adapt_loan_repayment",
+        "payment_method",
+        "loan_collateral",
+        "contract_end",
+        "disputes",
+        "contract_force",
+        "final_appendix"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "peredacha-isklyuchitelnyh-prav",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-ob-otchuzhdenii-isklyuchitelnogo-prawa",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-ob-otchuzhdenii-isklyuchitelnogo-prawa",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "liability",
+          "dispute",
+          "force_majeure",
+          "ip",
+          "execution"
+        ],
+        "excerptQuestionHeadings": 18
+      },
+      "referencePreviouslyObservedInitialGroups": 12,
+      "standardInitialGroupsExcludingPartySelectors": 14,
+      "standardInitialExplicitAndOptionalOptions": 63,
+      "extendedInitialGroupsExcludingPartySelectors": 15,
+      "extendedTotalGroups": 17,
+      "advancedQuestionIds": [
+        "final_attachment_mode"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "razdel-imushchestva",
+      "reference": "https://dogovor.ru/contracts/view/soglashenie-o-razdele-imushchestva-suprugov",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/soglashenie-o-razdele-imushchestva-suprugov",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "dispute"
+        ],
+        "excerptQuestionHeadings": 2
+      },
+      "referencePreviouslyObservedInitialGroups": 15,
+      "standardInitialGroupsExcludingPartySelectors": 13,
+      "standardInitialExplicitAndOptionalOptions": 41,
+      "extendedInitialGroupsExcludingPartySelectors": 13,
+      "extendedTotalGroups": 14,
+      "advancedQuestionIds": [],
+      "mainAnswerSubsetIds": [],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "pretenziya-vozvrat-deneg",
+      "reference": "https://dogovor.ru/contracts/view/pretenziya",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/pretenziya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "repayment",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 2
+      },
+      "referencePreviouslyObservedInitialGroups": 15,
+      "standardInitialGroupsExcludingPartySelectors": 10,
+      "standardInitialExplicitAndOptionalOptions": 35,
+      "extendedInitialGroupsExcludingPartySelectors": 13,
+      "extendedTotalGroups": 13,
+      "advancedQuestionIds": [
+        "review_claim_loss",
+        "review_claim_additional",
+        "review_claim_payment"
+      ],
+      "mainAnswerSubsetIds": [],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "kuplya-prodazha",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-kupli-prodazhi",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-kupli-prodazhi",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "liability",
+          "dispute",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 15
+      },
+      "referencePreviouslyObservedInitialGroups": 12,
+      "standardInitialGroupsExcludingPartySelectors": 21,
+      "standardInitialExplicitAndOptionalOptions": 115,
+      "extendedInitialGroupsExcludingPartySelectors": 24,
+      "extendedTotalGroups": 29,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "arenda",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-pomeshcheniya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-arendy-pomeshcheniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "tax",
+          "term",
+          "security"
+        ],
+        "excerptQuestionHeadings": 8
+      },
+      "referencePreviouslyObservedInitialGroups": 19,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 121,
+      "extendedInitialGroupsExcludingPartySelectors": 29,
+      "extendedTotalGroups": 31,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "okazanie-uslug",
+      "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 5
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 110,
+      "extendedInitialGroupsExcludingPartySelectors": 25,
+      "extendedTotalGroups": 31,
+      "advancedQuestionIds": [
+        "final_attachment_mode"
+      ],
+      "mainAnswerSubsetIds": [],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "trudovoy",
+      "reference": "https://dogovor.ru/light/trudovoy-dogovor",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/trudovoy-dogovor",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "repayment",
+          "liability",
+          "dispute",
+          "confidentiality",
+          "ip",
+          "execution"
+        ],
+        "excerptQuestionHeadings": 35
+      },
+      "referencePreviouslyObservedInitialGroups": 23,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 86,
+      "extendedInitialGroupsExcludingPartySelectors": 25,
+      "extendedTotalGroups": 25,
+      "advancedQuestionIds": [],
+      "mainAnswerSubsetIds": [],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "podryad",
+      "reference": "https://dogovor.ru/light/dogovor-podryada",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-podryada",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "notice",
+          "warranty",
+          "confidentiality",
+          "ip",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 29
+      },
+      "referencePreviouslyObservedInitialGroups": 25,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "extendedTotalGroups": 33,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "zaim",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-zayma",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-zayma",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "purpose",
+          "interest",
+          "repayment",
+          "security",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure"
+        ],
+        "excerptQuestionHeadings": 12
+      },
+      "referencePreviouslyObservedInitialGroups": 15,
+      "standardInitialGroupsExcludingPartySelectors": 13,
+      "standardInitialExplicitAndOptionalOptions": 53,
+      "extendedInitialGroupsExcludingPartySelectors": 18,
+      "extendedTotalGroups": 30,
+      "advancedQuestionIds": [
+        "loan_issue_receipt",
+        "final_interest_frequency",
+        "loan_interest_calculation",
+        "loan_return_place",
+        "loan_return_receipt",
+        "final_loan_early",
+        "contract_notice",
+        "final_validity",
+        "final_execution",
+        "review_copies",
+        "final_attachment_mode"
+      ],
+      "mainAnswerSubsetIds": [
+        "loan_transfer",
+        "final_loan_disbursement",
+        "adapt_interest",
+        "adapt_loan_repayment",
+        "payment_method",
+        "loan_collateral",
+        "contract_end",
+        "disputes",
+        "contract_force",
+        "final_appendix"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "postavka",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-postavki",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-postavki",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "renewal",
+          "interest",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "notice",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 20
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 154,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "bezvozmezdnoe-polzovanie",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-bezwozmezdnogo-polzowaniya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-bezwozmezdnogo-polzowaniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [],
+        "excerptQuestionHeadings": 0
+      },
+      "referencePreviouslyObservedInitialGroups": 24,
+      "standardInitialGroupsExcludingPartySelectors": 19,
+      "standardInitialExplicitAndOptionalOptions": 82,
+      "extendedInitialGroupsExcludingPartySelectors": 22,
+      "extendedTotalGroups": 24,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "nda",
+      "reference": "https://dogovor.ru/contracts/view/soglashenie-o-konfidencialnosti-nerazglashenii",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/soglashenie-o-konfidencialnosti-nerazglashenii",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "transfer",
+          "term",
+          "liability",
+          "dispute",
+          "force_majeure",
+          "confidentiality",
+          "attachments",
+          "execution"
+        ],
+        "excerptQuestionHeadings": 17
+      },
+      "referencePreviouslyObservedInitialGroups": 21,
+      "standardInitialGroupsExcludingPartySelectors": 18,
+      "standardInitialExplicitAndOptionalOptions": 75,
+      "extendedInitialGroupsExcludingPartySelectors": 20,
+      "extendedTotalGroups": 22,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "hranenie",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-hraneniya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-hraneniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "payment",
+          "term",
+          "repayment",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure"
+        ],
+        "excerptQuestionHeadings": 28
+      },
+      "referencePreviouslyObservedInitialGroups": 31,
+      "standardInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialExplicitAndOptionalOptions": 132,
+      "extendedInitialGroupsExcludingPartySelectors": 31,
+      "extendedTotalGroups": 40,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "naym-zhilya",
+      "reference": "https://dogovor.ru/light/dogovor-nayma-ghilogo-pomeshcheniya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-nayma-ghilogo-pomeshcheniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "renewal",
+          "repayment",
+          "security",
+          "liability",
+          "termination",
+          "dispute",
+          "warranty",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 23
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 30,
+      "standardInitialExplicitAndOptionalOptions": 142,
+      "extendedInitialGroupsExcludingPartySelectors": 33,
+      "extendedTotalGroups": 36,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "arenda-oborudovaniya",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-oborudovaniya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-arendy-oborudovaniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "renewal",
+          "repayment",
+          "security",
+          "liability",
+          "dispute",
+          "notice"
+        ],
+        "excerptQuestionHeadings": 19
+      },
+      "referencePreviouslyObservedInitialGroups": 17,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 111,
+      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "extendedTotalGroups": 28,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "kuplya-prodazha-avto",
+      "reference": "https://dogovor.ru/light/dogovor-kupli-prodazhi-avtomobilya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/light/dogovor-kupli-prodazhi-avtomobilya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "transfer",
+          "payment",
+          "term",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "warranty",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 26
+      },
+      "referencePreviouslyObservedInitialGroups": 18,
+      "standardInitialGroupsExcludingPartySelectors": 17,
+      "standardInitialExplicitAndOptionalOptions": 74,
+      "extendedInitialGroupsExcludingPartySelectors": 17,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [],
+      "mainAnswerSubsetIds": [],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dareniye",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-dareniya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-dareniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [],
+        "excerptQuestionHeadings": 0
+      },
+      "referencePreviouslyObservedInitialGroups": 14,
+      "standardInitialGroupsExcludingPartySelectors": 15,
+      "standardInitialExplicitAndOptionalOptions": 63,
+      "extendedInitialGroupsExcludingPartySelectors": 16,
+      "extendedTotalGroups": 18,
+      "advancedQuestionIds": [
+        "final_attachment_mode"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "mena",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-meny-dvizhimogo-imushchestva",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-meny-dvizhimogo-imushchestva",
+        "method": "browser-initial-form",
+        "observedTopicCategories": [],
+        "browserInitial": {
+          "groups": 14,
+          "options": 46
+        }
+      },
+      "referencePreviouslyObservedInitialGroups": 14,
+      "standardInitialGroupsExcludingPartySelectors": 15,
+      "standardInitialExplicitAndOptionalOptions": 62,
+      "extendedInitialGroupsExcludingPartySelectors": 17,
+      "extendedTotalGroups": 19,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "remont-kvartiry",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-podryada-na-remont-kvartiry",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-podryada-na-remont-kvartiry",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "dispute",
+          "notice",
+          "warranty",
+          "confidentiality",
+          "ip"
+        ],
+        "excerptQuestionHeadings": 9
+      },
+      "referencePreviouslyObservedInitialGroups": 25,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "extendedTotalGroups": 33,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "razrabotka-sayta",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-razrabotka-saita-po",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-razrabotka-saita-po",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "ip",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 23
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 105,
+      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "extendedTotalGroups": 33,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dizayn-uslugi",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-na-razrabotku-dizajna",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-na-razrabotku-dizajna",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "ip",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 21
+      },
+      "referencePreviouslyObservedInitialGroups": 21,
+      "standardInitialGroupsExcludingPartySelectors": 22,
+      "standardInitialExplicitAndOptionalOptions": 102,
+      "extendedInitialGroupsExcludingPartySelectors": 25,
+      "extendedTotalGroups": 32,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "perevozka-gruza",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-perewozki",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-perewozki",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 24
+      },
+      "referencePreviouslyObservedInitialGroups": 26,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 128,
+      "extendedInitialGroupsExcludingPartySelectors": 30,
+      "extendedTotalGroups": 32,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "agentskiy-dogovor",
+      "reference": "https://dogovor.ru/contracts/view/agentskij-dogovor-obrazec",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/agentskij-dogovor-obrazec",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "liability",
+          "termination"
+        ],
+        "excerptQuestionHeadings": 10
+      },
+      "referencePreviouslyObservedInitialGroups": 21,
+      "standardInitialGroupsExcludingPartySelectors": 20,
+      "standardInitialExplicitAndOptionalOptions": 96,
+      "extendedInitialGroupsExcludingPartySelectors": 23,
+      "extendedTotalGroups": 25,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-komissii",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-komissii-obrazec",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-komissii-obrazec",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "tax",
+          "term",
+          "liability"
+        ],
+        "excerptQuestionHeadings": 3
+      },
+      "referencePreviouslyObservedInitialGroups": 28,
+      "standardInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialExplicitAndOptionalOptions": 123,
+      "extendedInitialGroupsExcludingPartySelectors": 31,
+      "extendedTotalGroups": 33,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-porucheniya",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-porucheniya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-porucheniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "payment",
+          "term",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "notice",
+          "warranty",
+          "confidentiality"
+        ],
+        "excerptQuestionHeadings": 17
+      },
+      "referencePreviouslyObservedInitialGroups": 21,
+      "standardInitialGroupsExcludingPartySelectors": 20,
+      "standardInitialExplicitAndOptionalOptions": 95,
+      "extendedInitialGroupsExcludingPartySelectors": 23,
+      "extendedTotalGroups": 25,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "licenzionny-dogovor",
+      "reference": "https://dogovor.ru/contracts/view/licenzionnyy-dogowor",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/licenzionnyy-dogowor",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [],
+        "excerptQuestionHeadings": 0
+      },
+      "referencePreviouslyObservedInitialGroups": 17,
+      "standardInitialGroupsExcludingPartySelectors": 20,
+      "standardInitialExplicitAndOptionalOptions": 91,
+      "extendedInitialGroupsExcludingPartySelectors": 22,
+      "extendedTotalGroups": 24,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "avtorskiy-zakaz",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-awtorskogo-zakaza",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-awtorskogo-zakaza",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "ip",
+          "attachments"
+        ],
+        "excerptQuestionHeadings": 23
+      },
+      "referencePreviouslyObservedInitialGroups": 18,
+      "standardInitialGroupsExcludingPartySelectors": 22,
+      "standardInitialExplicitAndOptionalOptions": 102,
+      "extendedInitialGroupsExcludingPartySelectors": 25,
+      "extendedTotalGroups": 32,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "distancionny-trudovoy",
+      "reference": "https://dogovor.ru/contracts/view/distancionnyj-trudovoj-dogovor",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/distancionnyj-trudovoj-dogovor",
+        "method": "browser-initial-form",
+        "observedTopicCategories": [],
+        "browserInitial": {
+          "groups": 20,
+          "options": 53
+        }
+      },
+      "referencePreviouslyObservedInitialGroups": 20,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 85,
+      "extendedInitialGroupsExcludingPartySelectors": 25,
+      "extendedTotalGroups": 25,
+      "advancedQuestionIds": [],
+      "mainAnswerSubsetIds": [],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "raspiska-dolga",
+      "reference": "https://dogovor.ru/contracts/view/raspiska-o-poluchenii-denezhnyh-sredstw",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/raspiska-o-poluchenii-denezhnyh-sredstw",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "term",
+          "interest",
+          "repayment",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 12
+      },
+      "referencePreviouslyObservedInitialGroups": 8,
+      "standardInitialGroupsExcludingPartySelectors": 8,
+      "standardInitialExplicitAndOptionalOptions": 31,
+      "extendedInitialGroupsExcludingPartySelectors": 8,
+      "extendedTotalGroups": 8,
+      "advancedQuestionIds": [],
+      "mainAnswerSubsetIds": [],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dopolnitelnoe-soglashenie",
+      "reference": "https://dogovor.ru/contracts/view/dopolnitelnoe-soglashenie",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dopolnitelnoe-soglashenie",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "payment",
+          "term",
+          "termination",
+          "dispute",
+          "attachments",
+          "execution"
+        ],
+        "excerptQuestionHeadings": 13
+      },
+      "referencePreviouslyObservedInitialGroups": 10,
+      "standardInitialGroupsExcludingPartySelectors": 10,
+      "standardInitialExplicitAndOptionalOptions": 31,
+      "extendedInitialGroupsExcludingPartySelectors": 10,
+      "extendedTotalGroups": 10,
+      "advancedQuestionIds": [],
+      "mainAnswerSubsetIds": [],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "rastorzhenie-dogovora",
+      "reference": "https://dogovor.ru/contracts/view/soglashenie-o-rastorzhenii-dogowora",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/soglashenie-o-rastorzhenii-dogowora",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "repayment",
+          "dispute",
+          "attachments",
+          "execution"
+        ],
+        "excerptQuestionHeadings": 9
+      },
+      "referencePreviouslyObservedInitialGroups": 12,
+      "standardInitialGroupsExcludingPartySelectors": 13,
+      "standardInitialExplicitAndOptionalOptions": 43,
+      "extendedInitialGroupsExcludingPartySelectors": 13,
+      "extendedTotalGroups": 13,
+      "advancedQuestionIds": [],
+      "mainAnswerSubsetIds": [],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "akt-uslug",
+      "reference": "https://dogovor.ru/contracts/view/akt-sdachi-priema-okazannyh-uslug",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/akt-sdachi-priema-okazannyh-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [],
+        "excerptQuestionHeadings": 0
+      },
+      "referencePreviouslyObservedInitialGroups": 11,
+      "standardInitialGroupsExcludingPartySelectors": 10,
+      "standardInitialExplicitAndOptionalOptions": 34,
+      "extendedInitialGroupsExcludingPartySelectors": 10,
+      "extendedTotalGroups": 11,
+      "advancedQuestionIds": [],
+      "mainAnswerSubsetIds": [],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "akt-priema-peredachi",
+      "reference": "https://dogovor.ru/contracts/view/akt-priema-peredachi-imuschestwa-dogowor-kupli-prodazhi",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/akt-priema-peredachi-imuschestwa-dogowor-kupli-prodazhi",
+        "method": "browser-initial-form",
+        "observedTopicCategories": [],
+        "browserInitial": {
+          "groups": 4,
+          "options": 11
+        }
+      },
+      "referencePreviouslyObservedInitialGroups": 4,
+      "standardInitialGroupsExcludingPartySelectors": 8,
+      "standardInitialExplicitAndOptionalOptions": 26,
+      "extendedInitialGroupsExcludingPartySelectors": 8,
+      "extendedTotalGroups": 8,
+      "advancedQuestionIds": [],
+      "mainAnswerSubsetIds": [],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "doverennost-predstavitelstvo",
+      "reference": "https://dogovor.ru/contracts/view/doverennost-na-predstavlenie-interesov",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/doverennost-na-predstavlenie-interesov",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "payment"
+        ],
+        "excerptQuestionHeadings": 4
+      },
+      "referencePreviouslyObservedInitialGroups": 6,
+      "standardInitialGroupsExcludingPartySelectors": 8,
+      "standardInitialExplicitAndOptionalOptions": 27,
+      "extendedInitialGroupsExcludingPartySelectors": 8,
+      "extendedTotalGroups": 8,
+      "advancedQuestionIds": [],
+      "mainAnswerSubsetIds": [],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-sovmestnoy-deyatelnosti",
+      "reference": "https://dogovor.ru/contracts/view/partnerskoe-soglashenie",
+      "match": "related",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/partnerskoe-soglashenie",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "renewal"
+        ],
+        "excerptQuestionHeadings": 8
+      },
+      "referencePreviouslyObservedInitialGroups": 31,
+      "standardInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialExplicitAndOptionalOptions": 129,
+      "extendedInitialGroupsExcludingPartySelectors": 30,
+      "extendedTotalGroups": 33,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-rassrochki",
+      "reference": "https://dogovor.ru/contracts/view/soglashenie-o-rassrochke-pogasheniya-dolga",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/soglashenie-o-rassrochke-pogasheniya-dolga",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [],
+        "excerptQuestionHeadings": 0
+      },
+      "referencePreviouslyObservedInitialGroups": 15,
+      "standardInitialGroupsExcludingPartySelectors": 15,
+      "standardInitialExplicitAndOptionalOptions": 55,
+      "extendedInitialGroupsExcludingPartySelectors": 15,
+      "extendedTotalGroups": 15,
+      "advancedQuestionIds": [],
+      "mainAnswerSubsetIds": [],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-zaloga",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-zaloga",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-zaloga",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "term",
+          "security",
+          "dispute",
+          "force_majeure",
+          "notice"
+        ],
+        "excerptQuestionHeadings": 16
+      },
+      "referencePreviouslyObservedInitialGroups": 20,
+      "standardInitialGroupsExcludingPartySelectors": 18,
+      "standardInitialExplicitAndOptionalOptions": 71,
+      "extendedInitialGroupsExcludingPartySelectors": 20,
+      "extendedTotalGroups": 22,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-podryada-stroitelstvo",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-stroitelynogo-podryada",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-stroitelynogo-podryada",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "liability",
+          "termination",
+          "force_majeure",
+          "warranty",
+          "confidentiality",
+          "ip"
+        ],
+        "excerptQuestionHeadings": 29
+      },
+      "referencePreviouslyObservedInitialGroups": 24,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 112,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-postavki-oborudovaniya",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-postavki-oborudovaniya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogovor-postavki-oborudovaniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "renewal",
+          "interest",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure",
+          "notice",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 18
+      },
+      "referencePreviouslyObservedInitialGroups": 22,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 156,
+      "extendedInitialGroupsExcludingPartySelectors": 29,
+      "extendedTotalGroups": 35,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-podpiski-servis",
+      "reference": "https://dogovor.ru/contracts/view/shablon-dogowora-obsluzhiwaniya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/shablon-dogowora-obsluzhiwaniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "liability",
+          "warranty"
+        ],
+        "excerptQuestionHeadings": 3
+      },
+      "referencePreviouslyObservedInitialGroups": 23,
+      "standardInitialGroupsExcludingPartySelectors": 18,
+      "standardInitialExplicitAndOptionalOptions": 87,
+      "extendedInitialGroupsExcludingPartySelectors": 21,
+      "extendedTotalGroups": 28,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-konsultacionnyh-uslug",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-okazaniya-konsultacionnyh-uslug",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-okazaniya-konsultacionnyh-uslug",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "payment",
+          "term"
+        ],
+        "excerptQuestionHeadings": 5
+      },
+      "referencePreviouslyObservedInitialGroups": 15,
+      "standardInitialGroupsExcludingPartySelectors": 17,
+      "standardInitialExplicitAndOptionalOptions": 84,
+      "extendedInitialGroupsExcludingPartySelectors": 20,
+      "extendedTotalGroups": 27,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-hraneniya-platnogo",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-hraneniya",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-hraneniya",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "payment",
+          "term",
+          "repayment",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure"
+        ],
+        "excerptQuestionHeadings": 28
+      },
+      "referencePreviouslyObservedInitialGroups": 31,
+      "standardInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialExplicitAndOptionalOptions": 131,
+      "extendedInitialGroupsExcludingPartySelectors": 31,
+      "extendedTotalGroups": 40,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-sublicenzii",
+      "reference": "https://dogovor.ru/contracts/view/sublicenzionnyy-dogowor",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/sublicenzionnyy-dogowor",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope",
+          "transfer",
+          "payment",
+          "tax",
+          "term",
+          "liability",
+          "termination",
+          "dispute",
+          "force_majeure"
+        ],
+        "excerptQuestionHeadings": 21
+      },
+      "referencePreviouslyObservedInitialGroups": 23,
+      "standardInitialGroupsExcludingPartySelectors": 22,
+      "standardInitialExplicitAndOptionalOptions": 94,
+      "extendedInitialGroupsExcludingPartySelectors": 24,
+      "extendedTotalGroups": 26,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    },
+    {
+      "slug": "dogovor-sotrudnichestva",
+      "reference": "https://dogovor.ru/contracts/view/dogowor-o-sotrudnichestwe",
+      "match": "same-purpose",
+      "referenceObservation": {
+        "url": "https://dogovor.ru/contracts/view/dogowor-o-sotrudnichestwe",
+        "method": "public-search-excerpts",
+        "observedTopicCategories": [
+          "scope"
+        ],
+        "excerptQuestionHeadings": 4
+      },
+      "referencePreviouslyObservedInitialGroups": 26,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 125,
+      "extendedInitialGroupsExcludingPartySelectors": 29,
+      "extendedTotalGroups": 32,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "mainAnswerSubsetIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ],
+      "externalBranchParity": "not verified"
+    }
+  ]
+}

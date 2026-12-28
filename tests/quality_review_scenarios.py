@@ -59,11 +59,12 @@ def pair(page,slug,required,forbidden=(),numbered=False,signatures=None):
         if signatures is not None:assert content.count('Подпись:')==signatures,(slug,ext,content.count('Подпись:'))
         assert '[[field:' not in content and '[[choice:' not in content
     page.get_by_role('button',name='Редактировать',exact=True).click()
-def new(browser,slug):
+def new(browser,slug,advanced=True):
     page=browser.new_page(viewport={'width':1440,'height':900},accept_downloads=True)
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(BASE+'/templates/'+slug+'/',wait_until='domcontentloaded')
     page.get_by_text('Черновик сохраняется автоматически').wait_for(timeout=15000)
+    if advanced and page.get_by_role('button',name='Доп. настройки',exact=True).count():page.get_by_role('button',name='Доп. настройки',exact=True).click()
     for side in (1,2):
         page.locator('#status'+str(side)+' label.contract-option').first.click()
         fill(page,'party'+str(side),'Проверочный участник '+str(side))

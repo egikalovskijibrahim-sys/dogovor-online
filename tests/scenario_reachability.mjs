@@ -31,12 +31,15 @@ try{
    for(const a of scenarios)for(const status of roles)q.when(observe(a,ak),observe({status1:status,status2:status},vk));
    data.set(q.id,{ak:[...ak],vk:[...vk]});
   }
+  const initialStandard=activeEditorChoices(all,{},{},true);
+  assert(initialStandard.every(q=>!q.advanced),t.slug+' optional question blocks initial path');
+  for(const q of all){if(q.primaryOptions)assert(q.primaryOptions.every(o=>q.options.includes(o)),t.slug+' invalid main option '+q.id);}
   const record=registry.get(t.slug);assert(record,t.slug+' missing registry');
   const specialty=all.filter(q=>q.id.startsWith('special_'));
   if(record.referenceMatch==='related')assert.equal(specialty.length,1,t.slug+' missing individual question');
   const vat=all.find(q=>q.id==='tax'||q.id==='service_tax');
   if(vat&&t.slug!=='kuplya-prodazha-avto')for(const rate of [22,10,5,7]){assert(vat.options.includes('НДС '+rate+'%'),t.slug+' missing VAT '+rate);assert(vat.details['НДС '+rate+'%'].some(f=>f.numeric),t.slug+' missing VAT numeric amount');}
-  const results={slug:t.slug,questionGroups:all.length,initialQuestions:activeEditorChoices(all,{},{}).length,explicitOptions:all.reduce((n,q)=>n+q.options.length,0),structuredSanctions:all.filter(q=>q.options.includes('Пени и штраф')&&q.details?.['Пени и штраф']?.some(f=>f.id.endsWith('_daily_percent'))).length,specialty:specialty.map(q=>q.id),taxPresets:!!vat?.options.includes('НДС 22%'),types:m.choices.map(q=>({id:q.id,title:q.title,options:q.options,conditional:!!q.when,legacyOnly:!!q.legacyOnly})),branchCases:0,reachable:[]};
+  const results={slug:t.slug,questionGroups:all.length,initialQuestions:activeEditorChoices(all,{},{}).length,standardInitialQuestions:activeEditorChoices(all,{},{},true).length,standardInitialOptions:activeEditorChoices(all,{},{},true).reduce((n,q)=>n+q.options.length+(q.omit?1:0)+(q.custom!==false?1:0),0),advancedQuestionIds:all.filter(q=>q.advanced).map(q=>q.id),reducedOptionIds:all.filter(q=>q.primaryOptions).map(q=>q.id),explicitOptions:all.reduce((n,q)=>n+q.options.length,0),structuredSanctions:all.filter(q=>q.options.includes('Пени и штраф')&&q.details?.['Пени и штраф']?.some(f=>f.id.endsWith('_daily_percent'))).length,specialty:specialty.map(q=>q.id),taxPresets:!!vat?.options.includes('НДС 22%'),types:m.choices.map(q=>({id:q.id,title:q.title,options:q.options,conditional:!!q.when,legacyOnly:!!q.legacyOnly})),branchCases:0,reachable:[]};
   for(const q of all.filter(q=>q.when&&!q.legacyOnly)){
    conditional++;
    const aKeys=new Set(),vKeys=new Set(),visiting=new Set();
@@ -57,7 +60,7 @@ try{
  }
  assert.equal(unreachable.length,0,JSON.stringify(unreachable));
  if(process.env.UPDATE_ACCEPTANCE==='1'){
-  for(const item of allmodels){const record=registry.get(item.slug);for(const k of ['questionGroups','initialQuestions','explicitOptions','structuredSanctions','specialty','taxPresets','branchCases'])record[k]=item[k];}
+  for(const item of allmodels){const record=registry.get(item.slug);for(const k of ['questionGroups','initialQuestions','standardInitialQuestions','standardInitialOptions','advancedQuestionIds','reducedOptionIds','explicitOptions','structuredSanctions','specialty','taxPresets','branchCases'])record[k]=item[k];}
   for(const item of audit.templates){if(['dogovor-postavki','kuplya-prodazha'].includes(item.slug))item.referenceStatus='public-form-reverified-this-pass';}
   writeFileSync('docs/functional-acceptance-current.json',JSON.stringify(audit,null,2)+'\n');
  }

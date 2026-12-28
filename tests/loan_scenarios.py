@@ -59,11 +59,12 @@ def pair(page,slug,required,forbidden=(),numbered=False,signatures=None):
         if signatures is not None:assert content.count('Подпись:')==signatures,(slug,ext,content.count('Подпись:'))
         assert '[[field:' not in content and '[[choice:' not in content
     page.get_by_role('button',name='Редактировать',exact=True).click()
-def new(browser,slug):
+def new(browser,slug,advanced=True):
     page=browser.new_page(viewport={'width':1440,'height':900},accept_downloads=True)
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(BASE+'/templates/'+slug+'/',wait_until='domcontentloaded')
     page.get_by_text('Черновик сохраняется автоматически').wait_for(timeout=15000)
+    if advanced and page.get_by_role('button',name='Доп. настройки',exact=True).count():page.get_by_role('button',name='Доп. настройки',exact=True).click()
     for side in (1,2):
         page.locator('#status'+str(side)+' label.contract-option').first.click()
         fill(page,'party'+str(side),'Проверочный участник '+str(side))
@@ -120,7 +121,7 @@ with sync_playwright() as p:
     select(page,'final_loan_return_delay','Пени и штраф')
     fill(page,'final_loan_return_delay_combined','Контрольная неустойка')
     pair(page,'zaim-daily-weekly',[
-        'дневной ставке 0.05%','еженедельными платежами','Контрольный адрес выдачи','Контрольный адрес возврата','Контрольная цель',
+        'Дневная ставка','еженедельными платежами','Контрольный адрес выдачи','Контрольный адрес возврата','Контрольная цель',
         'Контрольное оборудование','Контрольная неустойка','проект расписки заёмщика','проект расписки займодавца','Испытательная организация'
     ],['по годовой ставке 17%','ежемесячными платежами'],numbered=True)
     select(page,'loan_transfer','Банковский перевод')
@@ -132,7 +133,7 @@ with sync_playwright() as p:
     fill(page,'repayment_date','2027-02-01')
     for field in ['loan_issue_place','loan_repayment_place','daily_rate','loan_pledge_property','loan_use','loan_weekly_amount']:
         assert page.locator('#'+field).count()==0
-    pair(page,'zaim-branch-removal',['без согласованного целевого назначения','Проценты за пользование займом не предусмотрены'],['Контрольное оборудование','Контрольный адрес выдачи','Контрольный адрес возврата','Контрольная цель','проект расписки заёмщика','проект расписки займодавца','дневной ставке 0.05%'],numbered=True)
+    pair(page,'zaim-branch-removal',['без согласованного целевого назначения','Проценты за пользование займом не предусмотрены'],['Контрольное оборудование','Контрольный адрес выдачи','Контрольный адрес возврата','Контрольная цель','проект расписки заёмщика','проект расписки займодавца','Дневная ставка'],numbered=True)
     assert not errors,errors
     page.close()
     page,errors=new(browser,'procentny-zaim')
@@ -150,11 +151,30 @@ with sync_playwright() as p:
     page.close()
     # The exact screenshot scenario: choosing an annual rate immediately
     # renders a structured legal calculation (not another mandatory question).
-    page,errors=new(browser,'zaim')
+    page,errors=new(browser,'zaim',advanced=False)
+    select(page,'payment_method','Наличными')
+    assert card(page,'loan_return_place').count()==0
+    assert card(page,'loan_return_receipt').count()==0
+    page.get_by_role('button',name='Доп. настройки',exact=True).click()
+    expect(card(page,'loan_return_place')).to_be_visible()
+    select(page,'loan_return_place','Указать адрес')
+    fill(page,'loan_repayment_place','Сохранённый адрес')
+    page.get_by_role('button',name='Доп. настройки',exact=True).click()
+    expect(page.locator('#loan_repayment_place')).to_have_value('Сохранённый адрес')
+    select(page,'payment_method','Безналичный перевод')
+    expect(card(page,'loan_return_place')).to_have_count(0)
+    assert card(page,'final_loan_early').count()==0
     fill(page,'price','100000')
     select(page,'loan_transfer','Банковский перевод')
     select(page,'final_loan_disbursement','К определённой дате')
     fill(page,'loan_issue_date','2026-12-28')
+    select(page,'adapt_interest','Месячная ставка')
+    fill(page,'monthly_rate','3')
+    fill(page,'repayment_date','2027-01-27')
+    expect(page.locator('#loan_calc_total')).to_have_value('103000.00')
+    select(page,'adapt_interest','Дневная ставка')
+    fill(page,'daily_rate','0.05')
+    expect(page.locator('#loan_calc_total')).to_have_value('101500.00')
     select(page,'adapt_interest','Годовая ставка с базой 365 дней')
     fill(page,'annual_rate','35')
     expect(card(page,'loan_interest_calculation')).to_have_count(0)
@@ -201,12 +221,13 @@ with sync_playwright() as p:
     assert not errors,errors
     page.close()
 
-    page,errors=new(browser,'besprocentny-zaim')
+    page,errors=new(browser,'besprocentny-zaim',advanced=False)
     fill(page,'price','2000')
     select(page,'loan_transfer','Банковский перевод')
     select(page,'final_loan_disbursement','К определённой дате');fill(page,'loan_issue_date','2026-12-28')
     select(page,'adapt_loan_repayment','В конкретную дату');fill(page,'repayment_date','2027-01-31')
     select(page,'loan_collateral','Без обеспечения')
+    select(page,'loan_purpose','Без отдельной цели')
     assert page.locator('#choice_adapt_interest,#choice_loan_interest_basis,#choice_final_interest_frequency,#choice_loan_interest_calculation').count()==0
     pair(page,'besprocentny-zaim',['Заём предоставляется без процентов','31.01.2027','без согласованного целевого назначения'],numbered=True)
     assert not errors,errors

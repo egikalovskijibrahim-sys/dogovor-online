@@ -11,6 +11,8 @@ OUT=Path(os.getenv('TEST_OUTPUT','/tmp/dogovor-editor-test'));OUT.mkdir(parents=
 def choose(page,id,label):
     card=page.locator('#choice_'+id);option=card.locator('label.contract-option').filter(has=page.locator('input[value='+json.dumps(label,ensure_ascii=False)+']'))
     if not option.is_visible() and card.locator('.contract-more-options').count():card.locator('.contract-more-options').click()
+    extended=page.get_by_role('button',name='Доп. настройки',exact=True)
+    if not option.is_visible() and extended.count() and extended.get_attribute('aria-pressed')=='false':extended.click()
     option.click()
 def party(page,i,name,status='Физическое лицо'):
     page.locator('#status'+str(i)).get_by_text(status,exact=True).click()
@@ -506,6 +508,7 @@ with sync_playwright() as p:
     page.locator('#contribution4').fill('Уникальный вклад четвёртого')
     fill_visible_fields(page);select_all_questions(page)
     assert page.locator('.contract-progress-top b').inner_text()=='100%'
+    page.get_by_role('button',name='Доп. настройки',exact=True).click()
     page.locator('#choice_final_attachment_mode').get_by_text('Подтверждение исполнения',exact=True).click()
     page.get_by_role('button',name='Предпросмотр').click()
     text=page.locator('.contract-final').inner_text()

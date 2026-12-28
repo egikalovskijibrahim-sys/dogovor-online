@@ -19,7 +19,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 25
+      "branchCases": 25,
+      "standardInitialQuestions": 25,
+      "standardInitialOptions": 154,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-hraneniya",
@@ -34,7 +48,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 41
+      "branchCases": 41,
+      "standardInitialQuestions": 28,
+      "standardInitialOptions": 132,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-ekspertizy",
@@ -51,7 +79,21 @@
         "special_expert_materials"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 18,
+      "standardInitialOptions": 88,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-soprovozhdeniya",
@@ -68,7 +110,21 @@
         "special_support_report"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 18,
+      "standardInitialOptions": 88,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-perevozki-gruza",
@@ -83,7 +139,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 27,
+      "standardInitialOptions": 128,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-arendy-instrumenta",
@@ -100,7 +170,21 @@
         "special_tool_consumables"
       ],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 115,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-razrabotki-sayta",
@@ -115,7 +199,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 23,
+      "standardInitialOptions": 105,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-sozdaniya-logotipa",
@@ -132,7 +230,21 @@
         "special_logo_variations"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 109,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-fotosyomki",
@@ -149,7 +261,21 @@
         "special_photo_selection"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 109,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-videosemki",
@@ -166,7 +292,21 @@
         "special_video_approval"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 109,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-vedeniya-socsetey",
@@ -183,7 +323,21 @@
         "special_smm_approval"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 109,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-dizayna",
@@ -198,7 +352,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 22,
+      "standardInitialOptions": 102,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-konsultacii",
@@ -213,7 +381,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 17,
+      "standardInitialOptions": 84,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-montazha",
@@ -221,14 +403,28 @@
       "reference": "https://dogovor.ru/contracts/view/dogowor-na-prowedenie-stroitelno-montazhnyh-rabot",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 24,
-      "questionGroups": 31,
-      "explicitOptions": 113,
+      "initialQuestions": 26,
+      "questionGroups": 33,
+      "explicitOptions": 118,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 23,
+      "standardInitialOptions": 109,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-remonta-pomeshcheniya",
@@ -236,14 +432,28 @@
       "reference": "https://dogovor.ru/contracts/view/dogowor-na-prowedenie-remontnyh-rabot",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 24,
-      "questionGroups": 31,
-      "explicitOptions": 113,
+      "initialQuestions": 26,
+      "questionGroups": 33,
+      "explicitOptions": 118,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 23,
+      "standardInitialOptions": 109,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-stroitelstva",
@@ -251,14 +461,28 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-stroitelynogo-podryada",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 25,
-      "questionGroups": 32,
-      "explicitOptions": 115,
+      "initialQuestions": 27,
+      "questionGroups": 34,
+      "explicitOptions": 120,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 112,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-uborki-pomeshcheniya",
@@ -275,7 +499,21 @@
         "special_cleaning_check"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 19,
+      "standardInitialOptions": 91,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-arendy-kvartiry",
@@ -290,7 +528,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 19
+      "branchCases": 19,
+      "standardInitialQuestions": 30,
+      "standardInitialOptions": 142,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-arendy-komnaty",
@@ -305,7 +557,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 19
+      "branchCases": 19,
+      "standardInitialQuestions": 30,
+      "standardInitialOptions": 142,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-arendy-doma",
@@ -320,7 +586,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 19
+      "branchCases": 19,
+      "standardInitialQuestions": 30,
+      "standardInitialOptions": 142,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-arendy-motocikla",
@@ -337,7 +617,21 @@
         "special_motorcycle_equipment"
       ],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 31,
+      "standardInitialOptions": 138,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-predvaritelnoy-kupli-prodazhi",
@@ -354,7 +648,20 @@
         "special_preliminary_checks"
       ],
       "taxPresets": false,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 21,
+      "standardInitialOptions": 85,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "yuridicheskie-uslugi",
@@ -369,7 +676,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 18,
+      "standardInitialOptions": 87,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "reklamnye-uslugi",
@@ -384,7 +705,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 23,
+      "standardInitialOptions": 105,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "tehnicheskaya-podderzhka",
@@ -401,7 +736,21 @@
         "special_support_priority"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 19,
+      "standardInitialOptions": 91,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "prokat",
@@ -416,7 +765,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 23,
+      "standardInitialOptions": 111,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "darenie-avtomobilya",
@@ -431,7 +794,20 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 55
+      "branchCases": 55,
+      "standardInitialQuestions": 23,
+      "standardInitialOptions": 92,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "prodazha-garazha",
@@ -446,7 +822,20 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 20,
+      "standardInitialOptions": 107,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "prodazha-zemli",
@@ -461,7 +850,20 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 20,
+      "standardInitialOptions": 107,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "franshiza",
@@ -476,7 +878,20 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 21,
+      "standardInitialOptions": 94,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "tovarny-znak",
@@ -493,7 +908,18 @@
         "special_trademark_record"
       ],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 15,
+      "standardInitialOptions": 67,
+      "advancedQuestionIds": [
+        "final_attachment_mode"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "veterinarnye-uslugi",
@@ -510,7 +936,21 @@
         "special_vet_consent"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 19,
+      "standardInitialOptions": 91,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "obuchenie",
@@ -525,7 +965,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 17,
+      "standardInitialOptions": 76,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "organizaciya-meropriyatiya",
@@ -542,7 +996,21 @@
         "special_event_changes"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 19,
+      "standardInitialOptions": 91,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dostavka-tovarov",
@@ -559,7 +1027,21 @@
         "special_delivery_failed"
       ],
       "taxPresets": false,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 28,
+      "standardInitialOptions": 132,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "arenda-parkinga",
@@ -574,7 +1056,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 25,
+      "standardInitialOptions": 118,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "remont-tehniki",
@@ -582,16 +1078,30 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-na-remont-oborudovaniya",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 26,
-      "questionGroups": 33,
-      "explicitOptions": 117,
+      "initialQuestions": 28,
+      "questionGroups": 35,
+      "explicitOptions": 122,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [
         "special_repair_diagnostics"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 25,
+      "standardInitialOptions": 116,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "perevod-dokumentov",
@@ -608,7 +1118,21 @@
         "special_translation_format"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 19,
+      "standardInitialOptions": 91,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "landshaftnye-raboty",
@@ -616,16 +1140,30 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-na-vypolnenie-rabot",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 25,
-      "questionGroups": 32,
-      "explicitOptions": 115,
+      "initialQuestions": 27,
+      "questionGroups": 34,
+      "explicitOptions": 120,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [
         "special_landscape_care"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 113,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "izgotovlenie-mebeli",
@@ -633,16 +1171,30 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-na-vypolnenie-rabot",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 26,
-      "questionGroups": 33,
-      "explicitOptions": 117,
+      "initialQuestions": 28,
+      "questionGroups": 35,
+      "explicitOptions": 122,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [
         "special_furniture_measurement"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 25,
+      "standardInitialOptions": 116,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "arenda-reklamnogo-mesta",
@@ -659,7 +1211,21 @@
         "special_ad_permits"
       ],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 27,
+      "standardInitialOptions": 125,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "ustupka-trebovaniya",
@@ -667,14 +1233,28 @@
       "reference": "https://dogovor.ru/contracts/view/dogowor-ustupki-prawa-trebowaniya",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 22,
-      "questionGroups": 24,
-      "explicitOptions": 67,
+      "initialQuestions": 24,
+      "questionGroups": 26,
+      "explicitOptions": 70,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 21,
+      "standardInitialOptions": 93,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "arenda-garazha",
@@ -689,7 +1269,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 25,
+      "standardInitialOptions": 118,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "arenda-sklada",
@@ -704,7 +1298,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 25,
+      "standardInitialOptions": 118,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "arenda-ofisa",
@@ -719,7 +1327,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 26,
+      "standardInitialOptions": 121,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "arenda-spectehniki",
@@ -736,7 +1358,21 @@
         "special_machine_hours"
       ],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 115,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "arenda-transporta-ekipazh",
@@ -751,7 +1387,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 31,
+      "standardInitialOptions": 137,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "remont-avtomobilya",
@@ -759,14 +1409,28 @@
       "reference": "https://dogovor.ru/light/dogovor-na-remont-avtomobilya",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 25,
-      "questionGroups": 32,
-      "explicitOptions": 115,
+      "initialQuestions": 27,
+      "questionGroups": 34,
+      "explicitOptions": 120,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 112,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "repetitorstvo",
@@ -783,7 +1447,21 @@
         "special_tutor_homework"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 18,
+      "standardInitialOptions": 80,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "fotograf-uslugi",
@@ -800,7 +1478,21 @@
         "special_photo_selection"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 109,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "videosemka",
@@ -817,7 +1509,21 @@
         "special_video_approval"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 109,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "smm-uslugi",
@@ -834,7 +1540,21 @@
         "special_smm_approval"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 109,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "seo-uslugi",
@@ -851,7 +1571,21 @@
         "special_seo_reporting"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 109,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "razrabotka-mobilnogo-prilozheniya",
@@ -868,7 +1602,21 @@
         "special_mobile_release"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 109,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "partnerstvo",
@@ -877,13 +1625,26 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 29,
-      "questionGroups": 31,
-      "explicitOptions": 88,
+      "questionGroups": 32,
+      "explicitOptions": 91,
       "structuredSanctions": 0,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 13
+      "branchCases": 55,
+      "standardInitialQuestions": 27,
+      "standardInitialOptions": 125,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "pretenziya-kachestvo-uslug",
@@ -898,7 +1659,15 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 0
+      "branchCases": 0,
+      "standardInitialQuestions": 9,
+      "standardInitialOptions": 31,
+      "advancedQuestionIds": [
+        "review_claim_loss",
+        "review_claim_additional",
+        "review_claim_payment"
+      ],
+      "reducedOptionIds": []
     },
     {
       "slug": "akt-sverki",
@@ -913,7 +1682,11 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 0
+      "branchCases": 0,
+      "standardInitialQuestions": 11,
+      "standardInitialOptions": 36,
+      "advancedQuestionIds": [],
+      "reducedOptionIds": []
     },
     {
       "slug": "subarenda-pomeshcheniya",
@@ -928,7 +1701,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 26,
+      "standardInitialOptions": 121,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "arenda-zemelnogo-uchastka",
@@ -943,7 +1730,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 25,
+      "standardInitialOptions": 118,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "arenda-avtomobilya",
@@ -958,7 +1759,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 30,
+      "standardInitialOptions": 134,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "polzovanie-avtomobilem",
@@ -973,7 +1788,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 99,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "marketingovye-uslugi",
@@ -990,7 +1819,21 @@
         "special_marketing_budget"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 109,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "buhgalterskie-uslugi",
@@ -1005,7 +1848,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 18,
+      "standardInitialOptions": 87,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "kliningovye-uslugi",
@@ -1022,7 +1879,21 @@
         "special_cleaning_check"
       ],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 19,
+      "standardInitialOptions": 91,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "procentny-zaim",
@@ -1032,12 +1903,39 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 19,
       "questionGroups": 30,
-      "explicitOptions": 97,
+      "explicitOptions": 98,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 2168
+      "branchCases": 2168,
+      "standardInitialQuestions": 13,
+      "standardInitialOptions": 52,
+      "advancedQuestionIds": [
+        "loan_issue_receipt",
+        "final_interest_frequency",
+        "loan_interest_calculation",
+        "loan_return_place",
+        "loan_return_receipt",
+        "final_loan_early",
+        "contract_notice",
+        "final_validity",
+        "final_execution",
+        "review_copies",
+        "final_attachment_mode"
+      ],
+      "reducedOptionIds": [
+        "loan_transfer",
+        "final_loan_disbursement",
+        "loan_interest_basis",
+        "adapt_loan_repayment",
+        "payment_method",
+        "loan_collateral",
+        "contract_end",
+        "disputes",
+        "contract_force",
+        "final_appendix"
+      ]
     },
     {
       "slug": "besprocentny-zaim",
@@ -1047,12 +1945,36 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 17,
       "questionGroups": 27,
-      "explicitOptions": 88,
+      "explicitOptions": 89,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 68
+      "branchCases": 68,
+      "standardInitialQuestions": 12,
+      "standardInitialOptions": 48,
+      "advancedQuestionIds": [
+        "loan_issue_receipt",
+        "loan_return_place",
+        "loan_return_receipt",
+        "final_loan_early",
+        "contract_notice",
+        "final_validity",
+        "final_execution",
+        "review_copies",
+        "final_attachment_mode"
+      ],
+      "reducedOptionIds": [
+        "loan_transfer",
+        "final_loan_disbursement",
+        "adapt_loan_repayment",
+        "payment_method",
+        "loan_collateral",
+        "contract_end",
+        "disputes",
+        "contract_force",
+        "final_appendix"
+      ]
     },
     {
       "slug": "peredacha-isklyuchitelnyh-prav",
@@ -1067,7 +1989,18 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 14,
+      "standardInitialOptions": 63,
+      "advancedQuestionIds": [
+        "final_attachment_mode"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "razdel-imushchestva",
@@ -1082,7 +2015,11 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 4
+      "branchCases": 4,
+      "standardInitialQuestions": 13,
+      "standardInitialOptions": 41,
+      "advancedQuestionIds": [],
+      "reducedOptionIds": []
     },
     {
       "slug": "pretenziya-vozvrat-deneg",
@@ -1099,7 +2036,15 @@
         "special_claim_payment_evidence"
       ],
       "taxPresets": false,
-      "branchCases": 0
+      "branchCases": 0,
+      "standardInitialQuestions": 10,
+      "standardInitialOptions": 35,
+      "advancedQuestionIds": [
+        "review_claim_loss",
+        "review_claim_additional",
+        "review_claim_payment"
+      ],
+      "reducedOptionIds": []
     },
     {
       "slug": "kuplya-prodazha",
@@ -1114,7 +2059,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 25
+      "branchCases": 25,
+      "standardInitialQuestions": 21,
+      "standardInitialOptions": 115,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "arenda",
@@ -1129,7 +2088,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 26,
+      "standardInitialOptions": 121,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "okazanie-uslug",
@@ -1144,7 +2117,13 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 43
+      "branchCases": 43,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 110,
+      "advancedQuestionIds": [
+        "final_attachment_mode"
+      ],
+      "reducedOptionIds": []
     },
     {
       "slug": "trudovoy",
@@ -1159,7 +2138,11 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 0
+      "branchCases": 0,
+      "standardInitialQuestions": 25,
+      "standardInitialOptions": 86,
+      "advancedQuestionIds": [],
+      "reducedOptionIds": []
     },
     {
       "slug": "podryad",
@@ -1167,14 +2150,28 @@
       "reference": "https://dogovor.ru/light/dogovor-podryada",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 24,
-      "questionGroups": 31,
-      "explicitOptions": 113,
+      "initialQuestions": 26,
+      "questionGroups": 33,
+      "explicitOptions": 118,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 23,
+      "standardInitialOptions": 109,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "zaim",
@@ -1184,12 +2181,39 @@
       "referenceStatus": "initial-view-inspected",
       "initialQuestions": 18,
       "questionGroups": 30,
-      "explicitOptions": 99,
+      "explicitOptions": 100,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 2876
+      "branchCases": 2876,
+      "standardInitialQuestions": 13,
+      "standardInitialOptions": 53,
+      "advancedQuestionIds": [
+        "loan_issue_receipt",
+        "final_interest_frequency",
+        "loan_interest_calculation",
+        "loan_return_place",
+        "loan_return_receipt",
+        "final_loan_early",
+        "contract_notice",
+        "final_validity",
+        "final_execution",
+        "review_copies",
+        "final_attachment_mode"
+      ],
+      "reducedOptionIds": [
+        "loan_transfer",
+        "final_loan_disbursement",
+        "adapt_interest",
+        "adapt_loan_repayment",
+        "payment_method",
+        "loan_collateral",
+        "contract_end",
+        "disputes",
+        "contract_force",
+        "final_appendix"
+      ]
     },
     {
       "slug": "postavka",
@@ -1204,7 +2228,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 25
+      "branchCases": 25,
+      "standardInitialQuestions": 25,
+      "standardInitialOptions": 154,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "bezvozmezdnoe-polzovanie",
@@ -1219,7 +2257,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 19,
+      "standardInitialOptions": 82,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "nda",
@@ -1234,7 +2286,20 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 18,
+      "standardInitialOptions": 75,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "hranenie",
@@ -1249,7 +2314,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 41
+      "branchCases": 41,
+      "standardInitialQuestions": 28,
+      "standardInitialOptions": 132,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "naym-zhilya",
@@ -1264,7 +2343,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 19
+      "branchCases": 19,
+      "standardInitialQuestions": 30,
+      "standardInitialOptions": 142,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "arenda-oborudovaniya",
@@ -1279,7 +2372,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 23,
+      "standardInitialOptions": 111,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "kuplya-prodazha-avto",
@@ -1294,7 +2401,11 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 90
+      "branchCases": 90,
+      "standardInitialQuestions": 17,
+      "standardInitialOptions": 74,
+      "advancedQuestionIds": [],
+      "reducedOptionIds": []
     },
     {
       "slug": "dareniye",
@@ -1309,7 +2420,18 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 15,
+      "standardInitialOptions": 63,
+      "advancedQuestionIds": [
+        "final_attachment_mode"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "mena",
@@ -1324,7 +2446,20 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 15,
+      "standardInitialOptions": 62,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "remont-kvartiry",
@@ -1332,14 +2467,28 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-podryada-na-remont-kvartiry",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 24,
-      "questionGroups": 31,
-      "explicitOptions": 113,
+      "initialQuestions": 26,
+      "questionGroups": 33,
+      "explicitOptions": 118,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 23,
+      "standardInitialOptions": 109,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "razrabotka-sayta",
@@ -1354,7 +2503,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 23,
+      "standardInitialOptions": 105,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dizayn-uslugi",
@@ -1369,7 +2532,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 22,
+      "standardInitialOptions": 102,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "perevozka-gruza",
@@ -1384,7 +2561,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 27,
+      "standardInitialOptions": 128,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "agentskiy-dogovor",
@@ -1392,14 +2583,28 @@
       "reference": "https://dogovor.ru/contracts/view/agentskij-dogovor-obrazec",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 22,
-      "questionGroups": 24,
-      "explicitOptions": 75,
+      "initialQuestions": 23,
+      "questionGroups": 25,
+      "explicitOptions": 77,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 20,
+      "standardInitialOptions": 96,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-komissii",
@@ -1407,14 +2612,28 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-komissii-obrazec",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 30,
-      "questionGroups": 32,
-      "explicitOptions": 86,
+      "initialQuestions": 31,
+      "questionGroups": 33,
+      "explicitOptions": 88,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 28,
+      "standardInitialOptions": 123,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-porucheniya",
@@ -1422,14 +2641,28 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-porucheniya",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 22,
-      "questionGroups": 24,
-      "explicitOptions": 74,
+      "initialQuestions": 23,
+      "questionGroups": 25,
+      "explicitOptions": 76,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 20,
+      "standardInitialOptions": 95,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "licenzionny-dogovor",
@@ -1444,7 +2677,20 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 20,
+      "standardInitialOptions": 91,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "avtorskiy-zakaz",
@@ -1459,7 +2705,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 22,
+      "standardInitialOptions": 102,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "distancionny-trudovoy",
@@ -1474,7 +2734,11 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 0
+      "branchCases": 0,
+      "standardInitialQuestions": 25,
+      "standardInitialOptions": 85,
+      "advancedQuestionIds": [],
+      "reducedOptionIds": []
     },
     {
       "slug": "raspiska-dolga",
@@ -1489,7 +2753,11 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 0
+      "branchCases": 0,
+      "standardInitialQuestions": 8,
+      "standardInitialOptions": 31,
+      "advancedQuestionIds": [],
+      "reducedOptionIds": []
     },
     {
       "slug": "dopolnitelnoe-soglashenie",
@@ -1504,7 +2772,11 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 0
+      "branchCases": 0,
+      "standardInitialQuestions": 10,
+      "standardInitialOptions": 31,
+      "advancedQuestionIds": [],
+      "reducedOptionIds": []
     },
     {
       "slug": "rastorzhenie-dogovora",
@@ -1519,7 +2791,11 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 0
+      "branchCases": 0,
+      "standardInitialQuestions": 13,
+      "standardInitialOptions": 43,
+      "advancedQuestionIds": [],
+      "reducedOptionIds": []
     },
     {
       "slug": "akt-uslug",
@@ -1534,7 +2810,11 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 4
+      "branchCases": 4,
+      "standardInitialQuestions": 10,
+      "standardInitialOptions": 34,
+      "advancedQuestionIds": [],
+      "reducedOptionIds": []
     },
     {
       "slug": "akt-priema-peredachi",
@@ -1549,7 +2829,11 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 0
+      "branchCases": 0,
+      "standardInitialQuestions": 8,
+      "standardInitialOptions": 26,
+      "advancedQuestionIds": [],
+      "reducedOptionIds": []
     },
     {
       "slug": "doverennost-predstavitelstvo",
@@ -1564,7 +2848,11 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 0
+      "branchCases": 0,
+      "standardInitialQuestions": 8,
+      "standardInitialOptions": 27,
+      "advancedQuestionIds": [],
+      "reducedOptionIds": []
     },
     {
       "slug": "dogovor-sovmestnoy-deyatelnosti",
@@ -1573,15 +2861,28 @@
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 30,
-      "questionGroups": 32,
-      "explicitOptions": 90,
+      "questionGroups": 33,
+      "explicitOptions": 93,
       "structuredSanctions": 0,
       "acceptance": "pending",
       "specialty": [
         "special_joint_decision"
       ],
       "taxPresets": false,
-      "branchCases": 13
+      "branchCases": 55,
+      "standardInitialQuestions": 28,
+      "standardInitialOptions": 129,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-rassrochki",
@@ -1596,7 +2897,11 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 0
+      "branchCases": 0,
+      "standardInitialQuestions": 15,
+      "standardInitialOptions": 55,
+      "advancedQuestionIds": [],
+      "reducedOptionIds": []
     },
     {
       "slug": "dogovor-zaloga",
@@ -1611,7 +2916,20 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 18,
+      "standardInitialOptions": 71,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-podryada-stroitelstvo",
@@ -1619,14 +2937,28 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-stroitelynogo-podryada",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 25,
-      "questionGroups": 32,
-      "explicitOptions": 115,
+      "initialQuestions": 27,
+      "questionGroups": 34,
+      "explicitOptions": 120,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 24,
+      "standardInitialOptions": 112,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-postavki-oborudovaniya",
@@ -1641,7 +2973,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 25
+      "branchCases": 25,
+      "standardInitialQuestions": 26,
+      "standardInitialOptions": 156,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-podpiski-servis",
@@ -1656,7 +3002,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 18,
+      "standardInitialOptions": 87,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-konsultacionnyh-uslug",
@@ -1671,7 +3031,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 53
+      "branchCases": 53,
+      "standardInitialQuestions": 17,
+      "standardInitialOptions": 84,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-hraneniya-platnogo",
@@ -1686,7 +3060,21 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 34
+      "branchCases": 34,
+      "standardInitialQuestions": 28,
+      "standardInitialOptions": 131,
+      "advancedQuestionIds": [
+        "penalty",
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-sublicenzii",
@@ -1701,7 +3089,20 @@
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": true,
-      "branchCases": 13
+      "branchCases": 13,
+      "standardInitialQuestions": 22,
+      "standardInitialOptions": 94,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     },
     {
       "slug": "dogovor-sotrudnichestva",
@@ -1710,13 +3111,26 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 29,
-      "questionGroups": 31,
-      "explicitOptions": 88,
+      "questionGroups": 32,
+      "explicitOptions": 91,
       "structuredSanctions": 0,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 13
+      "branchCases": 55,
+      "standardInitialQuestions": 27,
+      "standardInitialOptions": 125,
+      "advancedQuestionIds": [
+        "final_execution",
+        "final_attachment_mode",
+        "review_copies"
+      ],
+      "reducedOptionIds": [
+        "contract_notice",
+        "contract_end",
+        "contract_force",
+        "final_validity"
+      ]
     }
   ]
 }
