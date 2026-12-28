@@ -26,7 +26,11 @@ with sync_playwright() as p:
             if req.request.method=='OPTIONS':req.fulfill(status=204,headers=headers);return
             assert req.request.headers.get('authorization')=='Bearer qa-token-'+user
             if path=='/auth/v1/user':payload=session['user']
-            elif path=='/rest/v1/workspaces':payload=[]
+            elif path=='/rest/v1/workspaces':payload=([{'id':'workspace-a','name':'Кабинет Альфа','owner_id':'qa-a'}] if user=='qa-a' else [])
+            elif path=='/rest/v1/documents':payload=[]
+            elif path=='/rest/v1/counterparties':
+                assert user=='qa-a' and 'workspace_id=eq.workspace-a' in req.request.url
+                payload=[{'id':'cloud-a','workspace_id':'workspace-a','created_by':'qa-a','name':'Облачная карточка Альфа','inn':'7707083893','details':{'status':'Юридическое лицо','representative':'Облачный представитель','authority':'Устав'},'updated_at':'2026-12-28'}]
             elif path=='/functions/v1/inn-lookup':payload={'matches':[],'source':'test'}
             else:raise AssertionError('Unexpected route '+path)
             req.fulfill(status=200,headers=headers,body=json.dumps(payload))
@@ -39,6 +43,12 @@ with sync_playwright() as p:
         page.get_by_text('Черновик сохраняется автоматически').wait_for()
         page.locator('#party_count').select_option('3')
         page.get_by_text('Загрузить или сохранить контрагента',exact=False).click()
+        if user=='qa-a':
+            expect(page.locator('#counterparty-3 option[value="cloud:cloud-a"]')).to_have_count(1)
+            page.locator('#counterparty-3').select_option('cloud:cloud-a')
+            expect(page.locator('#party3')).to_have_value('Облачная карточка Альфа')
+            expect(page.locator('#representative3')).to_have_value('Облачный представитель')
+        else:expect(page.locator('#counterparty-3 option[value="cloud:cloud-a"]')).to_have_count(0)
         options=page.locator('#counterparty-3 option').all_text_contents()
         assert expected in options and not (set(forbidden+['Неизвестная старая карточка'])&set(options)),options
         page.locator('#counterparty-3').select_option(label=expected)
@@ -56,4 +66,4 @@ with sync_playwright() as p:
         expect(page.get_by_text('Новая карточка '+user,exact=True)).to_be_visible()
         page.close()
     context.close();browser.close()
-print('PASS: local contact isolation between two accounts and guest; cabinet/editor/INN use same scope')
+print('PASS: local contact isolation between two accounts and guest; cabinet/editor/INN use same scope; cloud card selection restricted to workspace')
