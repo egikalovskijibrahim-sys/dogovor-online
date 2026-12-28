@@ -7,6 +7,7 @@ import {ArrowRight,Check,Download,FileText,LockKeyhole,RotateCcw,AlertCircle,Eye
 import {basics,partyFields,templates,type Field,type Template,type Values,type Clause,type DocumentContent} from '@/lib/templates';
 import {fieldRef,choiceRef,type EditorChoice} from '@/lib/service-editor';
 import {contractModel} from '@/lib/contract-models';
+import {vehicleTaxTotals} from '@/lib/vehicle-calculations';
 import {readRows,validTable,documentTable,rowAmount} from '@/lib/document-tables';
 import DocumentExtras from '@/components/DocumentExtras';
 import {generatedAttachments} from '@/lib/generated-attachments';
@@ -148,9 +149,11 @@ export default function Builder({template:t}:{template:Template}){
  const displaySections=model.sections.map((s,i)=>i===0&&C?{...s,text:s.text+'\n'+C}:s);
  const fields=uniqueFields([...basics,...statusesFields,...partyNames,...reqFields,...partyDetails.flat(),...model.fields,...contributions,...choiceDetails]);
  const byField=new Map(fields.map(f=>[f.id,f]));
- const fieldVal=(id:string)=>{const f=byField.get(id),v=values[id]?.trim();return !f?'':f.table?'см. таблицу «'+f.table.title+'»':v?dateText(v):f.required?'________________':'';};
+ const calculatedFields:Values=isVehicleSale&&answers.tax==='Указать НДС'&&byField.has('vehicle_tax_amount')?vehicleTaxTotals(values):{};
+ const valueFor=(id:string)=>Object.prototype.hasOwnProperty.call(calculatedFields,id)?calculatedFields[id]:values[id];
+ const fieldVal=(id:string)=>{const f=byField.get(id),v=valueFor(id)?.trim();return !f?'':f.table?'см. таблицу «'+f.table.title+'»':v?dateText(v):f.required?'________________':'';};
  const required=fields.filter(f=>f.required);
- const unresolved=[...required.filter(f=>!fieldDone(f,values[f.id])).map(f=>f.id),...choices.filter(q=>!done(q,answers,custom)).map(q=>'choice_'+q.id)];
+ const unresolved=[...required.filter(f=>!fieldDone(f,valueFor(f.id))).map(f=>f.id),...choices.filter(q=>!done(q,answers,custom)).map(q=>'choice_'+q.id)];
  const complete=unresolved.length===0;
  const completion=Math.round((required.length+choices.length-unresolved.length)/Math.max(1,required.length+choices.length)*100);
  const countAnswers=choices.filter(q=>done(q,answers,custom)).length;
@@ -319,10 +322,10 @@ export default function Builder({template:t}:{template:Template}){
  const renderedFields=new Set<string>(),renderedChoices=new Set<string>();
  function renderField(id:string,key?:string):ReactNode{
   const f=byField.get(id);if(!f)return null;
-  if(conditionsOnly)return <span className="contract-field-placeholder" key={key||id}>{values[id]&&!f.table?fieldVal(id):'['+f.label+']'}</span>;
-  if(renderedFields.has(id))return <button type="button" className="contract-field-repeat" key={key||id} title={'Изменить: '+f.label} onClick={()=>{const el=document.getElementById(id);el?.scrollIntoView({behavior:'smooth',block:'center'});el?.focus();}}>{values[id]?fieldVal(id):f.label}</button>;
+  if(conditionsOnly)return <span className="contract-field-placeholder" key={key||id}>{valueFor(id)&&!f.table?fieldVal(id):'['+f.label+']'}</span>;
+  if(renderedFields.has(id))return <button type="button" className="contract-field-repeat" key={key||id} title={'Изменить: '+f.label} onClick={()=>{const el=document.getElementById(id);el?.scrollIntoView({behavior:'smooth',block:'center'});el?.focus();}}>{valueFor(id)?fieldVal(id):f.label}</button>;
   renderedFields.add(id);
-  return <InlineField key={key||id} field={f} value={values[id]||''} onChange={v=>update(id,v)} readOnly={answers.supply_list==='Таблица нескольких позиций'&&['goods_name','goods_quantity','goods_unit','unit_price','price'].includes(id)} error={errors.includes(id)}/>;
+  return <InlineField key={key||id} field={f} value={valueFor(id)||''} onChange={v=>update(id,v)} readOnly={Object.prototype.hasOwnProperty.call(calculatedFields,id)||(answers.supply_list==='Таблица нескольких позиций'&&['goods_name','goods_quantity','goods_unit','unit_price','price'].includes(id))} error={errors.includes(id)}/>;
  }
  function renderText(s:string,allowChoices=true,clausePrefix=''):ReactNode[]{
   const parts:ReactNode[]=[];let last=0,endsWithBlockField=false;
