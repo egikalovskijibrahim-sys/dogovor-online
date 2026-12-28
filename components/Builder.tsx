@@ -123,6 +123,9 @@ export default function Builder({template:t}:{template:Template}){
      setMessage('Схема договора автомобиля обновлена. Проверьте заново условия сделки; введённые реквизиты сохранены, прежний черновик резервирован.');
     }
     setValues(d.values||{});const restored=Object.fromEntries(Object.entries(d.answers||{}).filter(([id,answer])=>{const q=model.choices.find(item=>item.id===id);return !!q&&optionList(q).includes(String(answer));})) as Values;for(const q of model.choices){if(q.id.startsWith('adapt_')&&!restored[q.id]){const existing=d.values?.[q.id.slice(6)];if(existing?.trim())if(q.options.includes(existing))restored[q.id]=existing;}}const restoredCustom={...(d.custom||{})};
+    // Preserve previously entered additional-document descriptions and let
+    // the user choose the new court mode rather than silently selecting it.
+    if(isVehicleSale&&restored.final_appendix==='Указать условия'&&!restored.vehicle_appendix_other&&d.values?.final_appendix_terms?.trim())restored.vehicle_appendix_other='Да';
     if(isVehicleSale&&restored.payment==='Частичная предоплата'&&!restored.vehicle_balance_due&&d.values?.structured_balance_days&&d.values?.structured_balance_event)restored.vehicle_balance_due='В течение срока';
     if(!d.values?.structured_advance_amount&&['Частичная предоплата','Частичный аванс'].includes(restored.payment)&&model.choices.find(q=>q.id==='payment')?.details?.[restored.payment]?.some(f=>f.id==='structured_advance_amount')){
      const legacyAdvance=d.values?.pay_advance||d.values?.service_advance,legacyBalance=d.values?.pay_balance||d.values?.service_payment_when;
@@ -249,7 +252,17 @@ export default function Builder({template:t}:{template:Template}){
     return next;
    });
   }
-  setAnswers(p=>({...p,[q.id]:option}));
+  setAnswers(p=>{
+   const next={...p,[q.id]:option};
+   if(isVehicleSale&&q.id==='disputes'&&option==='Стандартная формулировка'&&!next.vehicle_dispute_court_mode)next.vehicle_dispute_court_mode='Определяется законом';
+   if(isVehicleSale&&q.id==='final_appendix'&&option==='Указать условия'){
+    if(!next.vehicle_appendix_act)next.vehicle_appendix_act=['По акту','По подробному акту'].includes(p.acceptance)?'Да':'Нет';
+    if(!next.vehicle_appendix_schedule)next.vehicle_appendix_schedule=p.payment==='В рассрочку'?'Да':'Нет';
+    if(!next.vehicle_appendix_spouse)next.vehicle_appendix_spouse=['Физическое лицо','Индивидуальный предприниматель'].includes(values.status1)&&p.final_vehicle_marital==='Согласие оформлено документом'?'Да':'Нет';
+    if(!next.vehicle_appendix_other)next.vehicle_appendix_other=values.final_appendix_terms?.trim()?'Да':'Нет';
+   }
+   return next;
+  });
   setExpanded(p=>p.filter(id=>id!==q.id));
   setErrors(p=>p.filter(x=>x!=='choice_'+q.id));setMessage('');
  }
@@ -361,7 +374,11 @@ export default function Builder({template:t}:{template:Template}){
    {own&&clausePrefix&&<span className="contract-custom-number">{clausePrefix.trim()}</span>}{own&&<textarea className="contract-custom" aria-label={'Своё условие: '+q.title} placeholder="Напишите собственную формулировку" value={custom[id]||''} onChange={e=>{setCustom(p=>({...p,[id]:e.target.value}));setErrors(p=>p.filter(x=>x!=='choice_'+id));}} rows={3}/>}
    {a===OMIT&&<small className="contract-omitted">Этот пункт не войдёт в документ.</small>}
    {errors.includes('choice_'+id)&&!selected&&<p className="field-error">Выберите ответ или заполните свой вариант.</p>}</div>
-   {a&&a!==OMIT&&!own&&q.options.includes(a)&&selectedTemplate(q)&&<div className="contract-result"><div className="contract-clause-text">{clausePrefix&&<span className="contract-clause-number">{clausePrefix}</span>}{renderText(selectedTemplate(q),false)}</div></div>}
+   {a&&a!==OMIT&&!own&&q.options.includes(a)&&selectedTemplate(q)&&<div className="contract-result">{(isVehicleSale?selectedTemplate(q).split('\n'):[selectedTemplate(q)]).map((line,i)=>{
+    const match=clausePrefix.match(/^(\d+)\.(\d+)\.\s*$/);
+    const prefix=match?`${match[1]}.${Number(match[2])+i}. `:i===0?clausePrefix:'';
+    return <div className="contract-clause-text" key={i}>{prefix&&<span className="contract-clause-number">{prefix}</span>}{renderText(line,false)}</div>;
+   })}</div>}
   </div>;
  }
  function statusCard(side:number){
