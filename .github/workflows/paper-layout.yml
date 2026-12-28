@@ -32,6 +32,8 @@ jobs:
           python -m http.server 3101 --bind 127.0.0.1 --directory /tmp/editor-preview &
           trap 'kill $!' EXIT
           python tests/vehicle_sale_scenarios.py
+          python tests/quality_review_scenarios.py
+          EXPORT_DIR=/tmp/dogovor-editor-test/quality-review-scenarios EXPORT_COUNT=18 python tests/export_quality.py
           python tests/paper_layout.py
       - uses: actions/upload-artifact@v4
         if: always()
@@ -40,4 +42,5 @@ jobs:
           path: |
             /tmp/dogovor-editor-test/paper
             /tmp/dogovor-editor-test/vehicle-scenarios
+            /tmp/dogovor-editor-test/quality-review-scenarios
           if-no-files-found: ignore

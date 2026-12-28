@@ -50,7 +50,7 @@ async def main():
                     text=await final.inner_text()
                     assert '[[field:' not in text and '[[choice:' not in text and 'Участник 1' in text and 'Участник 2' in text
                     if slug=='raspiska-dolga':
-                        assert '(Передавшее лицо). Сведения документа:' in text
+                        assert 'Передавшее лицо: Участник 2.' in text
                         assert '— .' not in text, 'Dangling dash before punctuation'
                     if VERIFY_EXPORTS or slug=='raspiska-dolga':
                         for ext,label in [('docx','Word (DOCX)'),('pdf','PDF')]:
@@ -66,7 +66,7 @@ async def main():
                                     doc=' '.join(xml.itertext())
                                     assert 'Участник 1' in doc and 'Участник 2' in doc
                                     if slug=='raspiska-dolga':
-                                        assert '(Передавшее лицо). Сведения документа:' in doc and '— .' not in doc
+                                        assert 'Передавшее лицо: Участник 2.' in doc and '— .' not in doc
                                     assert '[[field:' not in doc and '[[choice:' not in doc
                             else:
                                 assert file.read_bytes().startswith(b'%PDF')
@@ -97,6 +97,16 @@ async def main():
                     # previous physical-person status must never be included
                     # once an organization is chosen. Exercise every route.
                     await page.get_by_role('button',name='Редактировать',exact=True).click()
+                    if slug=='razdel-imushchestva':
+                        # A marital-property agreement is between natural persons.
+                        for side in (1,2):
+                            assert await page.locator('#status'+str(side)+' label.contract-option').count()==1
+                            assert await page.locator('#status'+str(side)).get_by_text('Физическое лицо',exact=True).is_visible()
+                        await page.get_by_role('button',name='Предпросмотр').click()
+                        assert 'нотариальному удостоверению' in await final.inner_text()
+                        assert not errors,errors
+                        print('PASS',slug,flush=True)
+                        return None
                     if await page.locator('#passport1').count():
                         await page.locator('#passport1').fill('Проверка скрытого паспорта')
                     await page.locator('#status1').get_by_text('Юридическое лицо',exact=True).click()

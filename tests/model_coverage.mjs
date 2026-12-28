@@ -49,6 +49,42 @@ try {
    }
   }
  }
+ const qualityReview=JSON.parse(readFileSync('docs/quality-review.json','utf8'));
+ assert.equal(qualityReview.templates.length,110);
+ let commonClosing=0;
+ for(const t of templates){
+  const m=contractModel(t),qs=new Map(m.choices.map(q=>[q.id,q]));
+  const auditItem=qualityReview.templates.find(x=>x.slug===t.slug);assert(auditItem);
+  assert.equal(auditItem.questionsAfter,m.choices.length);assert.equal(auditItem.optionsAfter,m.choices.reduce((n,q)=>n+q.options.length,0));
+  const refs=m.sections.map(s=>s.text).join('\n');
+  for(const q of m.choices.filter(q=>q.id.startsWith('review_'))){
+   assert.equal(refs.split('[[choice:'+q.id+']]').length,2,t.slug+' repeated/missing review choice '+q.id);
+   assert(q.options.length&&q.texts.length===q.options.length);
+  }
+  if(t.slug==='kuplya-prodazha-avto')continue;
+  if(qs.has('disputes')){
+   commonClosing++;
+   const court=qs.get('review_court'),d=qs.get('disputes');
+   assert(court?.when,'missing court dependency '+t.slug);
+   assert(court.when({disputes:'Претензионный порядок с точным сроком'}));
+   assert(!court.when({disputes:'Не включать условие'}));
+   assert(!court.when({disputes:'Согласованная подсудность'}));
+   assert(!court.when({disputes:'Свой вариант'}));
+   assert(d.details['Претензионный порядок с точным сроком'].some(f=>f.id==='review_claim_count'&&f.numeric?.integer));
+   assert(court.details['По соглашению сторон'].some(f=>f.id==='review_court_address'));
+   const force=qs.get('contract_force')||qs.get('force');
+   assert(force.options.includes('Указать срок уведомления'));
+   assert(force.texts[force.options.indexOf('Указать срок уведомления')].split('\n').length===2);
+   assert(qs.get('final_appendix').details['Перечень с номерами и назначением'].some(f=>f.table));
+  }
+  if(qs.has('final_execution')){
+   const copy=qs.get('review_copies');
+   assert(copy?.when({final_execution:'Бумажные экземпляры'}));
+   assert(!copy.when({final_execution:'Электронный обмен'})&&!copy.when({}));
+   assert(copy.details['Указать количество и получателей'].some(f=>f.numeric?.min===2));
+  }
+ }
+ assert.equal(commonClosing,96);
  const model=slug=>contractModel(templates.find(t=>t.slug===slug));
  const car=model('kuplya-prodazha-avto');
  const {generatedAttachments}=await import(pathToFileURL(join(temp,'generated-attachments.ts')).href);
@@ -61,6 +97,10 @@ try {
  const svc=templates.find(t=>t.slug==='okazanie-uslug');
  const sa=generatedAttachments(svc,{final_attachment_mode:'Проект акта оказанных услуг'},model('okazanie-uslug').choices,av,id=>av[id]||'________________',id=>false)[0];
  assert(sa.lines.some(l=>l.includes('оказанные услуги'))&&!sa.lines.some(l=>/пробег|VIN|ПТС/.test(l)));
+ assert(!generatedAttachments(svc,{final_appendix:'Перечень с номерами и назначением',final_attachment_mode:'Перечень приложений'},model('okazanie-uslug').choices,av,id=>av[id]||'________________',id=>id==='review_annex_rows').some(a=>a.id==='attachment-index'));
+ const standaloneAct=templates.find(t=>t.slug==='akt-uslug');
+ assert(!generatedAttachments(standaloneAct,{transfer_docs:'По акту'},model('akt-uslug').choices,av,id=>av[id]||'________________',()=>false).some(a=>a.id==='handover-act'));
+
 
  assert(['vin','pts','sts','body_number','vehicle_color','vehicle_power'].every(id=>car.fields.some(f=>f.id===id)));
  assert(!model('dareniye').choices.some(q=>q.id==='payment'));

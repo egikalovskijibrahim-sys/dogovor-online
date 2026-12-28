@@ -35,7 +35,8 @@ const done=(q:Choice,answers:Values,custom:Values)=>optionList(q).includes(answe
 const statuses=['Физическое лицо','Индивидуальный предприниматель','Юридическое лицо'];
 function partyStatusField(t:Template,side:number,label:string):Field {
  let options=[...statuses];
- if(/трудов/i.test(t.title)&&side===2)options=['Физическое лицо','Иностранный гражданин'];
+ if(t.slug==='razdel-imushchestva')options=['Физическое лицо'];
+ else if(/трудов/i.test(t.title)&&side===2)options=['Физическое лицо','Иностранный гражданин'];
  else if(t.slug==='dogovor-arendy-kvartiry')options=label.startsWith('Наниматель ')?['Физическое лицо','Иностранный гражданин']:[...statuses,side===1?'Самозанятый':'Иностранный гражданин'];
  else if(side===2&&(t.category==='Услуги и работы'||t.category==='Интеллектуальные права'||/услуг|работ|подряд/i.test(t.title)))options=[...statuses,'Самозанятый','Иностранный гражданин'];
  return {id:'status'+side,label:'Статус: '+label,type:'select',options,required:true};
@@ -101,6 +102,7 @@ export default function Builder({template:t}:{template:Template}){
  const isVehicleSale=t.slug==='kuplya-prodazha-avto';
  const unilateral=['raspiska-dolga','doverennost-predstavitelstvo','pretenziya-kachestvo-uslug','pretenziya-vozvrat-deneg'].includes(t.slug);
  const isForm=['Приложения и акты','Претензии и расторжение','Доверенности и расписки'].includes(t.category);
+ const numberedContract=!unilateral&&!isForm;
  const related=useMemo(()=>{const same=templates.filter(x=>x.slug!==t.slug&&x.category===t.category);const preferred=isService?templates.find(x=>x.slug==='akt-uslug'):undefined;return [...(preferred?[preferred]:[]),...same.filter(x=>x.slug!==preferred?.slug)].slice(0,3);},[t,isService]);
  useEffect(()=>{
   if(!storageReady)return;
@@ -150,12 +152,23 @@ export default function Builder({template:t}:{template:Template}){
  const reqFields:Field[]=roster.map(({side,label})=>({...partyFields(t).find(f=>f.id==='requisites'+side),id:'requisites'+side,label:'Реквизиты: '+label,type:'textarea',placeholder:'Дополнительные реквизиты',required:false}));
  const contributions:Field[]=isCooperation(t)?roster.slice(2).map(({side})=>({id:'contribution'+side,label:'Вклад и задачи участника '+side,type:'textarea',placeholder:'Обязанности, ресурсы и сроки',required:true})):[];
  const C=contributions.map(f=>f.label+': '+fieldRef(f.id)+'.').join('\n');
- const displaySections=model.sections.map((s,i)=>i===0&&C?{...s,text:s.text+'\n'+C}:s);
+ // Supply specification is a real annex, not a main numbered section.
+ // Its fields already appear in the body; build it from structured values
+ // instead of parsing the numbered body or duplicating the multi-item table.
+ const hasSupplySpecification=model.sections.some(s=>s.title.includes('Спецификация товара'));
+ const displaySections=model.sections.filter(s=>!s.title.includes('Спецификация товара')).map((s,i)=>i===0&&C?{...s,text:s.text+'\n'+C}:s);
  const fields=uniqueFields([...basics,...statusesFields,...partyNames,...reqFields,...partyDetails.flat(),...model.fields,...contributions,...choiceDetails]);
  const byField=new Map(fields.map(f=>[f.id,f]));
  const calculatedFields:Values=isVehicleSale&&answers.tax==='Указать НДС'&&byField.has('vehicle_tax_amount')?vehicleTaxTotals(values):{};
  const valueFor=(id:string)=>Object.prototype.hasOwnProperty.call(calculatedFields,id)?calculatedFields[id]:values[id];
- const fieldVal=(id:string)=>{const f=byField.get(id),v=valueFor(id)?.trim();return !f?'':f.table?'см. таблицу «'+f.table.title+'»':v?dateText(v):f.required?'________________':'';};
+ const formatReviewUnit=(id:string,unit:string)=>{
+  const countId=id==='review_claim_unit'?'review_claim_count':id==='review_force_unit'?'review_force_count':'';
+  const count=countId?Number(valueFor(countId)):NaN;
+  if(!Number.isInteger(count)||count<1)return unit;
+  const forms:Record<string,[string,string,string]>={'календарных дней':['календарный день','календарных дня','календарных дней'],'рабочих дней':['рабочий день','рабочих дня','рабочих дней'],'недель':['неделя','недели','недель'],'месяцев':['месяц','месяца','месяцев']};
+  const n=count%100,k=count%10;return forms[unit]?.[n>=11&&n<=14?2:k===1?0:k>=2&&k<=4?1:2]||unit;
+ };
+ const fieldVal=(id:string)=>{const f=byField.get(id),v=valueFor(id)?.trim();return !f?'':f.table?'см. таблицу «'+f.table.title+'»':v?dateText(formatReviewUnit(id,v)):f.required?'________________':'';};
  const required=fields.filter(f=>f.required);
  const unresolved=[...required.filter(f=>!fieldDone(f,valueFor(f.id))).map(f=>f.id),...choices.filter(q=>!done(q,answers,custom)).map(q=>'choice_'+q.id)];
  const complete=unresolved.length===0;
@@ -194,11 +207,17 @@ export default function Builder({template:t}:{template:Template}){
   const hasText=sourceRows.some(row=>row.text.trim());
   const number=printedSection+1;
   if(hasText)printedSection++;
-  let clause=number===1?1:0;
+  let clause=isVehicleSale&&number===1?1:0;
   const rows=sourceRows.map(row=>{
    const prefixes:string[]=[];
-   const text=row.text.split('\n').filter(Boolean).map(line=>{
-    const prefix=isVehicleSale&&!(number===1&&/^1\.1(?:\.\d+)?\.\s/.test(line))?`${number}.${++clause}. `:'';
+   // Number the actual legal paragraphs, not extra line breaks typed inside
+   // a field or a custom clause. The dedicated vehicle layout retains its
+   // existing item numbering.
+   const pureChoice=row.source.trim().match(/^\[\[choice:([\w-]+)\]\]$/);
+   const selectedChoice=pureChoice?byChoice.get(pureChoice[1]):undefined;
+   const paragraphs=isVehicleSale?row.text.split('\n').filter(Boolean):numberedContract&&selectedChoice&&answers[selectedChoice.id]!==CUSTOM?selectedTemplate(selectedChoice).split('\n').map(materializeFields).map(x=>x.trim().replace(/\.\s*\./g,'.')).filter(Boolean):[row.text].filter(Boolean);
+   const text=paragraphs.map(line=>{
+    const prefix=(isVehicleSale&&!(number===1&&/^1\.1(?:\.\d+)?\.\s/.test(line)))||(!isVehicleSale&&numberedContract)?`${number}.${++clause}. `:'';
     prefixes.push(prefix);
     return prefix+line;
    }).join('\n');
@@ -219,12 +238,20 @@ export default function Builder({template:t}:{template:Template}){
  const rosterIntro=roster.map(({side,label})=>partyDescription(selectedStatus(side),fieldVal('party'+side),fieldVal('representative'+side),fieldVal('authority'+side))+' ('+label+')').join('; ')+' — согласовали следующие условия:';
  const vehicleIntroEnd='совместно далее — «Стороны», заключили договор купли-продажи автомобиля на следующих условиях:';
  const secondPartyRequisites=[...partyDetails[1].filter(f=>f.required||!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values.requisites2?.trim()].filter(Boolean).join('; ');
+ const unilateralHeading=t.slug==='raspiska-dolga'?'Реквизиты и подпись получателя':t.slug==='doverennost-predstavitelstvo'?'Реквизиты и подпись доверителя':'Реквизиты и подпись заявителя';
+ const unilateralIntro=t.parties[0]+': '+partyDescription(values.status1||'',fieldVal('party1'),fieldVal('representative1'),fieldVal('authority1'))+'.\n'+t.parties[1]+': '+partyDescription(values.status2||'',fieldVal('party2'),fieldVal('representative2'),fieldVal('authority2'))+(secondPartyRequisites?' — '+secondPartyRequisites:'')+'.\nСведения документа:';
  const content:DocumentContent={
   title:t.title+(values.number?.trim()?' № '+values.number.trim():''),
   meta:'г. '+fieldVal('city')+'     '+fieldVal('date'),
-  intro:isVehicleSale?vehiclePartyText(1)+' '+vehiclePartyText(2)+' '+vehicleIntroEnd:roster.length>2?rosterIntro:partyDescription(values.status1||'',fieldVal('party1'),fieldVal('representative1'),fieldVal('authority1'))+' ('+t.parties[0]+') и '+partyDescription(values.status2||'',fieldVal('party2'),fieldVal('representative2'),fieldVal('authority2'))+' ('+t.parties[1]+')'+(unilateral?(secondPartyRequisites?' — '+secondPartyRequisites:'')+'. Сведения документа:':isForm?'. Сведения документа:':' согласовали следующие условия:'),
+  ...(unilateral?{signatureHeading:unilateralHeading}:{}),
+  intro:unilateral?unilateralIntro:isVehicleSale?vehiclePartyText(1)+' '+vehiclePartyText(2)+' '+vehicleIntroEnd:roster.length>2?rosterIntro:partyDescription(values.status1||'',fieldVal('party1'),fieldVal('representative1'),fieldVal('authority1'))+' ('+t.parties[0]+') и '+partyDescription(values.status2||'',fieldVal('party2'),fieldVal('representative2'),fieldVal('authority2'))+' ('+t.parties[1]+')'+(isForm?'. Сведения документа:':' согласовали следующие условия:'),
   sections:cleanSections,
   tables:fields.filter(f=>f.table).map(f=>documentTable(f,values[f.id])),
+  ...(hasSupplySpecification&&!byField.has('supply_rows')?{specification:{
+   goods:fieldVal('goods_name'),quantity:[fieldVal('goods_quantity'),fieldVal('goods_unit')].filter(Boolean).join(' '),
+   unitPrice:fieldVal('unit_price')+' руб.',total:fieldVal('price')+' руб.',quality:fieldVal('goods_quality'),
+   term:materialize(choiceRef('term'))
+  }}:{}),
   attachments:generatedAttachments(t,answers,choices,values,fieldVal,id=>byField.has(id)),
   signatures:roster.filter(({side})=>!unilateral||side===1).map(({side,label})=>({label,name:fieldVal('party'+side),requisites:[...partyDetails[side-1].filter(f=>f.required||!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values['requisites'+side]?.trim()||''].filter(Boolean).join('\n')}))
  };
@@ -374,7 +401,7 @@ export default function Builder({template:t}:{template:Template}){
    {own&&clausePrefix&&<span className="contract-custom-number">{clausePrefix.trim()}</span>}{own&&<textarea className="contract-custom" aria-label={'Своё условие: '+q.title} placeholder="Напишите собственную формулировку" value={custom[id]||''} onChange={e=>{setCustom(p=>({...p,[id]:e.target.value}));setErrors(p=>p.filter(x=>x!=='choice_'+id));}} rows={3}/>}
    {a===OMIT&&<small className="contract-omitted">Этот пункт не войдёт в документ.</small>}
    {errors.includes('choice_'+id)&&!selected&&<p className="field-error">Выберите ответ или заполните свой вариант.</p>}</div>
-   {a&&a!==OMIT&&!own&&q.options.includes(a)&&selectedTemplate(q)&&<div className="contract-result">{(isVehicleSale?selectedTemplate(q).split('\n'):[selectedTemplate(q)]).map((line,i)=>{
+   {a&&a!==OMIT&&!own&&q.options.includes(a)&&selectedTemplate(q)&&<div className="contract-result">{((isVehicleSale||numberedContract)?selectedTemplate(q).split('\n'):[selectedTemplate(q)]).map((line,i)=>{
     const match=clausePrefix.match(/^(\d+)\.(\d+)\.\s*$/);
     const prefix=match?`${match[1]}.${Number(match[2])+i}. `:i===0?clausePrefix:'';
     return <div className="contract-clause-text" key={i}>{prefix&&<span className="contract-clause-number">{prefix}</span>}{renderText(line,false)}</div>;
@@ -405,12 +432,12 @@ export default function Builder({template:t}:{template:Template}){
   </div>
   <div className="contract-layout">
    <article ref={paperRef} className="contract-paper" data-paper-theme={lightPaper?'light':'site'} aria-label={canShowPreview?'Готовый текст договора':'Редактор договора'}>
-    {canShowPreview?<div className="contract-final"><h2>{content.title}</h2><div className="contract-meta">{content.meta}</div><p>{content.intro}</p>{content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((p,j)=><p key={j}>{p}</p>)}</section>)}<DocumentExtras content={content}/><h3>Реквизиты и подписи</h3><div className="contract-signatures">{content.signatures.map((s,i)=><div key={i}><b>{s.label}</b><p>{s.name}</p><p>{s.requisites}</p><p>Подпись: __________________</p></div>)}</div></div>:<>
+    {canShowPreview?<div className="contract-final"><h2>{content.title}</h2><div className="contract-meta">{content.meta}</div><p>{content.intro}</p>{content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((p,j)=><p key={j}>{p}</p>)}</section>)}<DocumentExtras content={{tables:content.tables}}/><h3>{content.signatureHeading||"Реквизиты и подписи"}</h3><div className="contract-signatures">{content.signatures.map((s,i)=><div key={i}><b>{s.label}</b><p>{s.name}</p><p>{s.requisites}</p><p>Подпись: __________________</p></div>)}</div><DocumentExtras content={{specification:content.specification,attachments:content.attachments,signatures:content.signatures}}/></div>:<>
     <div className="contract-doc-title"><h2>{t.title}</h2><span>№ {renderField('number')}</span></div>
     <div className="contract-meta"><span>г. {renderField('city')}</span><span>Дата: {renderField('date')}</span></div>
     <section id="contract-parties" className="contract-section contract-preamble"><h3 className="contract-editor-caption">{isForm?'Участники документа':'Стороны договора'}</h3><details className="contract-contacts"><summary>Загрузить или сохранить контрагента <ChevronDown size={15}/></summary>{storageReady&&<CounterpartyBook key={storageUserId||'anonymous'} values={values} onChange={update} roster={roster.map(r=>({...r,activeFields:['status'+r.side,'party'+r.side,'requisites'+r.side,...partyDetails[r.side-1].map(f=>f.id)]}))} userId={storageUserId}/>}</details>{canExpandParties(t)&&<label className="contract-party-count" htmlFor="party_count">{isCooperation(t)?'Количество участников':'Состав нанимателей'}<select id="party_count" value={String(roster.length)} onChange={e=>update('party_count',e.target.value)}>{isCooperation(t)?Array.from({length:9},(_,i)=><option key={i+2} value={i+2}>{i+2} {i+2<=4?'участника':'участников'}</option>):<><option value="2">Один наниматель</option><option value="3">Два нанимателя</option></>}</select></label>}{roster.map(({side})=><div key={side}>{partyIntro(side)}</div>)}<p>{isVehicleSale?vehicleIntroEnd:isForm?'Сведения и условия документа:':'Стороны заключили настоящий договор о нижеследующем.'}</p></section>
     {sectionPlans.map((s,i)=><section className="contract-section" id={'contract-section-'+i} key={i}><h3>{i+1}. {s.title}</h3>{s.rows.map(({source,prefix},j)=>{const questionOnly=/^\[\[choice:[\w-]+\]\]$/.test(source.trim());return <div className={'contract-paragraph'+(/^\d+\.\d+\./.test(source)||prefix?' contract-numbered-paragraph':'')} key={j}>{prefix&&!questionOnly&&<span className="contract-clause-number">{prefix}</span>}{renderText(source,true,prefix)}</div>;})}</section>)}
-    <section className="contract-section" id="contract-requisites"><h3>Реквизиты и подписи сторон</h3><div className="contract-signatures">{roster.map(({side,label})=><div key={side}><h4>{label}</h4><p>{renderField('party'+side)}</p>{['Юридическое лицо','Индивидуальный предприниматель'].includes(values['status'+side])&&<InnLookup key={'inn-'+side+'-'+(storageUserId||'guest')} contactStorageKey={localDataKey('dogovor-online-counterparties-v1',storageUserId)} initialInn={values['inn'+side]||''} allowedStatuses={[values['status'+side]]} onApply={data=>{Object.entries(data).forEach(([id,v])=>update(id+side,v));}}/>}{partyDetails[side-1].map(f=><div className="contract-requisite" key={f.id}><label htmlFor={f.id}>{f.label}{f.required?' *':''}</label>{renderField(f.id)}</div>)}<div className="contract-requisite"><label htmlFor={'requisites'+side}>Дополнительные реквизиты</label>{renderField('requisites'+side)}</div>{(!unilateral||side===1)&&<p>Подпись: __________________</p>}</div>)}</div></section>
+    <section className="contract-section" id="contract-requisites"><h3>{unilateral?"Реквизиты участников и подпись составителя":"Реквизиты и подписи сторон"}</h3><div className="contract-signatures">{roster.map(({side,label})=><div key={side}><h4>{label}</h4><p>{renderField('party'+side)}</p>{['Юридическое лицо','Индивидуальный предприниматель'].includes(values['status'+side])&&<InnLookup key={'inn-'+side+'-'+(storageUserId||'guest')} contactStorageKey={localDataKey('dogovor-online-counterparties-v1',storageUserId)} initialInn={values['inn'+side]||''} allowedStatuses={[values['status'+side]]} onApply={data=>{Object.entries(data).forEach(([id,v])=>update(id+side,v));}}/>}{partyDetails[side-1].map(f=><div className="contract-requisite" key={f.id}><label htmlFor={f.id}>{f.label}{f.required?' *':''}</label>{renderField(f.id)}</div>)}<div className="contract-requisite"><label htmlFor={'requisites'+side}>Дополнительные реквизиты</label>{renderField('requisites'+side)}</div>{(!unilateral||side===1)&&<p>Подпись: __________________</p>}</div>)}</div></section>
     </>}
    </article>
    <aside className="contract-sidebar">
