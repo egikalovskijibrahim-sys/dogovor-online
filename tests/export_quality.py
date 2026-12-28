@@ -37,7 +37,7 @@ def content_tokens(text, expected=None):
     actual = Counter(re.findall(r'\w+|₽', text))
     if expected is None or actual == expected:
         return actual
-    for match in re.finditer(r'(\w+)[ \t]*\n[ \t]*(\w+)', text):
+    for match in re.finditer(r'(?=(\b\w+)[ \t]*\n[ \t]*(\w+))', text):
         left, right = match.groups()
         joined = left + right
         fragments = Counter((left, right))
@@ -51,6 +51,7 @@ def content_tokens(text, expected=None):
 def test_wrap_comparison():
     w=content_tokens('Сведения installment_detail_rows')
     assert content_tokens('Сведения install\nment_detail_rows',w)==w
+    assert content_tokens('Сведения\ninstall\nment_detail_rows',w)==w
     assert content_tokens('Сведения install\nother_detail_rows',w)!=w
     assert content_tokens('Сведения install\nment_detail_rows лишнее',w)!=w
     assert content_tokens('Сведения install\nABC\nment_detail_rows',w)!=w
