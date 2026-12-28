@@ -31,6 +31,48 @@ with sync_playwright() as p:
             assert_no_overflow(page)
             for selector in ['.contract-question legend','.contract-option','.contract-field input','.contract-paragraph']:
                 assert paper.locator(selector).first.evaluate("(el)=>getComputedStyle(el).fontSize")=='16px',(slug,width,selector)
+            # Every visible question has concise, non-exported editorial context
+            # on the document surface, followed by its selectable clause examples.
+            cards=paper.locator('.contract-question:not(.party-question)')
+            assert cards.count()>0
+            assert cards.locator('.contract-guide-between').count()==cards.count(),(slug,width)
+            first=cards.first
+            note=first.locator('.contract-guide-between')
+            assert note.locator('.contract-hint').evaluate("(el)=>getComputedStyle(el).fontSize")=='16px'
+            assert len(note.locator('.contract-hint').inner_text())>=65
+            assert note.bounding_box()['y']>=first.locator('.contract-question-controls').bounding_box()['y']+first.locator('.contract-question-controls').bounding_box()['height']-1
+            details=note.locator('details')
+            details.locator('summary').click()
+            expect(details).to_have_attribute('open','')
+            expect(details.locator('.contract-example-clause').first).to_be_visible()
+            assert '[[field:' not in details.inner_text()
+            assert_no_overflow(page)
+            details.locator('summary').click()
+            if slug in ('zaim','procentny-zaim','besprocentny-zaim'):
+                loan=paper.locator('#choice_loan_transfer')
+                visible=loan.locator('label.contract-option:visible')
+                assert visible.all_inner_texts()==['Наличными деньгами','Безналичный перевод','Свой вариант']
+                assert loan.locator('label.contract-option').count()==4
+                loan.locator('.contract-more-options').click()
+                assert visible.count()==4
+                loan.locator('.contract-more-options').click()
+                assert visible.count()==3
+                page.locator('#status1 label.contract-option').first.click()
+                page.locator('#status2 label.contract-option').first.click()
+                assert 'с одной стороны, и' in paper.locator('#party-section-1 .contract-party-text').inner_text()
+                assert 'с другой стороны,' in paper.locator('#party-section-2 .contract-party-text').inner_text()
+                loan.locator('label.contract-option').filter(has=page.locator('input[value="Банковский перевод"]')).click()
+                clause=loan.locator('.contract-result')
+                expect(clause).to_be_visible()
+                text=clause.inner_text()
+                page.get_by_role('button',name='Подсказки',exact=True).click()
+                assert paper.locator('.contract-guide-between').count()==0
+                assert clause.inner_text()==text
+                page.get_by_role('button',name='Подсказки',exact=True).click()
+                expect(loan.locator('.contract-guide-between')).to_be_visible()
+                loan.scroll_into_view_if_needed()
+                page.screenshot(path=str(OUT/(slug+'-'+str(width)+'.png')),animations='disabled')
+                assert_no_overflow(page)
             for label in page.locator('#status1 label.contract-option').all():
                 assert label.is_visible()
                 assert label.evaluate("(el)=>el.scrollWidth<=el.clientWidth+2")

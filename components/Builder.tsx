@@ -7,6 +7,7 @@ import {ArrowRight,Check,Download,FileText,LockKeyhole,RotateCcw,AlertCircle,Eye
 import {basics,partyFields,templates,type Field,type Template,type Values,type Clause,type DocumentContent} from '@/lib/templates';
 import {fieldRef,choiceRef,type EditorChoice} from '@/lib/service-editor';
 import {contractModel} from '@/lib/contract-models';
+import {questionContext,editorQuestionTitle,editorOptionLabel,exampleClause,additionalEditorOptions} from '@/lib/question-editor-copy';
 import {vehicleTaxTotals} from '@/lib/vehicle-calculations';
 import {readRows,validTable,documentTable,rowAmount} from '@/lib/document-tables';
 import DocumentExtras from '@/components/DocumentExtras';
@@ -94,6 +95,7 @@ export default function Builder({template:t}:{template:Template}){
  const [values,setValues]=useState<Values>(defaultValues),[answers,setAnswers]=useState<Values>({}),[custom,setCustom]=useState<Values>({});
  const [ready,setReady]=useState(false),[errors,setErrors]=useState<string[]>([]),[hints,setHints]=useState(true),[compact,setCompact]=useState(false),[expanded,setExpanded]=useState<string[]>([]),[preview,setPreview]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState<'pdf'|'docx'|null>(null),[reset,setReset]=useState(false),[conditionsOnly,setConditionsOnly]=useState(false);
  const [lightPaper,setLightPaper]=useState(true);
+ const [openGuides,setOpenGuides]=useState<string[]>([]),[openExtraOptions,setOpenExtraOptions]=useState<string[]>([]);
  useEffect(()=>{try{setLightPaper(localStorage.getItem('dogovor-paper-theme-v1')!=='site');}catch{}},[]);
  function togglePaper(){const next=!lightPaper;setLightPaper(next);try{localStorage.setItem('dogovor-paper-theme-v1',next?'light':'site');}catch{}}
  const savedId=useRef<string|null>(null),paperRef=useRef<HTMLElement>(null);
@@ -238,8 +240,19 @@ export default function Builder({template:t}:{template:Template}){
   const desc=partyDescription(status,fieldVal('party'+side),fieldVal('representative'+side),fieldVal('authority'+side));
   return desc+(status==='Физическое лицо'?', физическое лицо':'')+', далее — «'+t.parties[side-1]+'», '+(side===1?'с одной стороны, и':'с другой стороны,');
  };
- const rosterIntro=roster.map(({side,label})=>partyDescription(selectedStatus(side),fieldVal('party'+side),fieldVal('representative'+side),fieldVal('authority'+side))+' ('+label+')').join('; ')+' — согласовали следующие условия:';
  const vehicleIntroEnd='совместно далее — «Стороны», заключили договор купли-продажи автомобиля на следующих условиях:';
+ const contractIntroEnd='совместно далее — «Стороны», '+(/^соглашение/i.test(t.title)?'заключили настоящее соглашение':'заключили настоящий договор')+' на следующих условиях:';
+ const formIntroEnd='Сведения документа:';
+ function generalPartySuffix(side:number,label:string){
+  if(isForm)return ' ('+label+').';
+  return ', далее — «'+label+'»'+(roster.length===2?(side===1?', с одной стороны, и':', с другой стороны,'):side===roster.length?',':';');
+ }
+ function generalPartyText(side:number,label:string){
+  const status=selectedStatus(side);
+  return partyDescription(status,fieldVal('party'+side),fieldVal('representative'+side),fieldVal('authority'+side))
+   +(!isForm&&status==='Физическое лицо'?', физическое лицо':'')+generalPartySuffix(side,label);
+ }
+ const rosterIntro=roster.map(({side,label})=>generalPartyText(side,label)).join(' ')+(isForm?' '+formIntroEnd:' '+contractIntroEnd);
  const secondPartyRequisites=[...partyDetails[1].filter(f=>f.required||!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values.requisites2?.trim()].filter(Boolean).join('; ');
  const unilateralHeading=t.slug==='raspiska-dolga'?'Реквизиты и подпись получателя':t.slug==='doverennost-predstavitelstvo'?'Реквизиты и подпись доверителя':'Реквизиты и подпись заявителя';
  const unilateralIntro=t.parties[0]+': '+partyDescription(values.status1||'',fieldVal('party1'),fieldVal('representative1'),fieldVal('authority1'))+'.\n'+t.parties[1]+': '+partyDescription(values.status2||'',fieldVal('party2'),fieldVal('representative2'),fieldVal('authority2'))+(secondPartyRequisites?' — '+secondPartyRequisites:'')+'.\nСведения документа:';
@@ -247,7 +260,7 @@ export default function Builder({template:t}:{template:Template}){
   title:t.title+(values.number?.trim()?' № '+values.number.trim():''),
   meta:'г. '+fieldVal('city')+'     '+fieldVal('date'),
   ...(unilateral?{signatureHeading:unilateralHeading}:{}),
-  intro:unilateral?unilateralIntro:isVehicleSale?vehiclePartyText(1)+' '+vehiclePartyText(2)+' '+vehicleIntroEnd:roster.length>2?rosterIntro:partyDescription(values.status1||'',fieldVal('party1'),fieldVal('representative1'),fieldVal('authority1'))+' ('+t.parties[0]+') и '+partyDescription(values.status2||'',fieldVal('party2'),fieldVal('representative2'),fieldVal('authority2'))+' ('+t.parties[1]+')'+(isForm?'. Сведения документа:':' согласовали следующие условия:'),
+  intro:unilateral?unilateralIntro:isVehicleSale?vehiclePartyText(1)+' '+vehiclePartyText(2)+' '+vehicleIntroEnd:rosterIntro,
   sections:cleanSections,
   tables:fields.filter(f=>f.table).map(f=>documentTable(f,values[f.id])),
   ...(hasSupplySpecification&&!byField.has('supply_rows')?{specification:{
@@ -391,19 +404,35 @@ export default function Builder({template:t}:{template:Template}){
   if(renderedChoices.has(id))return <span key={key||id}>{materialize(choiceRef(id))||(answers[id]===OMIT?'':'________________')}</span>;
   renderedChoices.add(id);
   const a=answers[id],selected=done(q,answers,custom),own=a===CUSTOM;
+  const title=editorQuestionTitle(q,t.slug),label=(option:string)=>editorOptionLabel(q,option,t.slug);
+  const explanatoryText=questionContext(q,t.slug)||q.guide?.summary||q.hint;
   const folded=compact&&selected&&!expanded.includes(id);
+  const additional=additionalEditorOptions(q,t.slug),extraVisible=openExtraOptions.includes(id),guideOpen=openGuides.includes(id);
   return <div key={key||id} className={'contract-question '+(selected?'answered ':'')+(errors.includes('choice_'+id)?'invalid':'')} id={'choice_'+id}>
-   <div className="contract-question-controls">{folded?<div className="contract-folded"><span><b>{q.title}</b><span>{q.optionLabels?.[a]||a}</span></span><button type="button" className="quiet-btn" onClick={()=>setExpanded(p=>[...p,id])}>Изменить</button></div>:<fieldset><legend>{q.title}</legend>
-    <div className="contract-options">{optionList(q).map(option=><label className={'contract-option '+(a===option?'selected':'')} key={option}><input type="radio" name={'condition_'+id} value={option} checked={a===option} onChange={()=>pick(q,option)}/><span className="contract-radio"/><span>{q.optionLabels?.[option]||option}</span></label>)}</div>
+   <div className="contract-question-controls">{folded?<div className="contract-folded"><span><b>{title}</b><span>{label(a)}</span></span><button type="button" className="quiet-btn" onClick={()=>setExpanded(p=>[...p,id])}>Изменить</button></div>:<fieldset aria-describedby={hints&&!folded?'help_'+id:undefined}><legend>{title}</legend>
+    <div className="contract-options">{optionList(q).map(option=><label className={'contract-option '+(a===option?'selected':'')} key={option} hidden={!extraVisible&&additional.includes(option)&&option!==a}><input type="radio" name={'condition_'+id} value={option} checked={a===option} onChange={()=>pick(q,option)}/><span className="contract-radio"/><span>{label(option)}</span></label>)}</div>
+    {(extraVisible||additional.some(option=>option!==a))&&<button type="button" className="contract-more-options" aria-expanded={extraVisible} onClick={()=>setOpenExtraOptions(p=>p.includes(id)?p.filter(x=>x!==id):[...p,id])}>{extraVisible?'Скрыть дополнительные варианты':'Ещё варианты ('+additional.filter(option=>option!==a).length+')'} <ChevronDown size={16}/></button>}
    </fieldset>}
-   {!folded&&hints&&(q.guide?<div className="contract-guide">
-    <p className="contract-hint"><AlertCircle size={15}/><span>{q.guide.summary}</span></p>
-    {a&&q.guide.options?.[a]&&<p className="contract-guide-effect"><strong>Что означает ваш выбор:</strong> {q.guide.options[a]}</p>}
-    <details><summary>Как выбрать ответ</summary><p>{q.guide.explanation}</p>{q.guide.options&&<dl>{Object.entries(q.guide.options).map(([value,description])=><div key={value}><dt>Вариант «{q.optionLabels?.[value]||value}»</dt><dd>{description}</dd></div>)}</dl>}{q.hint&&<p>{q.hint}</p>}</details>
-   </div>:q.hint?<p className="contract-hint"><AlertCircle size={15}/><span>{q.hint}</span></p>:null)}
    {own&&clausePrefix&&<span className="contract-custom-number">{clausePrefix.trim()}</span>}{own&&<textarea className="contract-custom" aria-label={'Своё условие: '+q.title} placeholder="Напишите собственную формулировку" value={custom[id]||''} onChange={e=>{setCustom(p=>({...p,[id]:e.target.value}));setErrors(p=>p.filter(x=>x!=='choice_'+id));}} rows={3}/>}
    {a===OMIT&&<small className="contract-omitted">Этот пункт не войдёт в документ.</small>}
    {errors.includes('choice_'+id)&&!selected&&<p className="field-error">Выберите ответ или заполните свой вариант.</p>}</div>
+   {!folded&&hints&&explanatoryText&&<div className="contract-guide contract-guide-between" id={'help_'+id}>
+    <p className="contract-hint"><AlertCircle size={17}/><span>{explanatoryText}</span></p>
+    <details open={guideOpen} onToggle={e=>{const open=e.currentTarget.open;setOpenGuides(p=>open?(p.includes(id)?p:[...p,id]):(p.includes(id)?p.filter(x=>x!==id):p));}}><summary>Как выбрать ответ</summary>
+     {guideOpen&&<>
+     {q.guide?.summary&&q.guide.summary!==explanatoryText&&<p>{q.guide.summary}</p>}
+     {q.guide?.explanation&&<p>{q.guide.explanation}</p>}
+     {q.hint&&q.hint!==explanatoryText&&<p>{q.hint}</p>}
+     <p className="contract-example-label">Формулировки для разных ответов. Поля в квадратных скобках заполняются после выбора.</p>
+     <dl>{q.options.map(option=><div key={option}><dt>Вариант «{label(option)}»</dt>
+      {q.guide?.options?.[option]&&<dd className="contract-option-explanation">{q.guide.options[option]}</dd>}
+      <dd className="contract-example-clause">{exampleClause(q,option,model.fields)}</dd>
+     </div>)}</dl>
+     {q.omit&&<p>Если условие не нужно, выберите «Не включать условие» — отдельный пункт не появится в документе.</p>}
+     {q.custom!==false&&<p>«Свой вариант» позволяет написать собственное согласованное условие.</p>}
+     </>}
+    </details>
+   </div>}
    {a&&a!==OMIT&&!own&&q.options.includes(a)&&selectedTemplate(q)&&<div className="contract-result">{((isVehicleSale||numberedContract)?selectedTemplate(q).split('\n'):[selectedTemplate(q)]).map((line,i)=>{
     const match=clausePrefix.match(/^(\d+)\.(\d+)\.\s*$/);
     const prefix=match?`${match[1]}.${Number(match[2])+i}. `:i===0?clausePrefix:'';
@@ -413,13 +442,23 @@ export default function Builder({template:t}:{template:Template}){
  }
  function statusCard(side:number){
   const f=statusesFields[side-1],value=selectedStatus(side);
-  const guidance=value==='Юридическое лицо'?'Укажите название организации, представителя и основание его полномочий.':value==='Индивидуальный предприниматель'?'Укажите ФИО предпринимателя. Регистрационные сведения заполняются в реквизитах.':value==='Учредитель организации'?'Укажите ФИО займодавца и сведения об организации. Учредитель, выступающий лично, остаётся физическим лицом.':value?'Укажите ФИО участника. Остальные сведения о личности заполняются в реквизитах.':'От статуса участника зависит состав полей и реквизитов.';
-  return <div className={'contract-question party-question '+(value?'answered ':'')+(errors.includes(f.id)?'invalid':'')} id={f.id}><div className="contract-question-controls"><fieldset><legend>Выберите статус: {partyLabel(side)}</legend><div className={'contract-options party-status-options'+(f.options?.length===3?' party-status-options-three':'')}>{f.options?.map(option=><label key={option} className={'contract-option '+(value===option?'selected':'')}><input type="radio" checked={value===option} name={f.id} value={option} onChange={()=>update(f.id,option)}/><span className="contract-radio" aria-hidden="true"/><span className="party-status-label">{option}</span></label>)}</div></fieldset>{hints&&<p className="contract-hint"><AlertCircle size={15}/><span>{guidance}</span></p>}{errors.includes(f.id)&&!value&&<small className="field-error">Выберите статус стороны.</small>}</div></div>;
+  const guidance=value==='Юридическое лицо'?'В текст вводятся наименование организации, ФИО представителя и документ, на основании которого он действует. Остальные сведения указываются в реквизитах.':value==='Индивидуальный предприниматель'?'В договоре указывается полное имя предпринимателя и его статус. Регистрационные сведения и адрес заполняются в разделе реквизитов.':value==='Учредитель организации'?'Укажите ФИО займодавца и сведения об организации, участником которой он является. Уточните, что деньги предоставляются от его собственного имени.':value==='Иностранный гражданин'?'В тексте указываются ФИО и статус участника, а в реквизитах — сведения о гражданстве и документе, удостоверяющем личность.':value==='Самозанятый'?'В текст вносятся ФИО участника и указание на его статус. Реквизиты заполняются отдельно.':value?'Укажите фамилию, имя и отчество участника (при наличии). Паспортные данные и адрес вносятся отдельно в разделе реквизитов.':'Выбранный статус определяет форму вводной части и перечень сведений, необходимых для оформления реквизитов.';
+  return <div className={'contract-question party-question '+(value?'answered ':'')+(errors.includes(f.id)?'invalid':'')} id={f.id}>
+   <div className="contract-question-controls"><fieldset aria-describedby={hints?'help_'+f.id:undefined}><legend>Выберите статус: {partyLabel(side)}</legend>
+    <div className={'contract-options party-status-options'+(f.options?.length===3?' party-status-options-three':'')}>{f.options?.map(option=><label key={option} className={'contract-option '+(value===option?'selected':'')}><input type="radio" checked={value===option} name={f.id} value={option} onChange={()=>update(f.id,option)}/><span className="contract-radio" aria-hidden="true"/><span className="party-status-label">{option}</span></label>)}</div>
+   </fieldset>{errors.includes(f.id)&&!value&&<small className="field-error">Выберите статус стороны.</small>}</div>
+   {hints&&<div className="contract-guide contract-guide-between" id={'help_'+f.id}><p className="contract-hint"><AlertCircle size={17}/><span>{guidance}</span></p></div>}
+  </div>;
  }
  function partyIntro(side:number){
-  const status=selectedStatus(side);
+  const status=selectedStatus(side),label=partyLabel(side);
   return <div className="contract-party" id={'party-section-'+side}>{statusCard(side)}
-   {status&&<div className="contract-paragraph">{status==='Индивидуальный предприниматель'?'Индивидуальный предприниматель ':''}{renderField('party'+side)}{status==='Юридическое лицо'&&<> в лице {renderField('representative'+side)}, действующего на основании {renderField('authority'+side)}</>}{status==='Самозанятый'?' (самозанятый)':status==='Иностранный гражданин'?' (иностранный гражданин)':''}{isVehicleSale?<>{status==='Физическое лицо'?', физическое лицо':''}, далее — «{partyLabel(side)}», {side===1?'с одной стороны, и':'с другой стороны,'}</>:<>, именуемый далее «{partyLabel(side)}».</>}</div>}
+   {status&&<div className="contract-paragraph contract-party-text">{unilateral?label+': ':''}{status==='Индивидуальный предприниматель'?'Индивидуальный предприниматель ':''}{renderField('party'+side)}
+    {status==='Юридическое лицо'&&<> в лице {renderField('representative'+side)}, действующего на основании {renderField('authority'+side)}</>}
+    {status==='Самозанятый'?' (самозанятый)':status==='Иностранный гражданин'?' (иностранный гражданин)':status==='Учредитель организации'?' (учредитель организации)':''}
+    {status==='Физическое лицо'&&!isForm?', физическое лицо':''}
+    {isVehicleSale?<>, далее — «{label}», {side===1?'с одной стороны, и':'с другой стороны,'}</>:unilateral?'.':generalPartySuffix(side,label)}
+   </div>}
   </div>;
  }
  function sectionMissing(s:Clause){
@@ -438,7 +477,7 @@ export default function Builder({template:t}:{template:Template}){
     {canShowPreview?<div className="contract-final"><h2>{content.title}</h2><div className="contract-meta">{content.meta}</div><p>{content.intro}</p>{content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((p,j)=><p key={j}>{p}</p>)}</section>)}<DocumentExtras content={{tables:content.tables}}/><h3>{content.signatureHeading||"Реквизиты и подписи"}</h3><div className="contract-signatures">{content.signatures.map((s,i)=><div key={i}><b>{s.label}</b><p>{s.name}</p><p>{s.requisites}</p><p>Подпись: __________________</p></div>)}</div><DocumentExtras content={{specification:content.specification,attachments:content.attachments,signatures:content.signatures}}/></div>:<>
     <div className="contract-doc-title"><h2>{t.title}</h2><span>№ {renderField('number')}</span></div>
     <div className="contract-meta"><span>г. {renderField('city')}</span><span>Дата: {renderField('date')}</span></div>
-    <section id="contract-parties" className="contract-section contract-preamble"><h3 className="contract-editor-caption">{isForm?'Участники документа':'Стороны договора'}</h3><details className="contract-contacts"><summary>Загрузить или сохранить контрагента <ChevronDown size={15}/></summary>{storageReady&&<CounterpartyBook key={storageUserId||'anonymous'} values={values} onChange={update} roster={roster.map(r=>({...r,activeFields:['status'+r.side,'party'+r.side,'requisites'+r.side,...partyDetails[r.side-1].map(f=>f.id)]}))} userId={storageUserId}/>}</details>{canExpandParties(t)&&<label className="contract-party-count" htmlFor="party_count">{isCooperation(t)?'Количество участников':'Состав нанимателей'}<select id="party_count" value={String(roster.length)} onChange={e=>update('party_count',e.target.value)}>{isCooperation(t)?Array.from({length:9},(_,i)=><option key={i+2} value={i+2}>{i+2} {i+2<=4?'участника':'участников'}</option>):<><option value="2">Один наниматель</option><option value="3">Два нанимателя</option></>}</select></label>}{roster.map(({side})=><div key={side}>{partyIntro(side)}</div>)}<p>{isVehicleSale?vehicleIntroEnd:isForm?'Сведения и условия документа:':'Стороны заключили настоящий договор о нижеследующем.'}</p></section>
+    <section id="contract-parties" className="contract-section contract-preamble"><h3 className="contract-editor-caption">{isForm?'Участники документа':'Стороны договора'}</h3><details className="contract-contacts"><summary>Загрузить или сохранить контрагента <ChevronDown size={15}/></summary>{storageReady&&<CounterpartyBook key={storageUserId||'anonymous'} values={values} onChange={update} roster={roster.map(r=>({...r,activeFields:['status'+r.side,'party'+r.side,'requisites'+r.side,...partyDetails[r.side-1].map(f=>f.id)]}))} userId={storageUserId}/>}</details>{canExpandParties(t)&&<label className="contract-party-count" htmlFor="party_count">{isCooperation(t)?'Количество участников':'Состав нанимателей'}<select id="party_count" value={String(roster.length)} onChange={e=>update('party_count',e.target.value)}>{isCooperation(t)?Array.from({length:9},(_,i)=><option key={i+2} value={i+2}>{i+2} {i+2<=4?'участника':'участников'}</option>):<><option value="2">Один наниматель</option><option value="3">Два нанимателя</option></>}</select></label>}{roster.map(({side})=><div key={side}>{partyIntro(side)}</div>)}<p>{isVehicleSale?vehicleIntroEnd:isForm?formIntroEnd:contractIntroEnd}</p></section>
     {sectionPlans.map((s,i)=><section className="contract-section" id={'contract-section-'+i} key={i}><h3>{i+1}. {s.title}</h3>{s.rows.map(({source,prefix},j)=>{const questionOnly=/^\[\[choice:[\w-]+\]\]$/.test(source.trim());return <div className={'contract-paragraph'+(/^\d+\.\d+\./.test(source)||prefix?' contract-numbered-paragraph':'')} key={j}>{prefix&&!questionOnly&&<span className="contract-clause-number">{prefix}</span>}{renderText(source,true,prefix)}</div>;})}</section>)}
     <section className="contract-section" id="contract-requisites"><h3>{unilateral?"Реквизиты участников и подпись составителя":"Реквизиты и подписи сторон"}</h3><div className="contract-signatures">{roster.map(({side,label})=><div key={side}><h4>{label}</h4><p>{renderField('party'+side)}</p>{['Юридическое лицо','Индивидуальный предприниматель'].includes(values['status'+side])&&<InnLookup key={'inn-'+side+'-'+(storageUserId||'guest')} contactStorageKey={localDataKey('dogovor-online-counterparties-v1',storageUserId)} initialInn={values['inn'+side]||''} allowedStatuses={[values['status'+side]]} onApply={data=>{Object.entries(data).forEach(([id,v])=>update(id+side,v));}}/>}{partyDetails[side-1].map(f=><div className="contract-requisite" key={f.id}><label htmlFor={f.id}>{f.label}{f.required?' *':''}</label>{renderField(f.id)}</div>)}<div className="contract-requisite"><label htmlFor={'requisites'+side}>Дополнительные реквизиты</label>{renderField('requisites'+side)}</div>{(!unilateral||side===1)&&<p>Подпись: __________________</p>}</div>)}</div></section>
     </>}

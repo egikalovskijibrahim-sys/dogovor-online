@@ -9,7 +9,9 @@ from playwright.sync_api import sync_playwright
 BASE=os.getenv('BASE_URL','http://127.0.0.1:3101/dogovor-online').rstrip('/')
 OUT=Path(os.getenv('TEST_OUTPUT','/tmp/dogovor-editor-test'));OUT.mkdir(parents=True,exist_ok=True)
 def choose(page,id,label):
-    page.locator('#choice_'+id+' label.contract-option').filter(has=page.locator('input[value='+json.dumps(label,ensure_ascii=False)+']')).click()
+    card=page.locator('#choice_'+id);option=card.locator('label.contract-option').filter(has=page.locator('input[value='+json.dumps(label,ensure_ascii=False)+']'))
+    if not option.is_visible() and card.locator('.contract-more-options').count():card.locator('.contract-more-options').click()
+    option.click()
 def party(page,i,name,status='Физическое лицо'):
     page.locator('#status'+str(i)).get_by_text(status,exact=True).click()
     page.locator('#party'+str(i)).fill(name)
