@@ -685,3 +685,16 @@ body:has(.builder-page){background:#f5f7fa}
 /* Additional participants share the same document and signature layout. */
 .contract-party-count{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;font-weight:600;font-size:14px}
 .contract-party-count select{max-width:100%;padding:9px 12px;border:1px solid var(--builder-line,#d6deea);background:var(--card,#fff);color:inherit;border-radius:4px;font:inherit}
+
+/* Contextual help is part of the editor, not the printable document. */
+.contract-workspace .contract-guide {margin-top:12px;padding:10px 12px;background:#f1f6fa;border-left:3px solid #8ca8be;border-radius:3px;color:#344d65;font-size:13px;line-height:1.55}
+.contract-workspace .contract-guide .contract-hint {margin:0;color:#344d65}
+.contract-workspace .contract-guide-effect {margin:8px 0 0;color:#304c55}
+.contract-workspace .contract-guide details {margin-top:8px}
+.contract-workspace .contract-guide summary {cursor:pointer;font-weight:600;color:#244d76;width:fit-content}
+.contract-workspace .contract-guide summary:focus-visible {outline:2px solid #244d76;outline-offset:3px}
+.contract-workspace .contract-guide details p {margin:8px 0 0}
+.contract-workspace .contract-guide dl {margin:8px 0 0}
+.contract-workspace .contract-guide dl div+div {margin-top:8px}
+.contract-workspace .contract-guide dt {font-weight:600}
+.contract-workspace .contract-guide dd {margin:1px 0 0}

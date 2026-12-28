@@ -303,6 +303,7 @@ with sync_playwright() as p:
     choose(page,'payment','Частичная предоплата')
     page.locator('#structured_advance_amount').fill('100000')
     page.locator('#structured_advance_date').fill('2026-12-27')
+    choose(page,'vehicle_balance_due','В течение срока')
     page.locator('#structured_balance_amount').fill('750000')
     page.locator('#structured_balance_days').fill('5')
     page.locator('#structured_balance_unit').select_option('рабочих дней')

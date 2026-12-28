@@ -123,6 +123,7 @@ export default function Builder({template:t}:{template:Template}){
      setMessage('Схема договора автомобиля обновлена. Проверьте заново условия сделки; введённые реквизиты сохранены, прежний черновик резервирован.');
     }
     setValues(d.values||{});const restored=Object.fromEntries(Object.entries(d.answers||{}).filter(([id,answer])=>{const q=model.choices.find(item=>item.id===id);return !!q&&optionList(q).includes(String(answer));})) as Values;for(const q of model.choices){if(q.id.startsWith('adapt_')&&!restored[q.id]){const existing=d.values?.[q.id.slice(6)];if(existing?.trim())if(q.options.includes(existing))restored[q.id]=existing;}}const restoredCustom={...(d.custom||{})};
+    if(isVehicleSale&&restored.payment==='Частичная предоплата'&&!restored.vehicle_balance_due&&d.values?.structured_balance_days&&d.values?.structured_balance_event)restored.vehicle_balance_due='В течение срока';
     if(!d.values?.structured_advance_amount&&['Частичная предоплата','Частичный аванс'].includes(restored.payment)&&model.choices.find(q=>q.id==='payment')?.details?.[restored.payment]?.some(f=>f.id==='structured_advance_amount')){
      const legacyAdvance=d.values?.pay_advance||d.values?.service_advance,legacyBalance=d.values?.pay_balance||d.values?.service_payment_when;
      if(legacyAdvance&&legacyBalance){restored.payment=CUSTOM;restoredCustom.payment='Аванс — '+legacyAdvance+'; остаток оплачивается '+legacyBalance+'.';}
@@ -352,7 +353,11 @@ export default function Builder({template:t}:{template:Template}){
    <div className="contract-question-controls">{folded?<div className="contract-folded"><span><b>{q.title}</b><span>{q.optionLabels?.[a]||a}</span></span><button type="button" className="quiet-btn" onClick={()=>setExpanded(p=>[...p,id])}>Изменить</button></div>:<fieldset><legend>{q.title}</legend>
     <div className="contract-options">{optionList(q).map(option=><label className={'contract-option '+(a===option?'selected':'')} key={option}><input type="radio" name={'condition_'+id} value={option} checked={a===option} onChange={()=>pick(q,option)}/><span className="contract-radio"/><span>{q.optionLabels?.[option]||option}</span></label>)}</div>
    </fieldset>}
-   {!folded&&hints&&q.hint&&<p className="contract-hint"><AlertCircle size={15}/><span>{q.hint}</span></p>}
+   {!folded&&hints&&(q.guide?<div className="contract-guide">
+    <p className="contract-hint"><AlertCircle size={15}/><span>{q.guide.summary}</span></p>
+    {a&&q.guide.options?.[a]&&<p className="contract-guide-effect"><strong>Что означает ваш выбор:</strong> {q.guide.options[a]}</p>}
+    <details><summary>Как выбрать ответ</summary><p>{q.guide.explanation}</p>{q.guide.options&&<dl>{Object.entries(q.guide.options).map(([value,description])=><div key={value}><dt>{q.optionLabels?.[value]||value}</dt><dd>{description}</dd></div>)}</dl>}{q.hint&&<p>{q.hint}</p>}</details>
+   </div>:q.hint?<p className="contract-hint"><AlertCircle size={15}/><span>{q.hint}</span></p>:null)}
    {own&&clausePrefix&&<span className="contract-custom-number">{clausePrefix.trim()}</span>}{own&&<textarea className="contract-custom" aria-label={'Своё условие: '+q.title} placeholder="Напишите собственную формулировку" value={custom[id]||''} onChange={e=>{setCustom(p=>({...p,[id]:e.target.value}));setErrors(p=>p.filter(x=>x!=='choice_'+id));}} rows={3}/>}
    {a===OMIT&&<small className="contract-omitted">Этот пункт не войдёт в документ.</small>}
    {errors.includes('choice_'+id)&&!selected&&<p className="field-error">Выберите ответ или заполните свой вариант.</p>}</div>

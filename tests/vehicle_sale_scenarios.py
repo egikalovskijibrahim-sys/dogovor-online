@@ -10,13 +10,14 @@ URL=BASE+'/templates/kuplya-prodazha-avto/'
 OUT=Path(os.getenv('TEST_OUTPUT','/tmp/dogovor-editor-test'))/'vehicle-scenarios'
 OUT.mkdir(parents=True,exist_ok=True)
 OMIT='Не включать условие'; CUSTOM='Свой вариант'
-BASE_IDS=['mileage','vehicle_condition','vehicle_encumbrance','final_vehicle_trailer','final_vehicle_marital','vehicle_seller_assurance','vehicle_buyer_assurance','transfer','acceptance','payment','payment_method','final_vehicle_liability','final_vehicle_refusal','disputes','final_vehicle_force','final_appendix']
+BASE_IDS=['mileage','vehicle_condition','vehicle_encumbrance','final_vehicle_trailer','final_vehicle_marital','vehicle_seller_assurance','vehicle_buyer_assurance','transfer','acceptance','payment','payment_method','final_vehicle_liability','final_vehicle_refusal','disputes','final_vehicle_force','vehicle_effective','vehicle_copies','final_appendix']
 LIABILITY=['final_car_transfer_delay','vehicle_hidden_defects','final_car_payment_delay']
 REFUSAL=['vehicle_refusal_payment','vehicle_refusal_transfer','vehicle_refusal_documents','vehicle_refusal_defects','vehicle_refusal_other']
 EXPECTED={
  'mileage':[OMIT,'Указать',CUSTOM],
  'vehicle_condition':[OMIT,'Технически исправен','Исправен, с описанием состояния','Имеются',CUSTOM],
  'vehicle_encumbrance':['Нет','Да',CUSTOM],
+ 'vehicle_encumbrance_resolution':[OMIT,'Снять ограничение','Получить согласие','Согласовать порядок'],
  'final_vehicle_trailer':['Не передаётся','Передаётся',CUSTOM],
  'final_vehicle_marital':[OMIT,'Не состоит в браке','Согласие супруга получено','Согласие оформлено документом',CUSTOM],
  'vehicle_seller_assurance':[OMIT,'Да',CUSTOM], 'vehicle_buyer_assurance':[OMIT,'Да',CUSTOM],
@@ -24,6 +25,7 @@ EXPECTED={
  'acceptance':['По акту','По подробному акту','Самим договором'],
  'tax':['НДС не выделяется','Освобождение от НДС','Указать НДС',CUSTOM],
  'payment':['При подписании','Частичная предоплата','После исполнения','Полная предоплата','В рассрочку',CUSTOM],
+ 'vehicle_balance_due':['В течение срока','При передаче','К указанной дате',CUSTOM],
  'payment_method':['Безналичный перевод','Наличными','Перевод на карту','По счёту','Выбор плательщика','Выбор продавца',CUSTOM],
  'final_vehicle_liability':[OMIT,'По закону','Точная настройка ответственности',CUSTOM],
  'final_car_transfer_delay':[OMIT,'Пени','Штраф',CUSTOM],
@@ -34,6 +36,8 @@ EXPECTED={
  'vehicle_refusal_other':['Да','Нет'],
  'disputes':[OMIT,'Стандартная формулировка',CUSTOM],
  'final_vehicle_force':[OMIT,'Общая формулировка','Точное описание обстоятельств',CUSTOM],
+ 'vehicle_effective':['С подписания','С определённой даты',CUSTOM],
+ 'vehicle_copies':['Три экземпляра','Два экземпляра','Иное распределение',CUSTOM],
  'final_appendix':['Указать условия','Нет']
 }
 def card(page,id): return page.locator('#choice_'+id)
@@ -94,6 +98,26 @@ with sync_playwright() as p:
     assert card(page,'vehicle_encumbrance').locator('label.contract-option').all_inner_texts()==['Нет','Да','Свой вариант']
     for id in BASE_IDS:
         choose_all_options(page,id)
+    guides=page.locator('.contract-question:not(.party-question) .contract-guide')
+    expect(guides).to_have_count(len(BASE_IDS))
+    help=card(page,'vehicle_encumbrance').locator('.contract-guide details')
+    help.locator('summary').click()
+    expect(help).to_have_attribute('open','')
+    expect(help.locator('p').first).to_be_visible()
+    help.locator('summary').click()
+    choose(page,'vehicle_encumbrance','Да')
+    choose_all_options(page,'vehicle_encumbrance_resolution')
+    choose(page,'vehicle_encumbrance','Нет')
+    expect(card(page,'vehicle_encumbrance_resolution')).to_have_count(0)
+    choose(page,'payment','Частичная предоплата')
+    choose_all_options(page,'vehicle_balance_due')
+    choose(page,'vehicle_balance_due','К указанной дате')
+    expect(page.locator('#vehicle_balance_date')).to_be_visible()
+    expect(page.locator('#structured_balance_days')).to_have_count(0)
+    choose(page,'vehicle_balance_due','При передаче')
+    expect(page.locator('#vehicle_balance_date')).to_have_count(0)
+    choose(page,'payment','При подписании')
+    expect(card(page,'vehicle_balance_due')).to_have_count(0)
     choose(page,'final_vehicle_liability','Точная настройка ответственности')
     assert order(page)==BASE_IDS[:12]+LIABILITY+BASE_IDS[12:]
     for id in LIABILITY:choose_all_options(page,id)
@@ -150,6 +174,7 @@ with sync_playwright() as p:
     # Detailed case with a known encumbrance, separate assurances, optional
     # spouse consent, installment schedule, specific sanctions and refusal.
     choose(page,'vehicle_encumbrance','Да');page.locator('#encumbrance_list').fill('ТЕСТ ОБРЕМЕНЕНИЕ 771')
+    choose(page,'vehicle_encumbrance_resolution','Получить согласие');page.locator('#vehicle_encumbrance_permission').fill('ТЕСТ РАЗРЕШЕНИЕ 781')
     choose(page,'final_vehicle_trailer','Передаётся');page.locator('#final_trailer_description').fill('ТЕСТ ПРИЦЕП 772')
     choose(page,'final_vehicle_marital','Согласие оформлено документом');page.locator('#vehicle_spouse').select_option('супруги');page.locator('#vehicle_consent_document').fill('ТЕСТ СОГЛАСИЕ 773')
     choose(page,'vehicle_seller_assurance','Да')
@@ -174,15 +199,19 @@ with sync_playwright() as p:
     choose(page,'disputes','Стандартная формулировка');page.locator('#vehicle_dispute_days').fill('13');page.locator('#vehicle_dispute_unit').select_option('рабочих дней');page.locator('#vehicle_dispute_court').fill('ТЕСТ СУД 780')
     choose(page,'final_vehicle_force','Точное описание обстоятельств');page.locator('#vehicle_force_events').fill('ТЕСТ ФОРС МАЖОР 778')
     choose(page,'final_appendix','Указать условия');page.locator('#final_appendix_terms').fill('ТЕСТ ПРИЛОЖЕНИЕ 779')
+    choose(page,'vehicle_effective','С определённой даты');page.locator('#vehicle_effective_date').fill('2027-01-14')
+    choose(page,'vehicle_copies','Иное распределение');page.locator('#vehicle_copies_distribution').fill('ТЕСТ ЭКЗЕМПЛЯРЫ 782')
     page.locator('#party1').fill('Продавец Тест');page.locator('#party2').fill('Покупатель Тест')
     page.locator('#price').fill('850000');page.locator('#vehicle_model').fill('Тест автомобиль')
     fill_remaining(page)
     page.screenshot(path=str(OUT/'vehicle-detailed.png'),animations='disabled')
-    markers=['ТЕСТ ОБРЕМЕНЕНИЕ 771','ТЕСТ ПРИЦЕП 772','ТЕСТ СОГЛАСИЕ 773','ТЕСТ МЕСТО 774','ТЕСТ ДОКУМЕНТ 775','ТЕСТ ГРАФИК 776','ТЕСТ ОСНОВАНИЕ 777','ТЕСТ ФОРС МАЖОР 778','ТЕСТ ПРИЛОЖЕНИЕ 779','ТЕСТ СУД 780','11 рабочих дней','23 рабочих дней','19 календарных дней','согласие супруги','9876']
+    markers=['ТЕСТ РАЗРЕШЕНИЕ 781','ТЕСТ ЭКЗЕМПЛЯРЫ 782','14.01.2027','ТЕСТ ОБРЕМЕНЕНИЕ 771','ТЕСТ ПРИЦЕП 772','ТЕСТ СОГЛАСИЕ 773','ТЕСТ МЕСТО 774','ТЕСТ ДОКУМЕНТ 775','ТЕСТ ГРАФИК 776','ТЕСТ ОСНОВАНИЕ 777','ТЕСТ ФОРС МАЖОР 778','ТЕСТ ПРИЛОЖЕНИЕ 779','ТЕСТ СУД 780','11 рабочих дней','23 рабочих дней','19 календарных дней','согласие супруги','9876']
     pair(page,'vehicle-detailed',markers,['Должность:','Ставка НДС','268400.00','Тест собственного условия'])
     # Turning a parent off must remove every branch field and all previous
     # branch text from preview, DOCX, PDF and standalone attachment controls.
     choose(page,'vehicle_encumbrance','Нет');expect(page.locator('#encumbrance_list')).to_have_count(0)
+    expect(card(page,'vehicle_encumbrance_resolution')).to_have_count(0)
+    choose(page,'vehicle_effective','С подписания');choose(page,'vehicle_copies','Три экземпляра')
     choose(page,'final_vehicle_trailer','Не передаётся');choose(page,'final_vehicle_marital',OMIT)
     choose(page,'payment','При подписании');expect(page.locator('#installment_rows')).to_have_count(0)
     choose(page,'acceptance','Самим договором');expect(page.locator('#vehicle_act_place')).to_have_count(0)
@@ -192,6 +221,13 @@ with sync_playwright() as p:
     expect(page.get_by_role('button',name='Приложение — График платежей — Word')).to_have_count(0)
     expect(page.get_by_role('button',name='Приложение — проект акта приёма-передачи — Word')).to_have_count(0)
     pair(page,'vehicle-simple',['свободен от залога','Продавец Тест','Покупатель Тест'],markers+['Должность:','Тест собственного условия'])
+    choose(page,'payment','Частичная предоплата')
+    choose(page,'vehicle_balance_due','К указанной дате')
+    page.locator('#structured_advance_amount').fill('100000')
+    page.locator('#structured_advance_date').fill('2026-12-28')
+    page.locator('#structured_balance_amount').fill('750000')
+    page.locator('#vehicle_balance_date').fill('2027-02-18')
+    pair(page,'vehicle-balance',['750000','18.02.2027','100000'],['ТЕСТ РАЗРЕШЕНИЕ 781','ТЕСТ ЭКЗЕМПЛЯРЫ 782','Как выбрать ответ','Что означает ваш выбор'])
     assert not errors,errors
     # Previous unselected/unknown answers must not become stronger guarantees
     # automatically. Preserve the original draft and entered factual values.
@@ -205,5 +241,5 @@ with sync_playwright() as p:
     expect(legacy.locator('#vin')).to_have_value('STOREDVIN123')
     assert card(legacy,'vehicle_encumbrance').locator('input:checked').count()==0
     assert legacy.evaluate('(k)=>JSON.parse(localStorage.getItem(k))',draft_key+'-legacy-v1')==old
-    print('PASS vehicle: '+str(len(BASE_IDS))+' initial questions + tax and 8 conditional groups; '+str(sum(map(len,EXPECTED.values())))+' answer positions; both export formats, branch removal, legacy draft safety',flush=True)
+    print('PASS vehicle: '+str(len(BASE_IDS))+' initial questions + tax and 10 conditional groups; '+str(sum(map(len,EXPECTED.values())))+' answer positions; both export formats, branch removal, legacy draft safety',flush=True)
     browser.close()
