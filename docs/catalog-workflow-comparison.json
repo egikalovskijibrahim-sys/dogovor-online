@@ -506,10 +506,10 @@
         "excerptQuestionHeadings": 3
       },
       "referencePreviouslyObservedInitialGroups": 26,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 100,
-      "extendedInitialGroupsExcludingPartySelectors": 24,
-      "extendedTotalGroups": 31,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "extendedTotalGroups": 33,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -543,10 +543,10 @@
         "excerptQuestionHeadings": 6
       },
       "referencePreviouslyObservedInitialGroups": 27,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 100,
-      "extendedInitialGroupsExcludingPartySelectors": 24,
-      "extendedTotalGroups": 31,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "extendedTotalGroups": 33,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -584,10 +584,10 @@
         "excerptQuestionHeadings": 29
       },
       "referencePreviouslyObservedInitialGroups": 24,
-      "standardInitialGroupsExcludingPartySelectors": 22,
-      "standardInitialExplicitAndOptionalOptions": 103,
-      "extendedInitialGroupsExcludingPartySelectors": 25,
-      "extendedTotalGroups": 32,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 112,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -1324,10 +1324,10 @@
         "excerptQuestionHeadings": 4
       },
       "referencePreviouslyObservedInitialGroups": 16,
-      "standardInitialGroupsExcludingPartySelectors": 23,
-      "standardInitialExplicitAndOptionalOptions": 107,
-      "extendedInitialGroupsExcludingPartySelectors": 26,
-      "extendedTotalGroups": 33,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 116,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 35,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -1393,10 +1393,10 @@
         "excerptQuestionHeadings": 10
       },
       "referencePreviouslyObservedInitialGroups": 17,
-      "standardInitialGroupsExcludingPartySelectors": 22,
-      "standardInitialExplicitAndOptionalOptions": 104,
-      "extendedInitialGroupsExcludingPartySelectors": 25,
-      "extendedTotalGroups": 32,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 113,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -1429,10 +1429,10 @@
         "excerptQuestionHeadings": 10
       },
       "referencePreviouslyObservedInitialGroups": 17,
-      "standardInitialGroupsExcludingPartySelectors": 23,
-      "standardInitialExplicitAndOptionalOptions": 107,
-      "extendedInitialGroupsExcludingPartySelectors": 26,
-      "extendedTotalGroups": 33,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 116,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 35,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -1506,10 +1506,10 @@
         "excerptQuestionHeadings": 32
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 19,
-      "standardInitialExplicitAndOptionalOptions": 86,
-      "extendedInitialGroupsExcludingPartySelectors": 22,
-      "extendedTotalGroups": 24,
+      "standardInitialGroupsExcludingPartySelectors": 21,
+      "standardInitialExplicitAndOptionalOptions": 93,
+      "extendedInitialGroupsExcludingPartySelectors": 24,
+      "extendedTotalGroups": 26,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -1738,10 +1738,10 @@
         "excerptQuestionHeadings": 20
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 22,
-      "standardInitialExplicitAndOptionalOptions": 103,
-      "extendedInitialGroupsExcludingPartySelectors": 25,
-      "extendedTotalGroups": 32,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 112,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -1977,7 +1977,7 @@
       "standardInitialGroupsExcludingPartySelectors": 27,
       "standardInitialExplicitAndOptionalOptions": 125,
       "extendedInitialGroupsExcludingPartySelectors": 29,
-      "extendedTotalGroups": 31,
+      "extendedTotalGroups": 32,
       "advancedQuestionIds": [
         "final_execution",
         "final_attachment_mode",
@@ -2633,10 +2633,10 @@
         "excerptQuestionHeadings": 29
       },
       "referencePreviouslyObservedInitialGroups": 25,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 100,
-      "extendedInitialGroupsExcludingPartySelectors": 24,
-      "extendedTotalGroups": 31,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "extendedTotalGroups": 33,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -3040,10 +3040,10 @@
         "excerptQuestionHeadings": 9
       },
       "referencePreviouslyObservedInitialGroups": 25,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 100,
-      "extendedInitialGroupsExcludingPartySelectors": 24,
-      "extendedTotalGroups": 31,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 109,
+      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "extendedTotalGroups": 33,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -3197,10 +3197,10 @@
         "excerptQuestionHeadings": 10
       },
       "referencePreviouslyObservedInitialGroups": 21,
-      "standardInitialGroupsExcludingPartySelectors": 19,
-      "standardInitialExplicitAndOptionalOptions": 92,
-      "extendedInitialGroupsExcludingPartySelectors": 22,
-      "extendedTotalGroups": 24,
+      "standardInitialGroupsExcludingPartySelectors": 20,
+      "standardInitialExplicitAndOptionalOptions": 96,
+      "extendedInitialGroupsExcludingPartySelectors": 23,
+      "extendedTotalGroups": 25,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -3232,10 +3232,10 @@
         "excerptQuestionHeadings": 3
       },
       "referencePreviouslyObservedInitialGroups": 28,
-      "standardInitialGroupsExcludingPartySelectors": 27,
-      "standardInitialExplicitAndOptionalOptions": 119,
-      "extendedInitialGroupsExcludingPartySelectors": 30,
-      "extendedTotalGroups": 32,
+      "standardInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialExplicitAndOptionalOptions": 123,
+      "extendedInitialGroupsExcludingPartySelectors": 31,
+      "extendedTotalGroups": 33,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -3271,10 +3271,10 @@
         "excerptQuestionHeadings": 17
       },
       "referencePreviouslyObservedInitialGroups": 21,
-      "standardInitialGroupsExcludingPartySelectors": 19,
-      "standardInitialExplicitAndOptionalOptions": 91,
-      "extendedInitialGroupsExcludingPartySelectors": 22,
-      "extendedTotalGroups": 24,
+      "standardInitialGroupsExcludingPartySelectors": 20,
+      "standardInitialExplicitAndOptionalOptions": 95,
+      "extendedInitialGroupsExcludingPartySelectors": 23,
+      "extendedTotalGroups": 25,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -3535,7 +3535,7 @@
       "standardInitialGroupsExcludingPartySelectors": 28,
       "standardInitialExplicitAndOptionalOptions": 129,
       "extendedInitialGroupsExcludingPartySelectors": 30,
-      "extendedTotalGroups": 32,
+      "extendedTotalGroups": 33,
       "advancedQuestionIds": [
         "final_execution",
         "final_attachment_mode",
@@ -3627,10 +3627,10 @@
         "excerptQuestionHeadings": 29
       },
       "referencePreviouslyObservedInitialGroups": 24,
-      "standardInitialGroupsExcludingPartySelectors": 22,
-      "standardInitialExplicitAndOptionalOptions": 103,
-      "extendedInitialGroupsExcludingPartySelectors": 25,
-      "extendedTotalGroups": 32,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 112,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 34,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -3843,7 +3843,7 @@
       "standardInitialGroupsExcludingPartySelectors": 27,
       "standardInitialExplicitAndOptionalOptions": 125,
       "extendedInitialGroupsExcludingPartySelectors": 29,
-      "extendedTotalGroups": 31,
+      "extendedTotalGroups": 32,
       "advancedQuestionIds": [
         "final_execution",
         "final_attachment_mode",

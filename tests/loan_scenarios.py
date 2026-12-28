@@ -227,6 +227,7 @@ with sync_playwright() as p:
     select(page,'final_loan_disbursement','К определённой дате');fill(page,'loan_issue_date','2026-12-28')
     select(page,'adapt_loan_repayment','В конкретную дату');fill(page,'repayment_date','2027-01-31')
     select(page,'loan_collateral','Без обеспечения')
+    select(page,'loan_purpose','Без отдельной цели')
     assert page.locator('#choice_adapt_interest,#choice_loan_interest_basis,#choice_final_interest_frequency,#choice_loan_interest_calculation').count()==0
     pair(page,'besprocentny-zaim',['Заём предоставляется без процентов','31.01.2027','без согласованного целевого назначения'],numbered=True)
     assert not errors,errors

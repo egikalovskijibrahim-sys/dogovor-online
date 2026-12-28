@@ -185,7 +185,7 @@ export default function Builder({template:t}:{template:Template}){
  const loanCalcWarning=loanCalcVisible&&values.price&&values.repayment_date&&(calculatedFields.loan_issue_date||values.loan_issue_date)&&!calculatedFields.loan_calc_total;
  const valueFor=(id:string)=>Object.prototype.hasOwnProperty.call(calculatedFields,id)?calculatedFields[id]:values[id];
  const formatReviewUnit=(id:string,unit:string)=>{
-  const periodCount:Record<string,string>={'review_claim_unit':'review_claim_count','review_force_unit':'review_force_count','structured_balance_unit':'structured_balance_days','advance_percent_unit':'advance_percent_days','invoice_unit':'invoice_days','supply_advance_unit':'supply_advance_days','supply_full_unit':'supply_full_days','sale_advance_unit':'sale_advance_days','sale_pack_unit':'sale_pack_days'};
+  const periodCount:Record<string,string>={'review_claim_unit':'review_claim_count','review_force_unit':'review_force_count','structured_balance_unit':'structured_balance_days','advance_percent_unit':'advance_percent_days','invoice_unit':'invoice_days','supply_advance_unit':'supply_advance_days','supply_full_unit':'supply_full_days','sale_advance_unit':'sale_advance_days','sale_pack_unit':'sale_pack_days','coop_renew_unit':'coop_renew_count'};
   const countId=periodCount[id]||'';
   const count=countId?Number(valueFor(countId)):NaN;
   if(!Number.isInteger(count)||count<1)return unit;

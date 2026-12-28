@@ -141,8 +141,16 @@ try {
   }
  }
  assert(structuredCount>0);console.log('Conditional branch checks: '+branchCases+'; stale branch cases in sampled catalogue: '+staleCases+'; structured sanctions: '+structuredCount);
- assert.equal(questionTypes.size,451);assert.equal(guidance,3104);
+ assert.equal(questionTypes.size,456);assert.equal(guidance,3132);
  console.log('Question context: '+guidance+' groups, '+questionTypes.size+' distinct types; all explicit option previews and display labels valid');
+ const workScenario=contractModel(templates.find(t=>t.slug==='podryad'));
+ const workRights=activeEditorChoices(workScenario.choices,{},{},true).find(q=>q.id==='work_result_rights');
+ assert(workRights.details['Исключительное право передаётся заказчику'].length===3);
+ assert(workRights.details['Предоставляется право использования'].length===3);
+ assert(activeEditorChoices(workScenario.choices,{},{},true).some(q=>q.id==='work_retention'));
+ const cooperation=contractModel(templates.find(t=>t.slug==='partnerstvo'));
+ assert(!activeEditorChoices(cooperation.choices,{final_validity:'Бессрочно'},{},true).some(q=>q.id==='coop_renewal'));
+ assert(activeEditorChoices(cooperation.choices,{final_validity:'До указанной даты'},{},true).some(q=>q.id==='coop_renewal'));
  const qualityReview=JSON.parse(readFileSync('docs/quality-review.json','utf8'));
  assert.equal(qualityReview.templates.length,110);
  let commonClosing=0;

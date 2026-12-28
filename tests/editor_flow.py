@@ -11,6 +11,8 @@ OUT=Path(os.getenv('TEST_OUTPUT','/tmp/dogovor-editor-test'));OUT.mkdir(parents=
 def choose(page,id,label):
     card=page.locator('#choice_'+id);option=card.locator('label.contract-option').filter(has=page.locator('input[value='+json.dumps(label,ensure_ascii=False)+']'))
     if not option.is_visible() and card.locator('.contract-more-options').count():card.locator('.contract-more-options').click()
+    extended=page.get_by_role('button',name='Доп. настройки',exact=True)
+    if not option.is_visible() and extended.count() and extended.get_attribute('aria-pressed')=='false':extended.click()
     option.click()
 def party(page,i,name,status='Физическое лицо'):
     page.locator('#status'+str(i)).get_by_text(status,exact=True).click()
