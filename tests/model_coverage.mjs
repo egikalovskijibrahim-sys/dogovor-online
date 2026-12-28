@@ -11,6 +11,10 @@ try {
   const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|functional-scenarios|document-tables|generated-attachments|party-roster|vehicle-calculations|vehicle-guide|question-editor-copy)'/g,"from './$1.ts'");
   writeFileSync(join(temp,name+'.ts'),code);
  }
+ const {activeEditorChoices}=await import(pathToFileURL(join(temp,'service-editor.ts')).href);
+ const nested=[{id:'root',options:['on','off']},{id:'child',options:['on','off'],when:a=>a.root==='on'},{id:'grandchild',options:['yes'],when:a=>a.child==='on'}];
+ assert.deepEqual(activeEditorChoices(nested,{root:'off',child:'on',grandchild:'yes'},{}).map(q=>q.id),['root']);
+ assert.deepEqual(activeEditorChoices(nested,{root:'on',child:'on',grandchild:'yes'},{}).map(q=>q.id),['root','child','grandchild']);
  const {templates}=await import(pathToFileURL(join(temp,'templates.ts')).href);
  const {contractModel}=await import(pathToFileURL(join(temp,'contract-models.ts')).href);
  const {questionContext,editorQuestionTitle,editorOptionLabel,exampleClause,additionalEditorOptions}=await import(pathToFileURL(join(temp,'question-editor-copy.ts')).href);
@@ -26,14 +30,42 @@ try {
  const audit=JSON.parse(readFileSync('docs/functional-audit.json','utf8'));
  assert.equal(audit.templates.length,110);
  const auditBySlug=new Map(audit.templates.map(x=>[x.slug,x]));
+ const current=JSON.parse(readFileSync('docs/functional-acceptance-current.json','utf8'));
+ const currentBySlug=new Map(current.templates.map(x=>[x.slug,x]));
+ assert.equal(currentBySlug.size,110);
  assert.equal(auditBySlug.size,110);
+ let structuredCount=0, staleCases=0, branchCases=0;
  let options=0, guidance=0; const questionTypes=new Set(), visibleLabels=new Set();
  for(const t of templates){
   const m=contractModel(t), fs=m.fields.map(f=>f.id), qs=m.choices.map(q=>q.id);
+  // Verify that a stale hidden parent's saved value cannot expose a child or its fields.
+  const all=m.choices; const firstAnswers=Object.fromEntries(all.map(q=>[q.id,q.options[0]]));
+  for(const status of ['Физическое лицо','Юридическое лицо','Индивидуальный предприниматель']){
+   const values={status1:status,status2:status};
+   for(const parent of all)for(const option of [...parent.options,...(parent.omit?['Не включать условие']:[])]){
+    const raw={...firstAnswers,[parent.id]:option};
+    const active=activeEditorChoices(all,raw,values), live=Object.fromEntries(active.filter(q=>raw[q.id]).map(q=>[q.id,raw[q.id]]));
+    const ids=new Set(active.map(q=>q.id));
+    assert(active.every(q=>!q.when||q.when(live,values)),t.slug+' stale active branch');
+    assert.deepEqual(activeEditorChoices(all,live,values).map(q=>q.id),active.map(q=>q.id),t.slug+' branch stabilization');
+    if(all.some(q=>!q.legacyOnly&&q.when&&q.when(raw,values)&&!ids.has(q.id)))staleCases++;
+    branchCases++;
+   }
+  }
+  for(const q of all.filter(q=>q.options.includes('Пени и штраф')&&q.details?.['Пени и штраф']?.some(f=>f.id.endsWith('_daily_percent')))){
+   for(const opt of ['Пени за просрочку','Разовый штраф','Пени и штраф']){
+    const details=q.details[opt]; assert(details.some(f=>f.numeric),t.slug+' penalty numeric field missing');
+    assert(details.filter(f=>f.numeric).every(f=>f.required));
+   }
+   structuredCount++;
+  }
+
   const text=m.sections.map(s=>s.text).join('\n');
   const a=auditBySlug.get(t.slug);assert(a&&a.reference.startsWith('https://dogovor.ru/'));
-  assert.equal(a.questionsAfter,m.choices.length,t.slug+' audit questions');
-  assert.equal(a.optionsAfter,m.choices.reduce((n,q)=>n+q.options.length,0),t.slug+' audit options');
+  const entry=currentBySlug.get(t.slug);assert(entry && entry.reference===a.reference);
+  assert.equal(entry.questionGroups,m.choices.length,t.slug+' current questions');
+  assert.equal(entry.explicitOptions,m.choices.reduce((n,q)=>n+q.options.length,0),t.slug+' current options');
+  assert.equal(entry.initialQuestions,activeEditorChoices(m.choices,{},{}).length,t.slug+' initial questions');
   assert.equal(new Set(fs).size,fs.length,t.slug+' field IDs');
   assert.equal(new Set(qs).size,qs.length,t.slug+' choice IDs');
   for(const f of fs)assert(text.includes('[[field:'+f+']]'),t.slug+' unplaced field '+f);
@@ -62,6 +94,7 @@ try {
    }
   }
  }
+ assert(structuredCount>0);console.log('Conditional branch checks: '+branchCases+'; stale branch cases in sampled catalogue: '+staleCases+'; structured sanctions: '+structuredCount);
  assert.equal(questionTypes.size,411);assert.equal(guidance,2977);
  console.log('Question context: '+guidance+' groups, '+questionTypes.size+' distinct types; all explicit option previews and display labels valid');
  const qualityReview=JSON.parse(readFileSync('docs/quality-review.json','utf8'));
@@ -70,7 +103,7 @@ try {
  for(const t of templates){
   const m=contractModel(t),qs=new Map(m.choices.map(q=>[q.id,q]));
   const auditItem=qualityReview.templates.find(x=>x.slug===t.slug);assert(auditItem);
-  assert.equal(auditItem.questionsAfter,m.choices.length);assert.equal(auditItem.optionsAfter,m.choices.reduce((n,q)=>n+q.options.length,0));
+  assert.equal(currentBySlug.get(t.slug).questionGroups,m.choices.length);
   const refs=m.sections.map(s=>s.text).join('\n');
   for(const q of m.choices.filter(q=>q.id.startsWith('review_'))){
    assert.equal(refs.split('[[choice:'+q.id+']]').length,2,t.slug+' repeated/missing review choice '+q.id);
@@ -125,6 +158,7 @@ try {
  const active=(m,id,a={},v={})=>{const q=m.choices.find(q=>q.id===id);return !!q&&(!q.when||q.when(a,v));};
  for(const slug of ['zaim','procentny-zaim','besprocentny-zaim']){
   const m=model(slug),byChoice=new Map(m.choices.map(q=>[q.id,q]));
+  assert(!activeEditorChoices(m.choices,{},{}).some(q=>['penalty','delay_terms'].includes(q.id)));
   assert.deepEqual(m.choices.slice(0,4).map(c=>c.id),['loan_transfer','final_loan_disbursement','loan_transfer_place','loan_issue_receipt']);
   assert.deepEqual(byChoice.get('loan_transfer').options.slice(0,2),['Наличными','Банковский перевод']);
   assert.deepEqual(byChoice.get('adapt_loan_repayment').options.slice(0,4),['В конкретную дату','Ежемесячно','Еженедельно','Табличный график']);
