@@ -157,7 +157,7 @@ html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-question legend {
   display: block;
   color: var(--doc-ink);
-  font: 700 15px/1.5 ContractUI,Arial,sans-serif;
+  font: 700 var(--doc-readable-size,16px)/var(--doc-readable-leading,1.55) ContractUI,Arial,sans-serif;
   margin-bottom: 12px;
   max-width: 100%;
 }
@@ -170,7 +170,7 @@ html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract
   color: var(--doc-ink);
   border-radius: 5px;
   box-shadow: none;
-  font: 400 13px/1.4 ContractUI,Arial,sans-serif;
+  font: 400 var(--doc-readable-size,16px)/1.4 ContractUI,Arial,sans-serif;
 }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-option:hover { background: var(--doc-field); border-color: var(--doc-focus); }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-option.selected { color: var(--doc-selected-ink); background: var(--doc-selected); border-color: var(--doc-selected); font-weight: 700; }
@@ -180,7 +180,7 @@ html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract
   display: flex;
   align-items: flex-start;
   gap: 7px;
-  font: 400 12px/1.55 ContractUI,Arial,sans-serif;
+  font: 400 var(--doc-readable-size,16px)/var(--doc-readable-leading,1.55) ContractUI,Arial,sans-serif;
   color: var(--doc-muted);
   margin: 10px 0 0;
   border-top: 1px solid var(--doc-line);
@@ -197,7 +197,7 @@ html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract
 }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-clause-text { font-weight: 400; }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-custom {
-  font: 400 15px/1.6 ContractUI,Arial,sans-serif;
+  font: 400 var(--doc-readable-size,16px)/var(--doc-readable-leading,1.55) ContractUI,Arial,sans-serif;
   background: var(--doc-field);
   color: var(--doc-ink);
   border-color: var(--doc-edge);
@@ -210,7 +210,7 @@ html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.cont
   border-radius: 3px;
   min-height: 34px;
   padding: 5px 8px;
-  font: 400 14px/1.5 ContractUI,Arial,sans-serif;
+  font: 400 var(--doc-readable-size,16px)/var(--doc-readable-leading,1.55) ContractUI,Arial,sans-serif;
 }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-field.filled :is(input,textarea,select) { background: var(--doc-field-filled); }
 html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-field :is(input,textarea)::placeholder,
