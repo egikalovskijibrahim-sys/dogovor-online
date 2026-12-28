@@ -6,6 +6,9 @@ const PAGE={width:210,height:297,left:30,right:15,top:20,bottom:20,indent:12.5};
 const MM_TO_TWIP=1440/25.4;
 const LINE_FACTOR=1.5;
 const twip=(mm:number)=>Math.round(mm*MM_TO_TWIP);
+// Liberation Serif lacks U+20BD. Preserve the currency in both download
+// formats instead of silently dropping the symbol in PDF.
+const printable=(text:string)=>text.replace(/(\d)[ \u00a0]*₽\.?/g,'$1 руб.').replace(/₽\.?/g,'руб.');
 const signatureLines=(s:DocumentContent['signatures'][number])=>[
  `${s.label}: ${s.name}`,
  ...s.requisites.split('\n').filter(line=>line.trim()),
@@ -65,7 +68,7 @@ export async function exportDocx(content:DocumentContent,name:string){
    indent:body?{firstLine:twip(PAGE.indent)}:undefined,
    keepNext:bold,
    children:[new TextRun({
-    text,bold,font:'Times New Roman',size:size*2,color:'000000'
+    text:printable(text),bold,font:'Times New Roman',size:size*2,color:'000000'
    })]
   });
 
@@ -104,6 +107,7 @@ export async function exportDocx(content:DocumentContent,name:string){
   children.push(new Table({
    width:{size:100,type:WidthType.PERCENTAGE},
    rows:[new TableRow({
+    cantSplit:true,
     children:content.signatures.map(s=>cell(signatureLines(s)))
    })]
   }));
@@ -135,6 +139,7 @@ export async function exportDocx(content:DocumentContent,name:string){
   children.push(new Table({
    width:{size:100,type:WidthType.PERCENTAGE},
    rows:[new TableRow({
+    cantSplit:true,
     children:content.signatures.map(s=>cell([
      `${s.label}: ${s.name}`,
      'Подпись: ___________________'
@@ -188,7 +193,7 @@ export async function exportPdf(content:DocumentContent,name:string){
  function paragraph(text:string,size=BODY_PT,center=false,bold=false,body=!center&&!bold){
   style(size,bold);
   const h=lineHeight(size);
-  const chunks=text.split('\n');
+  const chunks=printable(text).split('\n');
   if(bold)ensure(h*2);
   for(const chunk of chunks){
    if(!chunk.trim())continue;
@@ -215,14 +220,22 @@ export async function exportPdf(content:DocumentContent,name:string){
   }
   if(bold||center)y+=1.7;
  }
- function columns(groups:string[][]){
+ function columns(groups:string[][],heading:string){
   if(!groups.length)return;
   const gap=6,colWidth=(width-gap*(groups.length-1))/groups.length,h=lineHeight(CELL_PT);
   const wrapped=groups.map(group=>group.flatMap((line,i)=>{
    style(CELL_PT,i===0);
-   return (pdf.splitTextToSize(line,colWidth) as string[]).map(text=>({text,bold:i===0}));
+   return (pdf.splitTextToSize(printable(line),colWidth) as string[]).map(text=>({text,bold:i===0}));
   }));
   const lineCount=Math.max(...wrapped.map(x=>x.length));
+  // Keep the heading and normal-length requisites/signatures together.
+  // Exceptionally long custom requisites still paginate instead of clipping.
+  style(BODY_PT,true);
+  const headingHeight=(pdf.splitTextToSize(heading,width) as string[]).length*lineHeight(BODY_PT)+1.7;
+  const needed=headingHeight+lineCount*h+3;
+  if(needed<=bottom-PAGE.top)ensure(Math.max(needed,lineHeight(BODY_PT)*2));
+  else ensure(headingHeight+Math.min(lineCount,2)*h);
+  paragraph(heading,BODY_PT,true,true);
   for(let j=0;j<lineCount;j++){
    ensure(h);
    wrapped.forEach((group,i)=>{const part=group[j];if(part){style(CELL_PT,part.bold);pdf.text(part.text,PAGE.left+i*(colWidth+gap),y+CELL_PT*25.4/72);}});
@@ -236,7 +249,7 @@ export async function exportPdf(content:DocumentContent,name:string){
   const size=CELL_PT,h=lineHeight(size);
   for(let ri=0;ri<rows.length;ri++){
    style(size,ri===0);
-   const wrapped=rows[ri].map((value,i)=>pdf.splitTextToSize(value,widths[i]-4) as string[]);
+   const wrapped=rows[ri].map((value,i)=>pdf.splitTextToSize(printable(value),widths[i]-4) as string[]);
    const length=Math.max(1,...wrapped.map(v=>v.length));
    let offset=0;
    // Split rows that cannot fit on one physical page, rather than clipping them.
@@ -270,8 +283,7 @@ export async function exportPdf(content:DocumentContent,name:string){
   paragraph(data.title,BODY_PT,true,true);table([data.headers,...data.rows]);if(data.total)paragraph('Итого: '+data.total+' руб.',BODY_PT,false,true);
  }
  if(content.signatures.length){
-  paragraph('РЕКВИЗИТЫ И ПОДПИСИ СТОРОН',BODY_PT,true,true);
-  columns(content.signatures.map(signatureLines));
+  columns(content.signatures.map(signatureLines),'РЕКВИЗИТЫ И ПОДПИСИ СТОРОН');
  }
  if(spec){
   newPage();
@@ -286,8 +298,7 @@ export async function exportPdf(content:DocumentContent,name:string){
   paragraph(`Качество: ${spec.quality}`);
   paragraph(`Срок поставки: ${spec.term}`);
   if(content.signatures.length){
-   paragraph('ПОДПИСИ СТОРОН',BODY_PT,true,true);
-   columns(content.signatures.map(s=>[`${s.label}: ${s.name}`,'Подпись: ____________________']));
+   columns(content.signatures.map(s=>[`${s.label}: ${s.name}`,'Подпись: ____________________']),'ПОДПИСИ СТОРОН');
   }
  }
  for(const attachment of content.attachments||[]){

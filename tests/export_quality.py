@@ -1,0 +1,89 @@
+"""Inspect actual DOCX/PDF exports produced by the all-contracts browser test.
+
+Synthetic scenario only: format and content-preservation regressions, not legal
+validation and not equivalence to any external contract system.
+"""
+import os
+import re
+import zipfile
+from pathlib import Path
+from xml.etree import ElementTree as ET
+import fitz
+
+ROOT = Path(os.getenv('EXPORT_DIR', '/tmp/dogovor-editor-test/all-contracts'))
+EXPECTED = int(os.getenv('EXPORT_COUNT', '110'))
+NS = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+W = '{' + NS['w'] + '}'
+heading = 'РЕКВИЗИТЫ И ПОДПИСИ СТОРОН'
+
+def word_text(el):
+    return ''.join(t.text or '' for t in el.findall('.//w:t', NS))
+
+def rubles(text):
+    return len(re.findall(r'(?<!\w)руб\.', text, re.I))
+
+def check_pair(file):
+    with zipfile.ZipFile(file) as archive:
+        assert archive.testzip() is None
+        word = ET.fromstring(archive.read('word/document.xml'))
+    full_word = '\n'.join(word_text(p) for p in word.findall('.//w:p', NS))
+    assert {f.get(W+'ascii') for f in word.findall('.//w:rFonts', NS)} == {'Times New Roman'}
+    assert all(word.find('.//w:pgMar', NS).get(W+key) == val
+               for key,val in [('left','1701'),('right','850'),('top','1134'),('bottom','1134')])
+    assert all(word.find('.//w:pgSz', NS).get(W+key) == val
+               for key,val in [('w','11906'),('h','16838')])
+    assert any(
+        p.find('./w:pPr/w:ind[@w:firstLine="709"]', NS) is not None
+        and p.find('./w:pPr/w:spacing[@w:line="360"]', NS) is not None
+        and p.find('.//w:sz[@w:val="28"]', NS) is not None
+        for p in word.findall('.//w:p', NS))
+    body = list(word.find('w:body', NS))
+    signature_indices = [i for i,node in enumerate(body) if word_text(node) == heading]
+    assert signature_indices
+    expected_signatures=[]
+    for i in signature_indices:
+        table = body[i+1]
+        assert table.tag == W+'tbl'
+        assert table.find('.//w:trPr/w:cantSplit', NS) is not None
+        assert not re.search(r'Должность\s*:', word_text(table), re.I)
+        expected_signatures.append(word_text(table).count('Подпись:'))
+    with fitz.open(file.with_suffix('.pdf')) as pdf:
+        texts = [p.get_text() for p in pdf]
+        assert all(t.strip() for t in texts)
+        pdf_text = '\n'.join(texts)
+        assert '₽' not in full_word and '₽' not in pdf_text
+        assert 'руб..' not in full_word and 'руб..' not in pdf_text
+        # The bundled typeface lacks the ruble glyph; both formats must express the currency.
+        assert rubles(full_word) == rubles(pdf_text), (rubles(full_word),rubles(pdf_text))
+        assert all(abs(p.rect.width-595.28)<1 and abs(p.rect.height-841.89)<1 for p in pdf)
+        # The normal-length synthetic signature block must stay on one page.
+        sig_pages = [t for t in texts if heading in t]
+        assert len(sig_pages)==len(expected_signatures) and all(t.count('Подпись:') >= n > 0 for t,n in zip(sig_pages,expected_signatures)), 'split signature block'
+        for p in pdf:
+            for b in p.get_text('dict')['blocks']:
+                for l in b.get('lines',[]):
+                    for s in l['spans']:
+                        txt = s['text'].strip()
+                        if not txt or re.fullmatch(r'\d+ / \d+', txt):
+                            continue
+                        x0,y0,x1,y1 = s['bbox']
+                        assert x0 >= 85.04-3 and y0 >= 56.69-3 and x1 <= p.rect.width-42.52+3 and y1 <= p.rect.height-56.69+3, (p.number+1,txt,s['bbox'])
+                        assert 'LiberationSerif' in s['font']
+        assert not re.search(r'\[\[(?:field|choice):',full_word+'\n'+pdf_text)
+        return len(pdf)
+
+def main():
+    files=sorted(ROOT.glob('*.docx'))
+    assert len(files)==EXPECTED and len(list(ROOT.glob('*.pdf')))==EXPECTED
+    failures=[];pages=0
+    for file in files:
+        try:
+            pages += check_pair(file)
+        except Exception as e:
+            failures.append((file.stem,repr(e)))
+            print('FAIL export quality',file.stem,repr(e),flush=True)
+    print(f'Export quality: {len(files)-len(failures)}/{len(files)} pairs; {pages} PDF pages checked')
+    assert not failures, failures
+
+if __name__=='__main__':
+    main()
