@@ -5,9 +5,9 @@ import CounterpartyBook from '@/components/CounterpartyBook';
 import InnLookup from '@/components/InnLookup';
 import {ArrowRight,Check,Download,FileText,LockKeyhole,RotateCcw,AlertCircle,Eye,LoaderCircle,ChevronDown} from 'lucide-react';
 import {basics,partyFields,templates,type Field,type Template,type Values,type Clause,type DocumentContent} from '@/lib/templates';
-import {fieldRef,choiceRef,type EditorChoice} from '@/lib/service-editor';
+import {fieldRef,choiceRef,activeEditorChoices,type EditorChoice} from '@/lib/service-editor';
 import {contractModel} from '@/lib/contract-models';
-import {questionContext,editorQuestionTitle,editorOptionLabel,exampleClause,additionalEditorOptions} from '@/lib/question-editor-copy';
+import {questionContext,editorQuestionTitle,editorOptionLabel,exampleClause} from '@/lib/question-editor-copy';
 import {vehicleTaxTotals} from '@/lib/vehicle-calculations';
 import {readRows,validTable,documentTable,rowAmount} from '@/lib/document-tables';
 import DocumentExtras from '@/components/DocumentExtras';
@@ -95,7 +95,7 @@ export default function Builder({template:t}:{template:Template}){
  const [values,setValues]=useState<Values>(defaultValues),[answers,setAnswers]=useState<Values>({}),[custom,setCustom]=useState<Values>({});
  const [ready,setReady]=useState(false),[errors,setErrors]=useState<string[]>([]),[hints,setHints]=useState(true),[compact,setCompact]=useState(false),[expanded,setExpanded]=useState<string[]>([]),[preview,setPreview]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState<'pdf'|'docx'|null>(null),[reset,setReset]=useState(false),[conditionsOnly,setConditionsOnly]=useState(false);
  const [lightPaper,setLightPaper]=useState(true);
- const [openGuides,setOpenGuides]=useState<string[]>([]),[openExtraOptions,setOpenExtraOptions]=useState<string[]>([]);
+ const [openGuides,setOpenGuides]=useState<string[]>([]);
  useEffect(()=>{try{setLightPaper(localStorage.getItem('dogovor-paper-theme-v1')!=='site');}catch{}},[]);
  function togglePaper(){const next=!lightPaper;setLightPaper(next);try{localStorage.setItem('dogovor-paper-theme-v1',next?'light':'site');}catch{}}
  const savedId=useRef<string|null>(null),paperRef=useRef<HTMLElement>(null);
@@ -144,7 +144,7 @@ export default function Builder({template:t}:{template:Template}){
   catch{} finally{setReady(true);}
  },[t.slug,model,storageReady,storageUserId,docsKey,draftKey]);
  useEffect(()=>{if(ready&&storageReady)try{localStorage.setItem(draftKey,JSON.stringify({values,answers,custom,...(isVehicleSale?{vehicleSchemaVersion:2}:{}),documentId:savedId.current,savedAt:new Date().toISOString()}));}catch{}},[ready,storageReady,draftKey,values,answers,custom]);
- const choices=model.choices.filter(q=>!q.when||q.when(answers,values));
+ const choices=useMemo(()=>activeEditorChoices(model.choices,answers,values),[model,answers,values]);
  const byChoice=new Map(choices.map(q=>[q.id,q]));
  const detailsFor=(q:Choice)=>q.details?.[answers[q.id]]||[];
  const choiceDetails=choices.flatMap(q=>detailsFor(q));
@@ -405,15 +405,15 @@ export default function Builder({template:t}:{template:Template}){
   renderedChoices.add(id);
   const a=answers[id],selected=done(q,answers,custom),own=a===CUSTOM;
   const title=editorQuestionTitle(q,t.slug),label=(option:string)=>editorOptionLabel(q,option,t.slug);
-  const explanatoryText=questionContext(q,t.slug)||q.guide?.summary||q.hint;
+  const explanatoryText=q.title==='Неустойка за другие нарушения договора'?q.guide?.summary:(questionContext(q,t.slug)||q.guide?.summary||q.hint);
   const folded=compact&&selected&&!expanded.includes(id);
-  const additional=additionalEditorOptions(q,t.slug),extraVisible=openExtraOptions.includes(id),guideOpen=openGuides.includes(id);
+  const guideOpen=openGuides.includes(id);
   return <div key={key||id} className={'contract-question '+(selected?'answered ':'')+(errors.includes('choice_'+id)?'invalid':'')} id={'choice_'+id}>
    <div className="contract-question-controls">{folded?<div className="contract-folded"><span><b>{title}</b><span>{label(a)}</span></span><button type="button" className="quiet-btn" onClick={()=>setExpanded(p=>[...p,id])}>Изменить</button></div>:<fieldset aria-describedby={hints&&!folded?'help_'+id:undefined}><legend>{title}</legend>
-    <div className="contract-options">{optionList(q).map(option=><label className={'contract-option '+(a===option?'selected':'')} key={option} hidden={!extraVisible&&additional.includes(option)&&option!==a}><input type="radio" name={'condition_'+id} value={option} checked={a===option} onChange={()=>pick(q,option)}/><span className="contract-radio"/><span>{label(option)}</span></label>)}</div>
-    {(extraVisible||additional.some(option=>option!==a))&&<button type="button" className="contract-more-options" aria-expanded={extraVisible} onClick={()=>setOpenExtraOptions(p=>p.includes(id)?p.filter(x=>x!==id):[...p,id])}>{extraVisible?'Скрыть дополнительные варианты':'Ещё варианты ('+additional.filter(option=>option!==a).length+')'} <ChevronDown size={16}/></button>}
+    <div className="contract-options">{optionList(q).map(option=><label className={'contract-option '+(a===option?'selected':'')} key={option}><input type="radio" name={'condition_'+id} value={option} checked={a===option} onChange={()=>pick(q,option)}/><span className="contract-radio"/><span>{label(option)}</span></label>)}</div>
    </fieldset>}
    {own&&clausePrefix&&<span className="contract-custom-number">{clausePrefix.trim()}</span>}{own&&<textarea className="contract-custom" aria-label={'Своё условие: '+q.title} placeholder="Напишите собственную формулировку" value={custom[id]||''} onChange={e=>{setCustom(p=>({...p,[id]:e.target.value}));setErrors(p=>p.filter(x=>x!=='choice_'+id));}} rows={3}/>}
+   {q.legacyOnly&&<small className="contract-omitted">Это условие сохранено из старого черновика. Проверьте, не повторяет ли оно новые пункты об ответственности; при необходимости выберите пропуск.</small>}
    {a===OMIT&&<small className="contract-omitted">Этот пункт не войдёт в документ.</small>}
    {errors.includes('choice_'+id)&&!selected&&<p className="field-error">Выберите ответ или заполните свой вариант.</p>}</div>
    {!folded&&hints&&explanatoryText&&<div className="contract-guide contract-guide-between" id={'help_'+id}>
