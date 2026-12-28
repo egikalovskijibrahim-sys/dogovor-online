@@ -1,6 +1,7 @@
 """End-to-end smoke: complete, preview and export every configured template.
 Uses dummy test values; does not attest legal completeness or equivalence to another service."""
 import asyncio, os, zipfile
+import fitz
 from xml.etree import ElementTree as ET
 from pathlib import Path
 from playwright.async_api import async_playwright
@@ -22,6 +23,11 @@ async def main():
                 try:
                     await page.goto(BASE+'/templates/'+slug+'/',wait_until='domcontentloaded')
                     await page.get_by_text('Черновик сохраняется автоматически').wait_for(timeout=15000)
+                    questions=page.locator('.contract-question:not(.party-question)')
+                    count=await questions.count()
+                    assert count>0 and await questions.locator('.contract-guide-between .contract-hint').count()==count, 'Missing question context'
+                    context=' '.join((await questions.first.locator('.contract-guide-between .contract-hint').inner_text()).split())
+                    assert len(context)>=65
                     for side in (1,2):
                         await page.locator('#status'+str(side)+' label.contract-option').first.click()
                         await page.locator('#party'+str(side)).fill('Участник '+str(side))
@@ -49,6 +55,7 @@ async def main():
                     await final.wait_for(timeout=5000)
                     text=await final.inner_text()
                     assert '[[field:' not in text and '[[choice:' not in text and 'Участник 1' in text and 'Участник 2' in text
+                    assert context not in ' '.join(text.split()) and 'Как выбрать ответ' not in text and 'Формулировки для разных ответов' not in text, 'Editor-only context in preview'
                     if slug=='raspiska-dolga':
                         assert 'Передавшее лицо: Участник 2.' in text
                         assert '— .' not in text, 'Dangling dash before punctuation'
@@ -68,8 +75,12 @@ async def main():
                                     if slug=='raspiska-dolga':
                                         assert 'Передавшее лицо: Участник 2.' in doc and '— .' not in doc
                                     assert '[[field:' not in doc and '[[choice:' not in doc
+                                    assert context not in ' '.join(doc.split()) and 'Как выбрать ответ' not in doc and 'Формулировки для разных ответов' not in doc, 'Editor-only context in Word'
                             else:
                                 assert file.read_bytes().startswith(b'%PDF')
+                                with fitz.open(file) as pdf:
+                                    body=' '.join(' '.join(p.get_text() for p in pdf).split())
+                                assert context not in body and 'Как выбрать ответ' not in body and 'Формулировки для разных ответов' not in body, 'Editor-only context in PDF'
                     # Every template must also handle a custom clause and its omission.
                     # Select a visible optional final-stage question without changing
                     # the primary scenario files used for the cross-format audit.

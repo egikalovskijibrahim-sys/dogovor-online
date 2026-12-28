@@ -7,12 +7,13 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const temp=mkdtempSync(join(tmpdir(),'contract-model-'));
 try {
- for(const name of ['templates','service-editor','contract-models','scenario-options','functional-scenarios','document-tables','generated-attachments','party-roster','vehicle-calculations','vehicle-guide']){
-  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|functional-scenarios|document-tables|generated-attachments|party-roster|vehicle-calculations|vehicle-guide)'/g,"from './$1.ts'");
+ for(const name of ['templates','service-editor','contract-models','scenario-options','functional-scenarios','document-tables','generated-attachments','party-roster','vehicle-calculations','vehicle-guide','question-editor-copy']){
+  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|functional-scenarios|document-tables|generated-attachments|party-roster|vehicle-calculations|vehicle-guide|question-editor-copy)'/g,"from './$1.ts'");
   writeFileSync(join(temp,name+'.ts'),code);
  }
  const {templates}=await import(pathToFileURL(join(temp,'templates.ts')).href);
  const {contractModel}=await import(pathToFileURL(join(temp,'contract-models.ts')).href);
+ const {questionContext,editorQuestionTitle,editorOptionLabel,exampleClause,additionalEditorOptions}=await import(pathToFileURL(join(temp,'question-editor-copy.ts')).href);
  const {vehicleTaxTotals,VAT_INCLUDED,VAT_ON_TOP}=await import(pathToFileURL(join(temp,'vehicle-calculations.ts')).href);
  const tax=(price,rate,mode)=>vehicleTaxTotals({price,vehicle_tax_rate:rate,vehicle_tax_price_mode:mode});
  assert.deepEqual(tax('1220000','22',VAT_INCLUDED),{vehicle_tax_amount:'220000.00',vehicle_total_due:'1220000.00'});
@@ -26,7 +27,7 @@ try {
  assert.equal(audit.templates.length,110);
  const auditBySlug=new Map(audit.templates.map(x=>[x.slug,x]));
  assert.equal(auditBySlug.size,110);
- let options=0;
+ let options=0, guidance=0; const questionTypes=new Set(), visibleLabels=new Set();
  for(const t of templates){
   const m=contractModel(t), fs=m.fields.map(f=>f.id), qs=m.choices.map(q=>q.id);
   const text=m.sections.map(s=>s.text).join('\n');
@@ -40,8 +41,20 @@ try {
   for(const q of m.choices){
    assert(text.includes('[[choice:'+q.id+']]'),t.slug+' unplaced question');
    assert.equal(q.texts.length,q.options.length,t.slug+' option count');
+   const context=questionContext(q,t.slug);assert(context.length>=65&&context.length<=230,t.slug+' incomplete guidance '+q.id+' '+context);
+   assert(!context.includes('[['),t.slug+' raw template in guidance');
+   assert(editorQuestionTitle(q,t.slug).length>4,t.slug+' missing visible title '+q.id);
+   const labels=q.options.map(o=>editorOptionLabel(q,o,t.slug));
+   assert.equal(new Set(labels).size,labels.length,t.slug+' duplicate visible choice labels '+q.id);
+   for(const label of labels)visibleLabels.add(label);
+   const extra=additionalEditorOptions(q,t.slug);assert(extra.every(o=>q.options.includes(o))&&extra.length<q.options.length,t.slug+' inaccessible option '+q.id);
+   questionTypes.add(q.id);guidance++;
+
    for(let i=0;i<q.options.length;i++){
     const fields=q.details?.[q.options[i]]||[];
+    const example=exampleClause(q,q.options[i],m.fields);
+    assert(example&& !example.includes('[['),t.slug+' invalid preview '+q.id+' '+q.options[i]);
+
     const active=new Set([...fs,...fields.map(f=>f.id)]);
     for(const [,id] of q.texts[i].matchAll(/\[\[field:([\w-]+)\]\]/g))assert(active.has(id),t.slug+' inactive branch field '+id);
     for(const f of fields)assert(q.texts[i].includes('[[field:'+f.id+']]'),t.slug+' missing branch field '+f.id);
@@ -49,6 +62,8 @@ try {
    }
   }
  }
+ assert.equal(questionTypes.size,411);assert.equal(guidance,2977);
+ console.log('Question context: '+guidance+' groups, '+questionTypes.size+' distinct types; all explicit option previews and display labels valid');
  const qualityReview=JSON.parse(readFileSync('docs/quality-review.json','utf8'));
  assert.equal(qualityReview.templates.length,110);
  let commonClosing=0;

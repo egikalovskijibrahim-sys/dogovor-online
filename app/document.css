@@ -286,3 +286,88 @@ html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .party-st
 @media(max-width:600px) {
   html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .party-status-options:has(.contract-option:nth-child(4)) { grid-template-columns: 1fr; }
 }
+
+/* Editorial notes live between the question surface and the document clause.
+   They remain visually distinct from the contract and disappear with hints. */
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-guide-between {
+  display: block;
+  background: transparent;
+  border: 0;
+  border-left: 2px solid var(--doc-line);
+  border-radius: 0;
+  margin: 10px 0 14px 3px;
+  padding: 3px 0 3px 12px;
+  color: var(--doc-muted);
+  font-family: ContractUI,Arial,sans-serif;
+  font-size: var(--doc-readable-size);
+  line-height: var(--doc-readable-leading);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-guide-between .contract-hint {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  color: var(--doc-muted);
+  font-family: ContractUI,Arial,sans-serif;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-guide-between details {
+  margin-top: 6px;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-guide-between details p,
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-guide-between :is(dt,dd,summary) {
+  font-family: ContractUI,Arial,sans-serif;
+  color: var(--doc-muted);
+  font-size: var(--doc-readable-size);
+  line-height: var(--doc-readable-leading);
+  white-space: normal;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-guide-between details summary {
+  color: var(--doc-accent);
+  max-width: 100%;
+  min-height: 28px;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-guide-between details dt {
+  font-weight: 650;
+  color: var(--doc-ink);
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-guide-between .contract-example-clause {
+  color: var(--doc-ink);
+  font-family: ContractSerif,"Times New Roman",serif;
+  white-space: pre-wrap;
+  padding: 6px 0 9px;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-guide-between .contract-example-label {
+  margin-top: 10px;
+  color: var(--doc-muted);
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-question:has(.contract-guide-between) {
+  margin-top: 19px;
+  margin-bottom: 20px;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-party-text {
+  line-height: 1.65;
+}
+@media(max-width:600px) {
+  html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-guide-between { padding-left: 9px; margin-left: 2px; }
+  html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-guide-between details summary { min-height: 36px; }
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-option[hidden] { display:none; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-more-options {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 4px 1px;
+  background: transparent;
+  border: 0;
+  color: var(--doc-accent);
+  font: 600 var(--doc-readable-size)/var(--doc-readable-leading) ContractUI,Arial,sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-more-options[aria-expanded="true"] svg { transform: rotate(180deg); }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-more-options:focus-visible { outline: 2px solid var(--doc-focus); outline-offset: 2px; }
