@@ -26,6 +26,8 @@ async def main():
                     questions=page.locator('.contract-question:not(.party-question)')
                     count=await questions.count()
                     assert count>0 and await questions.locator('.contract-guide-between .contract-hint').count()==count, 'Missing question context'
+                    assert await questions.locator('label.contract-option[hidden]').count()==0, 'Hidden options'
+                    assert await questions.locator('.contract-more-options').count()==0, 'Extra answer gate'
                     context=' '.join((await questions.first.locator('.contract-guide-between .contract-hint').inner_text()).split())
                     assert len(context)>=65
                     for side in (1,2):
