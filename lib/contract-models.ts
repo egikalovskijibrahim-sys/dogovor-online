@@ -313,8 +313,20 @@ export function contractModel(t:Template):ContractModel{
   if(transfer)transfer.title='Порядок передачи автомобиля';
   const labels:Record<string,string>={vin:'Идентификационный номер (VIN)',vehicle_year:'Год изготовления',vehicle_color:'Цвет кузова',vehicle_plate:'Государственный регистрационный знак'};
   model.fields=model.fields.map(f=>labels[f.id]?{...f,label:labels[f.id]}:f);
+  const advice:Record<string,string>={
+   mileage:'Укажите показание одометра на момент сделки, если пробег должен быть зафиксирован в договоре.',
+   vehicle_condition:'Укажите фактическое состояние машины. Известные дефекты можно перечислить отдельно.',
+   vehicle_encumbrance:'Отразите только те ограничения и права третьих лиц, о которых вам известно.',
+   vehicle_capacity:'Можно указать сведения отдельно для продавца и покупателя.',
+   vehicle_voluntary:'Выберите согласованные заверения или исключите пункт.',
+   transfer:'Выберите момент и порядок фактической передачи автомобиля.',
+   acceptance:'Определите, нужно ли отдельное подтверждение передачи.'
+  };
+  for(const q of model.choices){if(advice[q.id])q.hint=advice[q.id];}
   const condition=model.choices.find(q=>q.id==='vehicle_condition');
-  if(condition)condition.omit=true;
+  if(condition){condition.omit=true;condition.title='Техническое состояние автомобиля';}
+  const mileage=model.choices.find(q=>q.id==='mileage');
+  if(mileage)mileage.title='Пробег автомобиля';
  }
  return model;
 }

@@ -1,0 +1,233 @@
+/* A document-first treatment for every template. The interface retains its
+   navy/red identity; the editable paper has its own readable colour mode. */
+@font-face {
+  font-family: ContractSerif;
+  src: url('../public/fonts/liberation-serif-regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: ContractSerif;
+  src: url('../public/fonts/liberation-serif-bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+.builder-page .breadcrumb { margin-bottom: 18px; }
+.builder-page .builder-heading { margin-bottom: 22px; }
+.builder-page .builder-heading h1 { font-size: clamp(25px, 3vw, 36px); margin-bottom: 7px; }
+.contract-workspace .contract-toolbar { position: relative; border-radius: 9px; }
+.contract-workspace .contract-layout { grid-template-columns: minmax(0, 1fr) 258px; gap: 22px; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] {
+  --doc-page: #fff;
+  --doc-ink: #172234;
+  --doc-muted: #536277;
+  --doc-line: #d6dee8;
+  --doc-panel: #eff4fa;
+  --doc-panel-active: #eaf1fb;
+  --doc-field: #f2f6fc;
+  --doc-field-filled: #fff;
+  --doc-edge: #a7b7cc;
+  --doc-accent: #244d83;
+  --doc-selected: #244d83;
+  --doc-selected-ink: #fff;
+  --doc-plain: #fff;
+  --doc-error: #a92435;
+  --doc-error-bg: #fff3f3;
+  --doc-focus: #567bb6;
+  --builder-line: var(--doc-line);
+  --builder-muted: var(--doc-muted);
+  --editor-accent: var(--doc-accent);
+  --editor-field: var(--doc-field);
+  --border: var(--doc-line);
+  --ink: var(--doc-ink);
+  --muted: var(--doc-muted);
+  --white: var(--doc-page);
+  --blue: var(--doc-accent);
+  --navy: #183861;
+  --navy-dark: #172234;
+  color-scheme: light;
+  background: var(--doc-page);
+  color: var(--doc-ink);
+  border: 1px solid var(--doc-line);
+  border-radius: 7px;
+  padding: clamp(26px,4.2vw,58px) clamp(22px,4.2vw,58px) 48px;
+  box-shadow: 0 5px 24px #14284c0c;
+  font-family: ContractSerif, "Times New Roman", serif;
+}
+html[data-theme="dark"] .contract-workspace .contract-paper[data-paper-theme="site"] {
+  --doc-page: #192332;
+  --doc-ink: #eaf0fa;
+  --doc-muted: #b4c2d7;
+  --doc-line: #3d5069;
+  --doc-panel: #24354b;
+  --doc-panel-active: #2a405e;
+  --doc-field: #142133;
+  --doc-field-filled: #192d46;
+  --doc-edge: #5b7392;
+  --doc-accent: #a6c5ff;
+  --doc-selected: #4168a0;
+  --doc-selected-ink: #fff;
+  --doc-plain: #1a293c;
+  --doc-error: #ffacb5;
+  --doc-error-bg: #3f2530;
+  --doc-focus: #9dbbfa;
+  --navy: #d0ddf2;
+  --navy-dark: #eaf0fa;
+  color-scheme: dark;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.contract-doc-title h2,.contract-section h3,.contract-final h2,.contract-final h3,.contract-signatures h4,.contract-table-editor>strong) {
+  color: var(--doc-ink);
+  font-family: ContractSerif, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-doc-title {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-doc-title h2 {
+  text-transform: none;
+  font-size: clamp(24px, 2.4vw, 30px);
+  line-height: 1.28;
+  width: 100%;
+  max-width: 740px;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-doc-title>span { justify-self: end; color: var(--doc-muted); font-family: ContractUI,Arial,sans-serif; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-meta { color: var(--doc-ink); border-color: var(--doc-line); margin-bottom: 24px; font-size: 18px; padding-bottom: 18px; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-section {
+  border: 0;
+  margin-top: 28px;
+  padding-top: 0;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-preamble { margin-top: 0; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-section h3 { text-align: center; font-size: 21px; margin: 0 0 18px; line-height: 1.4; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-section .contract-editor-caption { text-align: left; font: 700 13px/1.5 ContractUI,Arial,sans-serif; color: var(--doc-muted); margin-bottom: 9px; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.contract-section p,.contract-paragraph,.contract-clause-text,.contract-final p) {
+  color: var(--doc-ink);
+  font-Family: ContractSerif,"Times New Roman",serif;
+  font-size: 18px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-paragraph { margin: 10px 0; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-numbered-paragraph { margin-block: 8px; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-party .contract-paragraph { margin: 13px 0 22px; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-contacts { background: var(--doc-page); border-color: var(--doc-line); border-radius: 5px; margin-bottom: 16px; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-contacts summary { color: var(--doc-accent); background: var(--doc-page); font: 400 13px/1.5 ContractUI,Arial,sans-serif; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-contacts summary:hover { background: var(--doc-panel); }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .counterparty-book { background: var(--doc-page); color: var(--doc-ink); border-color: var(--doc-line); font-family: ContractUI,Arial,sans-serif; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.counterparty-book-head p,.counterparty-list button,.counterparty-row label,.contract-omitted,.contract-party-count,.contract-requisite>label) { color: var(--doc-muted); font-family: ContractUI,Arial,sans-serif; font-size: 13px; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.counterparty-row select,.counterparty-row button,.counterparty-list button,.contract-party-count select,.inn-lookup input,.inn-lookup button,.contract-table-editor td input) { background: var(--doc-plain); border-color: var(--doc-line); color: var(--doc-ink); }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-question {
+  padding: 0;
+  margin: 22px 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: ContractUI,Arial,sans-serif;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-question-controls {
+  border: 1px solid var(--doc-line);
+  border-left: 4px solid var(--doc-accent);
+  border-radius: 6px;
+  padding: 17px 18px;
+  background: var(--doc-panel);
+  color: var(--doc-ink);
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-question.answered .contract-question-controls { background: var(--doc-panel-active); }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-question.invalid .contract-question-controls { border-color: var(--doc-error); background: var(--doc-error-bg); }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-question legend {
+  display: block;
+  color: var(--doc-ink);
+  font: 700 15px/1.5 ContractUI,Arial,sans-serif;
+  margin-bottom: 12px;
+  max-width: 100%;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-options { gap: 8px; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-option {
+  min-height: 42px;
+  padding: 10px 12px;
+  background: var(--doc-plain);
+  border: 1px solid var(--doc-edge);
+  color: var(--doc-ink);
+  border-radius: 5px;
+  box-shadow: none;
+  font: 400 13px/1.4 ContractUI,Arial,sans-serif;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-option:hover { background: var(--doc-field); border-color: var(--doc-focus); }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-option.selected { color: var(--doc-selected-ink); background: var(--doc-selected); border-color: var(--doc-selected); font-weight: 700; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-option.selected .contract-radio { background: var(--doc-selected); border: 2px solid white; box-shadow: inset 0 0 0 3px var(--doc-selected), inset 0 0 0 8px white; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-radio { background: var(--doc-plain); border-color: var(--doc-edge); flex: 0 0 15px; width: 15px; height: 15px; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-question .contract-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font: 400 12px/1.55 ContractUI,Arial,sans-serif;
+  color: var(--doc-muted);
+  margin: 13px 0 0;
+  border-top: 1px solid var(--doc-line);
+  padding-top: 11px;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-hint svg { flex: none; margin-top: 2px; color: var(--doc-accent); }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-question .contract-result {
+  display: block;
+  border: 0;
+  background: transparent;
+  margin: 13px 0 0;
+  padding: 0;
+  color: var(--doc-ink);
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-clause-text { font-weight: 400; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-custom {
+  font: 400 15px/1.6 ContractUI,Arial,sans-serif;
+  background: var(--doc-field);
+  color: var(--doc-ink);
+  border-color: var(--doc-edge);
+  border-radius: 5px;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.contract-field,.contract-field.filled) :is(input,textarea,select) {
+  color: var(--doc-ink);
+  background: var(--doc-field);
+  border: 1px solid var(--doc-edge);
+  border-radius: 3px;
+  min-height: 34px;
+  padding: 5px 8px;
+  font: 400 14px/1.5 ContractUI,Arial,sans-serif;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-field.filled :is(input,textarea,select) { background: var(--doc-field-filled); }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-field :is(input,textarea)::placeholder,
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-custom::placeholder { color: var(--doc-muted); opacity: 1; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-field :is(input,textarea,select):focus,
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-custom:focus {
+  border-color: var(--doc-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb,var(--doc-focus) 30%,transparent);
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-field.invalid :is(input,textarea,select) { background: var(--doc-error-bg); border-color: var(--doc-error); }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .field-error { background: transparent; color: var(--doc-error); }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.contract-field-repeat,.contract-field-placeholder) { color: var(--doc-accent); background: var(--doc-field); border-color: var(--doc-edge); font-family: ContractUI,Arial,sans-serif; font-size: 13px; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.contract-signatures>div,.contract-table-editor,.contract-final-table,.inn-lookup) { background: var(--doc-page); color: var(--doc-ink); border-color: var(--doc-line); border-radius: 5px; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.contract-table-scroll td,.contract-table-scroll th) { border-color: var(--doc-line); color: var(--doc-ink); }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-table-scroll th { background: var(--doc-panel); }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-final { color: var(--doc-ink); background: var(--doc-page); }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-final h2 { text-align: center; font-size: 29px; line-height: 1.3; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-final h3 { text-align: center; font-size: 21px; line-height: 1.4; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-final p { text-align: justify; text-align-last: left; }
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-signatures p { text-align: left; }
+@media(max-width: 1100px) { .contract-workspace .contract-layout { grid-template-columns: minmax(0,1fr) 228px; gap: 15px; } }
+@media(max-width: 950px) { .contract-workspace .contract-layout { display: block; } }
+@media(max-width: 600px) {
+  html[data-theme] .contract-workspace .contract-paper[data-paper-theme] { padding: 25px 16px 34px; }
+  html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-doc-title h2 { font-size: 24px; }
+  html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-section h3 { font-size: 20px; }
+  html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.contract-section p,.contract-paragraph,.contract-clause-text,.contract-final p) { font-size: 16px; line-height: 1.65; }
+  html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-question-controls { padding: 13px 11px; }
+  html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-option { min-height: 44px; }
+  html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(.contract-field,.contract-field.filled) :is(input,textarea,select) { font-size: 16px; }
+  html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-final p { text-align: left; }
+}

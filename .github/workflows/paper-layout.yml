@@ -1,0 +1,40 @@
+name: Verify document paper and mobile layout
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://auth-qa.invalid
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: qa-public
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Verify paper surface and capture screenshots
+        run: |
+          mkdir -p /tmp/editor-preview
+          ln -s "$PWD/out" /tmp/editor-preview/dogovor-online
+          ln -s "$PWD/out/fonts" /tmp/editor-preview/fonts
+          python -m http.server 3101 --bind 127.0.0.1 --directory /tmp/editor-preview &
+          trap 'kill $!' EXIT
+          python tests/paper_layout.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: document-paper-screenshots
+          path: /tmp/dogovor-editor-test/paper
+          if-no-files-found: ignore

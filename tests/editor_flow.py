@@ -63,10 +63,18 @@ with sync_playwright() as p:
     light_field=field.evaluate('(el)=>getComputedStyle(el).backgroundColor')
     page.get_by_role('button',name='Включить тёмную тему').click()
     assert page.locator('html').get_attribute('data-theme')=='dark'
+    # White paper remains legible even when the surrounding workspace is dark.
+    assert page.locator('.contract-paper').get_attribute('data-paper-theme')=='light'
+    assert field.evaluate('(el)=>getComputedStyle(el).backgroundColor')==light_field
+    assert page.locator('.contract-paper').evaluate('(el)=>getComputedStyle(el).backgroundColor')=='rgb(255, 255, 255)'
+    page.screenshot(path=str(OUT/'editor-dark-light-paper.png'))
+    page.get_by_role('button',name='Светлый лист',exact=True).click()
     page.wait_for_function("(light) => getComputedStyle(document.querySelector('#number')).backgroundColor !== light",arg=light_field)
     assert field.input_value()=='123'
     page.screenshot(path=str(OUT/'editor-dark.png'))
     page.reload(wait_until='networkidle')
+    assert page.locator('.contract-paper').get_attribute('data-paper-theme')=='site'
+    page.get_by_role('button',name='Светлый лист',exact=True).click()
     page.get_by_role('button',name='Включить светлую тему').click()
     assert page.locator('html').get_attribute('data-theme')=='light'
     field.fill('')
@@ -253,10 +261,19 @@ with sync_playwright() as p:
     # Vehicle sale has an independent document scenario rather than generic asset fields.
     page.goto(BASE+'/templates/kuplya-prodazha-avto/',wait_until='domcontentloaded')
     page.get_by_text('Черновик сохраняется автоматически').wait_for()
+    assert page.locator('#status1 input[value="Физическое лицо"]').is_checked()
+    assert page.locator('#status2 input[value="Физическое лицо"]').is_checked()
+    assert page.locator('#contract-section-0 h3').inner_text()=='1. Предмет договора'
+    assert page.locator('#contract-section-1 h3').inner_text()=='2. Порядок передачи автомобиля'
+    assert page.locator('#contract-section-0 #choice_mileage').count()==1
+    assert page.locator('#contract-section-0 #choice_vehicle_condition').count()==1
+    page.screenshot(path=str(OUT/'vehicle-paper-desktop.png'),full_page=False)
     for id,value in [('vehicle_model','Тест авто'),('vin','XTEST123456789012'),('pts','Тест ПТС 123'),('sts','Тест СТС 456'),('price','850000')]:
         page.locator('#'+id).fill(value)
     choose(page,'mileage','Указать')
     page.locator('#mileage_km').fill('12345')
+    assert page.locator('#choice_mileage .contract-result .contract-clause-number').inner_text().strip()=='1.2.'
+    assert page.locator('#choice_mileage .contract-result #mileage_km').input_value()=='12345'
     choose(page,'mileage','Не включать условие')
     assert page.locator('#mileage_km').count()==0
     choose(page,'vehicle_condition','Исправен, с описанием состояния')
