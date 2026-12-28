@@ -3,10 +3,28 @@ import type {Field,Clause} from './templates';
 export type EditorChoice={
  id:string; title:string; options:string[]; texts:string[];
  guide?:{summary:string; explanation:string; options?:Record<string,string>};
- hint?:string; omit?:boolean; custom?:boolean; optionLabels?:Record<string,string>;
+ hint?:string; omit?:boolean; custom?:boolean; legacyOnly?:boolean; optionLabels?:Record<string,string>;
  when?:(answers:Record<string,string>,values?:Record<string,string>)=>boolean;
  details?:Record<string,Field[]>;
 };
+
+/** Resolve conditional groups against answers to currently reachable questions.
+ * Draft values remain intact, but a hidden parent cannot activate a child or
+ * insert a stale clause/attachment into the exported document. */
+export function activeEditorChoices(choices:EditorChoice[],answers:Record<string,string>,values:Record<string,string>={}):EditorChoice[]{
+ const available=choices.filter(q=>!q.legacyOnly||(!!answers[q.id]&&answers[q.id]!=='Не включать условие'));
+ let active=available.filter(q=>!q.when);
+ for(let i=0;i<=choices.length;i++){
+  const effective:Record<string,string>={};
+  for(const q of active){const a=answers[q.id];if(q.options.includes(a)||(q.omit&&a==='Не включать условие')||(q.custom!==false&&a==='Свой вариант'))effective[q.id]=a;}
+  const next=available.filter(q=>!q.when||q.when(effective,values));
+  if(next.length===active.length&&next.every((q,j)=>q===active[j]))return next;
+  active=next;
+ }
+ // Model dependency cycles must not cause the editor to hang or silently
+ // emit contradictory branches. Current catalogue models have no cycles.
+ return available.filter(q=>!q.when);
+}
 
 export const fieldRef=(id:string)=>'[[field:'+id+']]';
 export const choiceRef=(id:string)=>'[[choice:'+id+']]';
