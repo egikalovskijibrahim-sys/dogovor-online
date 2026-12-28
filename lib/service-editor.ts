@@ -2,6 +2,7 @@ import type {Field,Clause} from './templates';
 
 export type EditorChoice={
  id:string; title:string; options:string[]; texts:string[];
+ advanced?:boolean; primaryOptions?:string[]; omitFirst?:boolean;
  guide?:{summary:string; explanation:string; options?:Record<string,string>};
  hint?:string; omit?:boolean; custom?:boolean; legacyOnly?:boolean; optionLabels?:Record<string,string>;
  when?:(answers:Record<string,string>,values?:Record<string,string>)=>boolean;
@@ -14,13 +15,14 @@ export type EditorChoice={
 /** Resolve conditional groups against answers to currently reachable questions.
  * Draft values remain intact, but a hidden parent cannot activate a child or
  * insert a stale clause/attachment into the exported document. */
-export function activeEditorChoices(choices:EditorChoice[],answers:Record<string,string>,values:Record<string,string>={}):EditorChoice[]{
- const available=choices.filter(q=>!q.legacyOnly||(!!answers[q.id]&&answers[q.id]!=='Не включать условие'));
+export function activeEditorChoices(choices:EditorChoice[],answers:Record<string,string>,values:Record<string,string>={},standard=false):EditorChoice[]{
+ const retained=(q:EditorChoice)=>!!answers[q.id]&&answers[q.id]!=='Не включать условие';
+ const available=choices.filter(q=>(!q.legacyOnly||retained(q))&&(!standard||!q.advanced||retained(q)));
  let active=available.filter(q=>!q.when);
  let effective:Record<string,string>={};
- const allowed=(q:EditorChoice,a:string,live:Record<string,string>)=>!q.optionWhen||q.optionWhen(a,live,values);
+ const allowed=(q:EditorChoice,a:string,live:Record<string,string>)=>(!standard||!q.primaryOptions||q.primaryOptions.includes(a)||answers[q.id]===a)&&(!q.optionWhen||q.optionWhen(a,live,values));
  const visibleOptions=(q:EditorChoice,live:Record<string,string>)=>{
-  if(!q.optionWhen&&!q.projectOption)return q;
+  if(!q.optionWhen&&!q.projectOption&&(!standard||!q.primaryOptions))return q;
   const options=q.options.filter(a=>allowed(q,a,live));
   const projected=options.map(a=>q.projectOption?.(a,live));
   if(options.length===q.options.length&&!projected.some(Boolean))return q;

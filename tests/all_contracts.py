@@ -90,6 +90,8 @@ async def main():
                     eligible=page.locator('.contract-question[id^="choice_final_"]').filter(
                         has=page.get_by_text('Свой вариант',exact=True)).filter(
                         has=page.locator('input[value="Не включать условие"]'))
+                    if not await eligible.count() and await page.get_by_role('button',name='Доп. настройки',exact=True).count():
+                        await page.get_by_role('button',name='Доп. настройки',exact=True).click()
                     assert await eligible.count(), 'No editable optional final-stage clause'
                     question=eligible.last
                     question_id=await question.get_attribute('id')

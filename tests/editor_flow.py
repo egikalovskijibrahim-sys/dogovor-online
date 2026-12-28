@@ -506,6 +506,7 @@ with sync_playwright() as p:
     page.locator('#contribution4').fill('Уникальный вклад четвёртого')
     fill_visible_fields(page);select_all_questions(page)
     assert page.locator('.contract-progress-top b').inner_text()=='100%'
+    page.get_by_role('button',name='Доп. настройки',exact=True).click()
     page.locator('#choice_final_attachment_mode').get_by_text('Подтверждение исполнения',exact=True).click()
     page.get_by_role('button',name='Предпросмотр').click()
     text=page.locator('.contract-final').inner_text()

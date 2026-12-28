@@ -5,10 +5,17 @@ export const ANNUAL_ACTUAL='Годовая ставка';
 export const BASIS_365='Годовая (365 дней)';
 export const BASIS_ACTUAL='Годовая';
 type Values=Record<string,string>;
+export type LoanBasis='365'|'actual'|'30'|'day';
 export function annualBasis(answers:Values):'365'|'actual'|null{
  if(answers.adapt_interest===ANNUAL_365||answers.loan_interest_basis===BASIS_365)return '365';
  if(answers.adapt_interest===ANNUAL_ACTUAL||answers.loan_interest_basis===BASIS_ACTUAL)return 'actual';
  return null;
+}
+export function loanBasis(answers:Values):LoanBasis|null{
+ return annualBasis(answers)||(answers.adapt_interest==='Месячная ставка'||answers.loan_interest_basis==='Месячная'?'30':answers.adapt_interest==='Дневная ставка'||answers.loan_interest_basis==='Дневная'?'day':null);
+}
+export function loanRateId(answers:Values):string{
+ return answers.loan_interest_basis?'rate':answers.adapt_interest==='Месячная ставка'?'monthly_rate':answers.adapt_interest==='Дневная ставка'?'daily_rate':'annual_rate';
 }
 export function singleLoanTerm(a:Values):boolean{
  return a.loan_transfer!=='Частями по графику'
@@ -59,7 +66,7 @@ function day(raw:string|undefined):number|null{
 function cents(n:bigint){return (n/100n).toString()+'.'+(n%100n).toString().padStart(2,'0');}
 const round=(n:bigint,d:bigint)=>(n*2n+d)/(d*2n);
 const leap=(y:number)=>y%4===0&&(y%100!==0||y%400===0);
-export function loanInterestTotals(values:Values,rateInput:string|undefined,basis:'365'|'actual'):Values{
+export function loanInterestTotals(values:Values,rateInput:string|undefined,basis:LoanBasis):Values{
  const empty={loan_calc_days:'',loan_calc_interest:'',loan_calc_total:''};
  const principal=decimal(values.price,2),rate=decimal(rateInput,6,true);
  const start=day(values.loan_issue_date),end=day(values.repayment_date);
@@ -68,7 +75,7 @@ export function loanInterestTotals(values:Values,rateInput:string|undefined,basi
  if(!principal||principal.numerator<=0n||!rate)return {...empty,loan_calc_days:days.toString()};
  const principalCents=principal.numerator*100n/principal.denominator;
  // The issuing date is excluded; the repayment date is included.
- let weight=days,den=365n;
+ let weight=days,den=basis==='30'?30n:basis==='day'?1n:365n;
  if(basis==='actual'){
   weight=0n;den=365n*366n;
   let cursor=start+DAY;

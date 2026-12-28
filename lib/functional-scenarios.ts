@@ -2,7 +2,7 @@ import type {Clause,Field,Template} from './templates';
 import type {ContractModel} from './contract-models';
 import {fieldRef as f,choiceRef as q,type EditorChoice} from './service-editor';
 import {tableField} from './document-tables';
-import {ANNUAL_365,ANNUAL_ACTUAL,BASIS_365,BASIS_ACTUAL,annualBasis,singleLoanTerm} from './loan-calculations';
+import {ANNUAL_365,ANNUAL_ACTUAL,BASIS_365,BASIS_ACTUAL,loanBasis,singleLoanTerm} from './loan-calculations';
 
 type Answers=Record<string,string>;
 type Variant=[string,string,Field[]?];
@@ -1050,15 +1050,23 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
    ['Без проекта расписки',''],['Подготовить расписку','Фактический возврат может быть подтверждён распиской займодавца, оформляемой по подготовленному проекту.']
   ],{when:chosen('payment_method','Наличными')})]);
   const purpose=get('loan_purpose')!;
-  purpose.title='Ограничено ли использование денег определённой целью?';
+  purpose.title='Назначение займа';
+  arrange(purpose.id,['Целевой заём','Без отдельной цели']);
   rewrite(purpose.id,'Без отдельной цели','Заём предоставляется без согласованного целевого назначения.');
-  rewrite(purpose.id,'Целевой заём','Заёмщик использует деньги для следующей цели и обеспечивает займодавцу возможность проверить целевое использование: '+f('loan_use')+'.');
-  purpose.optionLabels={...purpose.optionLabels,'Без отдельной цели':'Без целевого назначения'};
+  rewrite(purpose.id,'Целевой заём','Деньги предоставляются для следующей цели: '+f('loan_use')+'. Заёмщик ведёт учёт расходов и по обоснованному запросу займодавца предъявляет подтверждающие документы.\nПри нарушении условий целевого использования или обязанности обеспечить контроль применяются предусмотренные законом последствия.');
+  purpose.optionLabels={...purpose.optionLabels,'Целевой заём':'Целевой','Без отдельной цели':'Без целевого назначения'};
   const collateral=get('loan_collateral')!;
-  collateral.title='Будет ли возврат обеспечен имуществом или иным способом?';
+  collateral.title='Обеспечивается ли заём залогом имущества заёмщика?';
   variants(collateral.id,[
    ['Без обеспечения','Стороны не согласовывают дополнительное договорное обеспечение возврата суммы займа.'],
-   ['Залог имущества','Стороны согласовали оформление залога в обеспечение возврата суммы займа. Предмет залога: '+f('loan_pledge_property')+'. Согласованные сведения о его стоимости, сохранности и оформлении: '+f('loan_pledge_terms')+'. Залог оформляется с соблюдением требований к форме и существенным условиям соответствующей сделки.',[text('loan_pledge_property','Идентифицирующие признаки имущества'),text('loan_pledge_terms','Стоимость, место хранения, порядок оформления залога')]],
+   ['Залог имущества',[
+    'Для обеспечения денежного обязательства стороны согласовали залог имущества заёмщика. Предмет залога: '+f('loan_pledge_property')+'. Условия оценки и надлежащего оформления: '+f('loan_pledge_terms')+'.',
+    'Предмет залога остаётся у заёмщика, если стороны не согласовали иное в условиях оформления залога. Заёмщик обеспечивает его сохранность, не отчуждает его без согласия займодавца в случаях, предусмотренных законом или договором.',
+    'Если обеспечение утрачено либо его условия ухудшены по обстоятельствам, за которые займодавец не отвечает, применяются предусмотренные законом права займодавца в отношении досрочного возврата.',
+    'При нарушении обеспеченного обязательства взыскание на имущество и его реализация осуществляются в установленном законом порядке. Если полученной суммы недостаточно, оставшееся требование удовлетворяется в порядке, предусмотренном законом.',
+    'Остаток выручки сверх суммы обеспеченного требования возвращается залогодателю не позднее '+f('loan_pledge_surplus_days')+' календарных дней после получения выручки, если обязательными нормами не установлен иной срок.',
+    'Условие применяется при соблюдении требований к существенным условиям, форме, регистрации и иным процедурам соответствующего вида залога.'
+   ].join('\n'),[text('loan_pledge_property','Идентифицирующие признаки имущества'),text('loan_pledge_terms','Стоимость, место хранения, порядок оформления залога'),{...duration('loan_pledge_surplus_days'),label:'Срок возврата излишка, календарных дней'}]],
    detail('Поручительство','loan_surety_terms','Поручитель и порядок оформления','Стороны предусмотрели отдельное оформление поручительства:')
   ]);
   arrange(collateral.id,['Без обеспечения','Залог имущества','Поручительство','Отдельное обеспечение']);
@@ -1077,10 +1085,12 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
    amount('loan_calc_interest','Проценты за срок, ₽ (автоматически)'),
    amount('loan_calc_total','Всего к возврату, ₽ (автоматически)')
   ];
-  const annualClause=(fixed:boolean,rateId:string,single:boolean):string=>{
-   const head='Годовая ставка за пользование займом, в процентах: '+f(rateId)+' ('+f('loan_rate_words')+').';
-   const basis=fixed?'365 дней независимо от високосного года':'365 или 366 дней в соответствующем календарном году';
-   const formula='Проценты = остаток основного долга × годовая ставка / 100 × число дней / '+(fixed?'365':'число дней в календарном году')+'. Расчётный год: '+basis+'. День предоставления суммы не включается, день её возврата включается.'+(fixed?'':' При переходе между годами проценты считаются отдельно за дни каждого года и складываются.');
+  const annualClause=(fixed:boolean|'30'|'day',rateId:string,single:boolean):string=>{
+   const period=fixed==='30'?'Месячная':fixed==='day'?'Дневная':'Годовая';
+   const head=period+' ставка за пользование займом, в процентах: '+f(rateId)+' ('+f('loan_rate_words')+').';
+   const divisor=fixed==='30'?'30':fixed==='day'?'1':fixed?'365':'число дней в календарном году';
+   const basis=fixed==='30'?'Для расчёта месяц принимается равным 30 дням.':fixed==='day'?'Ставка относится к одному календарному дню.':fixed?'Расчётный год: 365 дней независимо от високосного года.':'Расчётный год: 365 или 366 дней в соответствующем календарном году.';
+   const formula='Проценты = остаток основного долга × '+period.toLowerCase()+' ставка / 100 × число дней'+(fixed==='day'?'':' / '+divisor)+'. '+basis+' День предоставления суммы не включается, день её возврата включается.'+(fixed===false?' При переходе между годами проценты считаются отдельно за дни каждого года и складываются.':'');
    if(!single)return head+'\n'+formula+'\nПри выдаче частями или погашении части долга проценты исчисляются отдельно за каждый период с неизменным остатком; полученные суммы складываются.';
    return [
     head,
@@ -1090,11 +1100,12 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
     'Дата полного возврата основного долга: '+f('repayment_date')+'.',
     'Количество календарных дней пользования займом: '+f('loan_calc_days')+'.',
     'Расчётная сумма процентов за этот срок: '+f('loan_calc_interest')+' руб.',
-    'Общая сумма основного долга и процентов за согласованный срок: '+f('loan_calc_total')+' руб. При изменении фактических дат или остатка сумма процентов пересчитывается по указанной формуле.'
+    'Общая сумма основного долга и процентов за согласованный срок: '+f('loan_calc_total')+' руб. При изменении фактических дат или остатка сумма процентов пересчитывается по указанной формуле. При расчёте одним платежом проценты уплачиваются вместе с основным долгом, если отдельно не согласован иной порядок.'
    ].join('\n');
   };
-  const annualVariant=(fixed:boolean,rateId:string,single:boolean)=>{
-   const details=[...(rateId==='annual_rate'?[annualRate]:[]),rateWords,...(single?calcFields:[])];
+  const annualVariant=(fixed:boolean|'30'|'day',rateId:string,single:boolean)=>{
+   const rateField=rateId==='annual_rate'?annualRate:rateId==='monthly_rate'?{...field(rateId,'Месячная ставка, %'),numeric:{min:0}}:rateId==='daily_rate'?{...field(rateId,'Дневная ставка, %'),numeric:{min:0}}:null;
+   const details=[...(rateField?[rateField]:[]),rateWords,...(single?calcFields:[])];
    return {text:annualClause(fixed,rateId,single),details};
   };
   if(kind==='loan'){
@@ -1105,8 +1116,9 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
    ]);
    replaceVariant(interest.id,ANNUAL_ACTUAL,annualClause(false,'annual_rate',true),annualVariant(false,'annual_rate',true).details);
    arrange(interest.id,[ANNUAL_365,ANNUAL_ACTUAL,'Месячная ставка','Дневная ставка','Беспроцентный заём','Процентный заём']);
-   rewrite(interest.id,'Месячная ставка','Проценты за пользование непогашенной суммой займа начисляются по месячной ставке '+f('monthly_rate')+'%.');
-   interest.projectOption=(option,a)=>[ANNUAL_365,ANNUAL_ACTUAL].includes(option)?annualVariant(option===ANNUAL_365,'annual_rate',singleLoanTerm(a)):undefined;
+   replaceVariant(interest.id,'Месячная ставка',annualClause('30','monthly_rate',true),annualVariant('30','monthly_rate',true).details);
+   replaceVariant(interest.id,'Дневная ставка',annualClause('day','daily_rate',true),annualVariant('day','daily_rate',true).details);
+   interest.projectOption=(option,a)=>[ANNUAL_365,ANNUAL_ACTUAL].includes(option)?annualVariant(option===ANNUAL_365,'annual_rate',singleLoanTerm(a)):option==='Месячная ставка'?annualVariant('30','monthly_rate',singleLoanTerm(a)):option==='Дневная ставка'?annualVariant('day','daily_rate',singleLoanTerm(a)):undefined;
    // Do not inherit the older exclusion predicate: the added annual mode is paid.
    get('final_interest_frequency')!.when=chosen('adapt_interest',ANNUAL_365,ANNUAL_ACTUAL,'Месячная ставка','Дневная ставка','Процентный заём');
   }else if(kind==='interestLoan'){
@@ -1115,32 +1127,33 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
    const basis=choice('loan_interest_basis','Как применяется процентная ставка?',[
     [BASIS_365,annualClause(true,'rate',true),annualVariant(true,'rate',true).details],
     [BASIS_ACTUAL,annualClause(false,'rate',true),annualVariant(false,'rate',true).details],
-    ['Месячная','Указанная ставка применяется в расчёте на месяц.'],
-    ['Дневная','Указанная ставка применяется в расчёте на день.']
+    ['Месячная',annualClause('30','rate',true),annualVariant('30','rate',true).details],
+    ['Дневная',annualClause('day','rate',true),annualVariant('day','rate',true).details]
    ]);
-   basis.projectOption=(option,a)=>[BASIS_365,BASIS_ACTUAL].includes(option)?annualVariant(option===BASIS_365,'rate',singleLoanTerm(a)):undefined;
+   basis.projectOption=(option,a)=>[BASIS_365,BASIS_ACTUAL].includes(option)?annualVariant(option===BASIS_365,'rate',singleLoanTerm(a)):option==='Месячная'?annualVariant('30','rate',singleLoanTerm(a)):option==='Дневная'?annualVariant('day','rate',singleLoanTerm(a)):undefined;
    insert('final_interest_frequency',[basis],true);
   }
   if(kind!=='freeLoan'){
    const interestWhen=(a:Answers)=>{
     if(kind==='loan'&&![ANNUAL_365,ANNUAL_ACTUAL,'Месячная ставка','Дневная ставка','Процентный заём'].includes(a.adapt_interest))return false;
     if(kind==='interestLoan'&&!a.loan_interest_basis)return false;
-    return !annualBasis(a);
+    return !loanBasis(a);
    };
    // This choice remains useful for nonannual and custom models. For a fixed
    // annual basis the formula is already declared, so avoid duplicated clauses.
    insert('final_interest_frequency',[choice('loan_interest_calculation','Как определяется сумма начисленных процентов?',[
     ['По фактическому остатку и сроку','Начисление производится на фактический остаток основного долга за период пользования деньгами с учётом согласованной ставки.'],
     detail('Согласовать особый расчёт','loan_interest_formula','Формула, база начисления и округление','Стороны применяют следующий согласованный порядок расчёта процентов:','textarea')
-   ],{when:a=>interestWhen(a)||!!annualBasis(a)&&!singleLoanTerm(a)})]);
+   ],{when:a=>interestWhen(a)||!!loanBasis(a)&&!singleLoanTerm(a)})]);
    // For scheduled annual loans, retain a custom formula only if explicitly
    // chosen, as the base rate already specifies how to calculate balances.
    const calculation=get('loan_interest_calculation')!;
-   calculation.when=a=>interestWhen(a)||!!annualBasis(a)&&!singleLoanTerm(a);
+   calculation.when=a=>interestWhen(a)||!!loanBasis(a)&&!singleLoanTerm(a);
   }
   for(const [id,who] of [['final_loan_issue_delay','займодавец'],['final_loan_return_delay','заёмщик']] as const){
    const c=get(id)!;
-   c.title='Что предусматривается при просрочке, допущенной '+(who==='заёмщик'?'заёмщиком?':'займодавцем?');
+   c.title=who==='заёмщик'?'Ответственность заёмщика за задержку возврата':'Ответственность займодавца за задержку выдачи';
+   c.omitFirst=true;
    variants(id,[['Пени и штраф','При нарушении согласованного срока '+who+' уплачивает неустойку в виде пени и штрафа на следующих условиях: '+f(id+'_combined')+'.',[text(id+'_combined','Ставка пени, база и предел; сумма штрафа и основания его уплаты')]]]);
   }
   for(const id of ['penalty','delay_terms']){
@@ -1150,19 +1163,65 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
   issuePenalty.texts=issuePenalty.texts.map(body=>'Если обязанность займодавца предоставить сумму возникла в соответствии с применимыми нормами законодательства, действует следующее условие. '+body);
   explain('final_loan_issue_delay','Ответственность применяется только при наличии обязанности предоставить заём.','Для займодавца-гражданина момент заключения договора обычно определяется фактической передачей денег. Условие не создаёт не предусмотренной законом обязанности.');
   explain('final_loan_return_delay','Неустойка относится к нарушению срока, а не к обычным процентам за пользование займом.','Даже беспроцентный заём подлежит возврату. Указывайте ответственность с учётом применимых требований закона.');
+  // A conventional path keeps the decision about purpose and security next to
+  // repayment. More specialised controls remain accessible without blocking
+  // the ordinary path or dropping a previously selected answer.
+  const advancedLoan=['loan_issue_receipt','loan_return_place','loan_return_receipt','final_loan_early','final_interest_frequency','loan_interest_calculation','contract_notice','final_validity','final_execution','review_copies','final_attachment_mode'];
+  for(const id of advancedLoan){const c=get(id);if(c)c.advanced=true;}
+  const coreLoan:Record<string,string[]>={
+   loan_transfer:['Наличными','Банковский перевод'],
+   final_loan_disbursement:['К определённой дате','При заключении договора','По графику выдачи'],
+   adapt_interest:[ANNUAL_365,'Месячная ставка','Дневная ставка','Беспроцентный заём'],
+   loan_interest_basis:[BASIS_365,'Месячная','Дневная'],
+   adapt_loan_repayment:['В конкретную дату','Ежемесячно','Еженедельно','Табличный график'],
+   payment_method:['Наличными','Безналичный перевод'],
+   loan_collateral:['Без обеспечения','Залог имущества'],
+   contract_end:['Подробная настройка займа','По установленному законом порядку'],
+   disputes:['По общим правилам','Согласованная подсудность'],
+   contract_force:['С уведомлением','Подробный порядок'],
+   final_appendix:['Указать условия','Перечень с номерами и назначением']
+  };
+  for(const [id,options] of Object.entries(coreLoan)){const c=get(id);if(c)c.primaryOptions=options;}
+  const end=get('contract_end')!;
+  end.title='Порядок прекращения договора займа';end.omitFirst=true;
+  const detailedEnd:Field[]=[
+   {...duration('loan_end_notice_days'),label:'Срок после получения письменного уведомления, дней'},
+   {...duration('loan_end_missed_payments'),label:'Количество нарушений сроков платежа'},
+   {...duration('loan_end_issue_delay'),label:'Допустимая задержка выдачи, дней'}
+  ];
+  variants(end.id,[['Подробная настройка займа',[
+   'Договор прекращается по соглашению сторон либо по основаниям, допускающим односторонний отказ в силу закона или договора.',
+   'При наличии основания для одностороннего отказа сторона направляет другой стороне письменное уведомление. Договорные последствия наступают по истечении '+f('loan_end_notice_days')+' календарных дней после его получения, если императивные нормы не предусматривают иной момент.',
+   'При '+f('loan_end_missed_payments')+' или более нарушениях согласованных сроков возврата займодавец вправе потребовать досрочного исполнения оставшегося обязательства в допустимых законом пределах. Предусмотренные законом права займодавца не ограничиваются этим условием.',
+   'Если обязанность предоставить сумму возникла и её исполнение задержано более чем на '+f('loan_end_issue_delay')+' календарных дней, заёмщик вправе отказаться от дальнейшего получения средств в пределах закона. При прекращении договора фактически полученный долг и начисления урегулируются по правилам договора и закона.'
+  ].join('\n'),detailedEnd]]);
+  arrange(end.id,['Подробная настройка займа','По установленному законом порядку']);
+  end.optionLabels={...end.optionLabels,'Подробная настройка займа':'Согласовать подробные условия','По установленному законом порядку':'По общим нормам закона'};
+  const dispute=get('disputes')!;
+  dispute.title='Порядок рассмотрения споров';
+  arrange(dispute.id,['По общим правилам','Согласованная подсудность']);
+  const complaint={...duration('loan_claim_days'),label:'Срок рассмотрения претензии, календарных дней'};
+  const complaintText='До обращения в суд стороны направляют друг другу письменные претензии и рассматривают их не позднее '+f('loan_claim_days')+' календарных дней после получения, если иной порядок не обязателен в силу закона.';
+  replaceVariant(dispute.id,'По общим правилам',complaintText+'\n'+civilCourtText,[complaint]);
+  replaceVariant(dispute.id,'Согласованная подсудность',complaintText+'\nРазногласия рассматриваются в согласованном суде: '+f('final_jurisdiction')+', адрес: '+f('loan_court_address')+'. '+courtLimit,[complaint,field('final_jurisdiction','Наименование суда'),field('loan_court_address','Адрес суда')]);
+  const force=get('contract_force')!;
+  force.omitFirst=true;
+  replaceVariant(force.id,'Подробный порядок',forceBody+' Перечень согласованных обстоятельств и влияния на исполнение: '+f('force_rules')+'.\nСрок уведомления — '+f('review_force_count')+' '+f('review_force_unit')+'; подтверждение: '+f('review_force_evidence')+'.\n'+forceResume,[text('force_rules','Перечень обстоятельств'),duration('review_force_count'),periodUnit('review_force_unit'),text('review_force_evidence','Способ подтверждения')]);
+  const appendix=get('final_appendix')!;
+  appendix.title='Нужны ли дополнительные приложения?';
+  appendix.optionLabels={...appendix.optionLabels,'Указать условия':'Да, перечислить приложения'};
   // Keep all shared closing choices and their existing answer keys, but place
   // them after the loan-specific conditions rather than inside unrelated terms.
   const sections:Clause[]=[];
   const block=(title:string,...lines:string[])=>sections.push({title,text:lines.filter(Boolean).join('\n')});
   const refs=(...ids:string[])=>ids.filter(id=>!!get(id)).map(q);
   block('Предмет займа','Займодавец предоставляет заёмщику денежные средства; заёмщик обязан вернуть полученную сумму на согласованных условиях.','Сумма основного долга: '+f('price')+' руб.',...refs('loan_transfer','final_loan_disbursement','loan_transfer_place','loan_issue_receipt'));
-  block('Возврат займа и проценты',...(kind==='freeLoan'?['Заём предоставляется без процентов за пользование денежными средствами.']:kind==='interestLoan'?['Согласованная процентная ставка: '+f('rate')+'.',...refs('loan_interest_basis'),'Порядок начисления: '+f('interest_order')+'.']:refs('adapt_interest')),...refs('final_interest_frequency','loan_interest_calculation'),...refs('adapt_loan_repayment','term','loan_final_installment','payment_method','loan_return_place','loan_return_receipt','final_loan_early','loan_purpose'));
-  block('Обеспечение возврата',...refs('loan_collateral'));
+  block('Возврат займа и проценты',...(kind==='freeLoan'?['Заём предоставляется без процентов за пользование денежными средствами.']:kind==='interestLoan'?['Согласованная процентная ставка: '+f('rate')+'.',...refs('loan_interest_basis'),'Порядок начисления: '+f('interest_order')+'.']:refs('adapt_interest')),...refs('final_interest_frequency','loan_interest_calculation'),...refs('adapt_loan_repayment','term','loan_final_installment','payment_method','loan_return_place','loan_return_receipt','final_loan_early','loan_purpose','loan_collateral'));
   block('Ответственность сторон','За нарушение обязательств стороны отвечают в пределах, установленных законом и согласованными условиями договора.',...refs('final_loan_issue_delay','final_loan_return_delay','penalty','delay_terms'));
   block('Прекращение обязательств',...refs('contract_end'));
   block('Разрешение разногласий',...refs('disputes','review_court','contract_notice'));
   block('Непреодолимая сила',...refs('contract_force'));
-  block('Заключительные положения','Для займа, предоставляемого гражданином, момент заключения определяется фактической передачей суммы или её части в соответствии с законом. Согласованные сроки возврата сохраняют силу до исполнения обязательств.',...refs('final_validity','final_execution','review_copies','final_appendix','final_attachment_mode'));
+  block('Заключительные положения','Стороны подтверждают, что согласовали условия добровольно и понимают характер принятого обязательства.','Недействительность отдельного условия не прекращает действие остальных положений, если из закона или существа сделки не следует иное.','Для займа, предоставляемого гражданином, момент заключения определяется фактической передачей суммы или её части в соответствии с законом. Согласованные сроки возврата сохраняют силу до исполнения обязательств.','Каждая сторона получает экземпляр подписанного документа, если стороны не согласовали другой способ оформления.',...refs('final_validity','final_execution','review_copies','final_appendix','final_attachment_mode'));
   block('Дополнительные условия',f('extra'));
   m.sections=sections;
   // Consistent traversal order for the progress meter and the document.
@@ -1302,6 +1361,24 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
   generic.title='Неустойка за другие нарушения договора';
   generic.guide={summary:'Укажите неустойку только для нарушений, не охваченных предыдущими специальными условиями.',explanation:'Не повторяйте ту же пеню или штраф в отдельном пункте. Если иных нарушений не требуется оговаривать, пропустите вопрос.'};
  }
+ // Standard path is intentionally shorter than the extended editor. Do not
+ // count supplemental document-format and duplicate sanctions as mandatory
+ // decisions. Existing answers remain active; nothing is silently discarded.
+ if(!loan&&kind!=='vehicleSale'){
+  for(const id of ['final_execution','review_copies','final_attachment_mode','review_claim_additional','review_claim_loss','review_claim_payment']){
+   const c=get(id);if(c&&!(['final_execution','review_copies'].includes(id)&&['gift','assignment','nda','ip','authority','receipt'].includes(kind)))c.advanced=true;
+  }
+  const g=get('penalty');
+  if(g?.title==='Неустойка за другие нарушения договора')g.advanced=true;
+  const primary:Record<string,string[]>={
+   contract_notice:['Электронно','Письменно','Личное вручение','Почтовое отправление','Любой согласованный способ'],
+   contract_end:['По установленному законом порядку','Дополнительный порядок'],
+   contract_force:['С уведомлением','Подробный порядок'],
+   final_validity:['До выполнения обязательств','До указанной даты','На определённый период'],
+  };
+  for(const [id,list] of Object.entries(primary)){const c=get(id);if(!c)continue;const supported=list.filter(x=>c.options.includes(x));if(supported.length>=2&&supported.length<c.options.length)c.primaryOptions=supported;}
+ }
+ for(const c of m.choices)if(c.omit&&c.options.some(o=>o==='Пени за просрочку')&&c.options.some(o=>o==='Разовый штраф'))c.omitFirst=true;
  if(['claim','receipt','authority'].includes(kind))for(const s of m.sections)if(s.title==='Дополнительные договорённости')s.title='Дополнительные сведения';
  m.sections=m.sections.filter(s=>s.text.trim());
  return m;

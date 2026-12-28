@@ -40,6 +40,15 @@ try {
  assert.deepEqual(fixed('10000','5,25','2028-02-28','2028-03-01'),{loan_calc_days:'2',loan_calc_interest:'2.88',loan_calc_total:'10002.88'});
  assert.deepEqual(fixed('1000','0','2026-12-28','2026-12-28'),{loan_calc_days:'0',loan_calc_interest:'0.00',loan_calc_total:'1000.00'});
  for(const [start,end] of [['2026-12-29','2026-12-28'],['2027-02-30','2027-03-02'],['','2027-03-02']])assert.equal(fixed('1000','10',start,end).loan_calc_total,'');
+ assert.deepEqual(fixed('100000','3','2026-12-28','2027-01-27','30'),{loan_calc_days:'30',loan_calc_interest:'3000.00',loan_calc_total:'103000.00'});
+ assert.deepEqual(fixed('100000','0.05','2026-12-28','2027-01-07','day'),{loan_calc_days:'10',loan_calc_interest:'500.00',loan_calc_total:'100500.00'});
+ const standardModel=contractModel(templates.find(t=>t.slug==='zaim'));
+ const standardCash={loan_transfer:'Наличными',payment_method:'Наличными'};
+ const standard=activeEditorChoices(standardModel.choices,standardCash,{},true);
+ assert(!standard.some(q=>['loan_return_place','loan_return_receipt','final_loan_early'].includes(q.id)));
+ assert.deepEqual(standard.find(q=>q.id==='loan_collateral').options,['Без обеспечения','Залог имущества']);
+ assert(activeEditorChoices(standardModel.choices,{...standardCash,loan_return_place:'Указать адрес'}, {},true).some(q=>q.id==='loan_return_place'));
+ assert(!activeEditorChoices(standardModel.choices,{...standardCash,payment_method:'Безналичный перевод',loan_return_place:'Указать адрес'}, {},true).some(q=>q.id==='loan_return_place'));
  assert.equal(loanRateWords('35'),'тридцать пять');
  assert.equal(loanRateWords('17,5'),'семнадцать целых пять десятых');
  assert.equal(loanRateWords('1,01'),'одна целая одна сотая');
