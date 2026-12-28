@@ -76,8 +76,8 @@
 | [Договор маркетинговых услуг](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/marketingovye-uslugi/) | 30 → 32 | 95 → 103 | 2 | 6 | по предыдущей карте |
 | [Договор бухгалтерских услуг](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/buhgalterskie-uslugi/) | 25 → 27 | 85 → 93 | 2 | 6 | по предыдущей карте |
 | [Договор клининговых услуг](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/kliningovye-uslugi/) | 25 → 27 | 85 → 93 | 2 | 6 | по предыдущей карте |
-| [Договор процентного займа](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/procentny-zaim/) | 21 → 23 | 61 → 69 | 2 | 6 | по предыдущей карте |
-| [Договор беспроцентного займа](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/besprocentny-zaim/) | 20 → 22 | 58 → 66 | 2 | 6 | по предыдущей карте |
+| [Договор процентного займа](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/procentny-zaim/) | 21 → 30 | 61 → 94 | 2 | 6 | да |
+| [Договор беспроцентного займа](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/besprocentny-zaim/) | 20 → 27 | 58 → 86 | 2 | 6 | да |
 | [Договор отчуждения исключительного права](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/peredacha-isklyuchitelnyh-prav/) | 14 → 16 | 32 → 40 | 2 | 6 | по предыдущей карте |
 | [Соглашение о разделе имущества](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/razdel-imushchestva/) | 7 → 14 | 11 → 18 | 7 | 0 | да |
 | [Претензия о возврате денежных средств](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/pretenziya-vozvrat-deneg/) | 5 → 12 | 8 → 18 | 7 | 1 | да |
@@ -86,7 +86,7 @@
 | [Договор оказания услуг](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/okazanie-uslug/) | 30 → 31 | 102 → 107 | 1 | 3 | по предыдущей карте |
 | [Трудовой договор](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/trudovoy/) | 23 → 25 | 42 → 45 | 2 | 0 | по предыдущей карте |
 | [Договор подряда](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/podryad/) | 28 → 30 | 94 → 102 | 2 | 6 | по предыдущей карте |
-| [Договор займа](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/zaim/) | 22 → 24 | 65 → 73 | 2 | 6 | по предыдущей карте |
+| [Договор займа](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/zaim/) | 22 → 30 | 65 → 96 | 2 | 6 | да |
 | [Договор поставки](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/postavka/) | 32 → 34 | 104 → 112 | 2 | 6 | по предыдущей карте |
 | [Договор безвозмездного пользования](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/bezvozmezdnoe-polzovanie/) | 22 → 24 | 52 → 60 | 2 | 6 | по предыдущей карте |
 | [Соглашение о конфиденциальности](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/nda/) | 18 → 22 | 44 → 55 | 4 | 6 | да |

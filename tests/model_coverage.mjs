@@ -108,6 +108,24 @@ try {
  assert(!model('akt-sverki').choices.some(q=>q.id==='payment'));
  assert(!model('besprocentny-zaim').choices.some(q=>q.id==='adapt_interest'||q.id==='final_interest_frequency'));
  const active=(m,id,a={},v={})=>{const q=m.choices.find(q=>q.id===id);return !!q&&(!q.when||q.when(a,v));};
+ for(const slug of ['zaim','procentny-zaim','besprocentny-zaim']){
+  const m=model(slug),byChoice=new Map(m.choices.map(q=>[q.id,q]));
+  assert.deepEqual(m.choices.slice(0,4).map(c=>c.id),['loan_transfer','final_loan_disbursement','loan_transfer_place','loan_issue_receipt']);
+  assert.deepEqual(byChoice.get('loan_transfer').options.slice(0,2),['Наличными','Банковский перевод']);
+  assert.deepEqual(byChoice.get('adapt_loan_repayment').options.slice(0,4),['В конкретную дату','Ежемесячно','Еженедельно','Табличный график']);
+  assert(byChoice.get('loan_collateral').options.includes('Залог имущества'));
+  assert(active(m,'loan_issue_receipt',{loan_transfer:'Наличными'})&&!active(m,'loan_issue_receipt',{loan_transfer:'Банковский перевод'}));
+  assert(active(m,'loan_return_receipt',{payment_method:'Наличными'})&&!active(m,'loan_return_receipt',{payment_method:'Безналичный перевод'}));
+  assert(active(m,'loan_final_installment',{adapt_loan_repayment:'Еженедельно'})&&!active(m,'loan_final_installment',{adapt_loan_repayment:'В конкретную дату'}));
+  assert(!active(m,'term',{adapt_loan_repayment:'В конкретную дату'}));
+  const template=templates.find(t=>t.slug===slug);
+  const docs=generatedAttachments(template,{loan_issue_receipt:'Подготовить расписку',loan_return_receipt:'Подготовить расписку'},m.choices,av,id=>av[id]||'________________',()=>false);
+  assert(docs.find(a=>a.id==='loan-issue-receipt').lines.at(-1).startsWith('Заёмщик'));
+  assert(docs.find(a=>a.id==='loan-return-receipt').lines.at(-1).startsWith('Займодавец'));
+ }
+ assert(model('zaim').choices.find(q=>q.id==='adapt_interest').options.includes('Дневная ставка'));
+ assert(!active(model('zaim'),'final_interest_frequency',{adapt_interest:'Беспроцентный заём'}));
+
  // Vehicle sale now has a dedicated ordered schema, not the generic sale extensions.
  const baseVehicleIds=['mileage','vehicle_condition','vehicle_encumbrance','final_vehicle_trailer','final_vehicle_marital','vehicle_seller_assurance','vehicle_buyer_assurance','transfer','acceptance','payment','payment_method','final_vehicle_liability','final_vehicle_refusal','disputes','final_vehicle_force','vehicle_effective','vehicle_copies','final_appendix'];
  assert.deepEqual(car.choices.filter(q=>!q.when||q.when({}, {status1:'Физическое лицо'})).map(q=>q.id),baseVehicleIds);
