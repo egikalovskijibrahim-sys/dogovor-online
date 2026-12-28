@@ -7,12 +7,20 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const temp=mkdtempSync(join(tmpdir(),'contract-model-'));
 try {
- for(const name of ['templates','service-editor','contract-models','scenario-options','functional-scenarios','document-tables','generated-attachments','party-roster']){
-  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|functional-scenarios|document-tables|generated-attachments|party-roster)'/g,"from './$1.ts'");
+ for(const name of ['templates','service-editor','contract-models','scenario-options','functional-scenarios','document-tables','generated-attachments','party-roster','vehicle-calculations']){
+  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|functional-scenarios|document-tables|generated-attachments|party-roster|vehicle-calculations)'/g,"from './$1.ts'");
   writeFileSync(join(temp,name+'.ts'),code);
  }
  const {templates}=await import(pathToFileURL(join(temp,'templates.ts')).href);
  const {contractModel}=await import(pathToFileURL(join(temp,'contract-models.ts')).href);
+ const {vehicleTaxTotals,VAT_INCLUDED,VAT_ON_TOP}=await import(pathToFileURL(join(temp,'vehicle-calculations.ts')).href);
+ const tax=(price,rate,mode)=>vehicleTaxTotals({price,vehicle_tax_rate:rate,vehicle_tax_price_mode:mode});
+ assert.deepEqual(tax('1220000','22',VAT_INCLUDED),{vehicle_tax_amount:'220000.00',vehicle_total_due:'1220000.00'});
+ assert.deepEqual(tax('1220000','22',VAT_ON_TOP),{vehicle_tax_amount:'268400.00',vehicle_total_due:'1488400.00'});
+ assert.deepEqual(tax('10,01','20',VAT_ON_TOP),{vehicle_tax_amount:'2.00',vehicle_total_due:'12.01'});
+ assert.deepEqual(tax('1234','0',VAT_INCLUDED),{vehicle_tax_amount:'0.00',vehicle_total_due:'1234.00'});
+ for(const [price,rate,mode] of [['','22',VAT_INCLUDED],['1000','101',VAT_ON_TOP],['1000','22',''],['-3','22',VAT_INCLUDED]])assert.deepEqual(tax(price,rate,mode),{vehicle_tax_amount:'',vehicle_total_due:''});
+
  assert.equal(templates.length,110);
  const audit=JSON.parse(readFileSync('docs/functional-audit.json','utf8'));
  assert.equal(audit.templates.length,110);

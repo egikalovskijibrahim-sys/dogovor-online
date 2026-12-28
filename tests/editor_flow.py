@@ -293,7 +293,8 @@ with sync_playwright() as p:
     choose(page,'vehicle_buyer_assurance','Свой вариант')
     assert page.locator('#choice_vehicle_buyer_assurance textarea.contract-custom').input_value()=='Тест индивидуального заверения'
     choose(page,'transfer','После полной предоплаты')
-    page.locator('#vehicle_full_payment_transfer').fill('два рабочих дня')
+    page.locator('#vehicle_full_payment_transfer').fill('2')
+    page.locator('#vehicle_full_payment_unit').select_option('рабочих дней')
     choose(page,'transfer','После полной оплаты')
     assert page.locator('#vehicle_full_payment_transfer').count()==0
     choose(page,'transfer','В день подписания')
