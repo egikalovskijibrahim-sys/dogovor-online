@@ -7,6 +7,8 @@ export type EditorChoice={
  when?:(answers:Record<string,string>,values?:Record<string,string>)=>boolean;
  optionWhen?:(option:string,answers:Record<string,string>,values:Record<string,string>)=>boolean;
  details?:Record<string,Field[]>;
+ /** An option can adapt its legal text and fields to other active answers. */
+ projectOption?:(option:string,answers:Record<string,string>)=>{text:string;details:Field[]}|undefined;
 };
 
 /** Resolve conditional groups against answers to currently reachable questions.
@@ -18,11 +20,12 @@ export function activeEditorChoices(choices:EditorChoice[],answers:Record<string
  let effective:Record<string,string>={};
  const allowed=(q:EditorChoice,a:string,live:Record<string,string>)=>!q.optionWhen||q.optionWhen(a,live,values);
  const visibleOptions=(q:EditorChoice,live:Record<string,string>)=>{
-  if(!q.optionWhen)return q;
+  if(!q.optionWhen&&!q.projectOption)return q;
   const options=q.options.filter(a=>allowed(q,a,live));
-  if(options.length===q.options.length)return q;
-  // Only visible options and their details may reach rendering and exports.
-  return {...q,options,texts:options.map(a=>q.texts[q.options.indexOf(a)]),details:Object.fromEntries(options.map(a=>[a,q.details?.[a]||[]]))};
+  const projected=options.map(a=>q.projectOption?.(a,live));
+  if(options.length===q.options.length&&!projected.some(Boolean))return q;
+  // Only reachable options and their projected fields reach rendering/exports.
+  return {...q,options,texts:options.map((a,i)=>projected[i]?.text??q.texts[q.options.indexOf(a)]),details:Object.fromEntries(options.map((a,i)=>[a,projected[i]?.details??q.details?.[a]??[]]))};
  };
  for(let i=0;i<=choices.length*2+2;i++){
   const nextEffective:Record<string,string>={};

@@ -1030,14 +1030,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-procentnogo-zayma",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 20,
+      "initialQuestions": 19,
       "questionGroups": 30,
-      "explicitOptions": 96,
+      "explicitOptions": 97,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 68
+      "branchCases": 2168
     },
     {
       "slug": "besprocentny-zaim",
@@ -1184,12 +1184,12 @@
       "referenceStatus": "initial-view-inspected",
       "initialQuestions": 18,
       "questionGroups": 30,
-      "explicitOptions": 98,
+      "explicitOptions": 99,
       "structuredSanctions": 2,
       "acceptance": "pending",
       "specialty": [],
       "taxPresets": false,
-      "branchCases": 82
+      "branchCases": 2876
     },
     {
       "slug": "postavka",

@@ -10,6 +10,7 @@ import {contractModel} from '@/lib/contract-models';
 import {paymentTimingWarning} from '@/lib/functional-scenarios';
 import {questionContext,editorQuestionTitle,editorOptionLabel,exampleClause} from '@/lib/question-editor-copy';
 import {vehicleTaxTotals} from '@/lib/vehicle-calculations';
+import {annualBasis,loanInterestTotals,loanRateWords} from '@/lib/loan-calculations';
 import {readRows,validTable,documentTable,rowAmount} from '@/lib/document-tables';
 import DocumentExtras from '@/components/DocumentExtras';
 import {generatedAttachments} from '@/lib/generated-attachments';
@@ -29,7 +30,7 @@ const fieldDone=(field:Field,value?:string)=>{
  if(field.table)return validTable(value,field.table);
  if(blank(value))return false;
  if(field.type==='select'&&field.options&&!field.options.includes(value!))return false;
- if(field.numeric){const raw=value!.replace(/\s/g,'').replace(',','.');if(!/^\d+(?:\.\d+)?$/.test(raw))return false;const n=Number(raw);return Number.isFinite(n)&&n>=(field.numeric.min??0)&&n<=(field.numeric.max??Number.MAX_SAFE_INTEGER)&&(!field.numeric.integer||Number.isInteger(n));}
+ if(field.numeric){const raw=value!.replace(/\s/g,'').replace(',','.').replace(field.id==='rate'?/%$/:/$^/,'');if(!/^\d+(?:\.\d+)?$/.test(raw))return false;const n=Number(raw);return Number.isFinite(n)&&n>=(field.numeric.min??0)&&n<=(field.numeric.max??Number.MAX_SAFE_INTEGER)&&(!field.numeric.integer||Number.isInteger(n));}
  return true;
 };
 const optionList=(q:Choice)=>Array.from(new Set([...q.options,...(q.omit?[OMIT]:[]),...(q.custom!==false?[CUSTOM]:[])]));
@@ -167,6 +168,19 @@ export default function Builder({template:t}:{template:Template}){
  const fields=uniqueFields([...basics,...statusesFields,...partyNames,...reqFields,...partyDetails.flat(),...model.fields,...contributions,...choiceDetails]);
  const byField=new Map(fields.map(f=>[f.id,f]));
  const calculatedFields:Values=isVehicleSale&&answers.tax==='Указать НДС'&&byField.has('vehicle_tax_amount')?vehicleTaxTotals(values):{};
+ const effectiveLoanAnswers=Object.fromEntries(choices.filter(q=>optionList(q).includes(answers[q.id])).map(q=>[q.id,answers[q.id]]));
+ const loanBasis=isMoneyLoan(t)?annualBasis(effectiveLoanAnswers):null;
+ if(loanBasis&&byField.has('loan_rate_words')){
+  const rate=t.slug==='zaim'?values.annual_rate:values.rate;
+  calculatedFields.loan_rate_words=loanRateWords(rate);
+  if(byField.has('loan_calc_days')){
+   if(effectiveLoanAnswers.final_loan_disbursement==='При заключении договора')calculatedFields.loan_issue_date=values.date||'';
+   const calcValues={...values,...calculatedFields};
+   Object.assign(calculatedFields,loanInterestTotals(calcValues,rate,loanBasis));
+  }
+ }
+ const loanCalcVisible=!!loanBasis&&byField.has('loan_calc_days');
+ const loanCalcWarning=loanCalcVisible&&values.price&&values.repayment_date&&(calculatedFields.loan_issue_date||values.loan_issue_date)&&!calculatedFields.loan_calc_total;
  const valueFor=(id:string)=>Object.prototype.hasOwnProperty.call(calculatedFields,id)?calculatedFields[id]:values[id];
  const formatReviewUnit=(id:string,unit:string)=>{
   const periodCount:Record<string,string>={'review_claim_unit':'review_claim_count','review_force_unit':'review_force_count','structured_balance_unit':'structured_balance_days','advance_percent_unit':'advance_percent_days','invoice_unit':'invoice_days','supply_advance_unit':'supply_advance_days','supply_full_unit':'supply_full_days','sale_advance_unit':'sale_advance_days','sale_pack_unit':'sale_pack_days'};
@@ -224,16 +238,17 @@ export default function Builder({template:t}:{template:Template}){
    const pureChoice=row.source.trim().match(/^\[\[choice:([\w-]+)\]\]$/);
    const selectedChoice=pureChoice?byChoice.get(pureChoice[1]):undefined;
    const paragraphs=isVehicleSale?row.text.split('\n').filter(Boolean):numberedContract&&selectedChoice&&answers[selectedChoice.id]!==CUSTOM?selectedTemplate(selectedChoice).split('\n').map(materializeFields).map(x=>x.trim().replace(/\.\s*\./g,'.')).filter(Boolean):[row.text].filter(Boolean);
-   const text=paragraphs.map(line=>{
-    const prefix=(isVehicleSale&&!(number===1&&/^1\.1(?:\.\d+)?\.\s/.test(line)))||(!isVehicleSale&&numberedContract)?`${number}.${++clause}. `:'';
+   const nestedLoan=!!selectedChoice&&['adapt_interest','loan_interest_basis'].includes(selectedChoice.id)&&answers[selectedChoice.id]!==CUSTOM&&detailsFor(selectedChoice).some(f=>f.id==='loan_calc_days');
+   const text=paragraphs.map((line,i)=>{
+    const prefix=nestedLoan&&i>=2?`${number}.${clause}.${i-1}. `:(isVehicleSale&&!(number===1&&/^1\.1(?:\.\d+)?\.\s/.test(line)))||(!isVehicleSale&&numberedContract)?`${number}.${++clause}. `:'';
     prefixes.push(prefix);
     return prefix+line;
    }).join('\n');
    // The editor shows every section, including unanswered ones. Its stable
    // section number must not jump or collide with later populated sections.
    // The final document separately compresses fully omitted sections.
-   const prefix=prefixes[0]?.replace(/^\d+\./,String(index+1)+'.')||'';
-   return {...row,prefix,numberedText:text};
+   const editorPrefixes=prefixes.map(p=>p.replace(/^\d+\./,String(index+1)+'.'));
+   return {...row,prefix:editorPrefixes[0]||'',prefixes:editorPrefixes,numberedText:text};
   });
   return {title:s.title,number,hasText,rows,text:rows.map(row=>row.numberedText).filter(Boolean).join('\n')};
  });
@@ -387,14 +402,14 @@ export default function Builder({template:t}:{template:Template}){
   renderedFields.add(id);
   return <InlineField key={key||id} field={f} value={valueFor(id)||''} onChange={v=>update(id,v)} readOnly={Object.prototype.hasOwnProperty.call(calculatedFields,id)||(answers.supply_list==='Таблица нескольких позиций'&&['goods_name','goods_quantity','goods_unit','unit_price','price'].includes(id))} error={errors.includes(id)}/>;
  }
- function renderText(s:string,allowChoices=true,clausePrefix=''):ReactNode[]{
+ function renderText(s:string,allowChoices=true,clausePrefix='',clausePrefixes:string[]=[]):ReactNode[]{
   const parts:ReactNode[]=[];let last=0,endsWithBlockField=false;
   const pattern=new RegExp(tokenPattern.source,'g');
   for(const m of s.matchAll(pattern)){
    const i=m.index||0;if(i>last)parts.push(<span key={'t'+last}>{s.slice(last,i)}</span>);
    const f=m[1]==='field'?byField.get(m[2]):undefined;
    endsWithBlockField=!conditionsOnly&&!renderedFields.has(m[2])&&!!f&&(f.type==='textarea'||!!f.table);
-   parts.push(m[1]==='field'?renderField(m[2],'f'+i):allowChoices?renderChoice(m[2],'q'+i,/^\[\[choice:[\w-]+\]\]$/.test(s.trim())?clausePrefix:''):null);
+   parts.push(m[1]==='field'?renderField(m[2],'f'+i):allowChoices?renderChoice(m[2],'q'+i,/^\[\[choice:[\w-]+\]\]$/.test(s.trim())?clausePrefix:'',clausePrefixes):null);
    last=i+m[0].length;
   }
   // A full-width control already ends the visual paragraph. Keep legal punctuation
@@ -402,7 +417,7 @@ export default function Builder({template:t}:{template:Template}){
   if(last<s.length&&!(endsWithBlockField&&/^\s*[.]\s*$/.test(s.slice(last))))parts.push(<span key={'t'+last}>{s.slice(last)}</span>);
   return parts;
  }
- function renderChoice(id:string,key?:string,clausePrefix=''):ReactNode{
+ function renderChoice(id:string,key?:string,clausePrefix='',clausePrefixes:string[]=[]):ReactNode{
   const q=byChoice.get(id);if(!q)return null;
   if(renderedChoices.has(id))return <span key={key||id}>{materialize(choiceRef(id))||(answers[id]===OMIT?'':'________________')}</span>;
   renderedChoices.add(id);
@@ -438,9 +453,9 @@ export default function Builder({template:t}:{template:Template}){
    </div>}
    {a&&a!==OMIT&&!own&&q.options.includes(a)&&selectedTemplate(q)&&<div className="contract-result">{((isVehicleSale||numberedContract)?selectedTemplate(q).split('\n'):[selectedTemplate(q)]).map((line,i)=>{
     const match=clausePrefix.match(/^(\d+)\.(\d+)\.\s*$/);
-    const prefix=match?`${match[1]}.${Number(match[2])+i}. `:i===0?clausePrefix:'';
+    const prefix=clausePrefixes[i]??(match?`${match[1]}.${Number(match[2])+i}. `:i===0?clausePrefix:'');
     return <div className="contract-clause-text" key={i}>{prefix&&<span className="contract-clause-number">{prefix}</span>}{renderText(line,false)}</div>;
-   })}</div>}
+   })}{loanCalcVisible&&['adapt_interest','loan_interest_basis'].includes(id)&&<p className={loanCalcWarning?'loan-calculation-note invalid':'loan-calculation-note'} role="status">{loanCalcWarning?'Проверьте даты и суммы: дата возврата не может быть раньше даты выдачи; ставка — число до 6 знаков после запятой, сумма — до копеек.':'Количество дней, ставка прописью, сумма процентов и итог рассчитываются автоматически. Измените сумму, ставку или даты для пересчёта.'}</p>}</div>}
   </div>;
  }
  function statusCard(side:number){
@@ -482,12 +497,12 @@ export default function Builder({template:t}:{template:Template}){
     <div className="contract-doc-title"><h2>{t.title}</h2><span>№ {renderField('number')}</span></div>
     <div className="contract-meta"><span>г. {renderField('city')}</span><span>Дата: {renderField('date')}</span></div>
     <section id="contract-parties" className="contract-section contract-preamble"><h3 className="contract-editor-caption">{isForm?'Участники документа':'Стороны договора'}</h3><details className="contract-contacts"><summary>Загрузить или сохранить контрагента <ChevronDown size={15}/></summary>{storageReady&&<CounterpartyBook key={storageUserId||'anonymous'} values={values} onChange={update} roster={roster.map(r=>({...r,activeFields:['status'+r.side,'party'+r.side,'requisites'+r.side,...partyDetails[r.side-1].map(f=>f.id)]}))} userId={storageUserId}/>}</details>{canExpandParties(t)&&<label className="contract-party-count" htmlFor="party_count">{isCooperation(t)?'Количество участников':'Состав нанимателей'}<select id="party_count" value={String(roster.length)} onChange={e=>update('party_count',e.target.value)}>{isCooperation(t)?Array.from({length:9},(_,i)=><option key={i+2} value={i+2}>{i+2} {i+2<=4?'участника':'участников'}</option>):<><option value="2">Один наниматель</option><option value="3">Два нанимателя</option></>}</select></label>}{roster.map(({side})=><div key={side}>{partyIntro(side)}</div>)}<p>{isVehicleSale?vehicleIntroEnd:isForm?formIntroEnd:contractIntroEnd}</p></section>
-    {sectionPlans.map((s,i)=><section className="contract-section" id={'contract-section-'+i} key={i}><h3>{i+1}. {s.title}</h3>{s.rows.map(({source,prefix},j)=>{const questionOnly=/^\[\[choice:[\w-]+\]\]$/.test(source.trim());return <div className={'contract-paragraph'+(/^\d+\.\d+\./.test(source)||prefix?' contract-numbered-paragraph':'')} key={j}>{prefix&&!questionOnly&&<span className="contract-clause-number">{prefix}</span>}{renderText(source,true,prefix)}</div>;})}</section>)}
+    {sectionPlans.map((s,i)=><section className="contract-section" id={'contract-section-'+i} key={i}><h3>{i+1}. {s.title}</h3>{s.rows.map(({source,prefix,prefixes},j)=>{const questionOnly=/^\[\[choice:[\w-]+\]\]$/.test(source.trim());return <div className={'contract-paragraph'+(/^\d+\.\d+\./.test(source)||prefix?' contract-numbered-paragraph':'')} key={j}>{prefix&&!questionOnly&&<span className="contract-clause-number">{prefix}</span>}{renderText(source,true,prefix,prefixes)}</div>;})}</section>)}
     <section className="contract-section" id="contract-requisites"><h3>{unilateral?"Реквизиты участников и подпись составителя":"Реквизиты и подписи сторон"}</h3><div className="contract-signatures">{roster.map(({side,label})=><div key={side}><h4>{label}</h4><p>{renderField('party'+side)}</p>{['Юридическое лицо','Индивидуальный предприниматель'].includes(values['status'+side])&&<InnLookup key={'inn-'+side+'-'+(storageUserId||'guest')} contactStorageKey={localDataKey('dogovor-online-counterparties-v1',storageUserId)} initialInn={values['inn'+side]||''} allowedStatuses={[values['status'+side]]} onApply={data=>{Object.entries(data).forEach(([id,v])=>update(id+side,v));}}/>}{partyDetails[side-1].map(f=><div className="contract-requisite" key={f.id}><label htmlFor={f.id}>{f.label}{f.required?' *':''}</label>{renderField(f.id)}</div>)}<div className="contract-requisite"><label htmlFor={'requisites'+side}>Дополнительные реквизиты</label>{renderField('requisites'+side)}</div>{(!unilateral||side===1)&&<p>Подпись: __________________</p>}</div>)}</div></section>
     </>}
    </article>
    <aside className="contract-sidebar">
-    <div className="contract-side-card contract-progress"><div className="contract-progress-top"><strong>Готовность {isForm?'документа':'договора'}</strong><b>{completion}%</b></div><div className="progress-track" role="progressbar" aria-label="Готовность документа" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completion}><div style={{width:completion+'%'}}/></div><p>{countAnswers} из {choices.length} условий выбрано</p><p>{required.filter(f=>fieldDone(f,values[f.id])).length} из {required.length} обязательных полей</p>
+    <div className="contract-side-card contract-progress"><div className="contract-progress-top"><strong>Готовность {isForm?'документа':'договора'}</strong><b>{completion}%</b></div><div className="progress-track" role="progressbar" aria-label="Готовность документа" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completion}><div style={{width:completion+'%'}}/></div><p>{countAnswers} из {choices.length} условий выбрано</p><p>{required.filter(f=>fieldDone(f,valueFor(f.id))).length} из {required.length} обязательных полей</p>
      {!complete?<button type="button" className="button button-red" onClick={()=>focusIssue()}>Продолжить заполнение <ArrowRight size={16}/></button>:<button type="button" className="button button-red" onClick={review}>{canShowPreview?'К началу документа':'Проверить договор'} <Check size={16}/></button>}
     </div>
     <div className="contract-side-card"><strong>Содержание</strong><nav aria-label="Разделы договора" className="contract-outline"><button onClick={()=>{setPreview(false);requestAnimationFrame(()=>document.getElementById('contract-parties')?.scrollIntoView({behavior:'smooth'}));}}><span className={'contract-status-dot '+(roster.every(({side})=>selectedStatus(side)&&values['party'+side]?.trim())?'done':'')}/><span>Стороны договора</span></button>{displaySections.map((s,i)=><button key={i} onClick={()=>{setPreview(false);requestAnimationFrame(()=>document.getElementById('contract-section-'+i)?.scrollIntoView({behavior:'smooth'}));}}><span className={'contract-status-dot '+(!sectionMissing(s)?'done':'')}/><span>{s.title}</span></button>)}<button onClick={()=>{setPreview(false);requestAnimationFrame(()=>document.getElementById('contract-requisites')?.scrollIntoView({behavior:'smooth'}));}}><span className="contract-status-dot"/><span>Реквизиты и подписи</span></button></nav></div>

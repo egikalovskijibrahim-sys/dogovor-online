@@ -7,8 +7,8 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const temp=mkdtempSync(join(tmpdir(),'contract-model-'));
 try {
- for(const name of ['templates','service-editor','contract-models','scenario-options','functional-scenarios','document-tables','generated-attachments','party-roster','vehicle-calculations','vehicle-guide','question-editor-copy']){
-  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|functional-scenarios|document-tables|generated-attachments|party-roster|vehicle-calculations|vehicle-guide|question-editor-copy)'/g,"from './$1.ts'");
+ for(const name of ['templates','service-editor','contract-models','scenario-options','functional-scenarios','document-tables','generated-attachments','party-roster','vehicle-calculations','loan-calculations','vehicle-guide','question-editor-copy']){
+  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|functional-scenarios|document-tables|generated-attachments|party-roster|vehicle-calculations|loan-calculations|vehicle-guide|question-editor-copy)'/g,"from './$1.ts'");
   writeFileSync(join(temp,name+'.ts'),code);
  }
  const {activeEditorChoices}=await import(pathToFileURL(join(temp,'service-editor.ts')).href);
@@ -32,6 +32,32 @@ try {
  assert.deepEqual(tax('10,01','20',VAT_ON_TOP),{vehicle_tax_amount:'2.00',vehicle_total_due:'12.01'});
  assert.deepEqual(tax('1234','0',VAT_INCLUDED),{vehicle_tax_amount:'0.00',vehicle_total_due:'1234.00'});
  for(const [price,rate,mode] of [['','22',VAT_INCLUDED],['1000','101',VAT_ON_TOP],['1000','22',''],['-3','22',VAT_INCLUDED]])assert.deepEqual(tax(price,rate,mode),{vehicle_tax_amount:'',vehicle_total_due:''});
+
+ const {ANNUAL_365,ANNUAL_ACTUAL,BASIS_365,BASIS_ACTUAL,loanInterestTotals,loanRateWords}=await import(pathToFileURL(join(temp,'loan-calculations.ts')).href);
+ const fixed=(price,rate,start,end,basis='365')=>loanInterestTotals({price,loan_issue_date:start,repayment_date:end},rate,basis);
+ assert.deepEqual(fixed('100000','35','2026-12-28','2027-01-27'),{loan_calc_days:'30',loan_calc_interest:'2876.71',loan_calc_total:'102876.71'});
+ assert.deepEqual(fixed('36600','10 %','2027-12-30','2028-01-02','actual'),{loan_calc_days:'3',loan_calc_interest:'30.03',loan_calc_total:'36630.03'});
+ assert.deepEqual(fixed('10000','5,25','2028-02-28','2028-03-01'),{loan_calc_days:'2',loan_calc_interest:'2.88',loan_calc_total:'10002.88'});
+ assert.deepEqual(fixed('1000','0','2026-12-28','2026-12-28'),{loan_calc_days:'0',loan_calc_interest:'0.00',loan_calc_total:'1000.00'});
+ for(const [start,end] of [['2026-12-29','2026-12-28'],['2027-02-30','2027-03-02'],['','2027-03-02']])assert.equal(fixed('1000','10',start,end).loan_calc_total,'');
+ assert.equal(loanRateWords('35'),'тридцать пять');
+ assert.equal(loanRateWords('17,5'),'семнадцать целых пять десятых');
+ assert.equal(loanRateWords('1,01'),'одна целая одна сотая');
+ assert.equal(loanRateWords('0.002'),'ноль целых две тысячных');
+ for(const [slug,rateId,annual] of [['zaim','adapt_interest',ANNUAL_365],['procentny-zaim','loan_interest_basis',BASIS_365]]){
+  const loanModel=contractModel(templates.find(t=>t.slug===slug));
+  const base={[rateId]:annual,loan_transfer:'Банковский перевод',final_loan_disbursement:'К определённой дате'};
+  const simple=activeEditorChoices(loanModel.choices,base).find(q=>q.id===rateId);
+  assert(simple.details[annual].some(f=>f.id==='loan_calc_total'));
+  const alternatives=[{adapt_loan_repayment:'Еженедельно'},{loan_transfer:'Частями по графику'},{final_loan_disbursement:'По графику выдачи'},{adapt_loan_repayment:'До востребования'}];
+  for(const alternative of alternatives){
+   const selected=activeEditorChoices(loanModel.choices,{...base,...alternative}).find(q=>q.id===rateId);
+   assert(!selected.details[annual].some(f=>f.id==='loan_calc_total'));
+   assert(!selected.texts[selected.options.indexOf(annual)].includes('[[field:loan_calc_total]]'));
+   assert(selected.texts[selected.options.indexOf(annual)].includes('365'));
+  }
+ }
+ console.log('PASS loan interest: exact cents, leap years, rate in words, simple vs scheduled branch');
 
  assert.equal(templates.length,110);
  const audit=JSON.parse(readFileSync('docs/functional-audit.json','utf8'));
