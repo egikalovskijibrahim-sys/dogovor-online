@@ -180,7 +180,7 @@ export default function Builder({template:t}:{template:Template}){
   intro:isVehicleSale?vehiclePartyText(1)+' '+vehiclePartyText(2)+' '+vehicleIntroEnd:roster.length>2?rosterIntro:partyDescription(values.status1||'',fieldVal('party1'),fieldVal('representative1'),fieldVal('authority1'))+' ('+t.parties[0]+') и '+partyDescription(values.status2||'',fieldVal('party2'),fieldVal('representative2'),fieldVal('authority2'))+' ('+t.parties[1]+')'+(unilateral?(secondPartyRequisites?' — '+secondPartyRequisites:'')+'. Сведения документа:':isForm?'. Сведения документа:':' согласовали следующие условия:'),
   sections:cleanSections,
   tables:fields.filter(f=>f.table).map(f=>documentTable(f,values[f.id])),
-  attachments:generatedAttachments(t,answers,choices,values,fieldVal),
+  attachments:generatedAttachments(t,answers,choices,values,fieldVal,id=>byField.has(id)),
   signatures:roster.filter(({side})=>!unilateral||side===1).map(({side,label})=>({label,name:fieldVal('party'+side),requisites:[...partyDetails[side-1].filter(f=>f.required||!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values['requisites'+side]?.trim()||''].filter(Boolean).join('\n')}))
  };
  function update(id:string,v:string){

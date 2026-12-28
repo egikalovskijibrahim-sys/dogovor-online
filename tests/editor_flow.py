@@ -350,6 +350,7 @@ with sync_playwright() as p:
         if fmt=='docx':
             xml=zipfile.ZipFile(file).read('word/document.xml').decode()
             assert 'Тестовое место передачи' in xml and 'XTEST123456789012' in xml
+            assert 'принятых работ' not in xml and 'Фактический пробег и состояние транспортного средства' in xml
         else: assert file.read_bytes().startswith(b'%PDF') and file.stat().st_size>1000
     page.get_by_role('button',name='Редактировать',exact=True).click()
     page.locator('#number').fill('Версия А')

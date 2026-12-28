@@ -7,8 +7,8 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const temp=mkdtempSync(join(tmpdir(),'contract-model-'));
 try {
- for(const name of ['templates','service-editor','contract-models','scenario-options','functional-scenarios','document-tables']){
-  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|functional-scenarios|document-tables)'/g,"from './$1.ts'");
+ for(const name of ['templates','service-editor','contract-models','scenario-options','functional-scenarios','document-tables','generated-attachments','party-roster']){
+  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|functional-scenarios|document-tables|generated-attachments|party-roster)'/g,"from './$1.ts'");
   writeFileSync(join(temp,name+'.ts'),code);
  }
  const {templates}=await import(pathToFileURL(join(temp,'templates.ts')).href);
@@ -43,6 +43,17 @@ try {
  }
  const model=slug=>contractModel(templates.find(t=>t.slug===slug));
  const car=model('kuplya-prodazha-avto');
+ const {generatedAttachments}=await import(pathToFileURL(join(temp,'generated-attachments.ts')).href);
+ const testVehicle=templates.find(t=>t.slug==='kuplya-prodazha-avto');
+ const av={party1:'Продавец',party2:'Покупатель',date:'28.12.2026',vehicle_model:'Тест автомобиль',vehicle_act_notes:'Скрытая комплектность'};
+ const act=generatedAttachments(testVehicle,{acceptance:'По акту'},car.choices,av,id=>av[id]||'________________',id=>car.fields.some(f=>f.id===id))[0];
+ assert(act.lines.some(l=>l.includes('Фактический пробег')));
+ assert(!act.lines.some(l=>/принятых работ|Скрытая комплектность|оказанные услуги/i.test(l)));
+ assert(act.lines.includes('Продавец: __________________')&&act.lines.includes('Покупатель: __________________'));
+ const svc=templates.find(t=>t.slug==='okazanie-uslug');
+ const sa=generatedAttachments(svc,{final_attachment_mode:'Проект акта оказанных услуг'},model('okazanie-uslug').choices,av,id=>av[id]||'________________',id=>false)[0];
+ assert(sa.lines.some(l=>l.includes('оказанные услуги'))&&!sa.lines.some(l=>/пробег|VIN|ПТС/.test(l)));
+
  assert(['vin','pts','sts','body_number','vehicle_color','vehicle_power'].every(id=>car.fields.some(f=>f.id===id)));
  assert(!model('dareniye').choices.some(q=>q.id==='payment'));
  assert(!model('trudovoy').choices.some(q=>q.id==='penalty'));

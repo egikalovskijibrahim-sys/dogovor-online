@@ -5,30 +5,42 @@ import {partyRoster} from './party-roster';
 type Attachment=NonNullable<DocumentContent['attachments']>[number];
 /** Create draft annexes only from the active choices in this document.
  * Never assert that an actual payment, handover or acceptance has taken place. */
-export function generatedAttachments(t:Template,answers:Values,choices:EditorChoice[],values:Values,value:(id:string)=>string):Attachment[]{
+export function generatedAttachments(t:Template,answers:Values,choices:EditorChoice[],values:Values,value:(id:string)=>string,isActiveField:(id:string)=>boolean):Attachment[]{
  const active=new Set(choices.map(c=>c.id));
  const selected=(id:string,...allowed:string[])=>active.has(id)&&allowed.includes(answers[id]);
  const result:Attachment[]=[];
  const line=(label:string,id:string)=>label+': '+(values[id]?.trim()?value(id):'________________')+'.';
+ const fieldLine=(label:string,id:string)=>isActiveField(id)?[line(label,id)]:[];
+ const filledLine=(label:string,id:string)=>isActiveField(id)&&values[id]?.trim()?[line(label,id)]:[];
  const roster=partyRoster(t,values);
  const head=['К документу: '+t.title+(values.number?' № '+values.number:'')+' от '+value('date')+'.',roster.map(({side,label})=>label+': '+value('party'+side)+'.').join(' ')];
- const make=(id:string,title:string,lines:string[],signers=roster)=>result.push({id,title,lines:[...head,...lines,'Подписи: '+signers.map(({label})=>label+' __________________').join('; ')+'.']});
- const vehicle=!!values.vehicle_model||/автомобил|мотоцикл|транспортн/i.test(t.title);
- const service=/подряд|работ|услуг|ремонт|разработк|обслуживан|перевод|съёмк|съемк|обучени/i.test(t.title)&&!/хранени|аренд|прокат/i.test(t.title);
+ const make=(id:string,title:string,lines:string[],signers=roster)=>result.push({id,title,lines:[...head,...lines,'Подписи:',...signers.map(({label})=>label+': __________________')]});
+ const vehicle=isActiveField('vehicle_model');
+ const service=selected('final_attachment_mode','Проект акта оказанных услуг')||/подряд|работ|услуг|ремонт|разработк|обслуживан|перевод|съёмк|съемк|обучени/i.test(t.title)&&!/хранени|аренд|прокат/i.test(t.title);
  const handover=selected('acceptance','По акту','По подробному акту','Двусторонний акт')||selected('supply_transfer_doc','Передаточный акт')||selected('housing_inventory','Отдельным актом')||selected('transfer_docs','По акту')||selected('final_attachment_mode','Проект акта передачи','Проект акта оказанных услуг');
  if(handover){
   const title=service?'Приложение — проект акта сдачи и приёмки результата':'Приложение — проект акта приёма-передачи';
   make('handover-act',title,[
-   'Дата фактической передачи или приёмки: __________________. Место: __________________.',
-   ...(vehicle?[line('Марка и модель','vehicle_model'),line('VIN','vin'),line('Регистрационный номер','vehicle_plate'),line('ПТС / ЭПТС','pts'),line('СТС','sts')]:[]),
-   ...(values.object_address?[line('Адрес объекта','object_address')]:[]),
-   ...(values.subject?[line(service?'Согласованное задание':'Предмет','subject')]:[]),
-   ...(values.goods_name?[line('Согласованный перечень товаров','goods_name')]:[]),
-   ...(values.vehicle_act_place?[line('Согласованное место передачи','vehicle_act_place')]:[]),
-   ...(values.vehicle_act_notes?[line('Согласованная комплектность','vehicle_act_notes')]:[]),
-   'Объём фактически переданного имущества / принятых работ: __________________.',
-   'Состояние, комплектность и замечания в момент передачи: __________________.',
-   'Документы и принадлежности, переданные при оформлении акта: __________________.',
+   service?'Дата фактической сдачи и приёмки результата: __________________.':'Дата фактической передачи: __________________. Место передачи: __________________.',
+   ...fieldLine('Марка и модель','vehicle_model'),...fieldLine('VIN','vin'),...fieldLine('Регистрационный номер','vehicle_plate'),...fieldLine('ПТС / ЭПТС','pts'),...fieldLine('СТС','sts'),
+   ...filledLine('Адрес объекта','object_address'),
+   ...filledLine(service?'Согласованное задание':'Предмет','subject'),
+   ...filledLine('Согласованный перечень товаров','goods_name'),
+   ...filledLine('Согласованное место передачи','vehicle_act_place'),
+   ...filledLine('Согласованная комплектность','vehicle_act_notes'),
+   ...(service?[
+    'Фактически выполненные работы или оказанные услуги: __________________.',
+    'Результат, качество и замечания при приёмке: __________________.',
+    'Переданные результаты и подтверждающие документы: __________________.'
+   ]:vehicle?[
+    'Фактический пробег и состояние транспортного средства: __________________.',
+    'Переданные ключи, принадлежности, комплектность и замечания: __________________.',
+    'Переданные документы на транспортное средство: __________________.'
+   ]:[
+    'Фактически переданное имущество, количество и комплектность: __________________.',
+    'Состояние имущества и замечания при передаче: __________________.',
+    'Переданные вместе с имуществом документы и принадлежности: __________________.'
+   ]),
    'Настоящий проект заполняется при фактическом исполнении.'
   ]);
  }
