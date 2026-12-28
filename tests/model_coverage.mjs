@@ -97,6 +97,10 @@ try {
  const svc=templates.find(t=>t.slug==='okazanie-uslug');
  const sa=generatedAttachments(svc,{final_attachment_mode:'Проект акта оказанных услуг'},model('okazanie-uslug').choices,av,id=>av[id]||'________________',id=>false)[0];
  assert(sa.lines.some(l=>l.includes('оказанные услуги'))&&!sa.lines.some(l=>/пробег|VIN|ПТС/.test(l)));
+ assert(!generatedAttachments(svc,{final_appendix:'Перечень с номерами и назначением',final_attachment_mode:'Перечень приложений'},model('okazanie-uslug').choices,av,id=>av[id]||'________________',id=>id==='review_annex_rows').some(a=>a.id==='attachment-index'));
+ const standaloneAct=templates.find(t=>t.slug==='akt-uslug');
+ assert(!generatedAttachments(standaloneAct,{transfer_docs:'По акту'},model('akt-uslug').choices,av,id=>av[id]||'________________',()=>false).some(a=>a.id==='handover-act'));
+
 
  assert(['vin','pts','sts','body_number','vehicle_color','vehicle_power'].every(id=>car.fields.some(f=>f.id===id)));
  assert(!model('dareniye').choices.some(q=>q.id==='payment'));

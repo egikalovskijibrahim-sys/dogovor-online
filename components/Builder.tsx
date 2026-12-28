@@ -157,7 +157,14 @@ export default function Builder({template:t}:{template:Template}){
  const byField=new Map(fields.map(f=>[f.id,f]));
  const calculatedFields:Values=isVehicleSale&&answers.tax==='Указать НДС'&&byField.has('vehicle_tax_amount')?vehicleTaxTotals(values):{};
  const valueFor=(id:string)=>Object.prototype.hasOwnProperty.call(calculatedFields,id)?calculatedFields[id]:values[id];
- const fieldVal=(id:string)=>{const f=byField.get(id),v=valueFor(id)?.trim();return !f?'':f.table?'см. таблицу «'+f.table.title+'»':v?dateText(v):f.required?'________________':'';};
+ const formatReviewUnit=(id:string,unit:string)=>{
+  const countId=id==='review_claim_unit'?'review_claim_count':id==='review_force_unit'?'review_force_count':'';
+  const count=countId?Number(valueFor(countId)):NaN;
+  if(!Number.isInteger(count)||count<1)return unit;
+  const forms:Record<string,[string,string,string]>={'календарных дней':['календарный день','календарных дня','календарных дней'],'рабочих дней':['рабочий день','рабочих дня','рабочих дней'],'недель':['неделя','недели','недель'],'месяцев':['месяц','месяца','месяцев']};
+  const n=count%100,k=count%10;return forms[unit]?.[n>=11&&n<=14?2:k===1?0:k>=2&&k<=4?1:2]||unit;
+ };
+ const fieldVal=(id:string)=>{const f=byField.get(id),v=valueFor(id)?.trim();return !f?'':f.table?'см. таблицу «'+f.table.title+'»':v?dateText(formatReviewUnit(id,v)):f.required?'________________':'';};
  const required=fields.filter(f=>f.required);
  const unresolved=[...required.filter(f=>!fieldDone(f,valueFor(f.id))).map(f=>f.id),...choices.filter(q=>!done(q,answers,custom)).map(q=>'choice_'+q.id)];
  const complete=unresolved.length===0;

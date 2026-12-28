@@ -86,12 +86,13 @@ with sync_playwright() as p:
             select(page,'review_copies','Указать количество и получателей')
             fill(page,'review_copy_count','3');fill(page,'review_copy_holders','Испытательные получатели')
         select(page,'final_appendix','Перечень с номерами и назначением')
-        required=['13 рабочих дней','Испытательный суд','Испытательный адрес','Испытательное уведомление','Перечень приложений']
+        select(page,'final_attachment_mode','Перечень приложений')
+        required=['13 рабочих дней','Испытательный суд','Испытательный адрес','Испытательное уведомление','3 календарных дня','Перечень приложений']
         if card(page,'review_copies').count():required+=['Испытательные получатели']
-        pair(page,slug+'-detail',required,numbered=True)
+        pair(page,slug+'-detail',required,['Наименования, номера и даты документов:'],numbered=True)
         select(page,'disputes','По общим правилам')
         expect(card(page,'review_court')).to_have_count(0)
-        select(page,force,OMIT);select(page,'final_appendix',OMIT)
+        select(page,force,OMIT);select(page,'final_appendix',OMIT);select(page,'final_attachment_mode',OMIT)
         if card(page,'final_execution').count():select(page,'final_execution','Электронный обмен');expect(card(page,'review_copies')).to_have_count(0)
         pair(page,slug+'-omit',['компетентным судом'],['Испытательный суд','Испытательный адрес','Испытательное уведомление','Испытательные получатели','13 рабочих дней'],numbered=True)
         assert not errors,errors;page.close();print('PASS closing and omission',slug,flush=True)

@@ -19,7 +19,9 @@ export function generatedAttachments(t:Template,answers:Values,choices:EditorCho
  const service=selected('final_attachment_mode','Проект акта оказанных услуг')||/подряд|работ|услуг|ремонт|разработк|обслуживан|перевод|съёмк|съемк|обучени/i.test(t.title)&&!/хранени|аренд|прокат/i.test(t.title);
  const explicitVehicleAnnex=t.slug==='kuplya-prodazha-avto'&&selected('final_appendix','Указать условия');
  const handover=(explicitVehicleAnnex&&selected('vehicle_appendix_act','Да'))||selected('acceptance','По акту','По подробному акту','Двусторонний акт')||selected('supply_transfer_doc','Передаточный акт')||selected('housing_inventory','Отдельным актом')||selected('transfer_docs','По акту')||selected('final_attachment_mode','Проект акта передачи','Проект акта оказанных услуг');
- if(handover){
+ // A standalone act is already the relevant document; do not append a second
+ // draft act merely because the parties describe its evidence.
+ if(handover&&!['akt-uslug','akt-priema-peredachi','akt-sverki'].includes(t.slug)){
   const title=service?'Приложение — проект акта сдачи и приёмки результата':'Приложение — проект акта приёма-передачи';
   make('handover-act',title,[
    service?'Дата фактической сдачи и приёмки результата: __________________.':'Дата фактической передачи: __________________. Место передачи: __________________.',
@@ -64,7 +66,9 @@ export function generatedAttachments(t:Template,answers:Values,choices:EditorCho
   'Подтверждающие документы: __________________.',
   'Замечания участников: __________________.'
  ]);
- if(selected('final_attachment_mode','Перечень приложений'))make('attachment-index','Приложение — перечень сопроводительных документов',[
+ // The structured annex table is already an appendix in both export formats.
+ // Do not generate a second blank list when the list table is active.
+ if(selected('final_attachment_mode','Перечень приложений')&&!isActiveField('review_annex_rows'))make('attachment-index','Приложение — перечень сопроводительных документов',[
   selected('final_appendix','Указать условия')?line('Согласованный перечень','final_appendix_terms'):'Наименования, номера и даты документов: __________________.',
   'Количество листов и экземпляров: __________________.'
  ]);
