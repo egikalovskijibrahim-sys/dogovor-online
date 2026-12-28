@@ -47,6 +47,28 @@ try {
  const standard=activeEditorChoices(standardModel.choices,standardCash,{},true);
  assert(!standard.some(q=>['loan_return_place','loan_return_receipt','final_loan_early'].includes(q.id)));
  assert.deepEqual(standard.find(q=>q.id==='loan_collateral').options,['Без обеспечения','Залог имущества']);
+ for(const slug of ['zaim','procentny-zaim','besprocentny-zaim']){
+  const model=contractModel(templates.find(t=>t.slug===slug));
+  const active=a=>activeEditorChoices(model.choices,a,{},true);
+  const q=(id,a={})=>active(a).find(c=>c.id===id);
+  assert.equal(q('loan_collateral').omit,false);
+  assert.deepEqual(q('disputes').options,['По общим правилам','Согласованная подсудность']);
+  assert.equal(q('disputes').omit,false);
+  assert.deepEqual(q('disputes').details['По общим правилам'].find(f=>f.id==='loan_claim_unit').options,['календарных дней','рабочих дней','месяцев']);
+  assert(q('disputes',{disputes:'Не включать условие'}).omit);
+  assert.deepEqual(q('contract_force').options,['Общая оговорка о форс-мажоре','Согласованный перечень событий']);
+  assert(q('contract_force',{contract_force:'С уведомлением'}).options.includes('С уведомлением'));
+  assert.deepEqual(q('final_appendix').options,['Да','Нет']);
+  assert.equal(q('final_appendix').omit,false);assert.equal(q('final_appendix').custom,false);
+  assert(!q('loan_appendix_issue'));assert(!q('loan_appendix_return',{final_appendix:'Нет',loan_appendix_return:'Да'}));
+  for(const id of ['loan_appendix_issue','loan_appendix_return']){
+   assert.deepEqual(q(id,{final_appendix:'Да'}).options,['Да','Нет']);
+   assert.equal(q(id,{final_appendix:'Да'}).details['Да'].length,1);
+  }
+  assert.equal(q('loan_appendix_issue',{final_appendix:'Да',loan_transfer:'Банковский перевод',final_loan_disbursement:'По графику выдачи'}).details['Да'].length,0);
+  assert.equal(q('loan_appendix_return',{final_appendix:'Да',adapt_loan_repayment:'Табличный график'}).details['Да'].length,0);
+ }
+
  assert(activeEditorChoices(standardModel.choices,{...standardCash,loan_return_place:'Указать адрес'}, {},true).some(q=>q.id==='loan_return_place'));
  assert(!activeEditorChoices(standardModel.choices,{...standardCash,payment_method:'Безналичный перевод',loan_return_place:'Указать адрес'}, {},true).some(q=>q.id==='loan_return_place'));
  assert.equal(loanRateWords('35'),'тридцать пять');
@@ -141,7 +163,7 @@ try {
   }
  }
  assert(structuredCount>0);console.log('Conditional branch checks: '+branchCases+'; stale branch cases in sampled catalogue: '+staleCases+'; structured sanctions: '+structuredCount);
- assert.equal(questionTypes.size,456);assert.equal(guidance,3132);
+ assert.equal(questionTypes.size,458);assert.equal(guidance,3138);
  console.log('Question context: '+guidance+' groups, '+questionTypes.size+' distinct types; all explicit option previews and display labels valid');
  const workScenario=contractModel(templates.find(t=>t.slug==='podryad'));
  const workRights=activeEditorChoices(workScenario.choices,{},{},true).find(q=>q.id==='work_result_rights');

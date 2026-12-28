@@ -93,7 +93,8 @@ function InlineField({field,value,error,onChange,readOnly=false}:{field:Field;va
 
 export default function Builder({template:t}:{template:Template}){
  const model=useMemo(()=>contractModel(t),[t]);
- const defaultValues=():Values=>t.slug==='kuplya-prodazha-avto'?{status1:'Физическое лицо',status2:'Физическое лицо'}:{};
+ const loanDefaults:Values=['zaim','procentny-zaim','besprocentny-zaim'].includes(t.slug)?{loan_claim_unit:'календарных дней'}:{};
+ const defaultValues=():Values=>t.slug==='kuplya-prodazha-avto'?{status1:'Физическое лицо',status2:'Физическое лицо'}:loanDefaults;
  const [values,setValues]=useState<Values>(defaultValues),[answers,setAnswers]=useState<Values>({}),[custom,setCustom]=useState<Values>({});
  const [ready,setReady]=useState(false),[errors,setErrors]=useState<string[]>([]),[hints,setHints]=useState(true),[compact,setCompact]=useState(false),[expanded,setExpanded]=useState<string[]>([]),[preview,setPreview]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState<'pdf'|'docx'|null>(null),[reset,setReset]=useState(false),[conditionsOnly,setConditionsOnly]=useState(false);
  const [lightPaper,setLightPaper]=useState(true);
@@ -131,7 +132,7 @@ export default function Builder({template:t}:{template:Template}){
      d.answers=Object.fromEntries(Object.entries(d.answers).filter(([id,answer])=>safe.has(id)&&!(id==='vehicle_condition'&&answer==='Известных недостатков нет')));
      setMessage('Схема договора автомобиля обновлена. Проверьте заново условия сделки; введённые реквизиты сохранены, прежний черновик резервирован.');
     }
-    setValues(d.values||{});const restored=Object.fromEntries(Object.entries(d.answers||{}).filter(([id,answer])=>{const q=model.choices.find(item=>item.id===id);return !!q&&optionList(q).includes(String(answer));})) as Values;for(const q of model.choices){if(q.id.startsWith('adapt_')&&!restored[q.id]){const existing=d.values?.[q.id.slice(6)];if(existing?.trim())if(q.options.includes(existing))restored[q.id]=existing;}}const restoredCustom={...(d.custom||{})};
+    setValues({...loanDefaults,...(d.values||{})});const restored=Object.fromEntries(Object.entries(d.answers||{}).filter(([id,answer])=>{const q=model.choices.find(item=>item.id===id);return !!q&&optionList(q).includes(String(answer));})) as Values;for(const q of model.choices){if(q.id.startsWith('adapt_')&&!restored[q.id]){const existing=d.values?.[q.id.slice(6)];if(existing?.trim())if(q.options.includes(existing))restored[q.id]=existing;}}const restoredCustom={...(d.custom||{})};
     // Preserve previously entered additional-document descriptions and let
     // the user choose the new court mode rather than silently selecting it.
     if(isVehicleSale&&restored.final_appendix==='Указать условия'&&!restored.vehicle_appendix_other&&d.values?.final_appendix_terms?.trim())restored.vehicle_appendix_other='Да';
@@ -185,7 +186,7 @@ export default function Builder({template:t}:{template:Template}){
  const loanCalcWarning=loanCalcVisible&&values.price&&values.repayment_date&&(calculatedFields.loan_issue_date||values.loan_issue_date)&&!calculatedFields.loan_calc_total;
  const valueFor=(id:string)=>Object.prototype.hasOwnProperty.call(calculatedFields,id)?calculatedFields[id]:values[id];
  const formatReviewUnit=(id:string,unit:string)=>{
-  const periodCount:Record<string,string>={'review_claim_unit':'review_claim_count','review_force_unit':'review_force_count','structured_balance_unit':'structured_balance_days','advance_percent_unit':'advance_percent_days','invoice_unit':'invoice_days','supply_advance_unit':'supply_advance_days','supply_full_unit':'supply_full_days','sale_advance_unit':'sale_advance_days','sale_pack_unit':'sale_pack_days','coop_renew_unit':'coop_renew_count'};
+  const periodCount:Record<string,string>={'review_claim_unit':'review_claim_count','loan_claim_unit':'loan_claim_days','review_force_unit':'review_force_count','structured_balance_unit':'structured_balance_days','advance_percent_unit':'advance_percent_days','invoice_unit':'invoice_days','supply_advance_unit':'supply_advance_days','supply_full_unit':'supply_full_days','sale_advance_unit':'sale_advance_days','sale_pack_unit':'sale_pack_days','coop_renew_unit':'coop_renew_count'};
   const countId=periodCount[id]||'';
   const count=countId?Number(valueFor(countId)):NaN;
   if(!Number.isInteger(count)||count<1)return unit;

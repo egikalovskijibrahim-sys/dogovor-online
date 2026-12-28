@@ -2,7 +2,7 @@ import type {Field,Clause} from './templates';
 
 export type EditorChoice={
  id:string; title:string; options:string[]; texts:string[];
- advanced?:boolean; primaryOptions?:string[]; omitFirst?:boolean;
+ advanced?:boolean; primaryOptions?:string[]; primaryOmit?:boolean; primaryCustom?:boolean; omitFirst?:boolean;
  guide?:{summary:string; explanation:string; options?:Record<string,string>};
  hint?:string; omit?:boolean; custom?:boolean; legacyOnly?:boolean; optionLabels?:Record<string,string>;
  when?:(answers:Record<string,string>,values?:Record<string,string>)=>boolean;
@@ -22,12 +22,15 @@ export function activeEditorChoices(choices:EditorChoice[],answers:Record<string
  let effective:Record<string,string>={};
  const allowed=(q:EditorChoice,a:string,live:Record<string,string>)=>(!standard||!q.primaryOptions||q.primaryOptions.includes(a)||answers[q.id]===a)&&(!q.optionWhen||q.optionWhen(a,live,values));
  const visibleOptions=(q:EditorChoice,live:Record<string,string>)=>{
-  if(!q.optionWhen&&!q.projectOption&&(!standard||!q.primaryOptions))return q;
+  const omit=standard&&q.primaryOmit===false&&answers[q.id]!=='Не включать условие'?false:q.omit;
+  const custom=standard&&q.primaryCustom===false&&answers[q.id]!=='Свой вариант'?false:q.custom;
+  const flagsChanged=omit!==q.omit||custom!==q.custom;
+  if(!flagsChanged&&!q.optionWhen&&!q.projectOption&&(!standard||!q.primaryOptions))return q;
   const options=q.options.filter(a=>allowed(q,a,live));
   const projected=options.map(a=>q.projectOption?.(a,live));
-  if(options.length===q.options.length&&!projected.some(Boolean))return q;
+  if(!flagsChanged&&options.length===q.options.length&&!projected.some(Boolean))return q;
   // Only reachable options and their projected fields reach rendering/exports.
-  return {...q,options,texts:options.map((a,i)=>projected[i]?.text??q.texts[q.options.indexOf(a)]),details:Object.fromEntries(options.map((a,i)=>[a,projected[i]?.details??q.details?.[a]??[]]))};
+  return {...q,omit,custom,options,texts:options.map((a,i)=>projected[i]?.text??q.texts[q.options.indexOf(a)]),details:Object.fromEntries(options.map((a,i)=>[a,projected[i]?.details??q.details?.[a]??[]]))};
  };
  for(let i=0;i<=choices.length*2+2;i++){
   const nextEffective:Record<string,string>={};
