@@ -356,7 +356,7 @@ export default function Builder({template:t}:{template:Template}){
    {!folded&&hints&&(q.guide?<div className="contract-guide">
     <p className="contract-hint"><AlertCircle size={15}/><span>{q.guide.summary}</span></p>
     {a&&q.guide.options?.[a]&&<p className="contract-guide-effect"><strong>Что означает ваш выбор:</strong> {q.guide.options[a]}</p>}
-    <details><summary>Как выбрать ответ</summary><p>{q.guide.explanation}</p>{q.guide.options&&<dl>{Object.entries(q.guide.options).map(([value,description])=><div key={value}><dt>{q.optionLabels?.[value]||value}</dt><dd>{description}</dd></div>)}</dl>}{q.hint&&<p>{q.hint}</p>}</details>
+    <details><summary>Как выбрать ответ</summary><p>{q.guide.explanation}</p>{q.guide.options&&<dl>{Object.entries(q.guide.options).map(([value,description])=><div key={value}><dt>Вариант «{q.optionLabels?.[value]||value}»</dt><dd>{description}</dd></div>)}</dl>}{q.hint&&<p>{q.hint}</p>}</details>
    </div>:q.hint?<p className="contract-hint"><AlertCircle size={15}/><span>{q.hint}</span></p>:null)}
    {own&&clausePrefix&&<span className="contract-custom-number">{clausePrefix.trim()}</span>}{own&&<textarea className="contract-custom" aria-label={'Своё условие: '+q.title} placeholder="Напишите собственную формулировку" value={custom[id]||''} onChange={e=>{setCustom(p=>({...p,[id]:e.target.value}));setErrors(p=>p.filter(x=>x!=='choice_'+id));}} rows={3}/>}
    {a===OMIT&&<small className="contract-omitted">Этот пункт не войдёт в документ.</small>}
