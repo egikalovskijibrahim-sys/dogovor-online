@@ -386,6 +386,26 @@ with sync_playwright() as p:
     select_all_questions(page);fill_visible_fields(page)
     page.get_by_role('button',name='Предпросмотр').click()
     assert 'Тестовый документ' not in page.locator('.contract-final').inner_text()
+    page.goto(BASE+'/templates/partnerstvo/',wait_until='domcontentloaded')
+    page.get_by_text('Черновик сохраняется автоматически').wait_for()
+    party(page,1,'Партнёр Первый');party(page,2,'Партнёр Второй')
+    choose(page,'final_coop_distribution','Раз в квартал')
+    page.locator('#coop_quarterly_settlement').fill('Тест срока распределения')
+    choose(page,'final_coop_marketing','Сумма на период')
+    page.locator('#coop_marketing_amount').fill('Тест исключаемого бюджета')
+    choose(page,'final_coop_marketing','Не включать условие')
+    assert page.locator('#coop_marketing_amount').count()==0
+    choose(page,'final_coop_meeting','Регулярные дистанционные встречи')
+    page.locator('#coop_remote_meeting').fill('Тест графика встреч')
+    choose(page,'final_coop_new_member','Только с согласия всех')
+    page.locator('#city').fill('Казань');page.locator('#date').fill('2026-12-27')
+    select_all_questions(page);fill_visible_fields(page)
+    assert page.locator('.contract-progress-top b').inner_text()=='100%'
+    page.get_by_role('button',name='Предпросмотр').click()
+    output=page.locator('.contract-final').inner_text()
+    assert 'Тест срока распределения' in output and 'Тест графика встреч' in output
+    assert 'согласия всех действующих участников' in output
+    assert 'Тест исключаемого бюджета' not in output
     page.goto(BASE+'/templates/dogovor-hraneniya/',wait_until='domcontentloaded')
     page.get_by_text('Черновик сохраняется автоматически').wait_for()
     choose(page,'storage_paid','Платное хранение')

@@ -5,8 +5,8 @@
 - Маршрутов нашего каталога: **110**.
 - Уникальных публичных страниц образца: **79**.
 - Соответствие по назначению: **79**, сопоставление с близким шаблоном: **31**.
-- Количество вопросов в моделях (без общих полей, статусов сторон и вложенных настроек): **1519 → 2655**.
-- Варианты в моделях (без универсальных «свой вариант»/пропуска): **4119 → 7668**.
+- Количество вопросов в моделях (без общих полей, статусов сторон и вложенных настроек): **1519 → 2682**.
+- Варианты в моделях (без универсальных «свой вариант»/пропуска): **4119 → 7779**.
 
 ## Доработки
 
@@ -79,7 +79,7 @@
 | [Договор SMM-услуг](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/smm-uslugi/) | [Открыть](https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug) | Аналог | 17 → 30 | 51 → 95 |
 | [Договор SEO-услуг](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/seo-uslugi/) | [Открыть](https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug) | Аналог | 17 → 30 | 51 → 95 |
 | [Договор разработки мобильного приложения](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/razrabotka-mobilnogo-prilozheniya/) | [Открыть](https://dogovor.ru/contracts/view/dogowor-razrabotka-saita-po) | Аналог | 17 → 30 | 51 → 95 |
-| [Партнёрское соглашение](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/partnerstvo/) | [Открыть](https://dogovor.ru/contracts/view/partnerskoe-soglashenie) | По назначению | 9 → 20 | 19 → 41 |
+| [Партнёрское соглашение](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/partnerstvo/) | [Открыть](https://dogovor.ru/contracts/view/partnerskoe-soglashenie) | По назначению | 9 → 29 | 19 → 78 |
 | [Претензия о ненадлежащем качестве услуг](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/pretenziya-kachestvo-uslug/) | [Открыть](https://dogovor.ru/contracts/view/pretenziya-po-dogoworu-okazaniya-uslug) | По назначению | 3 → 5 | 6 → 8 |
 | [Акт сверки взаимных расчётов](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/akt-sverki/) | [Открыть](https://dogovor.ru/contracts/view/akt-sverki-vzaimnyh-raschetov) | По назначению | 4 → 7 | 7 → 11 |
 | [Договор субаренды помещения](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/subarenda-pomeshcheniya/) | [Открыть](https://dogovor.ru/contracts/view/dogowor-subarendy-nezhilogo-pomeshcheniya) | По назначению | 15 → 28 | 39 → 73 |
@@ -125,7 +125,7 @@
 | [Акт оказанных услуг](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/akt-uslug/) | [Открыть](https://dogovor.ru/contracts/view/akt-sdachi-priema-okazannyh-uslug) | По назначению | 4 → 5 | 7 → 9 |
 | [Акт приёма-передачи имущества](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/akt-priema-peredachi/) | [Открыть](https://dogovor.ru/contracts/view/akt-priema-peredachi-imuschestwa-dogowor-kupli-prodazhi) | По назначению | 4 → 5 | 7 → 9 |
 | [Доверенность на представление интересов](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/doverennost-predstavitelstvo/) | [Открыть](https://dogovor.ru/contracts/view/doverennost-na-predstavlenie-interesov) | По назначению | 4 → 7 | 9 → 13 |
-| [Договор о совместной деятельности](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/dogovor-sovmestnoy-deyatelnosti/) | [Открыть](https://dogovor.ru/contracts/view/partnerskoe-soglashenie) | Аналог | 9 → 20 | 19 → 41 |
+| [Договор о совместной деятельности](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/dogovor-sovmestnoy-deyatelnosti/) | [Открыть](https://dogovor.ru/contracts/view/partnerskoe-soglashenie) | Аналог | 9 → 29 | 19 → 78 |
 | [Соглашение о рассрочке платежа](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/dogovor-rassrochki/) | [Открыть](https://dogovor.ru/contracts/view/soglashenie-o-rassrochke-pogasheniya-dolga) | По назначению | 4 → 8 | 11 → 17 |
 | [Договор залога имущества](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/dogovor-zaloga/) | [Открыть](https://dogovor.ru/contracts/view/dogowor-zaloga) | По назначению | 10 → 20 | 21 → 42 |
 | [Договор строительного подряда](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/dogovor-podryada-stroitelstvo/) | [Открыть](https://dogovor.ru/contracts/view/dogovor-stroitelynogo-podryada) | По назначению | 20 → 29 | 58 → 96 |
@@ -134,4 +134,4 @@
 | [Договор консультационных услуг](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/dogovor-konsultacionnyh-uslug/) | [Открыть](https://dogovor.ru/contracts/view/dogowor-okazaniya-konsultacionnyh-uslug) | По назначению | 14 → 24 | 44 → 83 |
 | [Договор возмездного хранения](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/dogovor-hraneniya-platnogo/) | [Открыть](https://dogovor.ru/contracts/view/dogowor-hraneniya) | По назначению | 13 → 32 | 26 → 76 |
 | [Сублицензионный договор](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/dogovor-sublicenzii/) | [Открыть](https://dogovor.ru/contracts/view/sublicenzionnyy-dogowor) | По назначению | 10 → 17 | 21 → 44 |
-| [Соглашение о сотрудничестве](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/dogovor-sotrudnichestva/) | [Открыть](https://dogovor.ru/contracts/view/dogowor-o-sotrudnichestwe) | По назначению | 9 → 20 | 19 → 41 |
+| [Соглашение о сотрудничестве](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/dogovor-sotrudnichestva/) | [Открыть](https://dogovor.ru/contracts/view/dogowor-o-sotrudnichestwe) | По назначению | 9 → 29 | 19 → 78 |

@@ -66,6 +66,14 @@ try {
  assert(condition.omit&&condition.options.includes('Имеются')&&condition.options.includes('Технически исправен'));
  assert(condition.details['Исправен, с описанием состояния'].some(f=>f.id==='vehicle_condition_description'));
  assert(car.choices.find(q=>q.id==='transfer').options.includes('После полной оплаты'));
+ for(const slug of ['partnerstvo','dogovor-sovmestnoy-deyatelnosti','dogovor-sotrudnichestva']){
+  const coop=model(slug),get=id=>coop.choices.find(q=>q.id===id);
+  assert(get('final_coop_distribution').options.includes('Раз в месяц'));
+  assert(get('final_coop_meeting').options.includes('Регулярные дистанционные встречи'));
+  assert(get('final_coop_new_member').options.includes('Только с согласия всех'));
+  for(const id of ['territory','marketing','authority','protocol','confidentiality','publicity','warranties','incomplete','continuity'])
+   assert(get('final_coop_'+id)?.omit,slug+' missing optional cooperation setting '+id);
+ }
  const service=model('okazanie-uslug');
  assert(!active(service,'payment',{service_price_kind:'Безвозмездно'}));
  assert(active(service,'payment',{service_price_kind:'Фиксированная цена'}));

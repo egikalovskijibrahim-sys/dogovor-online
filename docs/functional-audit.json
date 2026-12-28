@@ -603,9 +603,9 @@
       "match": "same-purpose",
       "observedQuestionGroups": 31,
       "questionsBefore": 9,
-      "questionsAfter": 20,
+      "questionsAfter": 29,
       "optionsBefore": 19,
-      "optionsAfter": 41
+      "optionsAfter": 78
     },
     {
       "slug": "pretenziya-kachestvo-uslug",
@@ -1109,9 +1109,9 @@
       "match": "related",
       "observedQuestionGroups": 31,
       "questionsBefore": 9,
-      "questionsAfter": 20,
+      "questionsAfter": 29,
       "optionsBefore": 19,
-      "optionsAfter": 41
+      "optionsAfter": 78
     },
     {
       "slug": "dogovor-rassrochki",
@@ -1208,9 +1208,9 @@
       "match": "same-purpose",
       "observedQuestionGroups": 26,
       "questionsBefore": 9,
-      "questionsAfter": 20,
+      "questionsAfter": 29,
       "optionsBefore": 19,
-      "optionsAfter": 41
+      "optionsAfter": 78
     }
   ]
 }
