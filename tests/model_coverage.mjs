@@ -157,6 +157,22 @@ try {
  const sa=generatedAttachments(svc,{final_attachment_mode:'Проект акта оказанных услуг'},model('okazanie-uslug').choices,av,id=>av[id]||'________________',id=>false)[0];
  assert(sa.lines.some(l=>l.includes('оказанные услуги'))&&!sa.lines.some(l=>/пробег|VIN|ПТС/.test(l)));
  assert(!generatedAttachments(svc,{final_appendix:'Перечень с номерами и назначением',final_attachment_mode:'Перечень приложений'},model('okazanie-uslug').choices,av,id=>av[id]||'________________',id=>id==='review_annex_rows').some(a=>a.id==='attachment-index'));
+ const {contractKind}=await import(pathToFileURL(join(temp,'contract-models.ts')).href);
+ for(const template of templates){
+   const kind=contractKind(template),m=model(template.slug);
+   const q=m.choices.find(q=>q.id==='final_attachment_mode');
+   if(!q||!q.options.includes('Проект акта передачи')&&!q.options.includes('Проект акта оказанных услуг'))continue;
+   const option=q.options.includes('Проект акта оказанных услуг')?'Проект акта оказанных услуг':'Проект акта передачи';
+   const annex=generatedAttachments(template,{final_attachment_mode:option},m.choices,av,id=>av[id]||'________________',()=>false).find(a=>a.id==='handover-act');
+   assert(annex,template.slug+' lacks requested act');
+   const body=annex.lines.join(' ');
+   if(['work','service','serviceBase','digital','education','cargo','assignment'].includes(kind)){
+     assert(!/Фактически переданное имущество|Состояние имущества и замечания/.test(body),template.slug+' includes irrelevant physical-property fields');
+     if(kind==='cargo')assert.match(body,/Фактически выполненная перевозка/);
+     else if(kind==='assignment')assert.match(body,/Фактически переданные документы и материалы/);
+     else assert.match(body,/Фактически выполненные работы или оказанные услуги/);
+   }
+ }
  const standaloneAct=templates.find(t=>t.slug==='akt-uslug');
  assert(!generatedAttachments(standaloneAct,{transfer_docs:'По акту'},model('akt-uslug').choices,av,id=>av[id]||'________________',()=>false).some(a=>a.id==='handover-act'));
 

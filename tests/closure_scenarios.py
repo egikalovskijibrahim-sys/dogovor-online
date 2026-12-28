@@ -129,9 +129,9 @@ with sync_playwright() as p:
     expect(card(page,'tax')).to_be_visible()
     select(page,'special_support_priority','Единый срок реакции')
     fill(page,'support_single_sla','Проверочный регламент реакции')
-    pair(page,'technical-service',['Проверочный регламент реакции'],['Проверочный скрытый срок'])
+    pair(page,'technical-service',['Проверочный регламент реакции','Фактически выполненные работы или оказанные услуги'],['Проверочный скрытый срок','Фактически переданное имущество','Состояние имущества и замечания'])
     select(page,'special_support_priority','Не включать условие')
-    pair(page,'technical-service-omitted',[],['Проверочный регламент реакции'])
+    pair(page,'technical-service-omitted',['Фактически выполненные работы или оказанные услуги'],['Проверочный регламент реакции','Фактически переданное имущество','Состояние имущества и замечания'])
     assert not errors,errors;page.close()
 
     page,errors=new(browser,'dogovor-hraneniya')

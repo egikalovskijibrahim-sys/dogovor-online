@@ -493,6 +493,13 @@ function vehicleSaleModel(baseFields:Field[]):ContractModel{
  return {fields,choices,sections};
 }
 
+/** Stable semantic type for downstream rendering; never infer it from the title. */
+export function contractKind(t:Template):Kind|'serviceBase'{
+ if(t.slug==='okazanie-uslug')return 'serviceBase';
+ const config=configs[t.slug];if(!config)throw new Error('Нет индивидуальной схемы: '+t.slug);
+ return config.kind;
+}
+
 export function contractModel(t:Template):ContractModel{
  if(t.slug==='okazanie-uslug')return completeFunctionalScenarios(t,'serviceBase',enhanceModel(t,'serviceBase',{fields:serviceFields,choices:serviceChoices,sections:serviceSections}));
  const c=configs[t.slug];if(!c)throw new Error('Нет индивидуальной схемы: '+t.slug);
