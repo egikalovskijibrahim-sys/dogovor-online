@@ -169,7 +169,7 @@ export default function Builder({template:t}:{template:Template}){
  // Derive both editor clause numbers and generated text from the same
  // materialized rows. Omitted questions do not occupy a number.
  let printedSection=0;
- const sectionPlans=displaySections.map((s)=>{
+ const sectionPlans=displaySections.map((s,index)=>{
   const sourceRows=s.text.split('\n').map(source=>({source,text:materialize(source)}));
   const hasText=sourceRows.some(row=>row.text.trim());
   const number=printedSection+1;
@@ -182,7 +182,11 @@ export default function Builder({template:t}:{template:Template}){
     prefixes.push(prefix);
     return prefix+line;
    }).join('\n');
-   return {...row,prefix:prefixes[0]||'',numberedText:text};
+   // The editor shows every section, including unanswered ones. Its stable
+   // section number must not jump or collide with later populated sections.
+   // The final document separately compresses fully omitted sections.
+   const prefix=prefixes[0]?.replace(/^\d+\./,String(index+1)+'.')||'';
+   return {...row,prefix,numberedText:text};
   });
   return {title:s.title,number,hasText,rows,text:rows.map(row=>row.numberedText).filter(Boolean).join('\n')};
  });
@@ -367,7 +371,7 @@ export default function Builder({template:t}:{template:Template}){
     <div className="contract-doc-title"><h2>{t.title}</h2><span>№ {renderField('number')}</span></div>
     <div className="contract-meta"><span>г. {renderField('city')}</span><span>Дата: {renderField('date')}</span></div>
     <section id="contract-parties" className="contract-section contract-preamble"><h3 className="contract-editor-caption">{isForm?'Участники документа':'Стороны договора'}</h3><details className="contract-contacts"><summary>Загрузить или сохранить контрагента <ChevronDown size={15}/></summary>{storageReady&&<CounterpartyBook key={storageUserId||'anonymous'} values={values} onChange={update} roster={roster.map(r=>({...r,activeFields:['status'+r.side,'party'+r.side,'requisites'+r.side,...partyDetails[r.side-1].map(f=>f.id)]}))} userId={storageUserId}/>}</details>{canExpandParties(t)&&<label className="contract-party-count" htmlFor="party_count">{isCooperation(t)?'Количество участников':'Состав нанимателей'}<select id="party_count" value={String(roster.length)} onChange={e=>update('party_count',e.target.value)}>{isCooperation(t)?Array.from({length:9},(_,i)=><option key={i+2} value={i+2}>{i+2} {i+2<=4?'участника':'участников'}</option>):<><option value="2">Один наниматель</option><option value="3">Два нанимателя</option></>}</select></label>}{roster.map(({side})=><div key={side}>{partyIntro(side)}</div>)}<p>{isVehicleSale?vehicleIntroEnd:isForm?'Сведения и условия документа:':'Стороны заключили настоящий договор о нижеследующем.'}</p></section>
-    {sectionPlans.map((s,i)=><section className="contract-section" id={'contract-section-'+i} key={i}><h3>{isVehicleSale&&s.hasText?s.number:i+1}. {s.title}</h3>{s.rows.map(({source,prefix},j)=>{const questionOnly=/^\[\[choice:[\w-]+\]\]$/.test(source.trim());return <div className={'contract-paragraph'+(/^\d+\.\d+\./.test(source)||prefix?' contract-numbered-paragraph':'')} key={j}>{prefix&&!questionOnly&&<span className="contract-clause-number">{prefix}</span>}{renderText(source,true,prefix)}</div>;})}</section>)}
+    {sectionPlans.map((s,i)=><section className="contract-section" id={'contract-section-'+i} key={i}><h3>{i+1}. {s.title}</h3>{s.rows.map(({source,prefix},j)=>{const questionOnly=/^\[\[choice:[\w-]+\]\]$/.test(source.trim());return <div className={'contract-paragraph'+(/^\d+\.\d+\./.test(source)||prefix?' contract-numbered-paragraph':'')} key={j}>{prefix&&!questionOnly&&<span className="contract-clause-number">{prefix}</span>}{renderText(source,true,prefix)}</div>;})}</section>)}
     <section className="contract-section" id="contract-requisites"><h3>Реквизиты и подписи сторон</h3><div className="contract-signatures">{roster.map(({side,label})=><div key={side}><h4>{label}</h4><p>{renderField('party'+side)}</p>{['Юридическое лицо','Индивидуальный предприниматель'].includes(values['status'+side])&&<InnLookup key={'inn-'+side+'-'+(storageUserId||'guest')} contactStorageKey={localDataKey('dogovor-online-counterparties-v1',storageUserId)} initialInn={values['inn'+side]||''} allowedStatuses={[values['status'+side]]} onApply={data=>{Object.entries(data).forEach(([id,v])=>update(id+side,v));}}/>}{partyDetails[side-1].map(f=><div className="contract-requisite" key={f.id}><label htmlFor={f.id}>{f.label}{f.required?' *':''}</label>{renderField(f.id)}</div>)}<div className="contract-requisite"><label htmlFor={'requisites'+side}>Дополнительные реквизиты</label>{renderField('requisites'+side)}</div>{(!unilateral||side===1)&&<p>Подпись: __________________</p>}</div>)}</div></section>
     </>}
    </article>

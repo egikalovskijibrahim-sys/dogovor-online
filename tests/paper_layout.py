@@ -41,6 +41,12 @@ with sync_playwright() as p:
                 page.screenshot(path=str(OUT/f'car-{width}.png'),animations='disabled')
                 expect(page.locator('#contract-section-0 h3')).to_have_text('1. Предмет договора')
                 expect(page.locator('#contract-section-1 h3')).to_have_text('2. Порядок передачи автомобиля')
+                expect(page.locator('#contract-section-2 h3')).to_have_text('3. Цена и расчёты')
+                def assert_unique_section_numbers():
+                    headings=page.locator('.contract-paper section[id^="contract-section-"] > h3').all_inner_texts()
+                    assert [int(h.split('.')[0]) for h in headings]==list(range(1,len(headings)+1)),headings
+                    expect(page.locator('#contract-section-2 .contract-clause-number').first).to_have_text('3.1. ')
+                assert_unique_section_numbers()
                 expect(page.get_by_role('button',name='Настроить акт приёма-передачи')).to_have_count(1)
                 expect(page.get_by_role('button',name='Настроить график платежей')).to_have_count(1)
                 mileage=page.locator('#contract-section-0 #choice_mileage')
@@ -56,6 +62,10 @@ with sync_playwright() as p:
                 expect(mileage.locator('#mileage_km')).to_have_count(0)
                 condition.get_by_text('Технически исправен',exact=True).click()
                 expect(condition.locator('.contract-result .contract-clause-number')).to_have_text('1.2. ')
+                assert_unique_section_numbers()
+                page.locator('#contract-section-1 #choice_transfer').get_by_text('В день подписания',exact=True).click()
+                expect(page.locator('#contract-section-1 #choice_transfer .contract-result .contract-clause-number')).to_have_text('2.1. ')
+                assert_unique_section_numbers()
                 page.get_by_role('button',name='Включить тёмную тему').click()
                 assert paper.evaluate("(el)=>getComputedStyle(el).backgroundColor")=='rgb(255, 255, 255)'
                 page.evaluate("window.scrollTo(0,Math.max(0,document.querySelector('.contract-toolbar').getBoundingClientRect().top+window.scrollY-12))")
