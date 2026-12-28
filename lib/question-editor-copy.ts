@@ -515,16 +515,5 @@ export function exampleClause(q:EditorChoice,option:string,fields:Field[]):strin
   .replace(/\[\[choice:[\w-]+\]\]/g,'[согласованное условие]');
 }
 
-/** Keep common loan choices visible first. Less frequent and legacy modes
- * stay selectable without starting a new draft or crowding the first screen. */
-const loanPrimary: Record<string,string[]> = {
- loan_transfer:['Наличными','Банковский перевод'],
- final_loan_disbursement:['К определённой дате','При заключении договора','По графику выдачи'],
- adapt_interest:['Годовая ставка','Месячная ставка','Дневная ставка','Беспроцентный заём'],
- adapt_loan_repayment:['В конкретную дату','Ежемесячно','Еженедельно','Табличный график'],
- payment_method:['Наличными','Безналичный перевод']
-};
-export function additionalEditorOptions(q:EditorChoice,slug:string):string[] {
- const primary=(MONEY_LOAN_SLUGS as readonly string[]).includes(slug)?loanPrimary[q.id]:undefined;
- return primary?q.options.filter(o=>!primary.includes(o)):[];
-}
+/** Every selectable answer is immediately available in the editor. */
+export function additionalEditorOptions(_q:EditorChoice,_slug:string):string[] {return [];}
