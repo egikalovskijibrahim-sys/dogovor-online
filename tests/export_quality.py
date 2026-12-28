@@ -23,12 +23,37 @@ def word_text(el):
 def rubles(text):
     return len(re.findall(r'(?<!\w)руб\.', text, re.I))
 
-def content_tokens(text):
-    # Ignore page numbering, wrapping, and different lengths of signature
-    # blanks. Compare every remaining word/number across the two formats.
+def content_text(text):
+    # Ignore page numbering and different lengths of signature blanks.
     text = re.sub(r'(?m)^\s*\d+\s*/\s*\d+\s*$', '', text)
-    text = re.sub(r'_+', ' ', text)
-    return Counter(re.findall(r'\w+|₽', text.casefold()))
+    return re.sub(r'_+', ' ', text).casefold()
+
+def content_tokens(text, expected=None):
+    # A narrow PDF table cell can wrap an unbroken identifier over two
+    # lines without inserting a hyphen. Only reconcile actual adjacent
+    # line fragments when both fragments are surplus and the joined token
+    # is missing from the Word token count. Never ignore extra/missing text.
+    text = content_text(text)
+    actual = Counter(re.findall(r'\w+|₽', text))
+    if expected is None or actual == expected:
+        return actual
+    for match in re.finditer(r'(\w+)[ \t]*\n[ \t]*(\w+)', text):
+        left, right = match.groups()
+        joined = left + right
+        fragments = Counter((left, right))
+        if actual[joined] < expected[joined] and all(
+            actual[token] - expected[token] >= n for token,n in fragments.items()
+        ):
+            actual.subtract(fragments)
+            actual[joined] += 1
+    return +actual
+
+def test_wrap_comparison():
+    w=content_tokens('Сведения installment_detail_rows')
+    assert content_tokens('Сведения install\nment_detail_rows',w)==w
+    assert content_tokens('Сведения install\nother_detail_rows',w)!=w
+    assert content_tokens('Сведения install\nment_detail_rows лишнее',w)!=w
+    assert content_tokens('Сведения install\nABC\nment_detail_rows',w)!=w
 
 def check_pair(file):
     with zipfile.ZipFile(file) as archive:
@@ -63,7 +88,8 @@ def check_pair(file):
         assert 'руб..' not in full_word and 'руб..' not in pdf_text
         # The bundled typeface lacks the ruble glyph; both formats must express the currency.
         assert rubles(full_word) == rubles(pdf_text), (rubles(full_word),rubles(pdf_text))
-        word_tokens, pdf_tokens = content_tokens(full_word), content_tokens(pdf_text)
+        word_tokens = content_tokens(full_word)
+        pdf_tokens = content_tokens(pdf_text, word_tokens)
         assert word_tokens == pdf_tokens, ('Content differs', dict(word_tokens - pdf_tokens), dict(pdf_tokens - word_tokens))
         assert all(abs(p.rect.width-595.28)<1 and abs(p.rect.height-841.89)<1 for p in pdf)
         # The normal-length synthetic signature block must stay on one page.
@@ -83,6 +109,7 @@ def check_pair(file):
         return len(pdf)
 
 def main():
+    test_wrap_comparison()
     files=sorted(ROOT.glob('*.docx'))
     assert len(files)==EXPECTED and len(list(ROOT.glob('*.pdf')))==EXPECTED
     failures=[];pages=0
