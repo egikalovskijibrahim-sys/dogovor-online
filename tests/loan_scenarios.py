@@ -202,7 +202,38 @@ with sync_playwright() as p:
         assert page.locator('.contract-paper').evaluate('(el)=>el.scrollWidth<=el.clientWidth+3')
         card(page,'adapt_interest').screenshot(path=str(OUT/('annual-calculation-'+str(width)+'.png')))
     page.set_viewport_size({'width':1440,'height':900})
-    pair(page,'zaim-annual-365',['тридцать пять','2.2.1. Проценты','Количество календарных дней пользования займом: 30','2876.71 руб.','102876.71 руб.','28.12.2026','27.01.2027'],['рассчитываются автоматически','Как определяется сумма начисленных процентов'],numbered=True)
+    # Standard options and conditional content in the closing sections.
+    def options(id):return card(page,id).locator('input[type=radio]').evaluate_all('(els)=>els.map(el=>el.value)')
+    assert options('contract_end')==[OMIT,'Подробная настройка займа','По установленному законом порядку','Свой вариант']
+    assert options('disputes')==['По общим правилам','Согласованная подсудность','Свой вариант']
+    assert options('contract_force')==[OMIT,'Общая оговорка о форс-мажоре','Согласованный перечень событий','Свой вариант']
+    assert options('final_appendix')==['Да','Нет']
+    select(page,'contract_end','Подробная настройка займа')
+    fill(page,'loan_end_notice_days','15');fill(page,'loan_end_missed_payments','3');fill(page,'loan_end_issue_delay','7')
+    select(page,'disputes','Согласованная подсудность')
+    fill(page,'loan_claim_days','12')
+    page.locator('#loan_claim_unit').select_option('рабочих дней')
+    fill(page,'final_jurisdiction','Проверочный суд')
+    fill(page,'loan_court_address','Проверочный адрес суда')
+    select(page,'contract_force','Согласованный перечень событий')
+    fill(page,'loan_force_events','Проверочное чрезвычайное обстоятельство')
+    select(page,'final_appendix','Да')
+    for id in ('loan_appendix_issue','loan_appendix_return'):
+        assert options(id)==['Да','Нет','Свой вариант']
+        select(page,id,'Да')
+    row(page,'loan_appendix_issue_rows',['28.12.2026','100000','Проверочное приложение выдачи'])
+    row(page,'loan_appendix_return_rows',['27.01.2027','100000','Проверочное приложение возврата'])
+    pair(page,'zaim-annual-365',['тридцать пять','2.2.1. Проценты','Количество календарных дней пользования займом: 30','2876.71 руб.','102876.71 руб.','28.12.2026','27.01.2027','12 рабочих дней','Проверочный суд','Проверочный адрес суда','Проверочное чрезвычайное обстоятельство','Проверочное приложение выдачи','Проверочное приложение возврата','График выдачи займа','График возврата займа'],['рассчитываются автоматически','Как определяется сумма начисленных процентов'],numbered=True)
+    select(page,'contract_end',OMIT)
+    select(page,'disputes','По общим правилам')
+    page.locator('#loan_claim_unit').select_option('месяцев');fill(page,'loan_claim_days','2')
+    expect(page.locator('#final_jurisdiction')).to_have_count(0)
+    select(page,'contract_force','Общая оговорка о форс-мажоре')
+    expect(page.locator('#loan_force_events')).to_have_count(0)
+    select(page,'final_appendix','Нет')
+    expect(card(page,'loan_appendix_issue')).to_have_count(0)
+    expect(card(page,'loan_appendix_return')).to_have_count(0)
+    pair(page,'zaim-closing-exclusions',['2 месяцев','После устранения препятствия'],['Проверочный суд','Проверочный адрес суда','Проверочное чрезвычайное обстоятельство','Проверочное приложение выдачи','Проверочное приложение возврата','График выдачи займа','График возврата займа'],numbered=True)
     assert not errors,errors
     page.close()
 
@@ -233,4 +264,4 @@ with sync_playwright() as p:
     assert not errors,errors
     page.close()
     browser.close()
-print('PASS money loans: 6 export pairs, 365-day calculation, calendar-year calculation with leap year, automatic recalculation, responsive layout, conditional removal, receipts and schedules')
+print('PASS money loans: 7 export pairs, closing options and exclusions, 365-day calculation, calendar-year calculation with leap year, automatic recalculation, responsive layout, conditional removal, receipts and schedules')

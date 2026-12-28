@@ -1178,10 +1178,11 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
    loan_collateral:['Без обеспечения','Залог имущества'],
    contract_end:['Подробная настройка займа','По установленному законом порядку'],
    disputes:['По общим правилам','Согласованная подсудность'],
-   contract_force:['С уведомлением','Подробный порядок'],
-   final_appendix:['Указать условия','Перечень с номерами и назначением']
+   contract_force:['Общая оговорка о форс-мажоре','Согласованный перечень событий'],
+   final_appendix:['Да','Нет']
   };
   for(const [id,options] of Object.entries(coreLoan)){const c=get(id);if(c)c.primaryOptions=options;}
+  get('loan_collateral')!.primaryOmit=false;
   const end=get('contract_end')!;
   end.title='Порядок прекращения договора займа';end.omitFirst=true;
   const detailedEnd:Field[]=[
@@ -1196,20 +1197,42 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
    'Если обязанность предоставить сумму возникла и её исполнение задержано более чем на '+f('loan_end_issue_delay')+' календарных дней, заёмщик вправе отказаться от дальнейшего получения средств в пределах закона. При прекращении договора фактически полученный долг и начисления урегулируются по правилам договора и закона.'
   ].join('\n'),detailedEnd]]);
   arrange(end.id,['Подробная настройка займа','По установленному законом порядку']);
-  end.optionLabels={...end.optionLabels,'Подробная настройка займа':'Согласовать подробные условия','По установленному законом порядку':'По общим нормам закона'};
+  end.optionLabels={...end.optionLabels,'Подробная настройка займа':'Подробные условия договора','По установленному законом порядку':'По законодательству'};
   const dispute=get('disputes')!;
-  dispute.title='Порядок рассмотрения споров';
+  dispute.title='Порядок рассмотрения споров';dispute.primaryOmit=false;
+  dispute.optionLabels={...dispute.optionLabels,'По общим правилам':'По законодательству','Согласованная подсудность':'Указать суд в договоре'};
   arrange(dispute.id,['По общим правилам','Согласованная подсудность']);
-  const complaint={...duration('loan_claim_days'),label:'Срок рассмотрения претензии, календарных дней'};
-  const complaintText='До обращения в суд стороны направляют друг другу письменные претензии и рассматривают их не позднее '+f('loan_claim_days')+' календарных дней после получения, если иной порядок не обязателен в силу закона.';
-  replaceVariant(dispute.id,'По общим правилам',complaintText+'\n'+civilCourtText,[complaint]);
-  replaceVariant(dispute.id,'Согласованная подсудность',complaintText+'\nРазногласия рассматриваются в согласованном суде: '+f('final_jurisdiction')+', адрес: '+f('loan_court_address')+'. '+courtLimit,[complaint,field('final_jurisdiction','Наименование суда'),field('loan_court_address','Адрес суда')]);
+  const complaint={...duration('loan_claim_days'),label:'Срок рассмотрения претензии'};
+  const complaintUnit:Field={...periodUnit('loan_claim_unit'),options:['календарных дней','рабочих дней','месяцев']};
+  const complaintText='До обращения в суд стороны направляют друг другу письменные претензии и рассматривают их в течение '+f('loan_claim_days')+' '+f('loan_claim_unit')+' со дня получения, если иной порядок не обязателен в силу закона.';
+  replaceVariant(dispute.id,'По общим правилам',complaintText+'\n'+civilCourtText,[complaint,complaintUnit]);
+  replaceVariant(dispute.id,'Согласованная подсудность',complaintText+'\nРазногласия рассматриваются в согласованном суде: '+f('final_jurisdiction')+', адрес: '+f('loan_court_address')+'. '+courtLimit,[complaint,complaintUnit,field('final_jurisdiction','Наименование суда'),field('loan_court_address','Адрес суда')]);
   const force=get('contract_force')!;
   force.omitFirst=true;
   replaceVariant(force.id,'Подробный порядок',forceBody+' Перечень согласованных обстоятельств и влияния на исполнение: '+f('force_rules')+'.\nСрок уведомления — '+f('review_force_count')+' '+f('review_force_unit')+'; подтверждение: '+f('review_force_evidence')+'.\n'+forceResume,[text('force_rules','Перечень обстоятельств'),duration('review_force_count'),periodUnit('review_force_unit'),text('review_force_evidence','Способ подтверждения')]);
+  const loanForceCore='Сторона освобождается от ответственности за нарушение обязательства при доказанности чрезвычайного и непредотвратимого при данных условиях обстоятельства, его влияния на исполнение и наличии предусмотренных законом оснований.';
+  const loanForceResume='После устранения препятствия сторона возобновляет исполнение в разумный срок, если обязательство продолжает действовать.';
+  variants(force.id,[
+   ['Общая оговорка о форс-мажоре',loanForceCore+'\n'+loanForceResume],
+   ['Согласованный перечень событий',loanForceCore+' Стороны учитывают следующие обстоятельства: '+f('loan_force_events')+'. Само наличие события из перечня не освобождает от ответственности автоматически.\n'+loanForceResume,[{...text('loan_force_events','Перечень обстоятельств'),placeholder:'Например, чрезвычайные природные явления или обязательные ограничения органов власти'}]]
+  ]);
+  arrange(force.id,['Общая оговорка о форс-мажоре','Согласованный перечень событий']);
+  force.optionLabels={...force.optionLabels,'Общая оговорка о форс-мажоре':'Общая формулировка','Согласованный перечень событий':'Перечень конкретных обстоятельств'};
   const appendix=get('final_appendix')!;
-  appendix.title='Нужны ли дополнительные приложения?';
+  appendix.title='Предусмотрены ли приложения к договору?';
+  appendix.primaryOmit=false;appendix.primaryCustom=false;
+  variants(appendix.id,[['Да',''],['Нет','']]);
+  arrange(appendix.id,['Да','Нет']);
   appendix.optionLabels={...appendix.optionLabels,'Указать условия':'Да, перечислить приложения'};
+  const issueAppendix=choice('loan_appendix_issue','Включать график выдачи займа?',[
+   ['Да','График выдачи средств согласован в приложении: '+f('loan_appendix_issue_rows')+'.',[schedule('loan_appendix_issue_rows','График выдачи займа')]],
+   ['Нет','']
+  ],{when:chosen('final_appendix','Да'),guide:{summary:'Отдельным приложением можно закрепить согласованные даты и суммы передачи денежных средств.',explanation:'Если таблица выдачи уже заполнена в предмете договора, повторно вводить её не потребуется. При отказе от отдельного приложения первоначальный согласованный график сохраняется.'},projectOption:(option,a)=>option==='Да'&&(a.loan_transfer==='Частями по графику'||a.final_loan_disbursement==='По графику выдачи')?{text:'Согласованный график выдачи займа является приложением к договору.',details:[]}:undefined});
+  const returnAppendix=choice('loan_appendix_return','Включать график возврата займа?',[
+   ['Да','График погашения займа согласован в приложении: '+f('loan_appendix_return_rows')+'.',[schedule('loan_appendix_return_rows','График возврата займа')]],
+   ['Нет','']
+  ],{when:chosen('final_appendix','Да'),guide:{summary:'Отдельным приложением можно закрепить сроки, суммы и назначение платежей при возврате займа.',explanation:'Если график погашения уже согласован в условиях возврата, он используется без повторного ввода. Отказ от приложения не отменяет основной график платежей.'},projectOption:(option,a)=>option==='Да'&&a.adapt_loan_repayment==='Табличный график'?{text:'Согласованный график погашения займа является приложением к договору.',details:[]}:undefined});
+  insert('final_appendix',[issueAppendix,returnAppendix]);
   // Keep all shared closing choices and their existing answer keys, but place
   // them after the loan-specific conditions rather than inside unrelated terms.
   const sections:Clause[]=[];
@@ -1222,6 +1245,7 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
   block('Разрешение разногласий',...refs('disputes','review_court','contract_notice'));
   block('Непреодолимая сила',...refs('contract_force'));
   block('Заключительные положения','Стороны подтверждают, что согласовали условия добровольно и понимают характер принятого обязательства.','Недействительность отдельного условия не прекращает действие остальных положений, если из закона или существа сделки не следует иное.','Для займа, предоставляемого гражданином, момент заключения определяется фактической передачей суммы или её части в соответствии с законом. Согласованные сроки возврата сохраняют силу до исполнения обязательств.','Каждая сторона получает экземпляр подписанного документа, если стороны не согласовали другой способ оформления.',...refs('final_validity','final_execution','review_copies','final_appendix','final_attachment_mode'));
+  block('Приложения к займу',...refs('loan_appendix_issue','loan_appendix_return'));
   block('Дополнительные условия',f('extra'));
   m.sections=sections;
   // Consistent traversal order for the progress meter and the document.

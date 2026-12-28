@@ -252,7 +252,7 @@ export async function exportPdf(content:DocumentContent,name:string){
    y+=3;
   }
  }
- function table(rows:string[][]){
+ function table(rows:string[][],title?:string){
   const count=rows[0]?.length||1;
   // Give descriptive columns more room than numbers. In a six-column
   // specification equal widths split even the standard 'Наименование' header.
@@ -262,11 +262,30 @@ export async function exportPdf(content:DocumentContent,name:string){
   const available=width-(ordinal?12:0);
   const totalWeight=weights.reduce((sum,w)=>sum+w,0)||1;
   const widths=[...(ordinal?[12]:[]),...weights.map(w=>available*w/totalWeight)];
-  const size=CELL_PT,h=lineHeight(size);
+  const size=CELL_PT,h=lineHeight(size),pageCapacity=bottom-PAGE.top;
+  const wrappedRows=rows.map((row,ri)=>{
+   style(size,ri===0);
+   return row.map((value,i)=>pdf.splitTextToSize(printable(value),widths[i]-4) as string[]);
+  });
+  const heights=wrappedRows.map(row=>Math.max(1,...row.map(v=>v.length))*h+4);
+  // Keep the table title, headings and first ordinary row together.
+  // A row taller than an entire page still has to split without truncation.
+  let titleHeight=0;
+  if(title){
+   style(BODY_PT,true);
+   titleHeight=(pdf.splitTextToSize(printable(title),width) as string[]).length*lineHeight(BODY_PT)+1.7;
+  }
+  const firstBlock=titleHeight+(heights[0]||0)+(heights[1]||0);
+  const canKeepFirst=firstBlock<=pageCapacity;
+  if(title){
+   ensure(canKeepFirst?Math.max(firstBlock,lineHeight(BODY_PT)*2):titleHeight+(heights[0]||0)+h+4);
+   paragraph(title,BODY_PT,true,true);
+  }else if(canKeepFirst)ensure(firstBlock);
   for(let ri=0;ri<rows.length;ri++){
    style(size,ri===0);
-   const wrapped=rows[ri].map((value,i)=>pdf.splitTextToSize(printable(value),widths[i]-4) as string[]);
+   const wrapped=wrappedRows[ri];
    const length=Math.max(1,...wrapped.map(v=>v.length));
+   if(heights[ri]<=pageCapacity&&(ri!==1||canKeepFirst))ensure(heights[ri]);
    let offset=0;
    // Split rows that cannot fit on one physical page, rather than clipping them.
    while(offset<length){
@@ -296,7 +315,7 @@ export async function exportPdf(content:DocumentContent,name:string){
   paragraph(s.text);
  });
  for(const data of content.tables||[]){
-  paragraph(data.title,BODY_PT,true,true);table([data.headers,...data.rows]);if(data.total)paragraph('Итого: '+data.total+' руб.',BODY_PT,false,true);
+  table([data.headers,...data.rows],data.title);if(data.total)paragraph('Итого: '+data.total+' руб.',BODY_PT,false,true);
  }
  if(content.signatures.length){
   columns(content.signatures.map(signatureLines),(content.signatureHeading||'Реквизиты и подписи сторон').toUpperCase());

@@ -95,6 +95,8 @@ def check_pair(file):
         expected_signatures.append(word_text(table).count('Подпись:'))
     with fitz.open(file.with_suffix('.pdf')) as pdf:
         texts = [p.get_text() for p in pdf]
+        if file.stem.startswith('boundary-') and 'Проверочное приложение выдачи' in full_word:
+            assert any('Проверочное приложение выдачи' in ' '.join(t.split()) and 'Назначение' in t for t in texts), 'short table row split across pages'
         assert all(t.strip() for t in texts)
         pdf_text = '\n'.join(texts)
         assert '₽' not in full_word and '₽' not in pdf_text

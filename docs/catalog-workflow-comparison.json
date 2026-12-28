@@ -2314,9 +2314,9 @@
       },
       "referencePreviouslyObservedInitialGroups": 15,
       "standardInitialGroupsExcludingPartySelectors": 13,
-      "standardInitialExplicitAndOptionalOptions": 52,
+      "standardInitialExplicitAndOptionalOptions": 48,
       "extendedInitialGroupsExcludingPartySelectors": 19,
-      "extendedTotalGroups": 30,
+      "extendedTotalGroups": 32,
       "advancedQuestionIds": [
         "loan_issue_receipt",
         "final_interest_frequency",
@@ -2342,7 +2342,8 @@
         "contract_force",
         "final_appendix"
       ],
-      "externalBranchParity": "not verified"
+      "externalBranchParity": "not verified",
+      "closingBranchReview": "Public loan form: termination, court and claim periods, force majeure, separate issue and return schedules. Implemented independently; no external branch parity claim."
     },
     {
       "slug": "besprocentny-zaim",
@@ -2369,9 +2370,9 @@
       },
       "referencePreviouslyObservedInitialGroups": 19,
       "standardInitialGroupsExcludingPartySelectors": 12,
-      "standardInitialExplicitAndOptionalOptions": 48,
+      "standardInitialExplicitAndOptionalOptions": 44,
       "extendedInitialGroupsExcludingPartySelectors": 17,
-      "extendedTotalGroups": 27,
+      "extendedTotalGroups": 29,
       "advancedQuestionIds": [
         "loan_issue_receipt",
         "loan_return_place",
@@ -2394,7 +2395,8 @@
         "contract_force",
         "final_appendix"
       ],
-      "externalBranchParity": "not verified"
+      "externalBranchParity": "not verified",
+      "closingBranchReview": "Public loan form: termination, court and claim periods, force majeure, separate issue and return schedules. Implemented independently; no external branch parity claim."
     },
     {
       "slug": "peredacha-isklyuchitelnyh-prav",
@@ -2675,9 +2677,9 @@
       },
       "referencePreviouslyObservedInitialGroups": 15,
       "standardInitialGroupsExcludingPartySelectors": 13,
-      "standardInitialExplicitAndOptionalOptions": 53,
+      "standardInitialExplicitAndOptionalOptions": 49,
       "extendedInitialGroupsExcludingPartySelectors": 18,
-      "extendedTotalGroups": 30,
+      "extendedTotalGroups": 32,
       "advancedQuestionIds": [
         "loan_issue_receipt",
         "final_interest_frequency",
@@ -2703,7 +2705,8 @@
         "contract_force",
         "final_appendix"
       ],
-      "externalBranchParity": "not verified"
+      "externalBranchParity": "not verified",
+      "closingBranchReview": "Public loan form: termination, court and claim periods, force majeure, separate issue and return schedules. Implemented independently; no external branch parity claim."
     },
     {
       "slug": "postavka",
