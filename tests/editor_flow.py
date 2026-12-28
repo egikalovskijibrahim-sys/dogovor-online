@@ -386,6 +386,40 @@ with sync_playwright() as p:
     select_all_questions(page);fill_visible_fields(page)
     page.get_by_role('button',name='Предпросмотр').click()
     assert 'Тестовый документ' not in page.locator('.contract-final').inner_text()
+    # Apartment tenancy with two named tenants, each with separate identity.
+    page.get_by_role('button',name='Редактировать',exact=True).click()
+    page.locator('#party_count').select_option('3')
+    assert page.locator('#status3').is_visible()
+    assert page.locator('#contract-requisites h4').all_inner_texts()==['Наймодатель','Наниматель 1','Наниматель 2']
+    party(page,3,'Второй наниматель Тест','Иностранный гражданин')
+    page.locator('#citizenship3').fill('Государство третьего участника')
+    page.locator('#identity_document3').fill('Удостоверение третьего участника')
+    fill_visible_fields(page);select_all_questions(page)
+    assert page.locator('.contract-progress-top b').inner_text()=='100%'
+    page.get_by_role('button',name='Предпросмотр').click()
+    assert page.locator('.contract-final .contract-signatures>div').count()==3
+    assert 'Удостоверение третьего участника' in page.locator('.contract-final').inner_text()
+    for ext,label in [('docx','Word (DOCX)'),('pdf','PDF')]:
+        with page.expect_download(timeout=30000) as event:
+            page.locator('.contract-download').get_by_role('button',name=label,exact=True).click()
+        file=OUT/('housing-three-parties.'+ext);event.value.save_as(file)
+        if ext=='docx':
+            xml=zipfile.ZipFile(file).read('word/document.xml').decode()
+            assert 'Второй наниматель Тест' in xml and 'Удостоверение третьего участника' in xml
+            assert xml.count('Подпись:')==3
+        else:
+            with fitz.open(file) as pdf:
+                text=' '.join(' '.join(p.get_text().split()) for p in pdf)
+            assert 'Второй наниматель Тест' in text and 'Удостоверение третьего участника' in text
+            assert text.count('Подпись:')==3
+    page.reload(wait_until='domcontentloaded')
+    page.get_by_text('Черновик сохраняется автоматически').wait_for()
+    assert page.locator('#party_count').input_value()=='3' and page.locator('#party3').input_value()=='Второй наниматель Тест'
+    page.locator('#party_count').select_option('2')
+    assert page.locator('#party3').count()==0 and page.locator('#identity_document3').count()==0
+    page.get_by_role('button',name='Предпросмотр').click()
+    assert page.locator('.contract-final .contract-signatures>div').count()==2
+    assert 'Второй наниматель Тест' not in page.locator('.contract-final').inner_text()
     page.goto(BASE+'/templates/partnerstvo/',wait_until='domcontentloaded')
     page.get_by_text('Черновик сохраняется автоматически').wait_for()
     party(page,1,'Партнёр Первый');party(page,2,'Партнёр Второй')
@@ -406,6 +440,45 @@ with sync_playwright() as p:
     assert 'Тест срока распределения' in output and 'Тест графика встреч' in output
     assert 'согласия всех действующих участников' in output
     assert 'Тест исключаемого бюджета' not in output
+    # Partnership: activate 4 participants with distinct contributions;
+    # also ensure the tenth row can be added without colliding with party1.
+    page.get_by_role('button',name='Редактировать',exact=True).click()
+    page.locator('#party_count').select_option('10')
+    assert page.locator('#status10').is_visible() and page.locator('#contribution10').is_visible()
+    page.locator('#party_count').select_option('4')
+    party(page,3,'Партнёр Третий','Юридическое лицо')
+    party(page,4,'Партнёр Четвёртый','Индивидуальный предприниматель')
+    page.locator('#representative3').fill('Представитель третьего')
+    page.locator('#authority3').fill('Устав третьего')
+    page.locator('#contribution3').fill('Уникальный вклад третьего')
+    page.locator('#contribution4').fill('Уникальный вклад четвёртого')
+    fill_visible_fields(page);select_all_questions(page)
+    assert page.locator('.contract-progress-top b').inner_text()=='100%'
+    page.locator('#choice_final_attachment_mode').get_by_text('Подтверждение исполнения',exact=True).click()
+    page.get_by_role('button',name='Предпросмотр').click()
+    text=page.locator('.contract-final').inner_text()
+    assert 'Партнёр Третий' in text and 'Партнёр Четвёртый' in text and 'Уникальный вклад четвёртого' in text
+    assert page.locator('.contract-final .contract-signatures>div').count()==4
+    for ext,label in [('docx','Word (DOCX)'),('pdf','PDF')]:
+        with page.expect_download(timeout=30000) as event:
+            page.locator('.contract-download').get_by_role('button',name=label,exact=True).click()
+        file=OUT/('partnership-four-parties.'+ext);event.value.save_as(file)
+        if ext=='docx':
+            xml=zipfile.ZipFile(file).read('word/document.xml').decode()
+            assert 'Партнёр Третий' in xml and 'Уникальный вклад четвёртого' in xml
+            assert xml.count('Подпись:')==4
+        else:
+            with fitz.open(file) as pdf:
+                text=' '.join(' '.join(p.get_text().split()) for p in pdf)
+            assert 'Партнёр Третий' in text and 'Уникальный вклад четвёртого' in text
+            assert text.count('Подпись:')==4
+    page.get_by_role('button',name='Редактировать',exact=True).click()
+    page.locator('#party_count').select_option('2')
+    assert page.locator('#contribution3').count()==0
+    page.get_by_role('button',name='Предпросмотр').click()
+    text=page.locator('.contract-final').inner_text()
+    assert 'Партнёр Третий' not in text and 'Партнёр Четвёртый' not in text
+    assert 'Уникальный вклад четвёртого' not in text
     page.goto(BASE+'/templates/dogovor-hraneniya/',wait_until='domcontentloaded')
     page.get_by_text('Черновик сохраняется автоматически').wait_for()
     choose(page,'storage_paid','Платное хранение')

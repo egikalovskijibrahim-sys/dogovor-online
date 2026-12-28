@@ -9,6 +9,7 @@ const twip=(mm:number)=>Math.round(mm*MM_TO_TWIP);
 // Liberation Serif lacks U+20BD. Preserve the currency in both download
 // formats instead of silently dropping the symbol in PDF.
 const printable=(text:string)=>text.replace(/(\d)[ \u00a0]*₽\.?/g,'$1 руб.').replace(/₽\.?/g,'руб.');
+const signatureGroups=<T,>(items:T[]):T[][]=>Array.from({length:Math.ceil(items.length/2)},(_,i)=>items.slice(i*2,i*2+2));
 const signatureLines=(s:DocumentContent['signatures'][number])=>[
  `${s.label}: ${s.name}`,
  ...s.requisites.split('\n').filter(line=>line.trim()),
@@ -106,10 +107,10 @@ export async function exportDocx(content:DocumentContent,name:string){
   children.push(p('РЕКВИЗИТЫ И ПОДПИСИ СТОРОН',true,true));
   children.push(new Table({
    width:{size:100,type:WidthType.PERCENTAGE},
-   rows:[new TableRow({
+   rows:signatureGroups(content.signatures).map((group)=>new TableRow({
     cantSplit:true,
-    children:content.signatures.map(s=>cell(signatureLines(s)))
-   })]
+    children:[...group.map(s=>cell(signatureLines(s))),...(content.signatures.length>1&&group.length===1?[cell([''])]:[])]
+   }))
   }));
  }
 
@@ -138,13 +139,13 @@ export async function exportDocx(content:DocumentContent,name:string){
 
   children.push(new Table({
    width:{size:100,type:WidthType.PERCENTAGE},
-   rows:[new TableRow({
+   rows:signatureGroups(content.signatures).map(group=>new TableRow({
     cantSplit:true,
-    children:content.signatures.map(s=>cell([
+    children:[...group.map(s=>cell([
      `${s.label}: ${s.name}`,
      'Подпись: ___________________'
-    ]))
-   })]
+    ])),...(content.signatures.length>1&&group.length===1?[cell([''])]:[])]
+   }))
   }));
  }
 
@@ -222,26 +223,30 @@ export async function exportPdf(content:DocumentContent,name:string){
  }
  function columns(groups:string[][],heading:string){
   if(!groups.length)return;
-  const gap=6,colWidth=(width-gap*(groups.length-1))/groups.length,h=lineHeight(CELL_PT);
-  const wrapped=groups.map(group=>group.flatMap((line,i)=>{
+  const gap=6,colWidth=(width-gap*(Math.min(groups.length,2)-1))/Math.min(groups.length,2),h=lineHeight(CELL_PT);
+  const wrapped=signatureGroups(groups).map(row=>row.map(group=>group.flatMap((line,i)=>{
    style(CELL_PT,i===0);
    return (pdf.splitTextToSize(printable(line),colWidth) as string[]).map(text=>({text,bold:i===0}));
-  }));
-  const lineCount=Math.max(...wrapped.map(x=>x.length));
-  // Keep the heading and normal-length requisites/signatures together.
-  // Exceptionally long custom requisites still paginate instead of clipping.
+  })));
+  const rowSizes=wrapped.map(row=>Math.max(...row.map(x=>x.length)));
   style(BODY_PT,true);
   const headingHeight=(pdf.splitTextToSize(heading,width) as string[]).length*lineHeight(BODY_PT)+1.7;
-  const needed=headingHeight+lineCount*h+3;
+  const needed=headingHeight+rowSizes.reduce((n,count)=>n+count*h+3,0);
+  // Keep ordinary signature blocks together; for many or very long
+  // participants paginate by complete pairs whenever possible.
   if(needed<=bottom-PAGE.top)ensure(Math.max(needed,lineHeight(BODY_PT)*2));
-  else ensure(headingHeight+Math.min(lineCount,2)*h);
+  else ensure(headingHeight+Math.min(rowSizes[0],2)*h);
   paragraph(heading,BODY_PT,true,true);
-  for(let j=0;j<lineCount;j++){
-   ensure(h);
-   wrapped.forEach((group,i)=>{const part=group[j];if(part){style(CELL_PT,part.bold);pdf.text(part.text,PAGE.left+i*(colWidth+gap),y+CELL_PT*25.4/72);}});
-   y+=h;
+  for(const [rowIndex,row] of wrapped.entries()){
+   const count=rowSizes[rowIndex],rowHeight=count*h+3;
+   if(rowIndex>0&&rowHeight<=bottom-PAGE.top)ensure(rowHeight);
+   for(let j=0;j<count;j++){
+    ensure(h);
+    row.forEach((group,i)=>{const part=group[j];if(part){style(CELL_PT,part.bold);pdf.text(part.text,PAGE.left+i*(colWidth+gap),y+CELL_PT*25.4/72);}});
+    y+=h;
+   }
+   y+=3;
   }
-  y+=3;
  }
  function table(rows:string[][]){
   const count=rows[0]?.length||1;

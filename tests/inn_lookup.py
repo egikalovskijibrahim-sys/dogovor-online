@@ -6,7 +6,7 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None,args=["--no-sandbox"])
     page=browser.new_page()
     card={"id":"synthetic","name":"Тестовая организация","values":{"party":"Тестовая организация","status":"Юридическое лицо","inn":"7707083893","ogrn":"Тестовый ОГРН","kpp":"770701001","address":"Тестовый адрес","representative":"Тестовый руководитель"}}
-    page.add_init_script("localStorage.setItem('dogovor-online-counterparties-v1', "+json.dumps(json.dumps([card],ensure_ascii=False))+");")
+    page.add_init_script("localStorage.setItem('dogovor-online-counterparties-v1:user:anonymous', "+json.dumps(json.dumps([card],ensure_ascii=False))+");")
     page.goto(BASE+"/cabinet/")
     page.get_by_role("button",name="Контрагенты",exact=True).click()
     page.get_by_role("button",name="Добавить",exact=True).click()

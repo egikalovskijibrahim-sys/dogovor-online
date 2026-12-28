@@ -3,23 +3,24 @@ import {useState,useId,useRef} from 'react';
 import Link from 'next/link';
 import {lookupInn,readSession,cloudConfigured} from '@/lib/cloud';
 import {normalizeInn,validInn,innFields,type InnMatch} from '@/lib/inn';
+import {localDataKey} from '@/lib/local-data';
 
-type Props={initialInn?:string;onApply:(fields:Record<string,string>)=>void;allowedStatuses?:string[]};
-function savedMatches(inn:string):InnMatch[]{
+type Props={initialInn?:string;onApply:(fields:Record<string,string>)=>void;allowedStatuses?:string[];contactStorageKey?:string};
+function savedMatches(inn:string,storageKey:string):InnMatch[]{
  try{
-  const contacts=JSON.parse(localStorage.getItem('dogovor-online-counterparties-v1')||'[]');
+  const contacts=JSON.parse(localStorage.getItem(storageKey)||'[]');
   if(!Array.isArray(contacts))return [];
   return contacts.flatMap(c=>{const v=c?.values||{};if(normalizeInn(String(v.inn||''))!==inn||!['Юридическое лицо','Индивидуальный предприниматель'].includes(v.status))return [];return [{inn,party:String(v.party||c.name||''),kpp:v.kpp,ogrn:v.ogrn,address:v.address,representative:v.representative,status:v.status}];}).filter(c=>c.party);
  }catch{return [];}
 }
-export default function InnLookup({initialInn='',onApply,allowedStatuses=['Юридическое лицо','Индивидуальный предприниматель']}:Props){
+export default function InnLookup({initialInn='',onApply,allowedStatuses=['Юридическое лицо','Индивидуальный предприниматель'],contactStorageKey=localDataKey('dogovor-online-counterparties-v1',null)}:Props){
  const id=useId(),[input,setInput]=useState(initialInn),[items,setItems]=useState<InnMatch[]>([]),[source,setSource]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[needsLogin,setNeedsLogin]=useState(false);
  const request=useRef(0);
  async function search(){
   const serial=++request.current,inn=normalizeInn(input);
   setItems([]);setSource('');setMessage('');setNeedsLogin(false);
   if(!validInn(inn)){setMessage('Проверьте ИНН: 10 или 12 цифр и корректная контрольная сумма.');return;}
-  const local=savedMatches(inn).filter(x=>allowedStatuses.includes(x.status));
+  const local=savedMatches(inn,contactStorageKey).filter(x=>allowedStatuses.includes(x.status));
   const showLocal=()=>{if(local.length){setItems(local);setSource('Сохранённые карточки на устройстве');}};
   if(!cloudConfigured||!readSession()){showLocal();setNeedsLogin(cloudConfigured);setMessage(cloudConfigured?'Войдите в аккаунт для поиска в реестре.':'Внешний справочник недоступен.');return;}
   setBusy(true);

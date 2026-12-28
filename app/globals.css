@@ -681,3 +681,7 @@ body:has(.builder-page){background:#f5f7fa}
 .contract-workspace .party-status-options-three .contract-option{width:100%;min-width:0;text-align:left}
 .contract-workspace .party-status-label{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:780px){.contract-workspace .party-status-options-three{grid-template-columns:minmax(0,1fr)}}
+
+/* Additional participants share the same document and signature layout. */
+.contract-party-count{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;font-weight:600;font-size:14px}
+.contract-party-count select{max-width:100%;padding:9px 12px;border:1px solid var(--builder-line,#d6deea);background:var(--card,#fff);color:inherit;border-radius:4px;font:inherit}

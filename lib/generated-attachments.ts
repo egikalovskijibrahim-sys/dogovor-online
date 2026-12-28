@@ -1,5 +1,6 @@
 import type {DocumentContent,Template,Values} from './templates';
 import type {EditorChoice} from './service-editor';
+import {partyRoster} from './party-roster';
 
 type Attachment=NonNullable<DocumentContent['attachments']>[number];
 /** Create draft annexes only from the active choices in this document.
@@ -9,9 +10,9 @@ export function generatedAttachments(t:Template,answers:Values,choices:EditorCho
  const selected=(id:string,...allowed:string[])=>active.has(id)&&allowed.includes(answers[id]);
  const result:Attachment[]=[];
  const line=(label:string,id:string)=>label+': '+(values[id]?.trim()?value(id):'________________')+'.';
- const head=['К документу: '+t.title+(values.number?' № '+values.number:'')+' от '+value('date')+'.',t.parties[0]+': '+value('party1')+'. '+t.parties[1]+': '+value('party2')+'.'];
- const sign='Подписи: '+t.parties[0]+' __________________; '+t.parties[1]+' __________________.';
- const make=(id:string,title:string,lines:string[])=>result.push({id,title,lines:[...head,...lines,sign]});
+ const roster=partyRoster(t,values);
+ const head=['К документу: '+t.title+(values.number?' № '+values.number:'')+' от '+value('date')+'.',roster.map(({side,label})=>label+': '+value('party'+side)+'.').join(' ')];
+ const make=(id:string,title:string,lines:string[],signers=roster)=>result.push({id,title,lines:[...head,...lines,'Подписи: '+signers.map(({label})=>label+' __________________').join('; ')+'.']});
  const vehicle=!!values.vehicle_model||/автомобил|мотоцикл|транспортн/i.test(t.title);
  const service=/подряд|работ|услуг|ремонт|разработк|обслуживан|перевод|съёмк|съемк|обучени/i.test(t.title)&&!/хранени|аренд|прокат/i.test(t.title);
  const handover=selected('acceptance','По акту','По подробному акту','Двусторонний акт')||selected('supply_transfer_doc','Передаточный акт')||selected('housing_inventory','Отдельным актом')||selected('transfer_docs','По акту')||selected('final_attachment_mode','Проект акта передачи','Проект акта оказанных услуг');
@@ -36,7 +37,7 @@ export function generatedAttachments(t:Template,answers:Values,choices:EditorCho
   'Основание фактического платежа: __________________. Дата получения: __________________.',
   'Остаток к уплате (если имеется): __________________.',
   'Заполняется и подписывается получателем только после фактического расчёта.'
- ]);
+ ],roster.slice(0,1));
  if(selected('final_attachment_mode','Подтверждение исполнения'))make('performance-note','Приложение — проект подтверждения исполнения',[
   'Исполненное обязательство: __________________. Дата исполнения: __________________.',
   'Подтверждающие документы: __________________.',

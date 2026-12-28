@@ -93,6 +93,47 @@ async def main():
                     assert await page.locator('.contract-progress-top b').inner_text()=='100%'
                     await page.get_by_role('button',name='Предпросмотр').click()
                     assert marker not in await final.inner_text(), 'Omitted custom clause leaked'
+                    # Cross-template role regression: hidden data from the
+                    # previous physical-person status must never be included
+                    # once an organization is chosen. Exercise every route.
+                    await page.get_by_role('button',name='Редактировать',exact=True).click()
+                    if await page.locator('#passport1').count():
+                        await page.locator('#passport1').fill('Проверка скрытого паспорта')
+                    await page.locator('#status1').get_by_text('Юридическое лицо',exact=True).click()
+                    assert await page.locator('#passport1').count()==0
+                    await page.locator('#representative1').fill('Уникальный представитель организации')
+                    await page.locator('#authority1').fill('Уникальное основание полномочий')
+                    # Changing status can introduce further active choices,
+                    # e.g. tax treatment or transaction-party assurances.
+                    for _ in range(100):
+                        pending=page.locator('.contract-question:not(.party-question):not(.answered)')
+                        if not await pending.count():break
+                        await pending.first.locator('label.contract-option').first.click()
+                    else:raise AssertionError('Role switch left unresolved questions')
+                    for f in await page.locator('.contract-paper .contract-field input, .contract-paper .contract-field textarea, .contract-paper .contract-field select, .contract-paper .contract-table-editor input').all():
+                        if not await f.is_visible() or not await f.is_enabled() or await f.input_value():continue
+                        if await f.evaluate('(el)=>el.tagName')=='SELECT':await f.select_option(index=1)
+                        elif await f.get_attribute('inputmode') in ('decimal','numeric'):await f.fill('2')
+                        elif await f.get_attribute('type')=='date':await f.fill('2026-12-27')
+                        else:await f.fill('Согласованные сведения')
+                    assert await page.locator('.contract-progress-top b').inner_text()=='100%'
+                    await page.get_by_role('button',name='Предпросмотр').click()
+                    text=await final.inner_text()
+                    assert 'Уникальный представитель организации' in text
+                    assert 'Проверка скрытого паспорта' not in text
+                    await page.get_by_role('button',name='Редактировать',exact=True).click()
+                    await page.locator('#status1').get_by_text('Физическое лицо',exact=True).click()
+                    assert await page.locator('#representative1').count()==0 and await page.locator('#authority1').count()==0
+                    # Previously active and retained physical-person fields
+                    # should restore without requiring a second entry.
+                    for _ in range(100):
+                        pending=page.locator('.contract-question:not(.party-question):not(.answered)')
+                        if not await pending.count():break
+                        await pending.first.locator('label.contract-option').first.click()
+                    else:raise AssertionError('Role restore left unresolved questions')
+                    assert await page.locator('.contract-progress-top b').inner_text()=='100%'
+                    await page.get_by_role('button',name='Предпросмотр').click()
+                    assert 'Уникальный представитель организации' not in await final.inner_text()
                     assert not errors,errors
                     print('PASS',slug,flush=True)
                     return None
@@ -104,6 +145,6 @@ async def main():
         results=await asyncio.gather(*(test(slug) for slug in PAGES))
         await browser.close()
         failures=[x for x in results if x]
-        print(f'{len(PAGES)-len(failures)}/{len(PAGES)} templates completed, previewed and custom/omit checked'+(' with DOCX/PDF downloads' if VERIFY_EXPORTS else ''),flush=True)
+        print(f'{len(PAGES)-len(failures)}/{len(PAGES)} templates completed, previewed, custom/omit and party-status checked'+(' with DOCX/PDF downloads' if VERIFY_EXPORTS else ''),flush=True)
         assert not failures,failures
 asyncio.run(main())
