@@ -77,10 +77,22 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
  const employment=['employment','remoteEmployment'].includes(kind);
  const realEstate=['prodazha-garazha','prodazha-zemli','arenda','arenda-ofisa','arenda-garazha','arenda-sklada','arenda-parkinga','arenda-zemelnogo-uchastka','subarenda-pomeshcheniya','arenda-reklamnogo-mesta','dogovor-arendy-kvartiry','dogovor-arendy-komnaty','dogovor-arendy-doma','naym-zhilya'].includes(t.slug);
  const forms=['claim','act','receipt','authority','amendment','termination','installment','settlement'].includes(kind);
- const sanction=(id:string,title:string,subject:string,extra:Partial<EditorChoice>={})=>choice(id,title,[
-  detail('Пени за просрочку',id+'_rate','Ставка и база расчёта',subject+': неустойка за период просрочки рассчитывается по следующим параметрам:','textarea'),
-  detail('Разовый штраф',id+'_sum','Сумма и основание',subject+': стороны согласовали размер и основание штрафа:','textarea')
- ],{omit:true,...extra});
+ // Structured, mutually exclusive liability choices. Old explanation fields
+ // remain in the draft and are used as the calculation basis / circumstances.
+ const sanction=(id:string,title:string,subject:string,extra:Partial<EditorChoice>={})=>{
+  const rate=amount(id+'_daily_percent','Пени за день, %');
+  const sum=amount(id+'_fixed_amount','Размер штрафа, ₽');
+  const basis=text(id+'_rate','База начисления и ограничение размера пени');
+  const grounds=text(id+'_sum','Основание и порядок уплаты штрафа');
+  const combined=text(id+'_combined','База и предел пени, основания уплаты штрафа');
+  const c=choice(id,title,[
+   ['Пени за просрочку',subject+': за каждый день просрочки при наличии оснований ответственности начисляется пеня в размере '+f(rate.id)+'% от согласованной расчётной базы. База и предел начисления: '+f(basis.id)+'.',[rate,basis]],
+   ['Разовый штраф',subject+': при наличии оснований ответственности уплачивается штраф в размере '+f(sum.id)+' руб. Основание и порядок уплаты: '+f(grounds.id)+'.',[sum,grounds]],
+   ['Пени и штраф',subject+': при наличии оснований ответственности начисляется пеня '+f(rate.id)+'% за день просрочки и взимается штраф '+f(sum.id)+' руб. Условия их расчёта и применения: '+f(combined.id)+'.',[rate,sum,combined]]
+  ],{omit:true,...extra});
+  c.optionLabels={...c.optionLabels,'Пени за просрочку':'Пени за каждый день просрочки','Разовый штраф':'Фиксированный штраф','Пени и штраф':'Пени и фиксированный штраф'};
+  return c;
+ };
  const paymentWay=(id:string)=>variants(id,[
   ['СБП','Оплата производится переводом через Систему быстрых платежей по реквизитам получателя.'],
   detail('Другой канал расчётов',id+'_channel','Идентификатор получателя и порядок перевода','Согласованный способ оплаты:','textarea')
@@ -929,6 +941,9 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
    c.title='Что предусматривается при просрочке, допущенной '+(who==='заёмщик'?'заёмщиком?':'займодавцем?');
    variants(id,[['Пени и штраф','При нарушении согласованного срока '+who+' уплачивает неустойку в виде пени и штрафа на следующих условиях: '+f(id+'_combined')+'.',[text(id+'_combined','Ставка пени, база и предел; сумма штрафа и основания его уплаты')]]]);
   }
+  for(const id of ['penalty','delay_terms']){
+   const legacy=get(id);if(legacy){legacy.legacyOnly=true;legacy.title='Условие из предыдущего черновика: '+legacy.title.toLowerCase();}
+  }
   const issuePenalty=get('final_loan_issue_delay')!;
   issuePenalty.texts=issuePenalty.texts.map(body=>'Если обязанность займодавца предоставить сумму возникла в соответствии с применимыми нормами законодательства, действует следующее условие. '+body);
   explain('final_loan_issue_delay','Ответственность применяется только при наличии обязанности предоставить заём.','Для займодавца-гражданина момент заключения договора обычно определяется фактической передачей денег. Условие не создаёт не предусмотренной законом обязанности.');
@@ -954,6 +969,11 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
   m.choices.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
  }
 
+ if(!loan&&get('penalty')&&m.choices.some(c=>c.id.startsWith('final_')&&c.options.includes('Пени и штраф'))){
+  const generic=get('penalty')!;
+  generic.title='Неустойка за другие нарушения договора';
+  generic.guide={summary:'Укажите неустойку только для нарушений, не охваченных предыдущими специальными условиями.',explanation:'Не повторяйте ту же пеню или штраф в отдельном пункте. Если иных нарушений не требуется оговаривать, пропустите вопрос.'};
+ }
  if(['claim','receipt','authority'].includes(kind))for(const s of m.sections)if(s.title==='Дополнительные договорённости')s.title='Дополнительные сведения';
  m.sections=m.sections.filter(s=>s.text.trim());
  return m;
