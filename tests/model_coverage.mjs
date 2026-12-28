@@ -7,8 +7,8 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const temp=mkdtempSync(join(tmpdir(),'contract-model-'));
 try {
- for(const name of ['templates','service-editor','contract-models','scenario-options','functional-scenarios','document-tables','generated-attachments','party-roster','vehicle-calculations']){
-  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|functional-scenarios|document-tables|generated-attachments|party-roster|vehicle-calculations)'/g,"from './$1.ts'");
+ for(const name of ['templates','service-editor','contract-models','scenario-options','functional-scenarios','document-tables','generated-attachments','party-roster','vehicle-calculations','vehicle-guide']){
+  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|functional-scenarios|document-tables|generated-attachments|party-roster|vehicle-calculations|vehicle-guide)'/g,"from './$1.ts'");
   writeFileSync(join(temp,name+'.ts'),code);
  }
  const {templates}=await import(pathToFileURL(join(temp,'templates.ts')).href);
@@ -69,7 +69,7 @@ try {
  assert(!model('besprocentny-zaim').choices.some(q=>q.id==='adapt_interest'||q.id==='final_interest_frequency'));
  const active=(m,id,a={},v={})=>{const q=m.choices.find(q=>q.id===id);return !!q&&(!q.when||q.when(a,v));};
  // Vehicle sale now has a dedicated ordered schema, not the generic sale extensions.
- const baseVehicleIds=['mileage','vehicle_condition','vehicle_encumbrance','final_vehicle_trailer','final_vehicle_marital','vehicle_seller_assurance','vehicle_buyer_assurance','transfer','acceptance','payment','payment_method','final_vehicle_liability','final_vehicle_refusal','disputes','final_vehicle_force','final_appendix'];
+ const baseVehicleIds=['mileage','vehicle_condition','vehicle_encumbrance','final_vehicle_trailer','final_vehicle_marital','vehicle_seller_assurance','vehicle_buyer_assurance','transfer','acceptance','payment','payment_method','final_vehicle_liability','final_vehicle_refusal','disputes','final_vehicle_force','vehicle_effective','vehicle_copies','final_appendix'];
  assert.deepEqual(car.choices.filter(q=>!q.when||q.when({}, {status1:'Физическое лицо'})).map(q=>q.id),baseVehicleIds);
  const getCar=id=>car.choices.find(q=>q.id===id);
  assert.deepEqual(getCar('vehicle_encumbrance').options,['Нет','Да']);
@@ -87,6 +87,12 @@ try {
  assert(!active(car,'tax',{}, {status1:'Физическое лицо'}));
  assert(active(car,'tax',{}, {status1:'Юридическое лицо'}));
  assert(active(car,'tax',{}, {status1:'Индивидуальный предприниматель'}));
+ assert(car.choices.every(q=>q.guide?.summary&&q.guide?.explanation),'Missing original guide');
+ assert(active(car,'vehicle_encumbrance_resolution',{vehicle_encumbrance:'Да'}));
+ assert(!active(car,'vehicle_encumbrance_resolution',{vehicle_encumbrance:'Нет'}));
+ assert(active(car,'vehicle_balance_due',{payment:'Частичная предоплата'}));
+ assert(!active(car,'vehicle_balance_due',{payment:'При подписании'}));
+ assert(getCar('vehicle_balance_due').details['К указанной дате'].some(f=>f.id==='vehicle_balance_date'));
  assert(getCar('payment').details['В рассрочку'].some(f=>f.id==='installment_rows'&&f.table));
  assert(!car.choices.some(q=>['vehicle_capacity','vehicle_voluntary','vehicle_title_basis','registration','transfer_docs'].includes(q.id)));
  for(const slug of ['partnerstvo','dogovor-sovmestnoy-deyatelnosti','dogovor-sotrudnichestva']){

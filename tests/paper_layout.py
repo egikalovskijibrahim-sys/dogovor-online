@@ -47,6 +47,12 @@ with sync_playwright() as p:
                     assert [int(h.split('.')[0]) for h in headings]==list(range(1,len(headings)+1)),headings
                     expect(page.locator('#contract-section-2 .contract-clause-number').first).to_have_text('3.1. ')
                 assert_unique_section_numbers()
+                guide=page.locator('#choice_vehicle_encumbrance .contract-guide')
+                expect(guide).to_be_visible()
+                guide.locator('summary').click()
+                expect(guide.locator('details')).to_have_attribute('open','')
+                assert_no_overflow(page)
+                guide.locator('summary').click()
                 expect(page.get_by_role('button',name='Настроить акт приёма-передачи')).to_have_count(1)
                 expect(page.get_by_role('button',name='Настроить график платежей')).to_have_count(1)
                 mileage=page.locator('#contract-section-0 #choice_mileage')

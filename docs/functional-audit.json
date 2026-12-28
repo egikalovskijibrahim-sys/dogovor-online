@@ -900,9 +900,9 @@
       "match": "same-purpose",
       "observedQuestionGroups": 18,
       "questionsBefore": 20,
-      "questionsAfter": 25,
+      "questionsAfter": 29,
       "optionsBefore": 52,
-      "optionsAfter": 76,
+      "optionsAfter": 88,
       "vehicleSchemaVersion": 2
     },
     {
