@@ -533,13 +533,30 @@ with sync_playwright() as p:
     assert 'Уникальный вклад четвёртого' not in text
     page.goto(BASE+'/templates/dogovor-hraneniya/',wait_until='domcontentloaded')
     page.get_by_text('Черновик сохраняется автоматически').wait_for()
+    choose(page,'final_storage_object','Транспорт')
+    page.locator('#storage_vehicle_vin').fill('TESTVIN-CONTROL')
+    assert page.locator('#storage_vehicle_plate').is_visible()
+    choose(page,'final_storage_object','Скоропортящиеся товары')
+    assert page.locator('#storage_vehicle_vin').count()==0
+    page.locator('#storage_food_expiry').fill('2027-01-31')
+    page.locator('#storage_food_regime').fill('Контрольный режим')
+    choose(page,'final_storage_object','Перечень в описи')
+    assert page.locator('#storage_food_regime').count()==0
+    assert page.locator('#storage_inventory_table-0-0').is_visible()
     choose(page,'storage_paid','Платное хранение')
+    choose(page,'storage_start','От аванса')
+    choose(page,'final_storage_payment','Предоплата и доплата')
+    page.locator('#storage_advance_pct').fill('40')
+    assert page.locator('#storage_advance_due').is_visible()
     choose(page,'final_storage_calc','За день')
     page.locator('#final_storage_daily').fill('1250')
     choose(page,'storage_paid','Безвозмездное')
     assert page.locator('#choice_final_storage_calc').count()==0
     assert page.locator('#final_storage_daily').count()==0
     assert page.locator('#choice_final_storage_payment').count()==0
+    assert page.locator('#choice_storage_start').count()==0
+    assert page.locator('#storage_advance_pct').count()==0
+    assert page.locator('#choice_storage_continued_fee').count()==0
     # New no-payment path in the standard service constructor.
     page.goto(BASE+'/templates/okazanie-uslug/',wait_until='domcontentloaded')
     page.get_by_text('Черновик сохраняется автоматически').wait_for()

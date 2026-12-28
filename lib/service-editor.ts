@@ -3,10 +3,40 @@ import type {Field,Clause} from './templates';
 export type EditorChoice={
  id:string; title:string; options:string[]; texts:string[];
  guide?:{summary:string; explanation:string; options?:Record<string,string>};
- hint?:string; omit?:boolean; custom?:boolean; optionLabels?:Record<string,string>;
+ hint?:string; omit?:boolean; custom?:boolean; legacyOnly?:boolean; optionLabels?:Record<string,string>;
  when?:(answers:Record<string,string>,values?:Record<string,string>)=>boolean;
+ optionWhen?:(option:string,answers:Record<string,string>,values:Record<string,string>)=>boolean;
  details?:Record<string,Field[]>;
 };
+
+/** Resolve conditional groups against answers to currently reachable questions.
+ * Draft values remain intact, but a hidden parent cannot activate a child or
+ * insert a stale clause/attachment into the exported document. */
+export function activeEditorChoices(choices:EditorChoice[],answers:Record<string,string>,values:Record<string,string>={}):EditorChoice[]{
+ const available=choices.filter(q=>!q.legacyOnly||(!!answers[q.id]&&answers[q.id]!=='Не включать условие'));
+ let active=available.filter(q=>!q.when);
+ let effective:Record<string,string>={};
+ const allowed=(q:EditorChoice,a:string,live:Record<string,string>)=>!q.optionWhen||q.optionWhen(a,live,values);
+ const visibleOptions=(q:EditorChoice,live:Record<string,string>)=>{
+  if(!q.optionWhen)return q;
+  const options=q.options.filter(a=>allowed(q,a,live));
+  if(options.length===q.options.length)return q;
+  // Only visible options and their details may reach rendering and exports.
+  return {...q,options,texts:options.map(a=>q.texts[q.options.indexOf(a)]),details:Object.fromEntries(options.map(a=>[a,q.details?.[a]||[]]))};
+ };
+ for(let i=0;i<=choices.length*2+2;i++){
+  const nextEffective:Record<string,string>={};
+  for(const q of active){
+   const a=answers[q.id];
+   if((q.options.includes(a)&&allowed(q,a,effective))||(q.omit&&a==='Не включать условие')||(q.custom!==false&&a==='Свой вариант'))nextEffective[q.id]=a;
+  }
+  const next=available.filter(q=>!q.when||q.when(nextEffective,values));
+  if(next.length===active.length&&next.every((q,j)=>q===active[j])&&Object.keys(nextEffective).length===Object.keys(effective).length&&Object.entries(nextEffective).every(([id,a])=>effective[id]===a))return next.map(q=>visibleOptions(q,nextEffective));
+  active=next;effective=nextEffective;
+ }
+ // Cycles cannot make the editor hang or emit contradictory branches.
+ return available.filter(q=>!q.when).map(q=>visibleOptions(q,{}));
+}
 
 export const fieldRef=(id:string)=>'[[field:'+id+']]';
 export const choiceRef=(id:string)=>'[[choice:'+id+']]';

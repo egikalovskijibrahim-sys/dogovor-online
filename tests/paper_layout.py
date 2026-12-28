@@ -51,12 +51,10 @@ with sync_playwright() as p:
             if slug in ('zaim','procentny-zaim','besprocentny-zaim'):
                 loan=paper.locator('#choice_loan_transfer')
                 visible=loan.locator('label.contract-option:visible')
-                assert visible.all_inner_texts()==['Наличными деньгами','Безналичный перевод','Свой вариант']
+                assert visible.all_inner_texts()==['Наличными деньгами','Безналичный перевод','Выдача частями по графику','Свой вариант']
                 assert loan.locator('label.contract-option').count()==4
-                loan.locator('.contract-more-options').click()
                 assert visible.count()==4
-                loan.locator('.contract-more-options').click()
-                assert visible.count()==3
+                assert loan.locator('.contract-more-options').count()==0
                 page.locator('#status1 label.contract-option').first.click()
                 page.locator('#status2 label.contract-option').first.click()
                 assert 'с одной стороны, и' in paper.locator('#party-section-1 .contract-party-text').inner_text()

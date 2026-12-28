@@ -58,6 +58,12 @@ const context: Record<string,string> = {
  final_storage_return_delay:'Укажите последствия несвоевременной выдачи вещи после наступления согласованного срока возврата.',
  final_storage_pay_delay:'Это условие регулирует последствия несвоевременной оплаты хранения, если она предусмотрена.',
  final_storage_insurance:'Уточните, договорились ли участники страховать вещь, кто оформляет страховку и за чей счёт.',
+ storage_start:'Отдельно согласуйте момент начала исчисления периода хранения; фактическая обязанность сохранить принятую вещь не должна зависеть от оплаты.',
+ storage_continued_fee:'Если вещь не забрали при окончании срока, можно согласовать правила расчёта платы за последующий период хранения.',
+ storage_post_expiry:'Определите применимые правила ответственности после наступления обязанности поклажедателя получить вещь обратно.',
+ storage_conditions_delay:'Определите денежные последствия нарушения специально согласованного режима хранения и укажите основу расчёта.',
+ storage_effective:'Выберите, принимается ли вещь сразу или хранитель заранее обязуется принять её в согласованную дату в допустимых законом случаях.',
+
  adapt_digital_stages:'Разделение проекта на этапы позволяет согласовать сроки, промежуточные результаты и порядок их проверки.',
  third:'Определите, кто лично исполняет задание и в каких случаях допускается привлечение иных исполнителей.',
  defects:'Уточните, как направляются замечания к результату и каким образом согласовывается их исправление.',
@@ -494,7 +500,7 @@ const loanContext: Record<string,string> = {
  * must not quietly fall back to a generic explanation. */
 export function questionContext(q:EditorChoice,slug:string):string {
  const loan=(MONEY_LOAN_SLUGS as readonly string[]).includes(slug);
- return q.id==='specific_condition'?specific[q.title]||'':(loan?loanContext[q.id]:undefined)||context[q.id]||'';
+ return q.id==='specific_condition'?specific[q.title]||'':(loan?loanContext[q.id]:undefined)||context[q.id]||q.guide?.summary||'';
 }
 export function editorQuestionTitle(q:EditorChoice,slug:string):string {
  return (MONEY_LOAN_SLUGS as readonly string[]).includes(slug)?loanTitles[q.id]||q.title:q.title;
@@ -515,16 +521,5 @@ export function exampleClause(q:EditorChoice,option:string,fields:Field[]):strin
   .replace(/\[\[choice:[\w-]+\]\]/g,'[согласованное условие]');
 }
 
-/** Keep common loan choices visible first. Less frequent and legacy modes
- * stay selectable without starting a new draft or crowding the first screen. */
-const loanPrimary: Record<string,string[]> = {
- loan_transfer:['Наличными','Банковский перевод'],
- final_loan_disbursement:['К определённой дате','При заключении договора','По графику выдачи'],
- adapt_interest:['Годовая ставка','Месячная ставка','Дневная ставка','Беспроцентный заём'],
- adapt_loan_repayment:['В конкретную дату','Ежемесячно','Еженедельно','Табличный график'],
- payment_method:['Наличными','Безналичный перевод']
-};
-export function additionalEditorOptions(q:EditorChoice,slug:string):string[] {
- const primary=(MONEY_LOAN_SLUGS as readonly string[]).includes(slug)?loanPrimary[q.id]:undefined;
- return primary?q.options.filter(o=>!primary.includes(o)):[];
-}
+/** Every selectable answer is immediately available in the editor. */
+export function additionalEditorOptions(_q:EditorChoice,_slug:string):string[] {return [];}

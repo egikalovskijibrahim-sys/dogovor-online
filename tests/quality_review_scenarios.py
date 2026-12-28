@@ -87,7 +87,7 @@ with sync_playwright() as p:
             fill(page,'review_copy_count','3');fill(page,'review_copy_holders','Испытательные получатели')
         select(page,'final_appendix','Перечень с номерами и назначением')
         select(page,'final_attachment_mode','Перечень приложений')
-        required=['13 рабочих дней','Испытательный суд','Испытательный адрес','Испытательное уведомление','3 календарных дня','Перечень приложений']
+        required=['13 рабочих дней','Испытательный суд','Испытательный адрес','Испытательное уведомление','3 календарных дней','Перечень приложений']
         if card(page,'review_copies').count():required+=['Испытательные получатели']
         pair(page,slug+'-detail',required,['Наименования, номера и даты документов:'],numbered=True)
         select(page,'disputes','По общим правилам')

@@ -5,9 +5,10 @@ import CounterpartyBook from '@/components/CounterpartyBook';
 import InnLookup from '@/components/InnLookup';
 import {ArrowRight,Check,Download,FileText,LockKeyhole,RotateCcw,AlertCircle,Eye,LoaderCircle,ChevronDown} from 'lucide-react';
 import {basics,partyFields,templates,type Field,type Template,type Values,type Clause,type DocumentContent} from '@/lib/templates';
-import {fieldRef,choiceRef,type EditorChoice} from '@/lib/service-editor';
+import {fieldRef,choiceRef,activeEditorChoices,type EditorChoice} from '@/lib/service-editor';
 import {contractModel} from '@/lib/contract-models';
-import {questionContext,editorQuestionTitle,editorOptionLabel,exampleClause,additionalEditorOptions} from '@/lib/question-editor-copy';
+import {paymentTimingWarning} from '@/lib/functional-scenarios';
+import {questionContext,editorQuestionTitle,editorOptionLabel,exampleClause} from '@/lib/question-editor-copy';
 import {vehicleTaxTotals} from '@/lib/vehicle-calculations';
 import {readRows,validTable,documentTable,rowAmount} from '@/lib/document-tables';
 import DocumentExtras from '@/components/DocumentExtras';
@@ -95,7 +96,7 @@ export default function Builder({template:t}:{template:Template}){
  const [values,setValues]=useState<Values>(defaultValues),[answers,setAnswers]=useState<Values>({}),[custom,setCustom]=useState<Values>({});
  const [ready,setReady]=useState(false),[errors,setErrors]=useState<string[]>([]),[hints,setHints]=useState(true),[compact,setCompact]=useState(false),[expanded,setExpanded]=useState<string[]>([]),[preview,setPreview]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState<'pdf'|'docx'|null>(null),[reset,setReset]=useState(false),[conditionsOnly,setConditionsOnly]=useState(false);
  const [lightPaper,setLightPaper]=useState(true);
- const [openGuides,setOpenGuides]=useState<string[]>([]),[openExtraOptions,setOpenExtraOptions]=useState<string[]>([]);
+ const [openGuides,setOpenGuides]=useState<string[]>([]);
  useEffect(()=>{try{setLightPaper(localStorage.getItem('dogovor-paper-theme-v1')!=='site');}catch{}},[]);
  function togglePaper(){const next=!lightPaper;setLightPaper(next);try{localStorage.setItem('dogovor-paper-theme-v1',next?'light':'site');}catch{}}
  const savedId=useRef<string|null>(null),paperRef=useRef<HTMLElement>(null);
@@ -144,8 +145,9 @@ export default function Builder({template:t}:{template:Template}){
   catch{} finally{setReady(true);}
  },[t.slug,model,storageReady,storageUserId,docsKey,draftKey]);
  useEffect(()=>{if(ready&&storageReady)try{localStorage.setItem(draftKey,JSON.stringify({values,answers,custom,...(isVehicleSale?{vehicleSchemaVersion:2}:{}),documentId:savedId.current,savedAt:new Date().toISOString()}));}catch{}},[ready,storageReady,draftKey,values,answers,custom]);
- const choices=model.choices.filter(q=>!q.when||q.when(answers,values));
+ const choices=useMemo(()=>activeEditorChoices(model.choices,answers,values),[model,answers,values]);
  const byChoice=new Map(choices.map(q=>[q.id,q]));
+ const timingWarning=paymentTimingWarning(Object.fromEntries(choices.filter(q=>optionList(q).includes(answers[q.id])).map(q=>[q.id,answers[q.id]])));
  const detailsFor=(q:Choice)=>q.details?.[answers[q.id]]||[];
  const choiceDetails=choices.flatMap(q=>detailsFor(q));
  const roster=partyRoster(t,values);
@@ -167,11 +169,12 @@ export default function Builder({template:t}:{template:Template}){
  const calculatedFields:Values=isVehicleSale&&answers.tax==='Указать НДС'&&byField.has('vehicle_tax_amount')?vehicleTaxTotals(values):{};
  const valueFor=(id:string)=>Object.prototype.hasOwnProperty.call(calculatedFields,id)?calculatedFields[id]:values[id];
  const formatReviewUnit=(id:string,unit:string)=>{
-  const countId=id==='review_claim_unit'?'review_claim_count':id==='review_force_unit'?'review_force_count':'';
+  const periodCount:Record<string,string>={'review_claim_unit':'review_claim_count','review_force_unit':'review_force_count','structured_balance_unit':'structured_balance_days','advance_percent_unit':'advance_percent_days','invoice_unit':'invoice_days','supply_advance_unit':'supply_advance_days','supply_full_unit':'supply_full_days','sale_advance_unit':'sale_advance_days','sale_pack_unit':'sale_pack_days'};
+  const countId=periodCount[id]||'';
   const count=countId?Number(valueFor(countId)):NaN;
   if(!Number.isInteger(count)||count<1)return unit;
-  const forms:Record<string,[string,string,string]>={'календарных дней':['календарный день','календарных дня','календарных дней'],'рабочих дней':['рабочий день','рабочих дня','рабочих дней'],'недель':['неделя','недели','недель'],'месяцев':['месяц','месяца','месяцев']};
-  const n=count%100,k=count%10;return forms[unit]?.[n>=11&&n<=14?2:k===1?0:k>=2&&k<=4?1:2]||unit;
+  const singular:Record<string,string>={'календарных дней':'календарного дня','рабочих дней':'рабочего дня','недель':'недели','месяцев':'месяца'};
+  return count%10===1&&count%100!==11?(singular[unit]||unit):unit;
  };
  const fieldVal=(id:string)=>{const f=byField.get(id),v=valueFor(id)?.trim();return !f?'':f.table?'см. таблицу «'+f.table.title+'»':v?dateText(formatReviewUnit(id,v)):f.required?'________________':'';};
  const required=fields.filter(f=>f.required);
@@ -405,15 +408,15 @@ export default function Builder({template:t}:{template:Template}){
   renderedChoices.add(id);
   const a=answers[id],selected=done(q,answers,custom),own=a===CUSTOM;
   const title=editorQuestionTitle(q,t.slug),label=(option:string)=>editorOptionLabel(q,option,t.slug);
-  const explanatoryText=questionContext(q,t.slug)||q.guide?.summary||q.hint;
+  const explanatoryText=q.title==='Неустойка за другие нарушения договора'?q.guide?.summary:(questionContext(q,t.slug)||q.guide?.summary||q.hint);
   const folded=compact&&selected&&!expanded.includes(id);
-  const additional=additionalEditorOptions(q,t.slug),extraVisible=openExtraOptions.includes(id),guideOpen=openGuides.includes(id);
+  const guideOpen=openGuides.includes(id);
   return <div key={key||id} className={'contract-question '+(selected?'answered ':'')+(errors.includes('choice_'+id)?'invalid':'')} id={'choice_'+id}>
    <div className="contract-question-controls">{folded?<div className="contract-folded"><span><b>{title}</b><span>{label(a)}</span></span><button type="button" className="quiet-btn" onClick={()=>setExpanded(p=>[...p,id])}>Изменить</button></div>:<fieldset aria-describedby={hints&&!folded?'help_'+id:undefined}><legend>{title}</legend>
-    <div className="contract-options">{optionList(q).map(option=><label className={'contract-option '+(a===option?'selected':'')} key={option} hidden={!extraVisible&&additional.includes(option)&&option!==a}><input type="radio" name={'condition_'+id} value={option} checked={a===option} onChange={()=>pick(q,option)}/><span className="contract-radio"/><span>{label(option)}</span></label>)}</div>
-    {(extraVisible||additional.some(option=>option!==a))&&<button type="button" className="contract-more-options" aria-expanded={extraVisible} onClick={()=>setOpenExtraOptions(p=>p.includes(id)?p.filter(x=>x!==id):[...p,id])}>{extraVisible?'Скрыть дополнительные варианты':'Ещё варианты ('+additional.filter(option=>option!==a).length+')'} <ChevronDown size={16}/></button>}
+    <div className="contract-options">{optionList(q).map(option=><label className={'contract-option '+(a===option?'selected':'')} key={option}><input type="radio" name={'condition_'+id} value={option} checked={a===option} onChange={()=>pick(q,option)}/><span className="contract-radio"/><span>{label(option)}</span></label>)}</div>
    </fieldset>}
    {own&&clausePrefix&&<span className="contract-custom-number">{clausePrefix.trim()}</span>}{own&&<textarea className="contract-custom" aria-label={'Своё условие: '+q.title} placeholder="Напишите собственную формулировку" value={custom[id]||''} onChange={e=>{setCustom(p=>({...p,[id]:e.target.value}));setErrors(p=>p.filter(x=>x!=='choice_'+id));}} rows={3}/>}
+   {q.legacyOnly&&<small className="contract-omitted">Это условие сохранено из старого черновика. Сопоставьте его с новыми условиями договора; при необходимости исключите этот пункт.</small>}
    {a===OMIT&&<small className="contract-omitted">Этот пункт не войдёт в документ.</small>}
    {errors.includes('choice_'+id)&&!selected&&<p className="field-error">Выберите ответ или заполните свой вариант.</p>}</div>
    {!folded&&hints&&explanatoryText&&<div className="contract-guide contract-guide-between" id={'help_'+id}>
@@ -472,6 +475,7 @@ export default function Builder({template:t}:{template:Template}){
    <div className="contract-toolbar-title"><FileText size={20}/><div><strong>{canShowPreview?'Готовый документ':'Редактирование документа'}</strong><small>{ready?'Черновик сохраняется автоматически':'Загрузка черновика…'}</small></div></div>
    <div className="contract-toolbar-actions"><button type="button" className="contract-toggle" aria-pressed={lightPaper} title="Светлый лист независимо от темы сайта" onClick={togglePaper}><span className={'contract-switch '+(lightPaper?'on':'')}/><span>Светлый лист</span></button><button type="button" className="contract-toggle" aria-pressed={conditionsOnly} onClick={()=>{setConditionsOnly(v=>!v);setPreview(false);}}><span className={'contract-switch '+(conditionsOnly?'on':'')}/><span>Только условия</span></button><button type="button" className="contract-toggle" aria-pressed={hints} onClick={()=>setHints(v=>!v)}><span className={'contract-switch '+(hints?'on':'')}/><span>Подсказки</span></button><button type="button" className="contract-toggle" aria-pressed={compact} onClick={()=>{setCompact(v=>!v);setExpanded([]);}}><span className={'contract-switch '+(compact?'on':'')}/><span>Свернуть выбранные</span></button><button type="button" className="button outline button-small" onClick={()=>canShowPreview?setPreview(false):review()}>{canShowPreview?'Редактировать':<><Eye size={16}/> Предпросмотр</>}</button></div>
   </div>
+  {timingWarning&&<div className="contract-timing-warning" role="status"><AlertCircle size={18}/><span>{timingWarning}</span></div>}
   <div className="contract-layout">
    <article ref={paperRef} className="contract-paper" data-paper-theme={lightPaper?'light':'site'} aria-label={canShowPreview?'Готовый текст договора':'Редактор договора'}>
     {canShowPreview?<div className="contract-final"><h2>{content.title}</h2><div className="contract-meta">{content.meta}</div><p>{content.intro}</p>{content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((p,j)=><p key={j}>{p}</p>)}</section>)}<DocumentExtras content={{tables:content.tables}}/><h3>{content.signatureHeading||"Реквизиты и подписи"}</h3><div className="contract-signatures">{content.signatures.map((s,i)=><div key={i}><b>{s.label}</b><p>{s.name}</p><p>{s.requisites}</p><p>Подпись: __________________</p></div>)}</div><DocumentExtras content={{specification:content.specification,attachments:content.attachments,signatures:content.signatures}}/></div>:<>
