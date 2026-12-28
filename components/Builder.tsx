@@ -292,7 +292,7 @@ export default function Builder({template:t}:{template:Template}){
  }
  function statusCard(side:1|2){
   const f=statusesFields[side-1],value=values[f.id]||'';
-  return <div className={'contract-question party-question '+(value?'answered ':'')+(errors.includes(f.id)?'invalid':'')} id={f.id}><fieldset><legend>Выберите статус: {t.parties[side-1]}</legend><div className="contract-options">{f.options?.map(option=><label key={option} className={'contract-option '+(value===option?'selected':'')}><input type="radio" checked={value===option} name={f.id} value={option} onChange={()=>update(f.id,option)}/><span className="contract-radio"/>{option}</label>)}</div></fieldset>{errors.includes(f.id)&&!value&&<small className="field-error">Выберите статус стороны.</small>}</div>;
+  return <div className={'contract-question party-question '+(value?'answered ':'')+(errors.includes(f.id)?'invalid':'')} id={f.id}><fieldset><legend>Выберите статус: {t.parties[side-1]}</legend><div className={'contract-options party-status-options'+(f.options?.length===3?' party-status-options-three':'')}>{f.options?.map(option=><label key={option} className={'contract-option '+(value===option?'selected':'')}><input type="radio" checked={value===option} name={f.id} value={option} onChange={()=>update(f.id,option)}/><span className="contract-radio" aria-hidden="true"/><span className="party-status-label">{option}</span></label>)}</div></fieldset>{errors.includes(f.id)&&!value&&<small className="field-error">Выберите статус стороны.</small>}</div>;
  }
  function partyIntro(side:1|2){
   const status=values['status'+side];

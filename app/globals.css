@@ -675,3 +675,9 @@ body:has(.builder-page){background:#f5f7fa}
 .account-card>label.account-consent{display:flex;align-items:flex-start;gap:10px;line-height:1.5;font-weight:400}.account-card .account-consent input[type=checkbox]{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--red)}.account-consent a{text-decoration:underline;text-underline-offset:3px}
 
 .home-search{display:flex;align-items:stretch;gap:10px;max-width:510px;margin:0 0 18px}.home-search .search{flex:1;min-width:0;border-radius:7px}.home-search .button{flex-shrink:0;min-height:51px;padding:10px 17px;border-radius:7px}.review-history{margin-top:16px;display:grid;gap:10px}.review-history article{padding:13px;border:1px solid var(--border);border-radius:8px;background:var(--white);color:var(--ink)}.review-history article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}.review-history small{display:block;color:var(--muted);margin-top:4px}.review-panel{scroll-margin-top:90px}.review-panel:focus{outline:none}@media(max-width:380px){.home-search{gap:6px}.home-search .button{padding:10px 12px}.home-search .search{padding:0 9px;gap:6px}}
+
+/* Party status choices: keep the full middle label readable and in order. */
+.contract-workspace .party-status-options-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.contract-workspace .party-status-options-three .contract-option{width:100%;min-width:0;text-align:left}
+.contract-workspace .party-status-label{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:780px){.contract-workspace .party-status-options-three{grid-template-columns:minmax(0,1fr)}}

@@ -12,6 +12,19 @@ def choose(page,id,label):
 def party(page,i,name,status='Физическое лицо'):
     page.locator('#status'+str(i)).get_by_text(status,exact=True).click()
     page.locator('#party'+str(i)).fill(name)
+def assert_party_status_order(page, mobile=False):
+    options=page.locator('#status1 .party-status-options-three .contract-option')
+    assert options.count()==3
+    assert options.locator('.party-status-label').all_inner_texts()==[
+        'Физическое лицо','Индивидуальный предприниматель','Юридическое лицо']
+    boxes=[option.bounding_box() for option in options.all()]
+    assert all(box and box['width']>0 and box['height']>0 for box in boxes)
+    axis='y' if mobile else 'x'
+    assert boxes[0][axis]<boxes[1][axis]<boxes[2][axis], boxes
+    middle=options.nth(1)
+    assert middle.get_by_text('Индивидуальный предприниматель',exact=True).is_visible()
+    middle.click()
+    assert middle.locator('input[type=radio]').is_checked()
 def fill_visible_fields(page):
     for field in page.locator('.contract-paper .contract-field input, .contract-paper .contract-field textarea, .contract-paper .contract-field select, .contract-paper .contract-table-editor input').all():
         if not field.is_visible() or not field.is_enabled() or field.input_value(): continue
@@ -39,6 +52,7 @@ with sync_playwright() as p:
     page.get_by_text('Черновик сохраняется автоматически').wait_for()
     assert page.locator('.contract-question').count()>15
     assert page.locator('.builder-steps').count()==0
+    assert_party_status_order(page)
     # Theme switching changes presentation only; saved preference survives reload.
     assert page.locator('html').get_attribute('data-theme')=='light'
     progress_button=page.locator('.contract-progress .button').first
@@ -350,6 +364,7 @@ with sync_playwright() as p:
     mobile=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
     mobile.on('pageerror',lambda err:errors.append(str(err)))
     mobile.goto(BASE+'/templates/okazanie-uslug/',wait_until='networkidle')
+    assert_party_status_order(mobile,mobile=True)
     mobile.screenshot(path=str(OUT/'editor-mobile.png'))
     assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
     assert mobile.locator('.contract-bottom-bar').is_visible()
