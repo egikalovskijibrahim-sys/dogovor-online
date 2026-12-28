@@ -95,7 +95,7 @@ try {
   }
  }
  assert(structuredCount>0);console.log('Conditional branch checks: '+branchCases+'; stale branch cases in sampled catalogue: '+staleCases+'; structured sanctions: '+structuredCount);
- assert.equal(questionTypes.size,411);assert.equal(guidance,2977);
+ assert.equal(questionTypes.size,416);assert.equal(guidance,2992);
  console.log('Question context: '+guidance+' groups, '+questionTypes.size+' distinct types; all explicit option previews and display labels valid');
  const qualityReview=JSON.parse(readFileSync('docs/quality-review.json','utf8'));
  assert.equal(qualityReview.templates.length,110);
@@ -228,6 +228,15 @@ try {
  assert(active(service,'payment',{service_price_kind:'Фиксированная цена'}));
  assert(service.choices.find(q=>q.id==='service_payment_method').options.includes('СБП'));
  const storage=model('dogovor-hraneniya');
+ for(const slug of ['dogovor-hraneniya','hranenie','dogovor-hraneniya-platnogo']){
+  const m=model(slug),q=m.choices.find(c=>c.id==='final_storage_object');
+  assert(q.details['Транспорт'].some(f=>f.id==='storage_vehicle_vin'));
+  assert(q.details['Скоропортящиеся товары'].some(f=>f.id==='storage_food_expiry'&&f.type==='date'));
+  assert(q.details['Перечень в описи'].some(f=>f.table));
+  assert(active(m,'storage_start',{storage_paid:'Платное хранение'})&&!active(m,'storage_start',{storage_paid:'Безвозмездное'}));
+  assert(active(m,'storage_continued_fee',{storage_paid:'Платное хранение'})&&!active(m,'storage_continued_fee',{storage_paid:'Безвозмездное'}));
+ }
+
  for(const id of ['final_storage_calc','final_storage_payment','final_storage_method']){
   assert(!active(storage,id,{storage_paid:'Безвозмездное'}));
   assert(active(storage,id,{storage_paid:'Платное хранение'}));
