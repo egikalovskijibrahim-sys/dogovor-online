@@ -33,9 +33,11 @@ const fieldDone=(field:Field,value?:string)=>{
 const optionList=(q:Choice)=>Array.from(new Set([...q.options,...(q.omit?[OMIT]:[]),...(q.custom!==false?[CUSTOM]:[])]));
 const done=(q:Choice,answers:Values,custom:Values)=>optionList(q).includes(answers[q.id])&&(answers[q.id]!==CUSTOM||!blank(custom[q.id]));
 const statuses=['Физическое лицо','Индивидуальный предприниматель','Юридическое лицо'];
+const isMoneyLoan=(t:Template)=>['zaim','procentny-zaim','besprocentny-zaim'].includes(t.slug);
 function partyStatusField(t:Template,side:number,label:string):Field {
  let options=[...statuses];
- if(t.slug==='razdel-imushchestva')options=['Физическое лицо'];
+ if(isMoneyLoan(t)&&side===1)options=[...statuses,'Учредитель организации'];
+ else if(t.slug==='razdel-imushchestva')options=['Физическое лицо'];
  else if(/трудов/i.test(t.title)&&side===2)options=['Физическое лицо','Иностранный гражданин'];
  else if(t.slug==='dogovor-arendy-kvartiry')options=label.startsWith('Наниматель ')?['Физическое лицо','Иностранный гражданин']:[...statuses,side===1?'Самозанятый':'Иностранный гражданин'];
  else if(side===2&&(t.category==='Услуги и работы'||t.category==='Интеллектуальные права'||/услуг|работ|подряд/i.test(t.title)))options=[...statuses,'Самозанятый','Иностранный гражданин'];
@@ -59,13 +61,14 @@ function partyDetailFields(t:Template,side:number,status:string):Field[]{
  if(status==='Иностранный гражданин'){details.push(f('citizenship','Гражданство','Государство',true),f('identity_document','Документ, удостоверяющий личность','Вид, номер и кем выдан',true),f('residence_basis','Основание пребывания или работы (если применимо)','Сведения о документе'));}
  if(!isCompany&&!(status==='Иностранный гражданин'&&t.slug==='dogovor-arendy-kvartiry')){
   if(vehicleSale)details.push(f('passport','Серия и номер паспорта','Серия и номер',true),f('passport_issuer','Кем выдан паспорт','Орган выдачи',true),{id:'passport_date'+side,label:'Дата выдачи паспорта',type:'date',required:true});
-  else details.push(f('passport','Паспортные данные','Серия, номер и кем выдан'));
+  else details.push(f('passport','Паспортные данные','Серия, номер, дата и кем выдан',isMoneyLoan(t)));
+  if(status==='Учредитель организации')details.push(f('founder_company','Организация, участником которой является займодавец','Наименование и ИНН организации',true));
  }
  if(!original.some(x=>x.id==='address'+side))details.push(f('address',isCompany?'Адрес организации':'Адрес регистрации','Полный адрес',vehicleSale));
  return uniqueFields([...details,...original.filter(x=>!['inn','ogrn','bank','bik','account'].some(k=>x.id===k+side)||isCompany||isIP||(status==='Самозанятый'&&x.id==='inn'+side)||kBank(x.id))]);
 }
 function kBank(id:string){return /^(bank|bik|account)/.test(id);}
-const partyDescription=(status:string,name:string,rep:string,auth:string)=>status==='Юридическое лицо'?name+' в лице '+rep+', действующего на основании '+auth:status==='Индивидуальный предприниматель'?'Индивидуальный предприниматель '+name:status==='Самозанятый'?name+' (самозанятый)':status==='Иностранный гражданин'?name+' (иностранный гражданин)':name;
+const partyDescription=(status:string,name:string,rep:string,auth:string)=>status==='Юридическое лицо'?name+' в лице '+rep+', действующего на основании '+auth:status==='Индивидуальный предприниматель'?'Индивидуальный предприниматель '+name:status==='Учредитель организации'?name+' (учредитель организации)':status==='Самозанятый'?name+' (самозанятый)':status==='Иностранный гражданин'?name+' (иностранный гражданин)':name;
 
 function TableField({field,value,error,onChange}:{field:Field;value:string;error:boolean;onChange:(value:string)=>void}){
  const config=field.table!,rows=readRows(value,config);
@@ -410,7 +413,7 @@ export default function Builder({template:t}:{template:Template}){
  }
  function statusCard(side:number){
   const f=statusesFields[side-1],value=selectedStatus(side);
-  const guidance=value==='Юридическое лицо'?'Укажите название организации, представителя и основание его полномочий.':value==='Индивидуальный предприниматель'?'Укажите ФИО предпринимателя. Регистрационные сведения заполняются в реквизитах.':value?'Укажите ФИО участника. Остальные сведения о личности заполняются в реквизитах.':'От статуса участника зависит состав полей и реквизитов.';
+  const guidance=value==='Юридическое лицо'?'Укажите название организации, представителя и основание его полномочий.':value==='Индивидуальный предприниматель'?'Укажите ФИО предпринимателя. Регистрационные сведения заполняются в реквизитах.':value==='Учредитель организации'?'Укажите ФИО займодавца и сведения об организации. Учредитель, выступающий лично, остаётся физическим лицом.':value?'Укажите ФИО участника. Остальные сведения о личности заполняются в реквизитах.':'От статуса участника зависит состав полей и реквизитов.';
   return <div className={'contract-question party-question '+(value?'answered ':'')+(errors.includes(f.id)?'invalid':'')} id={f.id}><div className="contract-question-controls"><fieldset><legend>Выберите статус: {partyLabel(side)}</legend><div className={'contract-options party-status-options'+(f.options?.length===3?' party-status-options-three':'')}>{f.options?.map(option=><label key={option} className={'contract-option '+(value===option?'selected':'')}><input type="radio" checked={value===option} name={f.id} value={option} onChange={()=>update(f.id,option)}/><span className="contract-radio" aria-hidden="true"/><span className="party-status-label">{option}</span></label>)}</div></fieldset>{hints&&<p className="contract-hint"><AlertCircle size={15}/><span>{guidance}</span></p>}{errors.includes(f.id)&&!value&&<small className="field-error">Выберите статус стороны.</small>}</div></div>;
  }
  function partyIntro(side:number){

@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright, expect
 BASE=os.getenv('BASE_URL','http://127.0.0.1:3101/dogovor-online').rstrip('/')
 OUT=Path(os.getenv('TEST_OUTPUT','/tmp/dogovor-editor-test'))/'paper'
 OUT.mkdir(parents=True,exist_ok=True)
-samples=['kuplya-prodazha-avto','okazanie-uslug','dogovor-arendy-kvartiry','partnerstvo','dogovor-postavki','trudovoy']
+samples=['kuplya-prodazha-avto','okazanie-uslug','dogovor-arendy-kvartiry','partnerstvo','dogovor-postavki','trudovoy','zaim','procentny-zaim','besprocentny-zaim']
 def assert_no_overflow(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), page.viewport_size
     assert page.locator('.contract-paper').evaluate("(el)=>el.scrollWidth <= el.clientWidth+2"),page.viewport_size
@@ -29,6 +29,8 @@ with sync_playwright() as p:
             assert paper.locator('.contract-doc-title h2').evaluate("(el)=>getComputedStyle(el).textAlign")=='center'
             assert paper.locator('.contract-doc-title h2').evaluate("(el)=>{const a=el.getBoundingClientRect(), b=el.closest('.contract-paper').getBoundingClientRect();return Math.abs((a.left+a.right-b.left-b.right)/2)<3}")
             assert_no_overflow(page)
+            for selector in ['.contract-question legend','.contract-option','.contract-field input','.contract-paragraph']:
+                assert paper.locator(selector).first.evaluate("(el)=>getComputedStyle(el).fontSize")=='16px',(slug,width,selector)
             for label in page.locator('#status1 label.contract-option').all():
                 assert label.is_visible()
                 assert label.evaluate("(el)=>el.scrollWidth<=el.clientWidth+2")
@@ -85,6 +87,6 @@ with sync_playwright() as p:
             assert_no_overflow(page)
         assert not errors,errors
         context.close()
-        print(f'PASS paper surface and six contract families at {width}px',flush=True)
+        print(f'PASS paper surface and nine contract families at {width}px',flush=True)
     browser.close()
 print('PASS: paper mode, clause number, conditional controls, all three viewports')

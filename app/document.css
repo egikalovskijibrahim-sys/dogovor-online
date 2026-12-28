@@ -246,3 +246,43 @@ html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract
 
 .contract-workspace .contract-attachment-item>button.quiet-btn { display:flex; align-items:center; justify-content:space-between; text-align:left; white-space:normal; gap:7px; line-height:1.45; }
 html[data-theme="dark"] .contract-workspace .contract-attachment-item .quiet-btn { color:#d6e5fc; background:#2b3d57; }
+
+/* One readable content scale throughout all document editors, on desktop and
+   mobile. Heading hierarchy and true-size print preview remain independent. */
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] {
+  --doc-readable-size: 16px;
+  --doc-readable-leading: 1.55;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] :is(
+  .contract-meta,.contract-section p,.contract-paragraph,.contract-clause-text,
+  .contract-question legend,.contract-option,.contract-question .contract-hint,
+  .contract-field input,.contract-field textarea,.contract-field select,
+  .contract-custom,.contract-field-repeat,.contract-field-placeholder,
+  .contract-guide summary,.contract-guide p,.contract-guide li,
+  .contract-requisite>label,.contract-omitted,.contract-party-count,
+  .contract-table-editor td input,.contract-table-editor th,.contract-table-editor td,
+  .contract-table-footer,.contract-folded,.field-error
+) {
+  font-size: var(--doc-readable-size);
+  line-height: var(--doc-readable-leading);
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-option {
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-final p {
+  font-size: 14pt;
+  line-height: 1.5;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .contract-final :is(td,th) {
+  font-size: 12pt;
+  line-height: 1.5;
+}
+html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .party-status-options:has(.contract-option:nth-child(4)) {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+@media(max-width:600px) {
+  html[data-theme] .contract-workspace .contract-paper[data-paper-theme] .party-status-options:has(.contract-option:nth-child(4)) { grid-template-columns: 1fr; }
+}

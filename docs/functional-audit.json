@@ -1,6 +1,6 @@
 {
   "date": "2026-12-28",
-  "scope": "Public reference sections, catalog, visible initial question groups; no account or hidden rule inspection. Same-purpose is a match by purpose, not a guarantee of equivalence. Related entries are analogous. Counts do not attest equality or legal completeness. On 28 Dec: independent second pass on all current model routes, focused on common closing clauses and known gaps. Revisited twelve public reference documents; no claim that every reference branch was opened.",
+  "scope": "Public reference sections, catalog, visible initial question groups; no account or hidden rule inspection. Same-purpose is a match by purpose, not a guarantee of equivalence. Related entries are analogous. Counts do not attest equality or legal completeness. On 28 Dec: independent second pass on all current model routes, focused on common closing clauses and known gaps. Revisited twelve public reference documents; no claim that every reference branch was opened. Loan question groups and options refreshed using independently written loan scenarios; shared typography adjusted throughout catalog.",
   "templates": [
     {
       "slug": "dogovor-postavki",
@@ -713,9 +713,9 @@
       "match": "same-purpose",
       "observedQuestionGroups": 15,
       "questionsBefore": 12,
-      "questionsAfter": 23,
+      "questionsAfter": 30,
       "optionsBefore": 32,
-      "optionsAfter": 69
+      "optionsAfter": 94
     },
     {
       "slug": "besprocentny-zaim",
@@ -724,9 +724,9 @@
       "match": "same-purpose",
       "observedQuestionGroups": 19,
       "questionsBefore": 12,
-      "questionsAfter": 22,
+      "questionsAfter": 27,
       "optionsBefore": 32,
-      "optionsAfter": 66
+      "optionsAfter": 86
     },
     {
       "slug": "peredacha-isklyuchitelnyh-prav",
@@ -823,9 +823,9 @@
       "match": "same-purpose",
       "observedQuestionGroups": 15,
       "questionsBefore": 13,
-      "questionsAfter": 24,
+      "questionsAfter": 30,
       "optionsBefore": 36,
-      "optionsAfter": 73
+      "optionsAfter": 96
     },
     {
       "slug": "postavka",

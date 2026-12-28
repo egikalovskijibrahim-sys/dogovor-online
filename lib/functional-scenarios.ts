@@ -1,4 +1,4 @@
-import type {Field,Template} from './templates';
+import type {Clause,Field,Template} from './templates';
 import type {ContractModel} from './contract-models';
 import {fieldRef as f,choiceRef as q,type EditorChoice} from './service-editor';
 import {tableField} from './document-tables';
@@ -821,6 +821,137 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
    ],{omit:true}),
    opt('review_job_disputes','Порядок обращения при трудовом споре','Уточнить внутренний порядок','Контакт работодателя, порядок обращения, сроки ответа','Работник вправе обратиться по следующим внутренним каналам; это не ограничивает установленные законом способы защиты трудовых прав:')
   ]);
+ }
+
+ // Loan-specific sequence. A monetary loan is not an instalment sale: the
+ // transfer method, disbursement timing and principal repayment are independent.
+ if(loan){
+  const arrange=(id:string,order:string[])=>{
+   const c=get(id)!;
+   const ordered=[...order.filter(o=>c.options.includes(o)),...c.options.filter(o=>!order.includes(o))];
+   c.texts=ordered.map(o=>c.texts[c.options.indexOf(o)]);c.options=ordered;
+  };
+  const loanMoney=(id:string,label:string):Field=>({...field(id,label),numeric:{min:0.01}});
+  const schedule=(id:string,title:string)=>tableField(id,title,[{label:'Дата / срок'},{label:'Сумма, ₽',numeric:true},{label:'Назначение'}]);
+  const transfer=get('loan_transfer')!;
+  transfer.title='Каким способом займодавец предоставит деньги?';
+  arrange('loan_transfer',['Наличными','Банковский перевод','Частями по графику']);
+  rewrite('loan_transfer','Наличными','Деньги передаются наличными. Заёмщик выдаёт займодавцу подписанную расписку после фактического получения каждой суммы.');
+  rewrite('loan_transfer','Банковский перевод','Деньги перечисляются на счёт заёмщика или указанного им получателя. Передача подтверждается банковскими документами о поступлении средств.');
+  explain('loan_transfer','Способ выдачи определяет документ, которым можно подтвердить поступление денег.','Указание способа само по себе не подтверждает, что сумма уже получена. При наличном расчёте храните подписанную расписку.');
+  const issue=get('final_loan_disbursement')!;
+  issue.title='Когда займодавец передаёт сумму?';
+  issue.omit=false;
+  variants(issue.id,[
+   detail('К определённой дате','loan_issue_date','Дата выдачи денег','Передача суммы предусмотрена не позднее','date'),
+   ['По графику выдачи','Сроки и суммы отдельных перечислений определены графиком: '+f('loan_issue_rows')+'.',[schedule('loan_issue_rows','График выдачи займа')]]
+  ]);
+  arrange(issue.id,['К определённой дате','При заключении договора','По графику выдачи','После заключения','Переданы ранее']);
+  issue.optionLabels={...issue.optionLabels,'При заключении договора':'В день подписания'};
+  rewrite(issue.id,'При заключении договора','Стороны согласовали передачу суммы в день подписания документа.');
+  rewrite(issue.id,'Переданы ранее','Стороны указывают, что передача средств была произведена ранее; факт и размер поступления подтверждаются отдельно оформленными документами.');
+  restrict(issue.id,a=>a.loan_transfer!=='Частями по графику');
+  insert('loan_transfer',[choice('loan_transfer_place','Уточнить место передачи наличных?',[
+   ['Не требуется',''],detail('Указать адрес','loan_issue_place','Место передачи денег','Наличные передаются по согласованному адресу:')
+  ],{when:chosen('loan_transfer','Наличными')})]);
+  insert('loan_transfer_place',[choice('loan_issue_receipt','Подготовить проект расписки о выдаче денег?',[
+   ['Без проекта расписки',''],['Подготовить расписку','Для подтверждения фактической выдачи стороны могут заполнить подготовленный проект расписки заёмщика.']
+  ],{when:chosen('loan_transfer','Наличными')})]);
+  // Preserve the former term field for the legacy "one payment" choice; it is
+  // now unambiguously a return deadline, not another unrelated disbursement date.
+  const term=get('term')!;term.title='Когда нужно полностью вернуть сумму?';
+  restrict('term',chosen('adapt_loan_repayment','Одним платежом'));
+  rewrite('term','Конкретная дата','Весь основной долг подлежит возврату не позднее '+f('term_date')+'.');
+  rewrite('term','Период','Основной долг возвращается по окончании следующего согласованного периода: '+f('term_period')+'.');
+  rewrite('term','По графику','Срок полного погашения определяется указанным сторонами сроком: '+f('term_schedule')+'.');
+  rewrite('term','До исполнения','Если срок возврата отдельно не определён, применяется предусмотренный законодательством порядок возврата по требованию займодавца.');
+  term.optionLabels={...term.optionLabels,'До исполнения':'До востребования'};
+  const repay=get('adapt_loan_repayment')!;
+  repay.title='Как заёмщик погашает основной долг?';
+  variants(repay.id,[
+   ['Ежемесячно','Основной долг погашается ежемесячными платежами. Дата первого платежа: '+f('loan_monthly_start')+'; сумма обычного платежа: '+f('loan_monthly_amount')+' руб.; последняя дата возврата: '+f('loan_monthly_end')+'.',[field('loan_monthly_start','Первый платёж','date'),loanMoney('loan_monthly_amount','Сумма ежемесячного платежа, ₽'),field('loan_monthly_end','Последний срок погашения','date')]],
+   ['Еженедельно','Основной долг погашается еженедельными платежами. Дата первого платежа: '+f('loan_weekly_start')+'; сумма обычного платежа: '+f('loan_weekly_amount')+' руб.; последняя дата возврата: '+f('loan_weekly_end')+'.',[field('loan_weekly_start','Первый платёж','date'),loanMoney('loan_weekly_amount','Сумма еженедельного платежа, ₽'),field('loan_weekly_end','Последний срок погашения','date')]],
+   detail('До востребования','loan_demand_period','Срок после получения требования','При возврате по требованию заёмщик погашает долг в следующий согласованный срок:')
+  ]);
+  arrange(repay.id,['В конкретную дату','Ежемесячно','Еженедельно','Табличный график','До востребования','Одним платежом','По графику','Регулярными платежами']);
+  repay.optionLabels={...repay.optionLabels,'Табличный график':'По таблице платежей'};
+  insert(repay.id,[choice('loan_final_installment','Одинаковая ли сумма всех платежей?',[
+   ['Последний платёж в пределах остатка','Обычные платежи уменьшают основной долг. Последний платёж производится в размере остатка основного долга.'],
+   ['Отдельная сумма последнего платежа','Завершающий платёж основного долга составляет '+f('loan_last_amount')+' руб. График не освобождает заёмщика от обязанности вернуть весь основной долг.',[loanMoney('loan_last_amount','Размер последнего платежа, ₽')]]
+  ],{when:chosen('adapt_loan_repayment','Ежемесячно','Еженедельно')})]);
+  const method=get('payment_method')!;
+  method.title='Каким способом возвращаются деньги?';
+  arrange(method.id,['Наличными','Безналичный перевод','СБП','Перевод на карту']);
+  rewrite(method.id,'Наличными','Заёмщик возвращает наличные деньги займодавцу. Фактическое получение каждого платежа подтверждается подписанной займодавцем распиской.');
+  rewrite(method.id,'Безналичный перевод','Заёмщик перечисляет деньги на счёт займодавца. Если иной момент возврата не установлен законом или договором, платёж считается полученным при поступлении на счёт займодавца.');
+  rewrite(method.id,'СБП','Возврат производится через Систему быстрых платежей на указанный займодавцем счёт; исполнение подтверждается банковскими документами.');
+  insert('payment_method',[choice('loan_return_place','Уточнить место возврата наличных?',[
+   ['Не требуется',''],detail('Указать адрес','loan_repayment_place','Место возврата денег','Наличные возвращаются по адресу:')
+  ],{when:chosen('payment_method','Наличными')})]);
+  insert('loan_return_place',[choice('loan_return_receipt','Подготовить проект расписки о возврате?',[
+   ['Без проекта расписки',''],['Подготовить расписку','Фактический возврат может быть подтверждён распиской займодавца, оформляемой по подготовленному проекту.']
+  ],{when:chosen('payment_method','Наличными')})]);
+  const purpose=get('loan_purpose')!;
+  purpose.title='Ограничено ли использование денег определённой целью?';
+  rewrite(purpose.id,'Без отдельной цели','Заём предоставляется без согласованного целевого назначения.');
+  rewrite(purpose.id,'Целевой заём','Заёмщик использует деньги для следующей цели и обеспечивает займодавцу возможность проверить целевое использование: '+f('loan_use')+'.');
+  purpose.optionLabels={...purpose.optionLabels,'Без отдельной цели':'Без целевого назначения'};
+  const collateral=get('loan_collateral')!;
+  collateral.title='Будет ли возврат обеспечен имуществом или иным способом?';
+  variants(collateral.id,[
+   ['Без обеспечения','Стороны не согласовывают дополнительное договорное обеспечение возврата суммы займа.'],
+   ['Залог имущества','Стороны согласовали оформление залога в обеспечение возврата суммы займа. Предмет залога: '+f('loan_pledge_property')+'. Согласованные сведения о его стоимости, сохранности и оформлении: '+f('loan_pledge_terms')+'. Залог оформляется с соблюдением требований к форме и существенным условиям соответствующей сделки.',[text('loan_pledge_property','Идентифицирующие признаки имущества'),text('loan_pledge_terms','Стоимость, место хранения, порядок оформления залога')]],
+   detail('Поручительство','loan_surety_terms','Поручитель и порядок оформления','Стороны предусмотрели отдельное оформление поручительства:')
+  ]);
+  arrange(collateral.id,['Без обеспечения','Залог имущества','Поручительство','Отдельное обеспечение']);
+  explain(collateral.id,'Выберите способ дополнительного обеспечения, если он согласован.','Оформление условий займа не заменяет соблюдение формы и иных требований к договору залога или поручительства.');
+  if(kind==='loan'){
+   const interest=get('adapt_interest')!;interest.title='На каких условиях начисляются проценты?';
+   variants(interest.id,[['Дневная ставка','Проценты за пользование непогашенной суммой начисляются по дневной ставке '+f('daily_rate')+'%.',[{...field('daily_rate','Дневная ставка, %'),numeric:{min:0}}]]]);
+   arrange(interest.id,['Годовая ставка','Месячная ставка','Дневная ставка','Беспроцентный заём','Процентный заём']);
+   rewrite(interest.id,'Годовая ставка','Проценты за пользование непогашенной суммой займа начисляются по годовой ставке '+f('annual_rate')+'%.');
+   rewrite(interest.id,'Месячная ставка','Проценты за пользование непогашенной суммой займа начисляются по месячной ставке '+f('monthly_rate')+'%.');
+   restrict('final_interest_frequency',chosen('adapt_interest','Годовая ставка','Месячная ставка','Дневная ставка','Процентный заём'));
+  }else if(kind==='interestLoan'){
+   insert('final_interest_frequency',[choice('loan_interest_basis','К какому расчётному периоду относится процентная ставка?',[
+    ['Годовая','Указанная ставка применяется в расчёте на год.'],['Месячная','Указанная ставка применяется в расчёте на месяц.'],['Дневная','Указанная ставка применяется в расчёте на день.']
+   ])],true);
+  }
+  if(kind!=='freeLoan'){
+   const interestWhen=kind==='loan'?chosen('adapt_interest','Годовая ставка','Месячная ставка','Дневная ставка','Процентный заём'):undefined;
+   insert('final_interest_frequency',[choice('loan_interest_calculation','Как определяется сумма начисленных процентов?',[
+    ['По фактическому остатку и сроку','Начисление производится на фактический остаток основного долга за период пользования деньгами; при годовой ставке используется согласованный календарный расчёт по дням соответствующего года.'],
+    detail('Согласовать особый расчёт','loan_interest_formula','Формула, база начисления и округление','Стороны применяют следующий согласованный порядок расчёта процентов:','textarea')
+   ],{when:interestWhen})]);
+  }
+  for(const [id,who] of [['final_loan_issue_delay','займодавец'],['final_loan_return_delay','заёмщик']] as const){
+   const c=get(id)!;
+   c.title='Что предусматривается при просрочке, допущенной '+(who==='заёмщик'?'заёмщиком?':'займодавцем?');
+   variants(id,[['Пени и штраф','При нарушении согласованного срока '+who+' уплачивает неустойку в виде пени и штрафа на следующих условиях: '+f(id+'_combined')+'.',[text(id+'_combined','Ставка пени, база и предел; сумма штрафа и основания его уплаты')]]]);
+  }
+  const issuePenalty=get('final_loan_issue_delay')!;
+  issuePenalty.texts=issuePenalty.texts.map(body=>'Если обязанность займодавца предоставить сумму возникла в соответствии с применимыми нормами законодательства, действует следующее условие. '+body);
+  explain('final_loan_issue_delay','Ответственность применяется только при наличии обязанности предоставить заём.','Для займодавца-гражданина момент заключения договора обычно определяется фактической передачей денег. Условие не создаёт не предусмотренной законом обязанности.');
+  explain('final_loan_return_delay','Неустойка относится к нарушению срока, а не к обычным процентам за пользование займом.','Даже беспроцентный заём подлежит возврату. Указывайте ответственность с учётом применимых требований закона.');
+  // Keep all shared closing choices and their existing answer keys, but place
+  // them after the loan-specific conditions rather than inside unrelated terms.
+  const sections:Clause[]=[];
+  const block=(title:string,...lines:string[])=>sections.push({title,text:lines.filter(Boolean).join('\n')});
+  const refs=(...ids:string[])=>ids.filter(id=>!!get(id)).map(q);
+  block('Предмет займа','Займодавец предоставляет заёмщику денежные средства; заёмщик обязан вернуть полученную сумму на согласованных условиях.','Сумма основного долга: '+f('price')+' руб.',...refs('loan_transfer','final_loan_disbursement','loan_transfer_place','loan_issue_receipt'));
+  block('Проценты за пользование займом',...(kind==='freeLoan'?['Заём предоставляется без процентов за пользование денежными средствами.']:kind==='interestLoan'?['Согласованная процентная ставка: '+f('rate')+'.',...refs('loan_interest_basis'),'Порядок начисления: '+f('interest_order')+'.']:refs('adapt_interest')),...refs('final_interest_frequency','loan_interest_calculation'));
+  block('Возврат денежных средств',...refs('adapt_loan_repayment','term','loan_final_installment','payment_method','loan_return_place','loan_return_receipt','final_loan_early','loan_purpose'));
+  block('Обеспечение возврата',...refs('loan_collateral'));
+  block('Ответственность сторон','За нарушение обязательств стороны отвечают в пределах, установленных законом и согласованными условиями договора.',...refs('final_loan_issue_delay','final_loan_return_delay','penalty','delay_terms'));
+  block('Прекращение обязательств',...refs('contract_end'));
+  block('Разрешение разногласий',...refs('disputes','review_court','contract_notice'));
+  block('Непреодолимая сила',...refs('contract_force'));
+  block('Заключительные положения','Для займа, предоставляемого гражданином, момент заключения определяется фактической передачей суммы или её части в соответствии с законом. Согласованные сроки возврата сохраняют силу до исполнения обязательств.',...refs('final_validity','final_execution','review_copies','final_appendix','final_attachment_mode'));
+  block('Дополнительные условия',f('extra'));
+  m.sections=sections;
+  // Consistent traversal order for the progress meter and the document.
+  const order=sections.flatMap(s=>Array.from(s.text.matchAll(/\[\[choice:([\w-]+)\]\]/g),match=>match[1]));
+  m.choices.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
  }
 
  if(['claim','receipt','authority'].includes(kind))for(const s of m.sections)if(s.title==='Дополнительные договорённости')s.title='Дополнительные сведения';

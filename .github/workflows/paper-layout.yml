@@ -34,6 +34,8 @@ jobs:
           python tests/vehicle_sale_scenarios.py
           python tests/quality_review_scenarios.py
           EXPORT_DIR=/tmp/dogovor-editor-test/quality-review-scenarios EXPORT_COUNT=18 python tests/export_quality.py
+          python tests/loan_scenarios.py
+          EXPORT_DIR=/tmp/dogovor-editor-test/loan-scenarios EXPORT_COUNT=4 python tests/export_quality.py
           python tests/paper_layout.py
       - uses: actions/upload-artifact@v4
         if: always()
@@ -43,4 +45,5 @@ jobs:
             /tmp/dogovor-editor-test/paper
             /tmp/dogovor-editor-test/vehicle-scenarios
             /tmp/dogovor-editor-test/quality-review-scenarios
+            /tmp/dogovor-editor-test/loan-scenarios
           if-no-files-found: ignore
