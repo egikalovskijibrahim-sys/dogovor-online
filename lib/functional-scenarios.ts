@@ -279,9 +279,9 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
   variants('payment',[['При фактической передаче','Покупатель уплачивает согласованную цену в момент фактической передачи имущества.']]);
   if(t.slug==='kuplya-prodazha'){
    insert('specific_condition',[askSale('sale_object_category','Какой вид движимого имущества продаётся?','Укажите отличительные характеристики вещи или партии, чтобы предмет сделки можно было идентифицировать без дополнительных предположений.',[
-    ['Готовые изделия','Количество передаваемых изделий: '+f('sale_goods_count')+' '+f('sale_goods_unit')+'.',[amount('sale_goods_count','Количество'),field('sale_goods_unit','Единица измерения')]],
-    ['Оборудование','Характеристики оборудования: '+f('sale_machine_specs')+'; количество '+f('sale_goods_count')+' '+f('sale_goods_unit')+'.',[text('sale_machine_specs','Модель, изготовитель, серийный номер, состояние'),amount('sale_goods_count','Количество'),field('sale_goods_unit','Единица измерения')]],
-    ['Запасные части','Каталожные обозначения деталей: '+f('sale_part_codes')+'; количество '+f('sale_goods_count')+' '+f('sale_goods_unit')+'.',[text('sale_part_codes','Номера, артикулы, совместимость'),amount('sale_goods_count','Количество'),field('sale_goods_unit','Единица измерения')]],
+    ['Готовые изделия','Количество передаваемых изделий: '+f('sale_goods_count')+' '+f('sale_goods_unit')+'.',[{...amount('sale_goods_count','Количество'),numeric:{min:0.000001}},field('sale_goods_unit','Единица измерения')]],
+    ['Оборудование','Характеристики оборудования: '+f('sale_machine_specs')+'; количество '+f('sale_goods_count')+' '+f('sale_goods_unit')+'.',[text('sale_machine_specs','Модель, изготовитель, серийный номер, состояние'),{...amount('sale_goods_count','Количество'),numeric:{min:0.000001}},field('sale_goods_unit','Единица измерения')]],
+    ['Запасные части','Каталожные обозначения деталей: '+f('sale_part_codes')+'; количество '+f('sale_goods_count')+' '+f('sale_goods_unit')+'.',[text('sale_part_codes','Номера, артикулы, совместимость'),{...amount('sale_goods_count','Количество'),numeric:{min:0.000001}},field('sale_goods_unit','Единица измерения')]],
     ['Перечень объектов','Характеристики и количество имущества определены в таблице: '+f('sale_object_rows')+'.',[tableField('sale_object_rows','Перечень движимого имущества',[{label:'Наименование'},{label:'Идентификатор / характеристики'},{label:'Количество',numeric:true},{label:'Единица'}])]]
    ],{omit:false}),
    askSale('sale_packaging','Требования к упаковке и оборотной таре','Выбор определяет, кто обеспечивает упаковку, передаётся ли она вместе с вещью и нужно ли возвращать многооборотную тару продавцу.',[
@@ -310,6 +310,12 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
    variants('sale_buyer_delay',[['Приостановление встречной передачи','При наличии предусмотренных законом оснований продавец вправе приостановить встречную передачу в соответствующем объёме.']]);
    for(const id of ['sale_seller_delay','sale_buyer_delay']){const c=get(id)!;c.guide={summary:'Укажите конкретные санкции за нарушение согласованного срока или не добавляйте отдельное условие.',explanation:'Размер и основание ответственности должны соответствовать применимым обязательным нормам и условиям сделки.'};}
   }
+  const subjectChoices=['sale_object_category','sale_packaging','sale_warranty','sale_rights'].filter(id=>!!get(id));
+  for(const s of m.sections)s.text=s.text.split('\n').filter(line=>!subjectChoices.some(id=>line.trim()===q(id))).join('\n');
+  const subject=m.sections[0];
+  const category=subjectChoices.includes('sale_object_category')?q('sale_object_category')+'\n':'';
+  subject.text=category+subject.text+'\n'+subjectChoices.filter(id=>id!=='sale_object_category').map(q).join('\n');
+  if(get('sale_detailed_liability'))reorder('penalty','sale_detailed_liability',true);
  }
  if(kind==='supply'){
   insert('supply_list',[choice('supply_goods_kind','Как определяется вид поставляемого товара?',[

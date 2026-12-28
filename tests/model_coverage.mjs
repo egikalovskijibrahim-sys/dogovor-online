@@ -67,6 +67,10 @@ try {
    structuredCount++;
   }
 
+  if(t.slug==='kuplya-prodazha'){
+   assert(m.sections[0].text.startsWith('[[choice:sale_object_category]]'));
+   for(const id of ['sale_packaging','sale_warranty','sale_rights'])assert(m.sections[0].text.includes('[[choice:'+id+']]'));
+  }
   const text=m.sections.map(s=>s.text).join('\n');
   const a=auditBySlug.get(t.slug);assert(a&&a.reference.startsWith('https://dogovor.ru/'));
   const entry=currentBySlug.get(t.slug);assert(entry && entry.reference===a.reference);
