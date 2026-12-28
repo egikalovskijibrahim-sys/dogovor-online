@@ -41,6 +41,7 @@ jobs:
           python tests/account_review_history.py
           python tests/account_auth.py
           node --experimental-strip-types tests/model_coverage.mjs
+          node --experimental-strip-types tests/scenario_reachability.mjs
           python tests/template_coverage.py
           python tests/contact_isolation.py
           python tests/editor_flow.py

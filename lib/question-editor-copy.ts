@@ -500,7 +500,7 @@ const loanContext: Record<string,string> = {
  * must not quietly fall back to a generic explanation. */
 export function questionContext(q:EditorChoice,slug:string):string {
  const loan=(MONEY_LOAN_SLUGS as readonly string[]).includes(slug);
- return q.id==='specific_condition'?specific[q.title]||'':(loan?loanContext[q.id]:undefined)||context[q.id]||'';
+ return q.id==='specific_condition'?specific[q.title]||'':(loan?loanContext[q.id]:undefined)||context[q.id]||q.guide?.summary||'';
 }
 export function editorQuestionTitle(q:EditorChoice,slug:string):string {
  return (MONEY_LOAN_SLUGS as readonly string[]).includes(slug)?loanTitles[q.id]||q.title:q.title;

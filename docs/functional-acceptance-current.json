@@ -11,12 +11,15 @@
       "title": "Договор поставки",
       "reference": "https://dogovor.ru/contracts/view/dogovor-postavki",
       "referenceMatch": "same-purpose",
-      "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 30,
+      "referenceStatus": "public-form-reverified-this-pass",
+      "initialQuestions": 28,
       "questionGroups": 34,
-      "explicitOptions": 114,
+      "explicitOptions": 139,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 25
     },
     {
       "slug": "dogovor-hraneniya",
@@ -25,10 +28,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "shared-storage-reference-initial-view-inspected",
       "initialQuestions": 31,
-      "questionGroups": 39,
-      "explicitOptions": 118,
+      "questionGroups": 40,
+      "explicitOptions": 127,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 41
     },
     {
       "slug": "dogovor-ekspertizy",
@@ -36,11 +42,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-na-okazanie-informacionnyh-uslug",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 20,
-      "questionGroups": 26,
-      "explicitOptions": 93,
+      "initialQuestions": 21,
+      "questionGroups": 28,
+      "explicitOptions": 104,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_expert_materials"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-soprovozhdeniya",
@@ -48,11 +59,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-na-okazanie-informacionnyh-uslug",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 20,
-      "questionGroups": 26,
-      "explicitOptions": 93,
+      "initialQuestions": 21,
+      "questionGroups": 28,
+      "explicitOptions": 104,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_support_report"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-perevozki-gruza",
@@ -62,9 +78,12 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 30,
       "questionGroups": 32,
-      "explicitOptions": 94,
+      "explicitOptions": 96,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 13
     },
     {
       "slug": "dogovor-arendy-instrumenta",
@@ -72,11 +91,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogowor-arendy-dwizhimoe-imuschestwo",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 25,
-      "questionGroups": 27,
-      "explicitOptions": 80,
+      "initialQuestions": 27,
+      "questionGroups": 29,
+      "explicitOptions": 91,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_tool_consumables"
+      ],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "dogovor-razrabotki-sayta",
@@ -85,10 +109,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 26,
-      "questionGroups": 32,
-      "explicitOptions": 105,
+      "questionGroups": 33,
+      "explicitOptions": 114,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-sozdaniya-logotipa",
@@ -96,11 +123,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-na-razrabotku-dizajna",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 26,
-      "questionGroups": 32,
-      "explicitOptions": 105,
+      "initialQuestions": 27,
+      "questionGroups": 34,
+      "explicitOptions": 116,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_logo_variations"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-fotosyomki",
@@ -108,11 +140,16 @@
       "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 26,
-      "questionGroups": 32,
-      "explicitOptions": 105,
+      "initialQuestions": 27,
+      "questionGroups": 34,
+      "explicitOptions": 116,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_photo_selection"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-videosemki",
@@ -120,11 +157,16 @@
       "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 26,
-      "questionGroups": 32,
-      "explicitOptions": 105,
+      "initialQuestions": 27,
+      "questionGroups": 34,
+      "explicitOptions": 116,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_video_approval"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-vedeniya-socsetey",
@@ -132,11 +174,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 26,
-      "questionGroups": 32,
-      "explicitOptions": 105,
+      "initialQuestions": 27,
+      "questionGroups": 34,
+      "explicitOptions": 116,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_smm_approval"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-dizayna",
@@ -145,10 +192,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 25,
-      "questionGroups": 31,
-      "explicitOptions": 103,
+      "questionGroups": 32,
+      "explicitOptions": 112,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-konsultacii",
@@ -157,10 +207,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 20,
-      "questionGroups": 26,
-      "explicitOptions": 93,
+      "questionGroups": 27,
+      "explicitOptions": 102,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-montazha",
@@ -169,10 +222,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 24,
-      "questionGroups": 30,
-      "explicitOptions": 104,
+      "questionGroups": 31,
+      "explicitOptions": 113,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-remonta-pomeshcheniya",
@@ -181,10 +237,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 24,
-      "questionGroups": 30,
-      "explicitOptions": 104,
+      "questionGroups": 31,
+      "explicitOptions": 113,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-stroitelstva",
@@ -193,10 +252,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 25,
-      "questionGroups": 31,
-      "explicitOptions": 106,
+      "questionGroups": 32,
+      "explicitOptions": 115,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-uborki-pomeshcheniya",
@@ -204,11 +266,16 @@
       "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 21,
-      "questionGroups": 27,
-      "explicitOptions": 95,
+      "initialQuestions": 22,
+      "questionGroups": 29,
+      "explicitOptions": 106,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_cleaning_check"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-arendy-kvartiry",
@@ -216,11 +283,14 @@
       "reference": "https://dogovor.ru/light/dogovor-arendy-kvartiry",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 32,
-      "questionGroups": 35,
-      "explicitOptions": 102,
+      "initialQuestions": 33,
+      "questionGroups": 36,
+      "explicitOptions": 111,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 19
     },
     {
       "slug": "dogovor-arendy-komnaty",
@@ -228,11 +298,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-nayma-komnaty",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 32,
-      "questionGroups": 35,
-      "explicitOptions": 102,
+      "initialQuestions": 33,
+      "questionGroups": 36,
+      "explicitOptions": 111,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 19
     },
     {
       "slug": "dogovor-arendy-doma",
@@ -240,11 +313,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-nayma-zhilogo-doma",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 32,
-      "questionGroups": 35,
-      "explicitOptions": 102,
+      "initialQuestions": 33,
+      "questionGroups": 36,
+      "explicitOptions": 111,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 19
     },
     {
       "slug": "dogovor-arendy-motocikla",
@@ -252,11 +328,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-transportnogo-sredstva",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 32,
-      "questionGroups": 34,
-      "explicitOptions": 91,
+      "initialQuestions": 34,
+      "questionGroups": 36,
+      "explicitOptions": 102,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_motorcycle_equipment"
+      ],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "dogovor-predvaritelnoy-kupli-prodazhi",
@@ -264,11 +345,16 @@
       "reference": "https://dogovor.ru/contracts/view/predvaritelnyj-dogovor-kupli-prodazhi-kvartiry-online",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 22,
-      "questionGroups": 24,
-      "explicitOptions": 55,
+      "initialQuestions": 23,
+      "questionGroups": 25,
+      "explicitOptions": 59,
       "structuredSanctions": 1,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_preliminary_checks"
+      ],
+      "taxPresets": false,
+      "branchCases": 13
     },
     {
       "slug": "yuridicheskie-uslugi",
@@ -277,10 +363,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 21,
-      "questionGroups": 27,
-      "explicitOptions": 95,
+      "questionGroups": 28,
+      "explicitOptions": 104,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "reklamnye-uslugi",
@@ -289,10 +378,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 26,
-      "questionGroups": 32,
-      "explicitOptions": 105,
+      "questionGroups": 33,
+      "explicitOptions": 114,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "tehnicheskaya-podderzhka",
@@ -300,11 +392,16 @@
       "reference": "https://dogovor.ru/contracts/view/shablon-dogowora-obsluzhiwaniya",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 21,
-      "questionGroups": 27,
-      "explicitOptions": 95,
+      "initialQuestions": 22,
+      "questionGroups": 29,
+      "explicitOptions": 106,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_support_priority"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "prokat",
@@ -312,11 +409,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogowor-prokata",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 25,
-      "questionGroups": 27,
-      "explicitOptions": 80,
+      "initialQuestions": 26,
+      "questionGroups": 28,
+      "explicitOptions": 89,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "darenie-avtomobilya",
@@ -326,9 +426,12 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 25,
       "questionGroups": 29,
-      "explicitOptions": 66,
+      "explicitOptions": 68,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 55
     },
     {
       "slug": "prodazha-garazha",
@@ -336,11 +439,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-kupli-prodazhi-garazha",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 21,
-      "questionGroups": 23,
-      "explicitOptions": 74,
+      "initialQuestions": 22,
+      "questionGroups": 24,
+      "explicitOptions": 86,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "prodazha-zemli",
@@ -348,11 +454,14 @@
       "reference": "https://dogovor.ru/light/dogovor-kupli-prodazhi-zemelnogo-uchastka",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 21,
-      "questionGroups": 23,
-      "explicitOptions": 74,
+      "initialQuestions": 22,
+      "questionGroups": 24,
+      "explicitOptions": 86,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "franshiza",
@@ -360,11 +469,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-kommercheskoy-koncessii",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 22,
-      "questionGroups": 24,
-      "explicitOptions": 62,
+      "initialQuestions": 23,
+      "questionGroups": 25,
+      "explicitOptions": 71,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "tovarny-znak",
@@ -372,11 +484,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogowor-ob-otchuzhdenii-isklyuchitelnogo-prawa",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 14,
-      "questionGroups": 16,
-      "explicitOptions": 40,
+      "initialQuestions": 16,
+      "questionGroups": 18,
+      "explicitOptions": 51,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_trademark_record"
+      ],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "veterinarnye-uslugi",
@@ -384,11 +501,16 @@
       "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 21,
-      "questionGroups": 27,
-      "explicitOptions": 95,
+      "initialQuestions": 22,
+      "questionGroups": 29,
+      "explicitOptions": 106,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_vet_consent"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "obuchenie",
@@ -397,10 +519,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 20,
-      "questionGroups": 26,
-      "explicitOptions": 85,
+      "questionGroups": 27,
+      "explicitOptions": 94,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "organizaciya-meropriyatiya",
@@ -408,11 +533,16 @@
       "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 21,
-      "questionGroups": 27,
-      "explicitOptions": 95,
+      "initialQuestions": 22,
+      "questionGroups": 29,
+      "explicitOptions": 106,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_event_changes"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dostavka-tovarov",
@@ -420,11 +550,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-okazaniya-uslug-po-perevozke-gruza",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 30,
-      "questionGroups": 32,
-      "explicitOptions": 94,
+      "initialQuestions": 31,
+      "questionGroups": 33,
+      "explicitOptions": 98,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_delivery_failed"
+      ],
+      "taxPresets": false,
+      "branchCases": 13
     },
     {
       "slug": "arenda-parkinga",
@@ -432,11 +567,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogowor-arendy-mashino-mesta",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 27,
-      "questionGroups": 29,
-      "explicitOptions": 82,
+      "initialQuestions": 28,
+      "questionGroups": 30,
+      "explicitOptions": 91,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "remont-tehniki",
@@ -444,11 +582,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-na-remont-oborudovaniya",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 25,
-      "questionGroups": 31,
-      "explicitOptions": 106,
+      "initialQuestions": 26,
+      "questionGroups": 33,
+      "explicitOptions": 117,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_repair_diagnostics"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "perevod-dokumentov",
@@ -456,11 +599,16 @@
       "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 21,
-      "questionGroups": 27,
-      "explicitOptions": 95,
+      "initialQuestions": 22,
+      "questionGroups": 29,
+      "explicitOptions": 106,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_translation_format"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "landshaftnye-raboty",
@@ -468,11 +616,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-na-vypolnenie-rabot",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 24,
-      "questionGroups": 30,
-      "explicitOptions": 104,
+      "initialQuestions": 25,
+      "questionGroups": 32,
+      "explicitOptions": 115,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_landscape_care"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "izgotovlenie-mebeli",
@@ -480,11 +633,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-na-vypolnenie-rabot",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 25,
-      "questionGroups": 31,
-      "explicitOptions": 106,
+      "initialQuestions": 26,
+      "questionGroups": 33,
+      "explicitOptions": 117,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_furniture_measurement"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "arenda-reklamnogo-mesta",
@@ -492,11 +650,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogowor-arendy",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 28,
-      "questionGroups": 30,
-      "explicitOptions": 84,
+      "initialQuestions": 30,
+      "questionGroups": 32,
+      "explicitOptions": 95,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_ad_permits"
+      ],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "ustupka-trebovaniya",
@@ -506,9 +669,12 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 22,
       "questionGroups": 24,
-      "explicitOptions": 65,
+      "explicitOptions": 67,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 13
     },
     {
       "slug": "arenda-garazha",
@@ -516,11 +682,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-garagha",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 27,
-      "questionGroups": 29,
-      "explicitOptions": 82,
+      "initialQuestions": 28,
+      "questionGroups": 30,
+      "explicitOptions": 91,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "arenda-sklada",
@@ -528,11 +697,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-sklada",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 27,
-      "questionGroups": 29,
-      "explicitOptions": 82,
+      "initialQuestions": 28,
+      "questionGroups": 30,
+      "explicitOptions": 91,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "arenda-ofisa",
@@ -540,11 +712,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-ofisa",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 28,
-      "questionGroups": 30,
-      "explicitOptions": 84,
+      "initialQuestions": 29,
+      "questionGroups": 31,
+      "explicitOptions": 93,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "arenda-spectehniki",
@@ -552,11 +727,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-oborudovaniya",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 25,
-      "questionGroups": 27,
-      "explicitOptions": 80,
+      "initialQuestions": 27,
+      "questionGroups": 29,
+      "explicitOptions": 91,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_machine_hours"
+      ],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "arenda-transporta-ekipazh",
@@ -564,11 +744,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-transportnogo-sredstva-s-ekipazhem",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 33,
-      "questionGroups": 35,
-      "explicitOptions": 93,
+      "initialQuestions": 34,
+      "questionGroups": 36,
+      "explicitOptions": 102,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "remont-avtomobilya",
@@ -577,10 +760,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 25,
-      "questionGroups": 31,
-      "explicitOptions": 106,
+      "questionGroups": 32,
+      "explicitOptions": 115,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "repetitorstvo",
@@ -588,11 +774,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-na-obuchenie",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 20,
-      "questionGroups": 26,
-      "explicitOptions": 85,
+      "initialQuestions": 21,
+      "questionGroups": 28,
+      "explicitOptions": 96,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_tutor_homework"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "fotograf-uslugi",
@@ -600,11 +791,16 @@
       "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 26,
-      "questionGroups": 32,
-      "explicitOptions": 105,
+      "initialQuestions": 27,
+      "questionGroups": 34,
+      "explicitOptions": 116,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_photo_selection"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "videosemka",
@@ -612,11 +808,16 @@
       "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 26,
-      "questionGroups": 32,
-      "explicitOptions": 105,
+      "initialQuestions": 27,
+      "questionGroups": 34,
+      "explicitOptions": 116,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_video_approval"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "smm-uslugi",
@@ -624,11 +825,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 26,
-      "questionGroups": 32,
-      "explicitOptions": 105,
+      "initialQuestions": 27,
+      "questionGroups": 34,
+      "explicitOptions": 116,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_smm_approval"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "seo-uslugi",
@@ -636,11 +842,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 26,
-      "questionGroups": 32,
-      "explicitOptions": 105,
+      "initialQuestions": 27,
+      "questionGroups": 34,
+      "explicitOptions": 116,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_seo_reporting"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "razrabotka-mobilnogo-prilozheniya",
@@ -648,11 +859,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogowor-razrabotka-saita-po",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 26,
-      "questionGroups": 32,
-      "explicitOptions": 105,
+      "initialQuestions": 27,
+      "questionGroups": 34,
+      "explicitOptions": 116,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_mobile_release"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "partnerstvo",
@@ -662,9 +878,12 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 29,
       "questionGroups": 31,
-      "explicitOptions": 86,
+      "explicitOptions": 88,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 13
     },
     {
       "slug": "pretenziya-kachestvo-uslug",
@@ -676,7 +895,10 @@
       "questionGroups": 12,
       "explicitOptions": 18,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 0
     },
     {
       "slug": "akt-sverki",
@@ -688,7 +910,10 @@
       "questionGroups": 11,
       "explicitOptions": 16,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 0
     },
     {
       "slug": "subarenda-pomeshcheniya",
@@ -696,11 +921,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogowor-subarendy-nezhilogo-pomeshcheniya",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 28,
-      "questionGroups": 30,
-      "explicitOptions": 84,
+      "initialQuestions": 29,
+      "questionGroups": 31,
+      "explicitOptions": 93,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "arenda-zemelnogo-uchastka",
@@ -708,11 +936,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogowor-arendy-zemelnogo-uchastka",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 27,
-      "questionGroups": 29,
-      "explicitOptions": 82,
+      "initialQuestions": 28,
+      "questionGroups": 30,
+      "explicitOptions": 91,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "arenda-avtomobilya",
@@ -720,11 +951,14 @@
       "reference": "https://dogovor.ru/light/dogovor-arendy-avtomobilya",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 32,
-      "questionGroups": 34,
-      "explicitOptions": 91,
+      "initialQuestions": 33,
+      "questionGroups": 35,
+      "explicitOptions": 100,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "polzovanie-avtomobilem",
@@ -734,9 +968,12 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 27,
       "questionGroups": 29,
-      "explicitOptions": 71,
+      "explicitOptions": 73,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 13
     },
     {
       "slug": "marketingovye-uslugi",
@@ -744,11 +981,16 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-okazaniya-reklamnyh-uslug",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 26,
-      "questionGroups": 32,
-      "explicitOptions": 105,
+      "initialQuestions": 27,
+      "questionGroups": 34,
+      "explicitOptions": 116,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_marketing_budget"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "buhgalterskie-uslugi",
@@ -757,10 +999,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 21,
-      "questionGroups": 27,
-      "explicitOptions": 95,
+      "questionGroups": 28,
+      "explicitOptions": 104,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "kliningovye-uslugi",
@@ -768,11 +1013,16 @@
       "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 21,
-      "questionGroups": 27,
-      "explicitOptions": 95,
+      "initialQuestions": 22,
+      "questionGroups": 29,
+      "explicitOptions": 106,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_cleaning_check"
+      ],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "procentny-zaim",
@@ -782,9 +1032,12 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 20,
       "questionGroups": 30,
-      "explicitOptions": 94,
+      "explicitOptions": 96,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 68
     },
     {
       "slug": "besprocentny-zaim",
@@ -794,9 +1047,12 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 17,
       "questionGroups": 27,
-      "explicitOptions": 86,
+      "explicitOptions": 88,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 68
     },
     {
       "slug": "peredacha-isklyuchitelnyh-prav",
@@ -804,11 +1060,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogowor-ob-otchuzhdenii-isklyuchitelnogo-prawa",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 14,
-      "questionGroups": 16,
-      "explicitOptions": 40,
+      "initialQuestions": 15,
+      "questionGroups": 17,
+      "explicitOptions": 49,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "razdel-imushchestva",
@@ -820,7 +1079,10 @@
       "questionGroups": 14,
       "explicitOptions": 18,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 4
     },
     {
       "slug": "pretenziya-vozvrat-deneg",
@@ -828,23 +1090,31 @@
       "reference": "https://dogovor.ru/contracts/view/pretenziya",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 12,
-      "questionGroups": 12,
-      "explicitOptions": 18,
+      "initialQuestions": 13,
+      "questionGroups": 13,
+      "explicitOptions": 20,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_claim_payment_evidence"
+      ],
+      "taxPresets": false,
+      "branchCases": 0
     },
     {
       "slug": "kuplya-prodazha",
       "title": "Договор купли-продажи",
       "reference": "https://dogovor.ru/contracts/view/dogowor-kupli-prodazhi",
       "referenceMatch": "same-purpose",
-      "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 19,
-      "questionGroups": 21,
-      "explicitOptions": 72,
-      "structuredSanctions": 0,
-      "acceptance": "pending"
+      "referenceStatus": "public-form-reverified-this-pass",
+      "initialQuestions": 24,
+      "questionGroups": 29,
+      "explicitOptions": 108,
+      "structuredSanctions": 2,
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 25
     },
     {
       "slug": "arenda",
@@ -852,11 +1122,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-pomeshcheniya",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 28,
-      "questionGroups": 30,
-      "explicitOptions": 84,
+      "initialQuestions": 29,
+      "questionGroups": 31,
+      "explicitOptions": 93,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "okazanie-uslug",
@@ -866,9 +1139,12 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 25,
       "questionGroups": 31,
-      "explicitOptions": 107,
+      "explicitOptions": 111,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 43
     },
     {
       "slug": "trudovoy",
@@ -880,7 +1156,10 @@
       "questionGroups": 25,
       "explicitOptions": 45,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 0
     },
     {
       "slug": "podryad",
@@ -889,10 +1168,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 24,
-      "questionGroups": 30,
-      "explicitOptions": 104,
+      "questionGroups": 31,
+      "explicitOptions": 113,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "zaim",
@@ -902,9 +1184,12 @@
       "referenceStatus": "initial-view-inspected",
       "initialQuestions": 18,
       "questionGroups": 30,
-      "explicitOptions": 96,
+      "explicitOptions": 98,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 82
     },
     {
       "slug": "postavka",
@@ -912,11 +1197,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-postavki",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 30,
+      "initialQuestions": 28,
       "questionGroups": 34,
-      "explicitOptions": 114,
+      "explicitOptions": 139,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 25
     },
     {
       "slug": "bezvozmezdnoe-polzovanie",
@@ -926,9 +1214,12 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 22,
       "questionGroups": 24,
-      "explicitOptions": 62,
+      "explicitOptions": 64,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 13
     },
     {
       "slug": "nda",
@@ -938,9 +1229,12 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 20,
       "questionGroups": 22,
-      "explicitOptions": 55,
+      "explicitOptions": 57,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 13
     },
     {
       "slug": "hranenie",
@@ -949,10 +1243,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "shared-storage-reference-initial-view-inspected",
       "initialQuestions": 31,
-      "questionGroups": 39,
-      "explicitOptions": 118,
+      "questionGroups": 40,
+      "explicitOptions": 127,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 41
     },
     {
       "slug": "naym-zhilya",
@@ -960,11 +1257,14 @@
       "reference": "https://dogovor.ru/light/dogovor-nayma-ghilogo-pomeshcheniya",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 32,
-      "questionGroups": 35,
-      "explicitOptions": 102,
+      "initialQuestions": 33,
+      "questionGroups": 36,
+      "explicitOptions": 111,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 19
     },
     {
       "slug": "arenda-oborudovaniya",
@@ -972,11 +1272,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-oborudovaniya",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 25,
-      "questionGroups": 27,
-      "explicitOptions": 80,
+      "initialQuestions": 26,
+      "questionGroups": 28,
+      "explicitOptions": 89,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "kuplya-prodazha-avto",
@@ -988,7 +1291,10 @@
       "questionGroups": 34,
       "explicitOptions": 98,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 90
     },
     {
       "slug": "dareniye",
@@ -998,9 +1304,12 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 16,
       "questionGroups": 18,
-      "explicitOptions": 44,
+      "explicitOptions": 46,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 13
     },
     {
       "slug": "mena",
@@ -1010,9 +1319,12 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 17,
       "questionGroups": 19,
-      "explicitOptions": 47,
+      "explicitOptions": 49,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 13
     },
     {
       "slug": "remont-kvartiry",
@@ -1021,10 +1333,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 24,
-      "questionGroups": 30,
-      "explicitOptions": 104,
+      "questionGroups": 31,
+      "explicitOptions": 113,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "razrabotka-sayta",
@@ -1033,10 +1348,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 26,
-      "questionGroups": 32,
-      "explicitOptions": 105,
+      "questionGroups": 33,
+      "explicitOptions": 114,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dizayn-uslugi",
@@ -1045,10 +1363,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 25,
-      "questionGroups": 31,
-      "explicitOptions": 103,
+      "questionGroups": 32,
+      "explicitOptions": 112,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "perevozka-gruza",
@@ -1058,9 +1379,12 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 30,
       "questionGroups": 32,
-      "explicitOptions": 94,
+      "explicitOptions": 96,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 13
     },
     {
       "slug": "agentskiy-dogovor",
@@ -1068,11 +1392,14 @@
       "reference": "https://dogovor.ru/contracts/view/agentskij-dogovor-obrazec",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 21,
-      "questionGroups": 23,
-      "explicitOptions": 66,
+      "initialQuestions": 22,
+      "questionGroups": 24,
+      "explicitOptions": 75,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "dogovor-komissii",
@@ -1080,11 +1407,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-komissii-obrazec",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 29,
-      "questionGroups": 31,
-      "explicitOptions": 77,
+      "initialQuestions": 30,
+      "questionGroups": 32,
+      "explicitOptions": 86,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "dogovor-porucheniya",
@@ -1092,11 +1422,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-porucheniya",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 21,
-      "questionGroups": 23,
-      "explicitOptions": 65,
+      "initialQuestions": 22,
+      "questionGroups": 24,
+      "explicitOptions": 74,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "licenzionny-dogovor",
@@ -1104,11 +1437,14 @@
       "reference": "https://dogovor.ru/contracts/view/licenzionnyy-dogowor",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 21,
-      "questionGroups": 23,
-      "explicitOptions": 60,
+      "initialQuestions": 22,
+      "questionGroups": 24,
+      "explicitOptions": 69,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "avtorskiy-zakaz",
@@ -1117,10 +1453,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 25,
-      "questionGroups": 31,
-      "explicitOptions": 103,
+      "questionGroups": 32,
+      "explicitOptions": 112,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "distancionny-trudovoy",
@@ -1132,7 +1471,10 @@
       "questionGroups": 25,
       "explicitOptions": 44,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 0
     },
     {
       "slug": "raspiska-dolga",
@@ -1144,7 +1486,10 @@
       "questionGroups": 8,
       "explicitOptions": 18,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 0
     },
     {
       "slug": "dopolnitelnoe-soglashenie",
@@ -1156,7 +1501,10 @@
       "questionGroups": 10,
       "explicitOptions": 14,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 0
     },
     {
       "slug": "rastorzhenie-dogovora",
@@ -1168,7 +1516,10 @@
       "questionGroups": 13,
       "explicitOptions": 19,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 0
     },
     {
       "slug": "akt-uslug",
@@ -1180,7 +1531,10 @@
       "questionGroups": 11,
       "explicitOptions": 17,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 4
     },
     {
       "slug": "akt-priema-peredachi",
@@ -1192,7 +1546,10 @@
       "questionGroups": 8,
       "explicitOptions": 12,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 0
     },
     {
       "slug": "doverennost-predstavitelstvo",
@@ -1204,7 +1561,10 @@
       "questionGroups": 8,
       "explicitOptions": 14,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 0
     },
     {
       "slug": "dogovor-sovmestnoy-deyatelnosti",
@@ -1212,11 +1572,16 @@
       "reference": "https://dogovor.ru/contracts/view/partnerskoe-soglashenie",
       "referenceMatch": "related",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 29,
-      "questionGroups": 31,
-      "explicitOptions": 86,
+      "initialQuestions": 30,
+      "questionGroups": 32,
+      "explicitOptions": 90,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [
+        "special_joint_decision"
+      ],
+      "taxPresets": false,
+      "branchCases": 13
     },
     {
       "slug": "dogovor-rassrochki",
@@ -1228,7 +1593,10 @@
       "questionGroups": 15,
       "explicitOptions": 27,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 0
     },
     {
       "slug": "dogovor-zaloga",
@@ -1238,9 +1606,12 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 20,
       "questionGroups": 22,
-      "explicitOptions": 50,
+      "explicitOptions": 52,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 13
     },
     {
       "slug": "dogovor-podryada-stroitelstvo",
@@ -1249,10 +1620,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 25,
-      "questionGroups": 31,
-      "explicitOptions": 106,
+      "questionGroups": 32,
+      "explicitOptions": 115,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-postavki-oborudovaniya",
@@ -1260,11 +1634,14 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-postavki-oborudovaniya",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 31,
+      "initialQuestions": 29,
       "questionGroups": 35,
-      "explicitOptions": 115,
+      "explicitOptions": 140,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 25
     },
     {
       "slug": "dogovor-podpiski-servis",
@@ -1273,10 +1650,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 21,
-      "questionGroups": 27,
-      "explicitOptions": 95,
+      "questionGroups": 28,
+      "explicitOptions": 104,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-konsultacionnyh-uslug",
@@ -1285,10 +1665,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 20,
-      "questionGroups": 26,
-      "explicitOptions": 93,
+      "questionGroups": 27,
+      "explicitOptions": 102,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 53
     },
     {
       "slug": "dogovor-hraneniya-platnogo",
@@ -1297,10 +1680,13 @@
       "referenceMatch": "same-purpose",
       "referenceStatus": "shared-storage-reference-initial-view-inspected",
       "initialQuestions": 31,
-      "questionGroups": 39,
-      "explicitOptions": 117,
+      "questionGroups": 40,
+      "explicitOptions": 126,
       "structuredSanctions": 3,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 34
     },
     {
       "slug": "dogovor-sublicenzii",
@@ -1308,11 +1694,14 @@
       "reference": "https://dogovor.ru/contracts/view/sublicenzionnyy-dogowor",
       "referenceMatch": "same-purpose",
       "referenceStatus": "not-reverified-this-pass",
-      "initialQuestions": 23,
-      "questionGroups": 25,
-      "explicitOptions": 63,
+      "initialQuestions": 24,
+      "questionGroups": 26,
+      "explicitOptions": 72,
       "structuredSanctions": 2,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": true,
+      "branchCases": 13
     },
     {
       "slug": "dogovor-sotrudnichestva",
@@ -1322,9 +1711,12 @@
       "referenceStatus": "not-reverified-this-pass",
       "initialQuestions": 29,
       "questionGroups": 31,
-      "explicitOptions": 86,
+      "explicitOptions": 88,
       "structuredSanctions": 0,
-      "acceptance": "pending"
+      "acceptance": "pending",
+      "specialty": [],
+      "taxPresets": false,
+      "branchCases": 13
     }
   ]
 }

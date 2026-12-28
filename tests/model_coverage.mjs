@@ -15,6 +15,13 @@ try {
  const nested=[{id:'root',options:['on','off']},{id:'child',options:['on','off'],when:a=>a.root==='on'},{id:'grandchild',options:['yes'],when:a=>a.child==='on'}];
  assert.deepEqual(activeEditorChoices(nested,{root:'off',child:'on',grandchild:'yes'},{}).map(q=>q.id),['root']);
  assert.deepEqual(activeEditorChoices(nested,{root:'on',child:'on',grandchild:'yes'},{}).map(q=>q.id),['root','child','grandchild']);
+ const optionConditional=[{id:'fee',options:['paid','free'],texts:['','']},{id:'transfer',options:['on-payment','on-date'],texts:['PAYMENT CLAUSE','DATE CLAUSE'],details:{'on-payment':[{id:'paid_field'}],'on-date':[{id:'date_field'}]},optionWhen:(o,a)=>o!=='on-payment'||a.fee!=='free'},{id:'child',options:['yes'],texts:[''],when:a=>a.transfer==='on-payment'}];
+ const free=activeEditorChoices(optionConditional,{fee:'free',transfer:'on-payment',child:'yes'});
+ assert.deepEqual(free.map(q=>q.id),['fee','transfer']);
+ assert.deepEqual(free[1].options,['on-date']);
+ assert.deepEqual(free[1].texts,['DATE CLAUSE']);
+ assert.equal(free[1].details['on-payment'],undefined);
+ assert.equal(activeEditorChoices(optionConditional,{fee:'paid',transfer:'on-payment'}).length,3);
  const {templates}=await import(pathToFileURL(join(temp,'templates.ts')).href);
  const {contractModel}=await import(pathToFileURL(join(temp,'contract-models.ts')).href);
  const {questionContext,editorQuestionTitle,editorOptionLabel,exampleClause,additionalEditorOptions}=await import(pathToFileURL(join(temp,'question-editor-copy.ts')).href);
@@ -95,7 +102,7 @@ try {
   }
  }
  assert(structuredCount>0);console.log('Conditional branch checks: '+branchCases+'; stale branch cases in sampled catalogue: '+staleCases+'; structured sanctions: '+structuredCount);
- assert.equal(questionTypes.size,416);assert.equal(guidance,2992);
+ assert.equal(questionTypes.size,451);assert.equal(guidance,3104);
  console.log('Question context: '+guidance+' groups, '+questionTypes.size+' distinct types; all explicit option previews and display labels valid');
  const qualityReview=JSON.parse(readFileSync('docs/quality-review.json','utf8'));
  assert.equal(qualityReview.templates.length,110);
