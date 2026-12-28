@@ -41,7 +41,7 @@ with sync_playwright() as p:
                 page.screenshot(path=str(OUT/f'car-{width}.png'),animations='disabled')
                 expect(page.locator('#contract-section-0 h3')).to_have_text('1. Предмет договора')
                 expect(page.locator('#contract-section-1 h3')).to_have_text('2. Порядок передачи автомобиля')
-                expect(page.locator('#contract-section-2 h3')).to_have_text('3. Цена и расчёты')
+                expect(page.locator('#contract-section-2 h3')).to_have_text('3. Стоимость автомобиля')
                 def assert_unique_section_numbers():
                     headings=page.locator('.contract-paper section[id^="contract-section-"] > h3').all_inner_texts()
                     assert [int(h.split('.')[0]) for h in headings]==list(range(1,len(headings)+1)),headings
@@ -50,7 +50,7 @@ with sync_playwright() as p:
                 expect(page.get_by_role('button',name='Настроить акт приёма-передачи')).to_have_count(1)
                 expect(page.get_by_role('button',name='Настроить график платежей')).to_have_count(1)
                 mileage=page.locator('#contract-section-0 #choice_mileage')
-                mileage.get_by_text('Указать',exact=True).click()
+                mileage.get_by_text('Указывается в договоре',exact=True).click()
                 mileage.locator('#mileage_km').fill('123456')
                 expect(mileage.locator('.contract-result .contract-clause-number')).to_have_text('1.2. ')
                 controls=mileage.locator('.contract-question-controls').bounding_box()
@@ -58,12 +58,12 @@ with sync_playwright() as p:
                 assert result['y']>=controls['y']+controls['height']-1
                 assert_no_overflow(page)
                 condition=page.locator('#choice_vehicle_condition')
-                mileage.get_by_text('Не включать условие',exact=True).click()
+                mileage.get_by_text('Пункт не предусмотрен',exact=True).click()
                 expect(mileage.locator('#mileage_km')).to_have_count(0)
-                condition.get_by_text('Технически исправен',exact=True).click()
+                condition.get_by_text('Исправен',exact=True).click()
                 expect(condition.locator('.contract-result .contract-clause-number')).to_have_text('1.2. ')
                 assert_unique_section_numbers()
-                page.locator('#contract-section-1 #choice_transfer').get_by_text('В день подписания',exact=True).click()
+                page.locator('#contract-section-1 #choice_transfer').get_by_text('При подписании договора',exact=True).click()
                 expect(page.locator('#contract-section-1 #choice_transfer .contract-result .contract-clause-number')).to_have_text('2.1. ')
                 assert_unique_section_numbers()
                 page.get_by_role('button',name='Включить тёмную тему').click()

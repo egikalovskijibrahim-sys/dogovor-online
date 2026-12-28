@@ -28,6 +28,7 @@ export function generatedAttachments(t:Template,answers:Values,choices:EditorCho
    ...filledLine('Согласованный перечень товаров','goods_name'),
    ...filledLine('Согласованное место передачи','vehicle_act_place'),
    ...filledLine('Согласованная комплектность','vehicle_act_notes'),
+   ...filledLine('Согласованные документы','vehicle_act_documents'),
    ...(service?[
     'Фактически выполненные работы или оказанные услуги: __________________.',
     'Результат, качество и замечания при приёмке: __________________.',

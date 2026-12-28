@@ -76,7 +76,7 @@ async def main():
                     await page.get_by_role('button',name='Редактировать',exact=True).click()
                     eligible=page.locator('.contract-question[id^="choice_final_"]').filter(
                         has=page.get_by_text('Свой вариант',exact=True)).filter(
-                        has=page.get_by_text('Не включать условие',exact=True))
+                        has=page.locator('input[value="Не включать условие"]'))
                     assert await eligible.count(), 'No editable optional final-stage clause'
                     question=eligible.last
                     question_id=await question.get_attribute('id')
@@ -88,7 +88,7 @@ async def main():
                     await page.get_by_role('button',name='Предпросмотр').click()
                     assert marker in await final.inner_text(), 'Custom clause missing'
                     await page.get_by_role('button',name='Редактировать',exact=True).click()
-                    await question.get_by_text('Не включать условие',exact=True).click()
+                    await question.locator('label.contract-option').filter(has=page.locator('input[value="Не включать условие"]')).click()
                     assert await question.locator('textarea.contract-custom').count()==0
                     assert await page.locator('.contract-progress-top b').inner_text()=='100%'
                     await page.get_by_role('button',name='Предпросмотр').click()

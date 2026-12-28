@@ -22,7 +22,7 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://auth-qa.invalid
           NEXT_PUBLIC_SUPABASE_ANON_KEY: qa-public
-      - run: pip install playwright
+      - run: pip install playwright pymupdf
       - run: python -m playwright install --with-deps chromium
       - name: Verify paper surface and capture screenshots
         run: |
@@ -31,10 +31,13 @@ jobs:
           ln -s "$PWD/out/fonts" /tmp/editor-preview/fonts
           python -m http.server 3101 --bind 127.0.0.1 --directory /tmp/editor-preview &
           trap 'kill $!' EXIT
+          python tests/vehicle_sale_scenarios.py
           python tests/paper_layout.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: document-paper-screenshots
-          path: /tmp/dogovor-editor-test/paper
+          path: |
+            /tmp/dogovor-editor-test/paper
+            /tmp/dogovor-editor-test/vehicle-scenarios
           if-no-files-found: ignore

@@ -60,23 +60,27 @@ try {
  assert(!model('akt-sverki').choices.some(q=>q.id==='payment'));
  assert(!model('besprocentny-zaim').choices.some(q=>q.id==='adapt_interest'||q.id==='final_interest_frequency'));
  const active=(m,id,a={},v={})=>{const q=m.choices.find(q=>q.id===id);return !!q&&(!q.when||q.when(a,v));};
- // New answers must preserve the legacy shared variants and only activate
- // the two party-specific clauses after the explicit selection.
- for(const id of ['vehicle_capacity','vehicle_voluntary']){
-  const q=car.choices.find(q=>q.id===id), separate='Указать отдельно для продавца и покупателя';
-  assert(q.options.includes('Подтверждают')&&q.options.includes(separate));
-  assert.equal(q.texts[q.options.indexOf(separate)],'');
-  for(const side of ['seller','buyer']){
-   assert(!active(car,id+'_'+side,{[id]:'Подтверждают'}));
-   assert(active(car,id+'_'+side,{[id]:separate}));
-   const independent=car.choices.find(q=>q.id===id+'_'+side);
-   assert(independent.omit&&independent.options.includes('Подтверждает'));
-  }
+ // Vehicle sale now has a dedicated ordered schema, not the generic sale extensions.
+ const baseVehicleIds=['mileage','vehicle_condition','vehicle_encumbrance','final_vehicle_trailer','final_vehicle_marital','vehicle_seller_assurance','vehicle_buyer_assurance','transfer','acceptance','payment','payment_method','final_vehicle_liability','final_vehicle_refusal','disputes','final_vehicle_force','final_appendix'];
+ assert.deepEqual(car.choices.filter(q=>!q.when||q.when({}, {status1:'Физическое лицо'})).map(q=>q.id),baseVehicleIds);
+ const getCar=id=>car.choices.find(q=>q.id===id);
+ assert.deepEqual(getCar('vehicle_encumbrance').options,['Нет','Да']);
+ assert(getCar('vehicle_encumbrance').details['Да'].some(f=>f.id==='encumbrance_list'));
+ assert(getCar('vehicle_condition').omit&&getCar('vehicle_condition').options.includes('Имеются'));
+ assert(getCar('vehicle_condition').details['Исправен, с описанием состояния'].some(f=>f.id==='vehicle_condition_description'));
+ assert(getCar('transfer').options.includes('После полной оплаты')&&getCar('transfer').options.includes('После полной предоплаты'));
+ assert.equal(getCar('acceptance').custom,false);
+ for(const id of ['final_car_transfer_delay','vehicle_hidden_defects','final_car_payment_delay']){
+  assert(!active(car,id));assert(active(car,id,{final_vehicle_liability:'Точная настройка ответственности'}));
  }
- const condition=car.choices.find(q=>q.id==='vehicle_condition');
- assert(condition.omit&&condition.options.includes('Имеются')&&condition.options.includes('Технически исправен'));
- assert(condition.details['Исправен, с описанием состояния'].some(f=>f.id==='vehicle_condition_description'));
- assert(car.choices.find(q=>q.id==='transfer').options.includes('После полной оплаты'));
+ for(const id of ['vehicle_refusal_payment','vehicle_refusal_transfer','vehicle_refusal_documents','vehicle_refusal_defects','vehicle_refusal_other']){
+  assert(!active(car,id));assert(active(car,id,{final_vehicle_refusal:'Точная настройка'}));
+ }
+ assert(!active(car,'tax',{}, {status1:'Физическое лицо'}));
+ assert(active(car,'tax',{}, {status1:'Юридическое лицо'}));
+ assert(active(car,'tax',{}, {status1:'Индивидуальный предприниматель'}));
+ assert(getCar('payment').details['В рассрочку'].some(f=>f.id==='installment_rows'&&f.table));
+ assert(!car.choices.some(q=>['vehicle_capacity','vehicle_voluntary','vehicle_title_basis','registration','transfer_docs'].includes(q.id)));
  for(const slug of ['partnerstvo','dogovor-sovmestnoy-deyatelnosti','dogovor-sotrudnichestva']){
   const coop=model(slug),get=id=>coop.choices.find(q=>q.id===id);
   assert(get('final_coop_distribution').options.includes('Раз в месяц'));

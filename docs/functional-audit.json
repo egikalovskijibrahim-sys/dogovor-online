@@ -900,9 +900,10 @@
       "match": "same-purpose",
       "observedQuestionGroups": 18,
       "questionsBefore": 20,
-      "questionsAfter": 37,
+      "questionsAfter": 25,
       "optionsBefore": 52,
-      "optionsAfter": 109
+      "optionsAfter": 76,
+      "vehicleSchemaVersion": 2
     },
     {
       "slug": "dareniye",

@@ -5,8 +5,8 @@
 - Маршрутов нашего каталога: **110**.
 - Уникальных публичных страниц образца: **79**.
 - Соответствие по назначению: **79**, сопоставление с близким шаблоном: **31**.
-- Количество вопросов в моделях (без общих полей, статусов сторон и вложенных настроек): **1519 → 2682**.
-- Варианты в моделях (без универсальных «свой вариант»/пропуска): **4119 → 7779**.
+- Количество вопросов в моделях (без общих полей, статусов сторон и вложенных настроек): **1519 → 2670**.
+- Варианты в моделях (без автоматически добавляемых универсальных «свой вариант»/пропуска): **4119 → 7746**.
 
 ## Доработки
 
@@ -106,7 +106,7 @@
 | [Договор хранения](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/hranenie/) | [Открыть](https://dogovor.ru/contracts/view/dogowor-hraneniya) | По назначению | 13 → 32 | 27 → 77 |
 | [Договор найма жилого помещения](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/naym-zhilya/) | [Открыть](https://dogovor.ru/light/dogovor-nayma-ghilogo-pomeshcheniya) | По назначению | 22 → 33 | 60 → 91 |
 | [Договор аренды оборудования](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/arenda-oborudovaniya/) | [Открыть](https://dogovor.ru/contracts/view/dogovor-arendy-oborudovaniya) | По назначению | 15 → 25 | 39 → 69 |
-| [Договор купли-продажи автомобиля](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/kuplya-prodazha-avto/) | [Открыть](https://dogovor.ru/light/dogovor-kupli-prodazhi-avtomobilya) | По назначению | 20 → 37 | 52 → 109 |
+| [Договор купли-продажи автомобиля](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/kuplya-prodazha-avto/) | [Открыть](https://dogovor.ru/light/dogovor-kupli-prodazhi-avtomobilya) | По назначению | 20 → 25 | 52 → 76 |
 | [Договор дарения имущества](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/dareniye/) | [Открыть](https://dogovor.ru/contracts/view/dogowor-dareniya) | По назначению | 8 → 16 | 16 → 36 |
 | [Договор мены](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/mena/) | [Открыть](https://dogovor.ru/contracts/view/dogovor-meny-dvizhimogo-imushchestva) | По назначению | 9 → 17 | 19 → 39 |
 | [Договор подряда на ремонт квартиры](https://egikalovskijibrahim-sys.github.io/dogovor-online/templates/remont-kvartiry/) | [Открыть](https://dogovor.ru/contracts/view/dogovor-podryada-na-remont-kvartiry) | По назначению | 19 → 28 | 56 → 94 |

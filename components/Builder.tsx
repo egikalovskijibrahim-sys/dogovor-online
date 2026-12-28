@@ -112,7 +112,16 @@ export default function Builder({template:t}:{template:Template}){
     if(selected)raw=JSON.stringify({...selected.draft,documentId:selected.id});
    }
    if(!raw)setValues(defaultValues());
-   if(raw){const d=JSON.parse(raw);setValues(d.values||{});const restored=Object.fromEntries(Object.entries(d.answers||{}).filter(([id,answer])=>{const q=model.choices.find(item=>item.id===id);return !!q&&optionList(q).includes(String(answer));})) as Values;for(const q of model.choices){if(q.id.startsWith('adapt_')&&!restored[q.id]){const existing=d.values?.[q.id.slice(6)];if(existing?.trim())if(q.options.includes(existing))restored[q.id]=existing;}}const restoredCustom={...(d.custom||{})};
+   if(raw){const d=JSON.parse(raw);
+    if(isVehicleSale&&d.vehicleSchemaVersion!==2&&d.answers&&Object.keys(d.answers).length){
+     // A previous draft is recoverable; completed saved/cloud document contents are not rewritten.
+     const backupKey=draftKey+'-legacy-v1'+(d.documentId?'-'+d.documentId:'');
+     if(!localStorage.getItem(backupKey))localStorage.setItem(backupKey,raw);
+     const safe=new Set(['mileage','vehicle_condition','final_vehicle_trailer','acceptance','payment_method']);
+     d.answers=Object.fromEntries(Object.entries(d.answers).filter(([id,answer])=>safe.has(id)&&!(id==='vehicle_condition'&&answer==='Известных недостатков нет')));
+     setMessage('Схема договора автомобиля обновлена. Проверьте заново условия сделки; введённые реквизиты сохранены, прежний черновик резервирован.');
+    }
+    setValues(d.values||{});const restored=Object.fromEntries(Object.entries(d.answers||{}).filter(([id,answer])=>{const q=model.choices.find(item=>item.id===id);return !!q&&optionList(q).includes(String(answer));})) as Values;for(const q of model.choices){if(q.id.startsWith('adapt_')&&!restored[q.id]){const existing=d.values?.[q.id.slice(6)];if(existing?.trim())if(q.options.includes(existing))restored[q.id]=existing;}}const restoredCustom={...(d.custom||{})};
     if(!d.values?.structured_advance_amount&&['Частичная предоплата','Частичный аванс'].includes(restored.payment)&&model.choices.find(q=>q.id==='payment')?.details?.[restored.payment]?.some(f=>f.id==='structured_advance_amount')){
      const legacyAdvance=d.values?.pay_advance||d.values?.service_advance,legacyBalance=d.values?.pay_balance||d.values?.service_payment_when;
      if(legacyAdvance&&legacyBalance){restored.payment=CUSTOM;restoredCustom.payment='Аванс — '+legacyAdvance+'; остаток оплачивается '+legacyBalance+'.';}
@@ -122,7 +131,7 @@ export default function Builder({template:t}:{template:Template}){
   }
   catch{} finally{setReady(true);}
  },[t.slug,model,storageReady,storageUserId,docsKey,draftKey]);
- useEffect(()=>{if(ready&&storageReady)try{localStorage.setItem(draftKey,JSON.stringify({values,answers,custom,documentId:savedId.current,savedAt:new Date().toISOString()}));}catch{}},[ready,storageReady,draftKey,values,answers,custom]);
+ useEffect(()=>{if(ready&&storageReady)try{localStorage.setItem(draftKey,JSON.stringify({values,answers,custom,...(isVehicleSale?{vehicleSchemaVersion:2}:{}),documentId:savedId.current,savedAt:new Date().toISOString()}));}catch{}},[ready,storageReady,draftKey,values,answers,custom]);
  const choices=model.choices.filter(q=>!q.when||q.when(answers,values));
  const byChoice=new Map(choices.map(q=>[q.id,q]));
  const detailsFor=(q:Choice)=>q.details?.[answers[q.id]]||[];
@@ -170,7 +179,11 @@ export default function Builder({template:t}:{template:Template}){
  // materialized rows. Omitted questions do not occupy a number.
  let printedSection=0;
  const sectionPlans=displaySections.map((s,index)=>{
-  const sourceRows=s.text.split('\n').map(source=>({source,text:materialize(source)}));
+  const sourceRows=s.text.split('\n').filter(source=>{
+   if(!isVehicleSale)return true;
+   const token=source.trim().match(/^\[\[choice:([\w-]+)\]\]$/);
+   return !token||byChoice.has(token[1]);
+  }).map(source=>({source,text:materialize(source)}));
   const hasText=sourceRows.some(row=>row.text.trim());
   const number=printedSection+1;
   if(hasText)printedSection++;
@@ -256,7 +269,7 @@ export default function Builder({template:t}:{template:Template}){
   const docs=Array.isArray(stored)?stored:[];
   const id=!newVersion&&savedId.current?savedId.current:typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
   savedId.current=id;
-  const draft={values,answers,custom};
+  const draft={values,answers,custom,...(isVehicleSale?{vehicleSchemaVersion:2}:{})};
   localStorage.setItem(key,JSON.stringify([{id,slug:t.slug,title:content.title,updatedAt:new Date().toISOString(),status:complete?'ready':'draft',content,draft},...docs.filter(d=>d.id!==id)]));
   localStorage.setItem(localDataKey('dogovor-online-draft-'+t.slug,storageUserId),JSON.stringify({...draft,documentId:id,savedAt:new Date().toISOString()}));
  }
@@ -333,8 +346,8 @@ export default function Builder({template:t}:{template:Template}){
   const a=answers[id],selected=done(q,answers,custom),own=a===CUSTOM;
   const folded=compact&&selected&&!expanded.includes(id);
   return <div key={key||id} className={'contract-question '+(selected?'answered ':'')+(errors.includes('choice_'+id)?'invalid':'')} id={'choice_'+id}>
-   <div className="contract-question-controls">{folded?<div className="contract-folded"><span><b>{q.title}</b><span>{a}</span></span><button type="button" className="quiet-btn" onClick={()=>setExpanded(p=>[...p,id])}>Изменить</button></div>:<fieldset><legend>{q.title}</legend>
-    <div className="contract-options">{optionList(q).map(option=><label className={'contract-option '+(a===option?'selected':'')} key={option}><input type="radio" name={'condition_'+id} value={option} checked={a===option} onChange={()=>pick(q,option)}/><span className="contract-radio"/><span>{option}</span></label>)}</div>
+   <div className="contract-question-controls">{folded?<div className="contract-folded"><span><b>{q.title}</b><span>{q.optionLabels?.[a]||a}</span></span><button type="button" className="quiet-btn" onClick={()=>setExpanded(p=>[...p,id])}>Изменить</button></div>:<fieldset><legend>{q.title}</legend>
+    <div className="contract-options">{optionList(q).map(option=><label className={'contract-option '+(a===option?'selected':'')} key={option}><input type="radio" name={'condition_'+id} value={option} checked={a===option} onChange={()=>pick(q,option)}/><span className="contract-radio"/><span>{q.optionLabels?.[option]||option}</span></label>)}</div>
    </fieldset>}
    {!folded&&hints&&q.hint&&<p className="contract-hint"><AlertCircle size={15}/><span>{q.hint}</span></p>}
    {own&&clausePrefix&&<span className="contract-custom-number">{clausePrefix.trim()}</span>}{own&&<textarea className="contract-custom" aria-label={'Своё условие: '+q.title} placeholder="Напишите собственную формулировку" value={custom[id]||''} onChange={e=>{setCustom(p=>({...p,[id]:e.target.value}));setErrors(p=>p.filter(x=>x!=='choice_'+id));}} rows={3}/>}

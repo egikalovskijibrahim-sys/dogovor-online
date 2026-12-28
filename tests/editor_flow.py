@@ -2,14 +2,14 @@
 Run against a local static build or deployed site: BASE_URL=https://... python tests/editor_flow.py.
 Requires Python Playwright and Chromium.
 """
-import os, re, zipfile
+import os, re, zipfile, json
 import fitz
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 BASE=os.getenv('BASE_URL','http://127.0.0.1:3101/dogovor-online').rstrip('/')
 OUT=Path(os.getenv('TEST_OUTPUT','/tmp/dogovor-editor-test'));OUT.mkdir(parents=True,exist_ok=True)
 def choose(page,id,label):
-    page.locator('#choice_'+id).get_by_text(label,exact=True).click()
+    page.locator('#choice_'+id+' label.contract-option').filter(has=page.locator('input[value='+json.dumps(label,ensure_ascii=False)+']')).click()
 def party(page,i,name,status='Физическое лицо'):
     page.locator('#status'+str(i)).get_by_text(status,exact=True).click()
     page.locator('#party'+str(i)).fill(name)
@@ -281,20 +281,22 @@ with sync_playwright() as p:
     page.locator('#vehicle_condition_description').fill('Тест скрываемого состояния')
     choose(page,'vehicle_condition','Имеются')
     assert page.locator('#vehicle_condition_description').count()==0
-    choose(page,'vehicle_capacity','Указать отдельно для продавца и покупателя')
-    choose(page,'vehicle_capacity_seller','Подтверждает')
-    choose(page,'vehicle_capacity_buyer','Не включать условие')
-    choose(page,'vehicle_voluntary','Указать отдельно для продавца и покупателя')
-    choose(page,'vehicle_voluntary_seller','Не включать условие')
-    choose(page,'vehicle_voluntary_buyer','Указать обстоятельства')
-    page.locator('#vehicle_voluntary_buyer_terms').fill('Тест индивидуального заверения')
-    choose(page,'vehicle_voluntary','Подтверждают')
-    assert page.locator('#choice_vehicle_voluntary_seller').count()==0
-    assert page.locator('#vehicle_voluntary_buyer_terms').count()==0
-    choose(page,'vehicle_voluntary','Указать отдельно для продавца и покупателя')
-    assert page.locator('#vehicle_voluntary_buyer_terms').input_value()=='Тест индивидуального заверения'
-    choose(page,'transfer','После полной оплаты')
+    choose(page,'vehicle_encumbrance','Да')
+    page.locator('#encumbrance_list').fill('Тест скрываемого залога')
+    choose(page,'vehicle_encumbrance','Нет')
+    assert page.locator('#encumbrance_list').count()==0
+    choose(page,'vehicle_seller_assurance','Да')
+    choose(page,'vehicle_buyer_assurance','Свой вариант')
+    page.locator('#choice_vehicle_buyer_assurance textarea.contract-custom').fill('Тест индивидуального заверения')
+    choose(page,'vehicle_buyer_assurance','Не включать условие')
+    assert page.locator('#choice_vehicle_buyer_assurance textarea.contract-custom').count()==0
+    choose(page,'vehicle_buyer_assurance','Свой вариант')
+    assert page.locator('#choice_vehicle_buyer_assurance textarea.contract-custom').input_value()=='Тест индивидуального заверения'
+    choose(page,'transfer','После полной предоплаты')
     page.locator('#vehicle_full_payment_transfer').fill('два рабочих дня')
+    choose(page,'transfer','После полной оплаты')
+    assert page.locator('#vehicle_full_payment_transfer').count()==0
+    choose(page,'transfer','В день подписания')
     page.locator('#transfer_place').fill('Тест места передачи')
     page.locator('#vehicle_defects').fill('Царапина тест')
     choose(page,'payment','Частичная предоплата')
@@ -323,12 +325,12 @@ with sync_playwright() as p:
     assert 'Продавец Тест, физическое лицо, далее — «Продавец»' in output
     assert 'Покупатель Тест, физическое лицо, далее — «Покупатель»' in output
     assert 'Должность:' not in output
-    assert 'Продавец подтверждает способность' in output
-    assert 'Покупатель подтверждает способность' not in output
-    assert 'Покупатель сообщает следующие обстоятельства: Тест индивидуального заверения' in output
+    assert 'Продавец заверяет, что обладает необходимой правоспособностью' in output
+    assert 'Покупатель заверяет, что обладает необходимой правоспособностью' not in output
+    assert 'Тест индивидуального заверения' in output
     assert 'Стороны подтверждают добровольность' not in output
     assert 'Тест скрываемого состояния' not in output
-    assert 'после получения всей согласованной цены' in output
+    assert 'Тест скрываемого залога' not in output and 'два рабочих дня' not in output
     with page.expect_download(timeout=30000) as event:
         page.locator('.contract-download').get_by_role('button',name='Word (DOCX)',exact=True).click()
     file=OUT/'vehicle-sale.docx';event.value.save_as(file)
@@ -336,7 +338,7 @@ with sync_playwright() as p:
     assert 'XTEST123456789012' in xml and 'Царапина тест' in xml
     assert '100000 до передачи' not in xml and '12345 км' not in xml
     assert 'Тест индивидуального заверения' in xml and 'Тест скрываемого состояния' not in xml
-    assert 'Продавец подтверждает способность' in xml and 'Покупатель подтверждает способность' not in xml
+    assert 'Продавец заверяет, что обладает необходимой правоспособностью' in xml and 'Покупатель заверяет, что обладает необходимой правоспособностью' not in xml
     assert 'Должность:' not in xml and 'ФИО: __________________' not in xml
     assert 'Times New Roman' in xml and 'w:sz w:val="28"' in xml
     assert 'w:line="360"' in xml and 'w:firstLine="709"' in xml
@@ -349,8 +351,8 @@ with sync_playwright() as p:
     with fitz.open(file) as pdf:
         pdf_text=' '.join(' '.join(p.get_text().split()) for p in pdf)
         assert 'Тест индивидуального заверения' in pdf_text
-        assert 'Продавец подтверждает способность' in pdf_text
-        assert 'Покупатель подтверждает способность' not in pdf_text
+        assert 'Продавец заверяет, что обладает необходимой правоспособностью' in pdf_text
+        assert 'Покупатель заверяет, что обладает необходимой правоспособностью' not in pdf_text
         assert 'Тест скрываемого состояния' not in pdf_text
         assert 'Должность:' not in pdf_text
     # A payment schedule is reachable directly and exports only the selected table.
