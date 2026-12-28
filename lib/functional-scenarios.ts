@@ -2,6 +2,7 @@ import type {Clause,Field,Template} from './templates';
 import type {ContractModel} from './contract-models';
 import {fieldRef as f,choiceRef as q,type EditorChoice} from './service-editor';
 import {tableField} from './document-tables';
+import {ANNUAL_365,ANNUAL_ACTUAL,BASIS_365,BASIS_ACTUAL,annualBasis,singleLoanTerm} from './loan-calculations';
 
 type Answers=Record<string,string>;
 type Variant=[string,string,Field[]?];
@@ -1062,24 +1063,80 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
   ]);
   arrange(collateral.id,['Без обеспечения','Залог имущества','Поручительство','Отдельное обеспечение']);
   explain(collateral.id,'Выберите способ дополнительного обеспечения, если он согласован.','Оформление условий займа не заменяет соблюдение формы и иных требований к договору залога или поручительства.');
+  // Annual interest has an explicit contractual day-count basis. The single
+  // disbursement / single repayment calculation is shown inside the document
+  // immediately after selecting the rate, not hidden behind another question.
+  const priceField=m.fields.find(x=>x.id==='price');
+  if(priceField)priceField.numeric={min:0.01};
+  const annualRate={...field('annual_rate','Годовая ставка, %'),numeric:{min:0}};
+  const rateWords=field('loan_rate_words','Ставка прописью');
+  const calcFields:Field[]=[
+   field('loan_issue_date','Дата предоставления всей суммы','date'),
+   field('repayment_date','Дата полного возврата','date'),
+   {...field('loan_calc_days','Количество дней (автоматически)'),numeric:{min:0,integer:true}},
+   amount('loan_calc_interest','Проценты за срок, ₽ (автоматически)'),
+   amount('loan_calc_total','Всего к возврату, ₽ (автоматически)')
+  ];
+  const annualClause=(fixed:boolean,rateId:string,single:boolean):string=>{
+   const head='Годовая ставка за пользование займом, в процентах: '+f(rateId)+' ('+f('loan_rate_words')+').';
+   const basis=fixed?'365 дней независимо от високосного года':'365 или 366 дней в соответствующем календарном году';
+   const formula='Проценты = остаток основного долга × годовая ставка / 100 × число дней / '+(fixed?'365':'число дней в календарном году')+'. Расчётный год: '+basis+'. День предоставления суммы не включается, день её возврата включается.'+(fixed?'':' При переходе между годами проценты считаются отдельно за дни каждого года и складываются.');
+   if(!single)return head+'\n'+formula+'\nПри выдаче частями или погашении части долга проценты исчисляются отдельно за каждый период с неизменным остатком; полученные суммы складываются.';
+   return [
+    head,
+    'Расчёт платежей за согласованный срок при выдаче всей суммы и возврате одним платежом:',
+    formula,
+    'Дата предоставления всей суммы займа: '+f('loan_issue_date')+'.',
+    'Дата полного возврата основного долга: '+f('repayment_date')+'.',
+    'Количество календарных дней пользования займом: '+f('loan_calc_days')+'.',
+    'Расчётная сумма процентов за этот срок: '+f('loan_calc_interest')+' руб.',
+    'Общая сумма основного долга и процентов за согласованный срок: '+f('loan_calc_total')+' руб. При изменении фактических дат или остатка сумма процентов пересчитывается по указанной формуле.'
+   ].join('\n');
+  };
+  const annualVariant=(fixed:boolean,rateId:string,single:boolean)=>{
+   const details=[...(rateId==='annual_rate'?[annualRate]:[]),rateWords,...(single?calcFields:[])];
+   return {text:annualClause(fixed,rateId,single),details};
+  };
   if(kind==='loan'){
    const interest=get('adapt_interest')!;interest.title='На каких условиях начисляются проценты?';
-   variants(interest.id,[['Дневная ставка','Проценты за пользование непогашенной суммой начисляются по дневной ставке '+f('daily_rate')+'%.',[{...field('daily_rate','Дневная ставка, %'),numeric:{min:0}}]]]);
-   arrange(interest.id,['Годовая ставка','Месячная ставка','Дневная ставка','Беспроцентный заём','Процентный заём']);
-   rewrite(interest.id,'Годовая ставка','Проценты за пользование непогашенной суммой займа начисляются по годовой ставке '+f('annual_rate')+'%.');
+   variants(interest.id,[
+    [ANNUAL_365,annualClause(true,'annual_rate',true),annualVariant(true,'annual_rate',true).details],
+    ['Дневная ставка','Проценты за пользование непогашенной суммой начисляются по дневной ставке '+f('daily_rate')+'%.',[{...field('daily_rate','Дневная ставка, %'),numeric:{min:0}}]]
+   ]);
+   replaceVariant(interest.id,ANNUAL_ACTUAL,annualClause(false,'annual_rate',true),annualVariant(false,'annual_rate',true).details);
+   arrange(interest.id,[ANNUAL_365,ANNUAL_ACTUAL,'Месячная ставка','Дневная ставка','Беспроцентный заём','Процентный заём']);
    rewrite(interest.id,'Месячная ставка','Проценты за пользование непогашенной суммой займа начисляются по месячной ставке '+f('monthly_rate')+'%.');
-   restrict('final_interest_frequency',chosen('adapt_interest','Годовая ставка','Месячная ставка','Дневная ставка','Процентный заём'));
+   interest.projectOption=(option,a)=>[ANNUAL_365,ANNUAL_ACTUAL].includes(option)?annualVariant(option===ANNUAL_365,'annual_rate',singleLoanTerm(a)):undefined;
+   // Do not inherit the older exclusion predicate: the added annual mode is paid.
+   get('final_interest_frequency')!.when=chosen('adapt_interest',ANNUAL_365,ANNUAL_ACTUAL,'Месячная ставка','Дневная ставка','Процентный заём');
   }else if(kind==='interestLoan'){
-   insert('final_interest_frequency',[choice('loan_interest_basis','К какому расчётному периоду относится процентная ставка?',[
-    ['Годовая','Указанная ставка применяется в расчёте на год.'],['Месячная','Указанная ставка применяется в расчёте на месяц.'],['Дневная','Указанная ставка применяется в расчёте на день.']
-   ])],true);
+   const rateField=m.fields.find(x=>x.id==='rate');
+   if(rateField){rateField.numeric={min:0};rateField.label='Процентная ставка, %';rateField.placeholder='Например, 10';}
+   const basis=choice('loan_interest_basis','Как применяется процентная ставка?',[
+    [BASIS_365,annualClause(true,'rate',true),annualVariant(true,'rate',true).details],
+    [BASIS_ACTUAL,annualClause(false,'rate',true),annualVariant(false,'rate',true).details],
+    ['Месячная','Указанная ставка применяется в расчёте на месяц.'],
+    ['Дневная','Указанная ставка применяется в расчёте на день.']
+   ]);
+   basis.projectOption=(option,a)=>[BASIS_365,BASIS_ACTUAL].includes(option)?annualVariant(option===BASIS_365,'rate',singleLoanTerm(a)):undefined;
+   insert('final_interest_frequency',[basis],true);
   }
   if(kind!=='freeLoan'){
-   const interestWhen=kind==='loan'?chosen('adapt_interest','Годовая ставка','Месячная ставка','Дневная ставка','Процентный заём'):undefined;
+   const interestWhen=(a:Answers)=>{
+    if(kind==='loan'&&![ANNUAL_365,ANNUAL_ACTUAL,'Месячная ставка','Дневная ставка','Процентный заём'].includes(a.adapt_interest))return false;
+    if(kind==='interestLoan'&&!a.loan_interest_basis)return false;
+    return !annualBasis(a);
+   };
+   // This choice remains useful for nonannual and custom models. For a fixed
+   // annual basis the formula is already declared, so avoid duplicated clauses.
    insert('final_interest_frequency',[choice('loan_interest_calculation','Как определяется сумма начисленных процентов?',[
-    ['По фактическому остатку и сроку','Начисление производится на фактический остаток основного долга за период пользования деньгами; при годовой ставке используется согласованный календарный расчёт по дням соответствующего года.'],
+    ['По фактическому остатку и сроку','Начисление производится на фактический остаток основного долга за период пользования деньгами с учётом согласованной ставки.'],
     detail('Согласовать особый расчёт','loan_interest_formula','Формула, база начисления и округление','Стороны применяют следующий согласованный порядок расчёта процентов:','textarea')
-   ],{when:interestWhen})]);
+   ],{when:a=>interestWhen(a)||!!annualBasis(a)&&!singleLoanTerm(a)})]);
+   // For scheduled annual loans, retain a custom formula only if explicitly
+   // chosen, as the base rate already specifies how to calculate balances.
+   const calculation=get('loan_interest_calculation')!;
+   calculation.when=a=>interestWhen(a)||!!annualBasis(a)&&!singleLoanTerm(a);
   }
   for(const [id,who] of [['final_loan_issue_delay','займодавец'],['final_loan_return_delay','заёмщик']] as const){
    const c=get(id)!;
@@ -1099,8 +1156,7 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
   const block=(title:string,...lines:string[])=>sections.push({title,text:lines.filter(Boolean).join('\n')});
   const refs=(...ids:string[])=>ids.filter(id=>!!get(id)).map(q);
   block('Предмет займа','Займодавец предоставляет заёмщику денежные средства; заёмщик обязан вернуть полученную сумму на согласованных условиях.','Сумма основного долга: '+f('price')+' руб.',...refs('loan_transfer','final_loan_disbursement','loan_transfer_place','loan_issue_receipt'));
-  block('Проценты за пользование займом',...(kind==='freeLoan'?['Заём предоставляется без процентов за пользование денежными средствами.']:kind==='interestLoan'?['Согласованная процентная ставка: '+f('rate')+'.',...refs('loan_interest_basis'),'Порядок начисления: '+f('interest_order')+'.']:refs('adapt_interest')),...refs('final_interest_frequency','loan_interest_calculation'));
-  block('Возврат денежных средств',...refs('adapt_loan_repayment','term','loan_final_installment','payment_method','loan_return_place','loan_return_receipt','final_loan_early','loan_purpose'));
+  block('Возврат займа и проценты',...(kind==='freeLoan'?['Заём предоставляется без процентов за пользование денежными средствами.']:kind==='interestLoan'?['Согласованная процентная ставка: '+f('rate')+'.',...refs('loan_interest_basis'),'Порядок начисления: '+f('interest_order')+'.']:refs('adapt_interest')),...refs('final_interest_frequency','loan_interest_calculation'),...refs('adapt_loan_repayment','term','loan_final_installment','payment_method','loan_return_place','loan_return_receipt','final_loan_early','loan_purpose'));
   block('Обеспечение возврата',...refs('loan_collateral'));
   block('Ответственность сторон','За нарушение обязательств стороны отвечают в пределах, установленных законом и согласованными условиями договора.',...refs('final_loan_issue_delay','final_loan_return_delay','penalty','delay_terms'));
   block('Прекращение обязательств',...refs('contract_end'));

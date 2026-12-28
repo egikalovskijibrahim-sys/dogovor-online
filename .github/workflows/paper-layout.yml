@@ -37,7 +37,7 @@ jobs:
           python tests/loan_scenarios.py
           python tests/closure_scenarios.py
           EXPORT_DIR=/tmp/dogovor-editor-test/closure-scenarios EXPORT_COUNT=7 python tests/export_quality.py
-          EXPORT_DIR=/tmp/dogovor-editor-test/loan-scenarios EXPORT_COUNT=4 python tests/export_quality.py
+          EXPORT_DIR=/tmp/dogovor-editor-test/loan-scenarios EXPORT_COUNT=6 python tests/export_quality.py
           python tests/paper_layout.py
       - uses: actions/upload-artifact@v4
         if: always()
