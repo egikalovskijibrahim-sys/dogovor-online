@@ -99,6 +99,9 @@ with sync_playwright() as p:
             select(page,'supply_list','Таблица нескольких позиций')
             for j,v in enumerate(['Испытательная позиция','2','шт.','150']):fill(page,'supply_rows-0-'+str(j),v)
             pair(page,slug+'-multiple',['Испытательная позиция','Спецификация поставки'],['СПЕЦИФИКАЦИЯ ТОВАРА','Приложение № 1 — Спецификация товара'],numbered=True)
+            with fitz.open(OUT/(slug+'-multiple.pdf')) as pdf:
+                table_text='\n'.join(p.get_text() for p in pdf)
+                assert 'Наименование' in table_text and 'Количество' in table_text and re.search(r'1\nИспытательная\s+позиция',table_text), 'Specification column too narrow'
         assert not errors,errors;page.close();print('PASS closing and omission',slug,flush=True)
     cases=[
       ('dogovor-predvaritelnoy-kupli-prodazhi',[('term','Конкретная дата'),('advance','Задаток'),('review_prelim_seller_docs','Перечень документов')],{'review_prelim_seller_docs_terms':'Испытательный документ продавца'},['обязуются','не передаёт право собственности','Испытательный документ продавца'],None),

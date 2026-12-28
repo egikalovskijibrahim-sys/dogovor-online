@@ -254,7 +254,14 @@ export async function exportPdf(content:DocumentContent,name:string){
  }
  function table(rows:string[][]){
   const count=rows[0]?.length||1;
-  const widths=rows[0]?.[0]==='№'&&count>1?[12,...Array.from({length:count-1},()=> (width-12)/(count-1))]:Array.from({length:count},()=>width/count);
+  // Give descriptive columns more room than numbers. In a six-column
+  // specification equal widths split even the standard 'Наименование' header.
+  const ordinal=rows[0]?.[0]==='№'&&count>1;
+  const labels=(rows[0]||[]).slice(ordinal?1:0);
+  const weights=labels.map(label=>/наименование|описание|характеристик/i.test(label)?1.5:/^ед\. изм\./i.test(label)?0.65:/^(кол-во|количество)/i.test(label)?1.1:1);
+  const available=width-(ordinal?12:0);
+  const totalWeight=weights.reduce((sum,w)=>sum+w,0)||1;
+  const widths=[...(ordinal?[12]:[]),...weights.map(w=>available*w/totalWeight)];
   const size=CELL_PT,h=lineHeight(size);
   for(let ri=0;ri<rows.length;ri++){
    style(size,ri===0);
