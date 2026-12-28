@@ -17,7 +17,8 @@ export function generatedAttachments(t:Template,answers:Values,choices:EditorCho
  const make=(id:string,title:string,lines:string[],signers=roster)=>result.push({id,title,lines:[...head,...lines,'Подписи:',...signers.map(({label})=>label+': __________________')]});
  const vehicle=isActiveField('vehicle_model');
  const service=selected('final_attachment_mode','Проект акта оказанных услуг')||/подряд|работ|услуг|ремонт|разработк|обслуживан|перевод|съёмк|съемк|обучени/i.test(t.title)&&!/хранени|аренд|прокат/i.test(t.title);
- const handover=selected('acceptance','По акту','По подробному акту','Двусторонний акт')||selected('supply_transfer_doc','Передаточный акт')||selected('housing_inventory','Отдельным актом')||selected('transfer_docs','По акту')||selected('final_attachment_mode','Проект акта передачи','Проект акта оказанных услуг');
+ const explicitVehicleAnnex=t.slug==='kuplya-prodazha-avto'&&selected('final_appendix','Указать условия');
+ const handover=(explicitVehicleAnnex&&selected('vehicle_appendix_act','Да'))||selected('acceptance','По акту','По подробному акту','Двусторонний акт')||selected('supply_transfer_doc','Передаточный акт')||selected('housing_inventory','Отдельным актом')||selected('transfer_docs','По акту')||selected('final_attachment_mode','Проект акта передачи','Проект акта оказанных услуг');
  if(handover){
   const title=service?'Приложение — проект акта сдачи и приёмки результата':'Приложение — проект акта приёма-передачи';
   make('handover-act',title,[
@@ -45,6 +46,13 @@ export function generatedAttachments(t:Template,answers:Values,choices:EditorCho
    'Настоящий проект заполняется при фактическом исполнении.'
   ]);
  }
+ // The installment table already produces its own annex. Do not duplicate it.
+ if(explicitVehicleAnnex&&selected('vehicle_appendix_schedule','Да')&&!isActiveField('installment_rows'))make('vehicle-payment-draft','Приложение — проект графика платежей',[
+  'Согласованная цена автомобиля: '+value('price')+' руб.',
+  'Дата платежа: __________________. Сумма: __________________ руб.',
+  'Дата платежа: __________________. Сумма: __________________ руб.',
+  'Стороны заполняют и подписывают проект в соответствии с согласованными условиями оплаты.'
+ ]);
  if(selected('vehicle_cash_receipt','Отдельная расписка'))make('cash-receipt','Приложение — проект расписки о получении денег',[
   'Я, '+value('party1')+', подтверждаю получение от '+value('party2')+' денежных средств в сумме __________________ (__________________) руб.',
   'Основание фактического платежа: __________________. Дата получения: __________________.',

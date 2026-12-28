@@ -94,6 +94,19 @@ try {
  assert(!active(car,'vehicle_balance_due',{payment:'При подписании'}));
  assert(getCar('vehicle_balance_due').details['К указанной дате'].some(f=>f.id==='vehicle_balance_date'));
  assert(getCar('payment').details['В рассрочку'].some(f=>f.id==='installment_rows'&&f.table));
+ assert(active(car,'vehicle_dispute_court_mode',{disputes:'Стандартная формулировка'}));
+ assert(!active(car,'vehicle_dispute_court_mode',{disputes:'Не включать условие'}));
+ assert(getCar('vehicle_dispute_court_mode').details['Определяется сторонами в договоре'].some(f=>f.id==='vehicle_dispute_court_address'));
+ assert(getCar('disputes').details['Стандартная формулировка'].find(f=>f.id==='vehicle_dispute_unit').options.includes('календарных месяцев'));
+ assert(!getCar('disputes').details['Стандартная формулировка'].some(f=>f.id==='vehicle_dispute_court'));
+ assert(getCar('final_vehicle_force').texts.filter(Boolean).every(t=>t.split('\n').length===2));
+ for(const id of ['vehicle_appendix_act','vehicle_appendix_schedule','vehicle_appendix_spouse','vehicle_appendix_other']){
+  assert(active(car,id,{final_appendix:'Указать условия'}));assert(!active(car,id,{final_appendix:'Нет'}));
+ }
+ const extraAnnexes=generatedAttachments(testVehicle,{final_appendix:'Указать условия',vehicle_appendix_act:'Да',vehicle_appendix_schedule:'Да'},car.choices,av,id=>av[id]||'________________',id=>car.fields.some(f=>f.id===id));
+ assert.deepEqual(extraAnnexes.map(a=>a.id),['handover-act','vehicle-payment-draft']);
+ assert.deepEqual(generatedAttachments(testVehicle,{final_appendix:'Нет',vehicle_appendix_act:'Да',vehicle_appendix_schedule:'Да'},car.choices,av,id=>av[id]||'________________',id=>car.fields.some(f=>f.id===id)),[]);
+
  assert(!car.choices.some(q=>['vehicle_capacity','vehicle_voluntary','vehicle_title_basis','registration','transfer_docs'].includes(q.id)));
  for(const slug of ['partnerstvo','dogovor-sovmestnoy-deyatelnosti','dogovor-sotrudnichestva']){
   const coop=model(slug),get=id=>coop.choices.find(q=>q.id===id);
