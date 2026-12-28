@@ -29,6 +29,10 @@ function download(blob:Blob,name:string){
 
 function getSpec(content:DocumentContent){
  if(content.tables?.some(t=>t.id==='supply_rows'))return null;
+ // Current editor sends a structured annex. Keep the text parser only for
+ // documents saved before this schema update; it must never consume
+ // numbered body paragraphs as part of a field value.
+ if(content.specification)return {index:-1,...content.specification};
  const index=content.sections.findIndex(s=>
   s.title.includes('Спецификация товара')
  );

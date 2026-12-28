@@ -95,6 +95,10 @@ with sync_playwright() as p:
         select(page,force,OMIT);select(page,'final_appendix',OMIT);select(page,'final_attachment_mode',OMIT)
         if card(page,'final_execution').count():select(page,'final_execution','Электронный обмен');expect(card(page,'review_copies')).to_have_count(0)
         pair(page,slug+'-omit',['компетентным судом'],['Испытательный суд','Испытательный адрес','Испытательное уведомление','Испытательные получатели','13 рабочих дней'],numbered=True)
+        if slug=='dogovor-postavki':
+            select(page,'supply_list','Таблица нескольких позиций')
+            for j,v in enumerate(['Испытательная позиция','2','шт.','150']):fill(page,'supply_rows-0-'+str(j),v)
+            pair(page,slug+'-multiple',['Испытательная позиция','Спецификация поставки'],['СПЕЦИФИКАЦИЯ ТОВАРА','Приложение № 1 — Спецификация товара'],numbered=True)
         assert not errors,errors;page.close();print('PASS closing and omission',slug,flush=True)
     cases=[
       ('dogovor-predvaritelnoy-kupli-prodazhi',[('term','Конкретная дата'),('advance','Задаток'),('review_prelim_seller_docs','Перечень документов')],{'review_prelim_seller_docs_terms':'Испытательный документ продавца'},['обязуются','не передаёт право собственности','Испытательный документ продавца'],None),
@@ -116,4 +120,4 @@ with sync_playwright() as p:
             pair(page,slug+'-no-remarks',['Испытанный частичный объём'],['Испытательные замечания'],signatures=2)
         assert not errors,errors;page.close();print('PASS specialized conditions',slug,flush=True)
     browser.close()
-print('PASS second-pass review: 17 DOCX/PDF pairs, 12 template routes, conditional removal and form signatures',flush=True)
+print('PASS second-pass review: 18 DOCX/PDF pairs, 12 template routes, conditional removal and form signatures',flush=True)

@@ -60,6 +60,18 @@ def check_pair(file):
         assert archive.testzip() is None
         word = ET.fromstring(archive.read('word/document.xml'))
     full_word = '\n'.join(word_text(p) for p in word.findall('.//w:p', NS))
+    # Numbered body clauses must belong to the surrounding main section.
+    # Annexes and table content are intentionally excluded from this check.
+    main_section=0
+    for paragraph in word.findall('./w:body/w:p', NS):
+        value=word_text(paragraph).strip()
+        if value==heading:break
+        clause=re.match(r'^(\d+)\.(\d+)(?:\.\d+)*\.\s',value)
+        if clause:
+            assert int(clause.group(1))==main_section,(file.name,main_section,value[:100])
+        else:
+            section=re.match(r'^(\d+)\.\s',value)
+            if section:main_section=int(section.group(1))
     assert {f.get(W+'ascii') for f in word.findall('.//w:rFonts', NS)} == {'Times New Roman'}
     assert all(word.find('.//w:pgMar', NS).get(W+key) == val
                for key,val in [('left','1701'),('right','850'),('top','1134'),('bottom','1134')])

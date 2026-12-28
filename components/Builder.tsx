@@ -152,7 +152,11 @@ export default function Builder({template:t}:{template:Template}){
  const reqFields:Field[]=roster.map(({side,label})=>({...partyFields(t).find(f=>f.id==='requisites'+side),id:'requisites'+side,label:'Реквизиты: '+label,type:'textarea',placeholder:'Дополнительные реквизиты',required:false}));
  const contributions:Field[]=isCooperation(t)?roster.slice(2).map(({side})=>({id:'contribution'+side,label:'Вклад и задачи участника '+side,type:'textarea',placeholder:'Обязанности, ресурсы и сроки',required:true})):[];
  const C=contributions.map(f=>f.label+': '+fieldRef(f.id)+'.').join('\n');
- const displaySections=model.sections.map((s,i)=>i===0&&C?{...s,text:s.text+'\n'+C}:s);
+ // Supply specification is a real annex, not a main numbered section.
+ // Its fields already appear in the body; build it from structured values
+ // instead of parsing the numbered body or duplicating the multi-item table.
+ const hasSupplySpecification=model.sections.some(s=>s.title.includes('Спецификация товара'));
+ const displaySections=model.sections.filter(s=>!s.title.includes('Спецификация товара')).map((s,i)=>i===0&&C?{...s,text:s.text+'\n'+C}:s);
  const fields=uniqueFields([...basics,...statusesFields,...partyNames,...reqFields,...partyDetails.flat(),...model.fields,...contributions,...choiceDetails]);
  const byField=new Map(fields.map(f=>[f.id,f]));
  const calculatedFields:Values=isVehicleSale&&answers.tax==='Указать НДС'&&byField.has('vehicle_tax_amount')?vehicleTaxTotals(values):{};
@@ -240,6 +244,11 @@ export default function Builder({template:t}:{template:Template}){
   intro:isVehicleSale?vehiclePartyText(1)+' '+vehiclePartyText(2)+' '+vehicleIntroEnd:roster.length>2?rosterIntro:partyDescription(values.status1||'',fieldVal('party1'),fieldVal('representative1'),fieldVal('authority1'))+' ('+t.parties[0]+') и '+partyDescription(values.status2||'',fieldVal('party2'),fieldVal('representative2'),fieldVal('authority2'))+' ('+t.parties[1]+')'+(unilateral?(secondPartyRequisites?' — '+secondPartyRequisites:'')+'. Сведения документа:':isForm?'. Сведения документа:':' согласовали следующие условия:'),
   sections:cleanSections,
   tables:fields.filter(f=>f.table).map(f=>documentTable(f,values[f.id])),
+  ...(hasSupplySpecification&&!byField.has('supply_rows')?{specification:{
+   goods:fieldVal('goods_name'),quantity:[fieldVal('goods_quantity'),fieldVal('goods_unit')].filter(Boolean).join(' '),
+   unitPrice:fieldVal('unit_price')+' руб.',total:fieldVal('price')+' руб.',quality:fieldVal('goods_quality'),
+   term:materialize(choiceRef('term'))
+  }}:{}),
   attachments:generatedAttachments(t,answers,choices,values,fieldVal,id=>byField.has(id)),
   signatures:roster.filter(({side})=>!unilateral||side===1).map(({side,label})=>({label,name:fieldVal('party'+side),requisites:[...partyDetails[side-1].filter(f=>f.required||!blank(values[f.id])).map(f=>f.label+': '+fieldVal(f.id)),values['requisites'+side]?.trim()||''].filter(Boolean).join('\n')}))
  };
@@ -420,7 +429,7 @@ export default function Builder({template:t}:{template:Template}){
   </div>
   <div className="contract-layout">
    <article ref={paperRef} className="contract-paper" data-paper-theme={lightPaper?'light':'site'} aria-label={canShowPreview?'Готовый текст договора':'Редактор договора'}>
-    {canShowPreview?<div className="contract-final"><h2>{content.title}</h2><div className="contract-meta">{content.meta}</div><p>{content.intro}</p>{content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((p,j)=><p key={j}>{p}</p>)}</section>)}<DocumentExtras content={content}/><h3>Реквизиты и подписи</h3><div className="contract-signatures">{content.signatures.map((s,i)=><div key={i}><b>{s.label}</b><p>{s.name}</p><p>{s.requisites}</p><p>Подпись: __________________</p></div>)}</div></div>:<>
+    {canShowPreview?<div className="contract-final"><h2>{content.title}</h2><div className="contract-meta">{content.meta}</div><p>{content.intro}</p>{content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((p,j)=><p key={j}>{p}</p>)}</section>)}<DocumentExtras content={{tables:content.tables}}/><h3>Реквизиты и подписи</h3><div className="contract-signatures">{content.signatures.map((s,i)=><div key={i}><b>{s.label}</b><p>{s.name}</p><p>{s.requisites}</p><p>Подпись: __________________</p></div>)}</div><DocumentExtras content={{specification:content.specification,attachments:content.attachments,signatures:content.signatures}}/></div>:<>
     <div className="contract-doc-title"><h2>{t.title}</h2><span>№ {renderField('number')}</span></div>
     <div className="contract-meta"><span>г. {renderField('city')}</span><span>Дата: {renderField('date')}</span></div>
     <section id="contract-parties" className="contract-section contract-preamble"><h3 className="contract-editor-caption">{isForm?'Участники документа':'Стороны договора'}</h3><details className="contract-contacts"><summary>Загрузить или сохранить контрагента <ChevronDown size={15}/></summary>{storageReady&&<CounterpartyBook key={storageUserId||'anonymous'} values={values} onChange={update} roster={roster.map(r=>({...r,activeFields:['status'+r.side,'party'+r.side,'requisites'+r.side,...partyDetails[r.side-1].map(f=>f.id)]}))} userId={storageUserId}/>}</details>{canExpandParties(t)&&<label className="contract-party-count" htmlFor="party_count">{isCooperation(t)?'Количество участников':'Состав нанимателей'}<select id="party_count" value={String(roster.length)} onChange={e=>update('party_count',e.target.value)}>{isCooperation(t)?Array.from({length:9},(_,i)=><option key={i+2} value={i+2}>{i+2} {i+2<=4?'участника':'участников'}</option>):<><option value="2">Один наниматель</option><option value="3">Два нанимателя</option></>}</select></label>}{roster.map(({side})=><div key={side}>{partyIntro(side)}</div>)}<p>{isVehicleSale?vehicleIntroEnd:isForm?'Сведения и условия документа:':'Стороны заключили настоящий договор о нижеследующем.'}</p></section>
