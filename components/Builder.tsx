@@ -35,7 +35,8 @@ const done=(q:Choice,answers:Values,custom:Values)=>optionList(q).includes(answe
 const statuses=['Физическое лицо','Индивидуальный предприниматель','Юридическое лицо'];
 function partyStatusField(t:Template,side:number,label:string):Field {
  let options=[...statuses];
- if(/трудов/i.test(t.title)&&side===2)options=['Физическое лицо','Иностранный гражданин'];
+ if(t.slug==='razdel-imushchestva')options=['Физическое лицо'];
+ else if(/трудов/i.test(t.title)&&side===2)options=['Физическое лицо','Иностранный гражданин'];
  else if(t.slug==='dogovor-arendy-kvartiry')options=label.startsWith('Наниматель ')?['Физическое лицо','Иностранный гражданин']:[...statuses,side===1?'Самозанятый':'Иностранный гражданин'];
  else if(side===2&&(t.category==='Услуги и работы'||t.category==='Интеллектуальные права'||/услуг|работ|подряд/i.test(t.title)))options=[...statuses,'Самозанятый','Иностранный гражданин'];
  return {id:'status'+side,label:'Статус: '+label,type:'select',options,required:true};
@@ -101,6 +102,7 @@ export default function Builder({template:t}:{template:Template}){
  const isVehicleSale=t.slug==='kuplya-prodazha-avto';
  const unilateral=['raspiska-dolga','doverennost-predstavitelstvo','pretenziya-kachestvo-uslug','pretenziya-vozvrat-deneg'].includes(t.slug);
  const isForm=['Приложения и акты','Претензии и расторжение','Доверенности и расписки'].includes(t.category);
+ const numberedContract=!unilateral&&!isForm;
  const related=useMemo(()=>{const same=templates.filter(x=>x.slug!==t.slug&&x.category===t.category);const preferred=isService?templates.find(x=>x.slug==='akt-uslug'):undefined;return [...(preferred?[preferred]:[]),...same.filter(x=>x.slug!==preferred?.slug)].slice(0,3);},[t,isService]);
  useEffect(()=>{
   if(!storageReady)return;
@@ -194,11 +196,17 @@ export default function Builder({template:t}:{template:Template}){
   const hasText=sourceRows.some(row=>row.text.trim());
   const number=printedSection+1;
   if(hasText)printedSection++;
-  let clause=number===1?1:0;
+  let clause=isVehicleSale&&number===1?1:0;
   const rows=sourceRows.map(row=>{
    const prefixes:string[]=[];
-   const text=row.text.split('\n').filter(Boolean).map(line=>{
-    const prefix=isVehicleSale&&!(number===1&&/^1\.1(?:\.\d+)?\.\s/.test(line))?`${number}.${++clause}. `:'';
+   // Number the actual legal paragraphs, not extra line breaks typed inside
+   // a field or a custom clause. The dedicated vehicle layout retains its
+   // existing item numbering.
+   const pureChoice=row.source.trim().match(/^\[\[choice:([\w-]+)\]\]$/);
+   const selectedChoice=pureChoice?byChoice.get(pureChoice[1]):undefined;
+   const paragraphs=isVehicleSale?row.text.split('\n').filter(Boolean):numberedContract&&selectedChoice&&answers[selectedChoice.id]!==CUSTOM?selectedTemplate(selectedChoice).split('\n').map(materializeFields).map(x=>x.trim().replace(/\.\s*\./g,'.')).filter(Boolean):[row.text].filter(Boolean);
+   const text=paragraphs.map(line=>{
+    const prefix=(isVehicleSale&&!(number===1&&/^1\.1(?:\.\d+)?\.\s/.test(line)))||(!isVehicleSale&&numberedContract)?`${number}.${++clause}. `:'';
     prefixes.push(prefix);
     return prefix+line;
    }).join('\n');
@@ -374,7 +382,7 @@ export default function Builder({template:t}:{template:Template}){
    {own&&clausePrefix&&<span className="contract-custom-number">{clausePrefix.trim()}</span>}{own&&<textarea className="contract-custom" aria-label={'Своё условие: '+q.title} placeholder="Напишите собственную формулировку" value={custom[id]||''} onChange={e=>{setCustom(p=>({...p,[id]:e.target.value}));setErrors(p=>p.filter(x=>x!=='choice_'+id));}} rows={3}/>}
    {a===OMIT&&<small className="contract-omitted">Этот пункт не войдёт в документ.</small>}
    {errors.includes('choice_'+id)&&!selected&&<p className="field-error">Выберите ответ или заполните свой вариант.</p>}</div>
-   {a&&a!==OMIT&&!own&&q.options.includes(a)&&selectedTemplate(q)&&<div className="contract-result">{(isVehicleSale?selectedTemplate(q).split('\n'):[selectedTemplate(q)]).map((line,i)=>{
+   {a&&a!==OMIT&&!own&&q.options.includes(a)&&selectedTemplate(q)&&<div className="contract-result">{((isVehicleSale||numberedContract)?selectedTemplate(q).split('\n'):[selectedTemplate(q)]).map((line,i)=>{
     const match=clausePrefix.match(/^(\d+)\.(\d+)\.\s*$/);
     const prefix=match?`${match[1]}.${Number(match[2])+i}. `:i===0?clausePrefix:'';
     return <div className="contract-clause-text" key={i}>{prefix&&<span className="contract-clause-number">{prefix}</span>}{renderText(line,false)}</div>;
