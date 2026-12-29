@@ -25,7 +25,18 @@ export function generatedAttachments(t:Template,answers:Values,choices:EditorCho
  const handover=(explicitVehicleAnnex&&selected('vehicle_appendix_act','Да'))||selected('acceptance','По акту','По подробному акту','Двусторонний акт')||selected('supply_transfer_doc','Передаточный акт')||selected('housing_inventory','Отдельным актом')||selected('transfer_docs','По акту')||selected('final_attachment_mode','Проект акта передачи','Проект акта оказанных услуг');
  // A standalone act is already the relevant document; do not append a second
  // draft act merely because the parties describe its evidence.
- if(handover&&!['akt-uslug','akt-priema-peredachi','akt-sverki'].includes(t.slug)){
+ if(kind==='exchange'&&t.slug==='mena'&&selected('transfer','Одновременная передача по акту','Раздельные даты передачи')){
+  make('exchange-handover','Приложение — проект двустороннего акта передачи',[
+   ...filledLine('Имущество стороны 1','object1'),
+   ...filledLine('Согласованная оценка стороны 1, ₽','exchange_1_value'),
+   'Дата, состояние, комплект и замечания при фактической передаче первой вещи: __________________.',
+   ...filledLine('Имущество стороны 2','object2'),
+   ...filledLine('Согласованная оценка стороны 2, ₽','exchange_2_value'),
+   'Дата, состояние, комплект и замечания при фактической передаче второй вещи: __________________.',
+   'Документы и принадлежности, фактически переданные каждой стороной: __________________.',
+   'Проект заполняется и подписывается только при фактическом исполнении.'
+  ]);
+ }else if(handover&&!['akt-uslug','akt-priema-peredachi','akt-sverki'].includes(t.slug)){
   const title=cargo?'Приложение — проект акта о выполнении перевозки':rights?'Приложение — проект акта передачи документов и материалов':service?'Приложение — проект акта сдачи и приёмки результата':'Приложение — проект акта приёма-передачи';
   make('handover-act',title,[
    cargo?'Дата фактического завершения перевозки: __________________.':service?'Дата фактической сдачи и приёмки результата: __________________.':rights?'Дата фактической передачи документов и материалов: __________________.':'Дата фактической передачи: __________________. Место передачи: __________________.',

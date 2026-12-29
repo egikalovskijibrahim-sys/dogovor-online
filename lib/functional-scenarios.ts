@@ -2521,6 +2521,266 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
    ],'Выберите бумажную форму либо согласованное электронное подписание, обеспечивающее идентификацию уполномоченных лиц.',{custom:false});
    finishSpecial(steps(['Предмет, период и начальный остаток','reconciliation_scope reconciliation_period reconciliation_opening'],['Операции и результат','reconciliation_operations review_balance_basis act_claims reconciliation_penalty final_balance_settle'],['Оформление','final_act_sign']),['review_balance_currency','review_balance_documents','final_balance_details','act_items','transfer_docs','adapt_notice_delivery','review_act_copies']);
   }
+  // Reviewed adjacent service forms: keep subject-specific questions, but
+  // expose the shared commercial decisions before the user has answered price.
+  // Explicitly gratuitous services must not export a stale payment condition.
+  const informationServices=['dogovor-ekspertizy','dogovor-soprovozhdeniya'];
+  const generalServices=['dogovor-fotosyomki','dogovor-videosemki','fotograf-uslugi','videosemka','veterinarnye-uslugi','organizaciya-meropriyatiya','perevod-dokumentov','tehnicheskaya-podderzhka'];
+  const advertisingServices=['dogovor-vedeniya-socsetey','smm-uslugi','seo-uslugi','marketingovye-uslugi'];
+  const resultServices=['dogovor-sozdaniya-logotipa','razrabotka-mobilnogo-prilozheniya','remont-tehniki','landshaftnye-raboty','izgotovlenie-mebeli'];
+  const reviewedFee=[...informationServices,...generalServices,...advertisingServices,...resultServices,'okazanie-uslug'].includes(t.slug);
+  const expandPrimary=(id:string,items:Variant[],config:Partial<EditorChoice>={})=>{
+   const c=get(id);if(!c)return;
+   const primary=c.primaryOptions||c.options.slice();
+   variants(id,items);main(id,[...new Set([...primary,...items.map(x=>x[0])])],config);
+  };
+  if(reviewedFee){
+   const base=kind==='serviceBase', priceId=base?'service_price_kind':'price_calculation';
+   const methodId=base?'service_payment_method':'payment_method',taxKey=base?'service_tax':'tax';
+   const customerDelay=base?'catalog_service_delay_customer':'final_delay_customer';
+   const expenses=base?'final_service_expenses':'final_fee_expenses';
+   // These particular predicates depend on price only; unset price is not
+   // a gratuitous contract. A free selection hides all paid terms immediately.
+   for(const id of ['payment',methodId,taxKey,customerDelay,expenses]){
+    const c=get(id);if(c)c.when=a=>a[priceId]!=='Безвозмездно';
+   }
+   if(!base){
+    expandPrimary('term',[
+     ['Две календарные даты','Период исполнения начинается '+f('catalog_start_date')+' и завершается '+f('catalog_finish_date')+'.',[FDate('catalog_start_date','Дата начала'),FDate('catalog_finish_date','Дата окончания')]],
+     D('После согласованной предоплаты','catalog_advance_duration','Срок после аванса','Исполнитель приступает к согласованному исполнению после внесения аванса; продолжительность:'),
+     D('После полной оплаты','final_task_days','Срок после оплаты','Исполнитель приступает после поступления полной цены; срок исполнения:'),
+     ['С подписания договора','Исполнитель приступает с подписания договора и выполняет обязательства в согласованные сроки.'],
+     ['В период действия договора','Согласованные действия выполняются в течение срока действия договора.']
+    ],{primaryCustom:true});
+    expandPrimary('payment',[
+     D('По этапам исполнения','semantic_fee_stages','Этап, сумма и момент каждого платежа','Части вознаграждения перечисляются по следующему согласованному графику этапов:'),
+     D('Ежемесячно','semantic_fee_month','День платежа и расчётный период','За каждый согласованный месяц оплата производится по следующим правилам:'),
+     ['Не устанавливать отдельный порядок','Отдельный договорный порядок внесения вознаграждения не согласован; применяется установленный законом и прочими условиями порядок.']
+    ],{primaryCustom:true});
+   }else{
+    expandPrimary('payment',[
+     D('Абонентская оплата','semantic_base_subscription','Размер и период платежа','Абонентские платежи перечисляются в согласованном размере и порядке:')
+    ],{primaryCustom:true});
+   }
+   expandPrimary(methodId,[
+    D('Платёжным поручением','semantic_payment_order','Реквизиты получателя и назначение платежа','Расчёты проводятся платёжным поручением по следующим реквизитам:'),
+    ['Наличные или перевод по выбору заказчика','Заказчик выбирает допустимый законом наличный расчёт либо перевод по согласованным реквизитам.'],
+    ['Наличные или перевод по выбору исполнителя','Исполнитель указывает допустимый законом наличный либо безналичный способ перечисления вознаграждения.']
+   ],{primaryCustom:true});
+   if(!base&&!advertisingServices.includes(t.slug)&&!informationServices.includes(t.slug)){
+    const c=get(expenses);if(c){c.advanced=false;c.primaryOmit=true;c.omit=true;c.omitFirst=true;reorder(methodId,expenses);}
+   }
+   expandPrimary(customerDelay,[
+    D('Приостановить услуги до оплаты','semantic_fee_suspension','Условия приостановления, уведомление и возобновление','При просрочке согласованного платежа исполнитель вправе при наличии допустимых оснований приостановить дальнейшее исполнение по следующей процедуре:')
+   ]);
+   const noticeId=base?'service_termination':'contract_notice';
+   expandPrimary(noticeId,[
+    D('Личное вручение с подтверждением','semantic_notice_in_person','Получатели и подтверждение передачи','Документы вручаются лично с фиксацией получателя и даты:'),
+    D('Курьер с подтверждением доставки','semantic_notice_courier','Адреса и подтверждение доставки','Документы передаются курьером по согласованным реквизитам:'),
+    D('Все согласованные каналы','semantic_notice_channels','Почта, электронный адрес, ЭДО и другие допустимые каналы','Стороны согласовали следующие способы юридически значимых сообщений:')
+   ],{primaryCustom:true});
+   if(!base)expandPrimary('final_validity',[
+    D('Автоматическое продление','semantic_service_renew','Период продления и срок уведомления','После завершения согласованного срока договор продлевается по следующим правилам:'),
+    ['Без заранее определённой конечной даты','Договор действует без заранее определённой конечной даты до его прекращения по предусмотренным основаниям.']
+   ]);
+   // Explicitly preserve extra conditions for photography, expert work and
+   // similar specialized forms instead of removing them to match a generic form.
+   if(!base&&['service','digital'].includes(kind)&&!resultServices.includes(t.slug)){
+    if(get('rights'))get('rights')!.advanced=false;
+    else{
+     specialize('semantic_info_rights','Как распределяются права на охраняемые результаты?',[
+      ['Передача исключительного права заказчику','В отношении созданных охраняемых результатов исключительное право передаётся заказчику в согласованных сторонами пределах. Порядок передачи, вознаграждение и перечень результатов: '+f('semantic_info_rights_terms')+'.',[text('semantic_info_rights_terms','Результаты, вознаграждение и порядок передачи')]],
+      ['Права остаются у исполнителя','Исключительное право на охраняемые результаты сохраняется у исполнителя. Стороны согласуют разрешённое заказчику использование: '+f('semantic_info_use_terms')+'.',[text('semantic_info_use_terms','Разрешённое использование и срок')]]
+     ],'Выберите отдельное условие только для охраняемого результата, когда требуется определить право заказчика на использование материалов.',{omit:true,custom:false});
+     reorder('final_fee_confidential','semantic_info_rights');
+    }
+   }
+  }
+  // Movable assets: distinguish the billing unit, advance / arrears, security
+  // deposit disposition and optional purchase. They are distinct decisions.
+  if(['dogovor-arendy-instrumenta','dogovor-arendy-motocikla'].includes(t.slug)){
+   specialize('semantic_rent_period','На какой период предоставляется имущество?',[
+    ['На часы','Имущество предоставляется на согласованное количество часов: '+f('semantic_rent_hours')+'.',[duration('semantic_rent_hours')]],
+    ['На сутки','Имущество предоставляется на согласованное количество суток: '+f('semantic_rent_days')+'.',[duration('semantic_rent_days')]],
+    ['На длительный срок','Имущество передаётся на длительный согласованный срок.']
+   ],'Отделите длительность пользования имуществом от срока действия договора и графика расчётов.',{custom:false});
+   reorder('final_rent_ownership','semantic_rent_period');
+   expandPrimary('rent_interval',[
+    D('Аванс за месяц','semantic_rent_month_advance','Дата аванса за каждый месяц','Арендная плата за расчётный месяц перечисляется предварительно:'),
+    D('После каждого месяца','semantic_rent_month_post','Срок расчёта после месяца','Арендная плата за фактический месяц пользования перечисляется по следующему порядку:'),
+    D('Вся сумма заранее','semantic_rent_full_advance','Сумма и срок оплаты','Арендная плата за согласованный срок перечисляется полностью заранее:'),
+    D('Частично заранее','semantic_rent_split','Аванс и окончательный платёж','Арендная плата перечисляется частями в следующие сроки:'),
+    D('После окончания пользования','semantic_rent_final','Срок окончательного расчёта','Арендная плата за фактический период пользования перечисляется по завершении аренды:')
+   ],{primaryCustom:true});
+   const schedule=get('rent_interval')!;const priorSchedule=schedule.optionWhen;
+   schedule.optionWhen=(o,a,v)=>(!priorSchedule||priorSchedule(o,a,v))&&(!['На часы','На сутки'].includes(a.semantic_rent_period)||!['Аванс за месяц','После каждого месяца','Ежемесячно','Ежемесячный аванс'].includes(o));
+   expandPrimary('deposit',[
+    ['Возврат обеспечения после аренды','Арендатор перечисляет обеспечение '+f('semantic_rent_return_deposit')+' руб.; после возврата имущества и исполнения обеспеченных обязательств остаток возвращается с учётом обоснованных удержаний.',[money('semantic_rent_return_deposit','Размер обеспечения, ₽')]],
+    ['Обеспечение засчитывается в аренду','Обеспечительный платёж '+f('semantic_rent_credit_deposit')+' руб. засчитывается в арендную плату по согласованным правилам: '+f('semantic_rent_credit_terms')+'.',[money('semantic_rent_credit_deposit','Размер обеспечения, ₽'),text('semantic_rent_credit_terms','Момент и условия зачёта')]]
+   ],{primaryCustom:false});
+   specialize('final_vehicle_buyout','Предусматривается ли последующий выкуп?',[
+    ['Без права выкупа','Право выкупа по данному договору не согласовано.'],
+    ['Отдельное соглашение о выкупе','Условия возможного выкупа подлежат согласованию в отдельном письменном соглашении.'],
+    D('Выкуп на условиях договора','semantic_rent_buyout_terms','Выкупная стоимость, сроки и переход права','Стороны согласовали выкуп имущества в следующем порядке:')
+   ],'Выкуп не является автоматическим следствием аренды: согласуйте применимость, стоимость и переход права.',{custom:false});
+   reorder('deposit','final_vehicle_buyout');
+   expandPrimary('final_rent_damage',[
+    ['Возмещение подтверждённого ущерба','При наличии оснований ответственности арендатор возмещает документально подтверждённый ущерб имуществу.'],
+    ['Договорный штраф','При наличии оснований ответственности за повреждение имущества уплачивается штраф '+f('semantic_damage_fine')+' руб. Основания: '+f('semantic_damage_basis')+'.',[money('semantic_damage_fine','Штраф, ₽'),text('semantic_damage_basis','Основание ответственности')]]
+   ]);
+  }
+
+  // The remaining adjacent forms retain their concrete subject. These choices
+  // cover observed practical decisions without inserting irrelevant apartment,
+  // general licensing or consumer terms into every form of the same family.
+  if(t.slug==='dogovor-predvaritelnoy-kupli-prodazhi'){
+   specialize('semantic_prelim_object','Какое имущество предполагается продать?',[
+    ['Недвижимость','Предварительное соглашение относится к указанному недвижимому имуществу.'],
+    ['Движимое имущество','Предварительное соглашение относится к указанному движимому имуществу.'],
+    ['Иное согласованное имущество','Предмет будущего договора определён описанием имущества в данном документе.']
+   ],'Выберите вид будущего объекта, чтобы вопросы о регистрации и выписке не появлялись для неподходящего вида имущества.',{custom:false});
+   reorder('special_preliminary_checks','semantic_prelim_object',true);
+   specialize('semantic_prelim_extract','Указать сведения о зарегистрированном объекте?',[
+    D('Указать выписку и данные объекта','semantic_prelim_extract_terms','Кадастровый номер, дата и сведения выписки','Сведения об объекте недвижимости подтверждаются следующими документами:')
+   ],'Отразите актуальные документы о конкретном объекте недвижимости, не подменяя ими проверку прав и ограничений.',{omit:true,custom:false});
+   restrict('semantic_prelim_extract',a=>a.semantic_prelim_object==='Недвижимость');
+   reorder('semantic_prelim_object','semantic_prelim_extract');
+   for(const id of ['review_prelim_registration_fee','final_preliminary_registration'])restrict(id,a=>a.semantic_prelim_object!=='Движимое имущество');
+   for(const side of [1,2] as const){
+    const party=side===1?'Продавец':'Покупатель', id='semantic_prelim_proxy_'+side;
+    specialize(id,party+' действует через представителя?',[
+     ['Без отдельного представителя',party+' подписывает документ самостоятельно или через установленного органами управления подписанта.'],
+     D('Представитель по доверенности',id+'_terms','ФИО представителя, реквизиты и полномочия','Полномочия представителя подтверждаются следующими сведениями:')
+    ],'Уточните наличие отдельного представителя и объём полномочий, если соглашение подписывает не сам участник.',{custom:false});
+    reorder('review_prelim_seller_docs',id);
+   }
+   expandPrimary('review_prelim_registration_fee',[
+    ['Расходы покупателя','Расходы на согласованное оформление перехода права несёт покупатель.'],
+    ['Расходы продавца','Расходы на согласованное оформление перехода права несёт продавец.'],
+    ['Поровну','Согласованные расходы на оформление распределяются поровну.']
+   ]);
+   specialize('semantic_prelim_main_payment','Как планируется расчёт по основному договору?',[
+    D('Полный аванс','semantic_prelim_advance_terms','Размер, срок и условие полного аванса','В основном договоре стороны планируют согласовать полную предварительную оплату:'),
+    D('Частичный аванс и остаток','semantic_prelim_split_terms','Аванс, срок и остаток','В основном договоре стороны планируют частичную предоплату с окончательным расчётом:'),
+    D('После передачи или оформления','semantic_prelim_post_terms','Событие, сумма и срок платежа','Стороны планируют предусмотреть окончательный расчёт после согласованного события:'),
+    D('Аккредитив или иной безопасный банковский расчёт','semantic_prelim_bank_terms','Банк, условия раскрытия и срок','Стороны планируют использовать согласованный банковский порядок расчётов:')
+   ],'Укажите согласованные существенные параметры будущего основного договора отдельно от задатка или аванса по предварительному соглашению.',{omit:true});
+   reorder('advance','semantic_prelim_main_payment');
+  }
+  if(t.slug==='tovarny-znak'){
+   expandPrimary('assignment_materials',[
+    D('Документы на бумаге и материальных носителях','semantic_mark_paper','Перечень документов, носитель и порядок выдачи','Правообладатель передаёт согласованные документы и материалы на бумаге либо материальном носителе:'),
+    D('Электронный комплект','semantic_mark_electronic','Формат, канал, состав и подтверждение передачи','Документы и материалы передаются электронно следующим образом:'),
+    D('Часть на бумаге, часть электронно','semantic_mark_hybrid','Какие документы и каким способом передаются','Стороны согласовали комбинированную передачу комплекта документов:')
+   ]);
+   expandPrimary('rights_transfer',[
+    ['По завершении государственной регистрации перехода','Исключительное право на товарный знак переходит к приобретателю с момента государственной регистрации перехода, когда такая регистрация требуется законом.']
+   ],{primaryCustom:false});
+   expandPrimary('review_copies',[
+    ['Три экземпляра для участников и оформления','Документ оформляется в трёх экземплярах: по одному каждой стороне и один для согласованных регистрационных действий.']
+   ]);
+   if(get('review_copies'))get('review_copies')!.advanced=false;
+  }
+  if(t.slug==='dostavka-tovarov'){
+   specialize('semantic_cargo_authority','На каком основании заказчик распоряжается грузом?',[
+    ['Груз принадлежит заказчику','Заказчик подтверждает наличие права распоряжаться передаваемым грузом.'],
+    D('Уполномоченный отправитель','semantic_cargo_auth_doc','Собственник, документ и объём полномочий','Заказчик организует доставку на основании следующих полномочий:')
+   ],'Уточните, является ли заказчик владельцем груза либо действует по поручению или иному основанию.');
+   reorder('final_cargo_carrier','semantic_cargo_authority',true);
+   expandPrimary('cargo_accept',[
+    ['После погрузки и оформления акта','Груз считается принятым после его погрузки и оформления согласованного документа приёма.'],
+    ['При завершении погрузки','Момент принятия груза соответствует завершению погрузки с оформлением необходимых перевозочных документов.']
+   ]);
+   specialize('semantic_delivery_vehicle_breakdown','Что делать при неисправности транспорта в пути?',[
+    D('Устранение неисправности на месте','semantic_breakdown_repair','Срок восстановления, информирование и сохранность груза','В случае неисправности перевозчик организует безопасное восстановление возможности перевозки и информирует заказчика:'),
+    D('Замена транспорта','semantic_breakdown_replacement','Срок замены, перегрузка и уведомление','Перевозчик организует согласованную замену транспорта с обеспечением сохранности груза:')
+   ],'Определите действия именно при поломке в пути, отдельно от неподачи подходящего транспорта.',{omit:true});
+   reorder('cargo_accept','semantic_delivery_vehicle_breakdown');
+   const deliveryPrice=detachFixed('price')||money('price','Стоимость, ₽');
+   specialize('semantic_cargo_price_mode','По какому принципу рассчитывается стоимость доставки?',[
+    ['Фиксированная цена','Согласованная фиксированная стоимость доставки составляет '+f('price')+' руб.',[deliveryPrice]],
+    D('По продолжительности перевозки','semantic_cargo_rate_time','Тариф, единица времени и подтверждение длительности','Стоимость рассчитывается по согласованному времени перевозки:')
+   ],'Разделите тариф за доставку и порядок перечисления денег, чтобы не смешивать цену с моментом оплаты.');
+   reorder('payment','semantic_cargo_price_mode',true);
+   specialize('semantic_cargo_integrity','Нужно ли согласовать антикоррупционное условие?',[
+    ['Согласовать соблюдение применимых запретов','Стороны обязуются при исполнении договора соблюдать применимые антикоррупционные запреты и не предлагать неправомерное вознаграждение.']
+   ],'Дополнительное условие может явно закрепить обязанность делового взаимодействия без неправомерного вознаграждения.',{omit:true,custom:false});
+   reorder('contract_force','semantic_cargo_integrity',true);
+  }
+  if(t.slug==='arenda-reklamnogo-mesta'){
+   expandPrimary('rent_interval',[
+    D('Месячный аванс','semantic_ad_month_advance','Число и период авансирования','Плата за согласованный календарный месяц перечисляется заранее:'),
+    D('По факту за месяц','semantic_ad_month_actual','Срок и документ подтверждения','Плата перечисляется за завершившийся месяц размещения:'),
+    D('Полная предоплата','semantic_ad_full_advance','Сумма и дата предварительной оплаты','Согласованная плата за срок договора перечисляется предварительно:'),
+    D('Частичная предоплата','semantic_ad_partial_advance','Аванс, остаток и сроки','Плата перечисляется частично до начала размещения и частично после:'),
+    D('После окончания размещения','semantic_ad_pay_end','Срок окончательного расчёта','Окончательный расчёт производится после завершения размещения:')
+   ],{primaryCustom:true});
+   expandPrimary('deposit',[
+    ['Возврат после завершения аренды','Обеспечение '+f('semantic_ad_deposit_return')+' руб. возвращается по окончании аренды после расчёта по обеспеченным требованиям.',[money('semantic_ad_deposit_return','Размер обеспечения, ₽')]],
+    ['Зачёт в плату','Обеспечение '+f('semantic_ad_deposit_credit')+' руб. засчитывается в арендную плату на согласованных условиях: '+f('semantic_ad_deposit_rule')+'.',[money('semantic_ad_deposit_credit','Размер обеспечения, ₽'),text('semantic_ad_deposit_rule','Правила зачёта')]]
+   ]);
+  }
+  if(t.slug==='repetitorstvo'){
+   specialize('semantic_tutor_lesson_place','Как подтверждается место или способ занятия?',[
+    D('Адрес занятий','semantic_tutor_place','Адрес, доступ в помещение и контакты','Очные занятия проходят по согласованному адресу:'),
+    D('Ссылка и платформа','semantic_tutor_platform','Платформа, ссылка и правила подключения','Дистанционные занятия проходят с использованием согласованной платформы:'),
+    D('Условия смешанного формата','semantic_tutor_mixed','Адрес, платформа и распределение занятий','Место и способ занятий определяются согласованным графиком:')
+   ],'Конкретизируйте, где проходит индивидуальное обучение и как обеспечивается подключение.',{custom:false});
+   restrict('semantic_tutor_lesson_place',a=>!!a.education_format);
+   get('semantic_tutor_lesson_place')!.optionWhen=(o,a)=>a.education_format==='Очно'?o==='Адрес занятий':['Сочетание очных и дистанционных занятий','Свой вариант'].includes(a.education_format)?true:o==='Ссылка и платформа';
+   reorder('education_format','semantic_tutor_lesson_place');
+  }
+  if(t.slug==='pretenziya-vozvrat-deneg'){
+   specialize('semantic_claim_consumer','Для каких целей был произведён исходный платёж?',[
+    ['Для личных нужд','Заявитель указывает, что приобретение предназначалось для личных, семейных или иных не связанных с предпринимательством нужд.'],
+    ['Для деятельности или иных целей','Заявитель не основывает настоящую претензию на специальном статусе потребителя.']
+   ],'Выберите только фактически применимый статус: от него может зависеть правовой режим требований.',{custom:false});
+   reorder('review_claim_breach','semantic_claim_consumer');
+   specialize('semantic_claim_extra_demand','Добавить ещё одно самостоятельное требование?',[
+    D('Возмещение расходов','semantic_claim_expenses','Состав, подтверждение и сумма','Дополнительно заявитель требует возмещения следующих документально подтверждённых расходов:'),
+    D('Неустойка или проценты','semantic_claim_interest','Основание, период и расчёт','Дополнительно заявитель приводит следующее требование о денежных начислениях:'),
+    D('Прекращение договора и расчёты','semantic_claim_end','Основание и требуемый порядок расчёта','Дополнительно заявитель требует прекращения договора и урегулирования расчётов в следующем порядке:')
+   ],'При необходимости сформулируйте отдельное требование, не дублируя сумму основного возврата и уже заявленные начисления.',{omit:true});
+   reorder('review_claim_additional','semantic_claim_extra_demand');
+   specialize('semantic_claim_term','Какой срок отводится для исполнения требований?',[
+    D('Срок из договора или закона','semantic_claim_term_contract','Срок и применимое основание','Требования предлагается исполнить в следующий применимый срок:'),
+    ['Указать конкретную дату','Заявитель просит исполнить требования не позднее '+f('semantic_claim_deadline')+'.',[FDate('semantic_claim_deadline','Крайняя дата исполнения')]]
+   ],'Укажите подходящий срок с учётом основания претензии; он не отменяет обязательный срок и иные нормы, если они применимы.',{omit:true});
+   reorder('review_claim_reply','semantic_claim_term',true);
+   expandPrimary('notice_delivery',[
+    D('Заказное письмо с описью','semantic_claim_post','Адрес и сведения о подтверждении','Претензия направляется заказным почтовым отправлением с фиксацией вложения и отправки:'),
+    ['Несколькими допустимыми каналами','Претензия направляется по нескольким согласованным допустимым каналам с сохранением подтверждений отправки.']
+   ]);
+  }
+  if(t.slug==='dogovor-sovmestnoy-deyatelnosti'){
+   specialize('semantic_coop_goal','Какова основная цель совместного проекта?',[
+    ['Производство и продажа продукции','Цель совместной деятельности — согласованные производство и реализация продукции.'],
+    ['Совместное продвижение услуг','Цель совместной деятельности — согласованное продвижение услуг участников.'],
+    ['Создание и коммерциализация цифрового результата','Цель совместной деятельности — создание и согласованная коммерциализация цифрового продукта.']
+   ],'Определите общий результат проекта; конкретные показатели, обязанности и вклады участников фиксируются отдельно.');
+   reorder('final_coop_territory','semantic_coop_goal',true);
+   expandPrimary('final_coop_ip',[
+    D('Права передаются определённому партнёру','semantic_coop_ip_transfer','Результаты, получатель, порядок передачи и вознаграждение','Стороны согласовали передачу прав на охраняемые результаты определённому участнику:'),
+    D('Совместное согласованное использование','semantic_coop_ip_shared','Участники, правила согласования использования и распоряжения','Участники согласовали режим совместного использования охраняемых результатов:')
+   ]);
+   specialize('semantic_coop_losses','Как соотносятся убытки и установленная договором неустойка?',[
+    ['Убытки в непокрытой части','При наличии оснований ответственности убытки возмещаются в части, не покрытой договорной неустойкой.'],
+    ['Дополнительно к неустойке','В допустимых законом пределах убытки возмещаются дополнительно к согласованной неустойке.'],
+    ['Альтернативное требование','В допустимых законом пределах сторона выбирает между взысканием договорной неустойки и соответствующих убытков.']
+   ],'Отдельно согласуйте соотношение договорной санкции и доказанных убытков, не ограничивая обязательную ответственность.',{omit:true,custom:false});
+   reorder('penalty','semantic_coop_losses');
+   specialize('semantic_coop_limit','Установить согласованный предел ответственности?',[
+    D('Лимит в денежной сумме','semantic_coop_limit_money','Сумма, основания и исключения','В той мере, в какой допускается законом, предел договорной ответственности определяется следующим образом:'),
+    D('Лимит по финансовому показателю','semantic_coop_limit_profit','Показатель, период и исключения','Допустимый законом предел определяется по следующему финансовому показателю:')
+   ],'Оговорка о пределе должна определять конкретную основу расчёта и не распространяться на случаи, где ограничение запрещено.',{omit:true,custom:false});
+   reorder('semantic_coop_losses','semantic_coop_limit');
+   specialize('semantic_coop_amend','Как согласовываются изменения проекта?',[
+    ['Подписанное дополнительное соглашение','Изменения согласовываются в требуемой форме путём подписания дополнительного соглашения всеми необходимыми участниками.'],
+    D('Согласованное электронное подписание','semantic_coop_amend_method','Вид электронной подписи и канал','Изменения согласовываются электронно в допустимой форме:')
+   ],'Установите форму подтверждения согласованных изменений, с учётом формы основного соглашения.',{custom:false});
+   reorder('contract_notice','semantic_coop_amend',true);
+  }
+
   if(t.slug==='mena'){
    for(const side of [1,2]){
     specialize('exchange_object_'+side,'Какого вида имущество передаёт сторона '+side+'?',[
@@ -2572,7 +2832,79 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
     ['Каждый оплачивает свои расходы','Каждая сторона несёт собственные расходы на согласованную передачу и оформление.'],
     ['Поровну между сторонами','Согласованные общие расходы на оформление распределяются поровну между сторонами.']
    ],'Уточните распределение расходов на оформление, документы и передачу, отдельно от возможной доплаты за неравноценное имущество.');
-   finishSpecial(steps(['Предмет обмена и равноценность','exchange_object_1 exchange_object_2 difference'],['Передача, документы и переход права','transfer transfer_docs final_property_title'],['Качество, обременения и ответственность','final_exchange_condition exchange_hidden_defects final_exchange_third_rights penalty exchange_eviction'],['Расходы и оформление','final_property_expenses']),['property_identification','acceptance']);
+   // Asset-specific branches keep the two participants entirely independent.
+   for(const side of [1,2] as const){
+    const prefix='exchange_'+side+'_', object='exchange_object_'+side;
+    const transport=(a:Answers)=>['Автомобиль','Мотоцикл или другой транспорт'].includes(a[object]);
+    const animal=(a:Answers)=>a[object]==='Животное';
+    const equipment=(a:Answers)=>a[object]==='Машина или оборудование';
+    const val=money(prefix+'value','Оценка имущества стороны '+side+', ₽');
+    const thing=get(object)!;
+    for(const label of thing.primaryOptions||thing.options){
+     const i=thing.options.indexOf(label);
+     const common=[val];
+     const attrs:Field[]=label==='Автомобиль'||label==='Мотоцикл или другой транспорт'?
+      [field(prefix+'make','Марка и модель'),field(prefix+'vin','VIN или иной идентификатор'),field(prefix+'reg_doc','Документ и регистрационные сведения')]:
+      label==='Машина или оборудование'?[field(prefix+'serial','Модель и серийный номер')]:
+      label==='Животное'?[field(prefix+'animal','Вид, порода, кличка и индивидуальные признаки')]:[text(prefix+'other','Индивидуальные признаки вещи')];
+     thing.texts[i]+=' Согласованная оценка: '+f(val.id)+' руб. Идентифицирующие сведения: '+attrs.map(x=>f(x.id)).join('; ')+'.';
+     thing.details={...thing.details,[label]:[...(thing.details?.[label]||[]),...common,...attrs]};
+    }
+    specialize(prefix+'vehicle_kit','Комплектность транспорта стороны '+side,[
+     ['Передаётся со всеми согласованными принадлежностями','Транспорт стороны '+side+' передаётся в согласованной комплектности вместе с имеющимися ключами, обязательными документами и принадлежностями.'],
+     D('Указать комплект и документы',prefix+'kit_terms','Ключи, документы, принадлежности и исключения','Комплектность транспорта стороны '+side+' согласована следующим образом:')
+    ],'Укажите передаваемые документы и принадлежности конкретного транспортного средства.',{omit:true,custom:false});
+    restrict(prefix+'vehicle_kit',transport);
+    specialize(prefix+'registration','Как оформляется смена владельца транспорта стороны '+side+'?',[
+     ['По установленным правилам','Получатель транспорта стороны '+side+' выполняет применимые регистрационные действия в предусмотренные сроки.'],
+     D('С отдельной договорённостью',prefix+'registration_terms','Сроки, документы и содействие','Стороны согласовали следующий порядок содействия при регистрационных действиях:')
+    ],'Выберите порядок регистрационных действий после передачи транспорта; публичные требования сохраняются.',{omit:true,custom:false});
+    restrict(prefix+'registration',transport);
+    specialize(prefix+'warranty','Есть ли гарантия на оборудование стороны '+side+'?',[
+     ['Отдельная гарантия отсутствует','Дополнительная договорная гарантия на оборудование стороны '+side+' не устанавливается; обязательные права сторон сохраняются.'],
+     D('Согласованная гарантия',prefix+'warranty_terms','Срок, документ и покрываемые недостатки','Гарантийные условия для оборудования стороны '+side+':')
+    ],'Уточните передаваемые гарантийные документы и согласованные условия, если они применимы к конкретному оборудованию.',{custom:false});
+    restrict(prefix+'warranty',equipment);
+    specialize(prefix+'animal_docs','Документы на животное стороны '+side,[
+     D('Ветеринарный документ',prefix+'vet_pass','Номер и сведения документа','Животное стороны '+side+' передаётся с ветеринарными документами:'),
+     D('Ветеринарные документы и родословная',prefix+'vet_pedigree','Реквизиты паспорта и родословной','Вместе с животным стороны '+side+' передаются ветеринарные документы и сведения о происхождении:')
+    ],'Отразите сведения о ветеринарных документах, происхождении и индивидуальных признаках животного.',{omit:true});
+    restrict(prefix+'animal_docs',animal);
+    specialize(prefix+'marital','Уточнить семейное положение передающей стороны '+side+'?',[
+     ['Имущество не является общим','Сторона '+side+' заверяет, что передаваемое ею имущество не находится в общей собственности супругов.'],
+     D('Согласие супруга подтверждено',prefix+'spouse_terms','Сведения о согласии и документе','Сторона '+side+' подтверждает согласие супруга на обмен на следующих условиях:'),
+     D('Иной режим собственности',prefix+'spouse_basis','Режим имущества и основание','Сторона '+side+' указывает следующий режим прав на передаваемое имущество:')
+    ],'Отразите применимые сведения о режиме имущества супругов, не заменяя проверку необходимых согласий и документов.',{omit:true,custom:false});
+    restrict(prefix+'marital',(_a,v)=>['Физическое лицо','Индивидуальный предприниматель'].includes(v?.['status'+side]||''));
+    specialize(prefix+'tax','Как отражается НДС в оценке вещи стороны '+side+'?',[
+     ['Налог отдельно не предъявляется','Сторона '+side+' не предъявляет НДС другой стороне по данной вещи.'],
+     D('Основание неприменения налога',prefix+'tax_basis','Применимое основание','Сторона '+side+' указывает следующее основание неприменения налога:'),
+     ['Налог включён в оценку','В оценку вещи стороны '+side+' включён НДС по применимой ставке '+f(prefix+'tax_rate')+'%, сумма '+f(prefix+'tax_sum')+' руб.',[amount(prefix+'tax_rate','Ставка, %',100),money(prefix+'tax_sum','НДС, ₽')]]
+    ],'Стороны учитывают применимый налоговый статус отдельно для каждой передаваемой вещи.',{omit:true,custom:false});
+    restrict(prefix+'tax',(_a,v)=>['Юридическое лицо','Индивидуальный предприниматель'].includes(v?.['status'+side]||''));
+   }
+   const hasDifference=(a:Answers)=>['Доплату вносит первая сторона','Доплату вносит вторая сторона','С доплатой'].includes(a.difference);
+   specialize('exchange_difference_timing','Когда должна быть внесена доплата?',[
+    ['При подписании договора','Доплата вносится при подписании договора.'],
+    ['При передаче имущества','Доплата перечисляется одновременно с согласованной передачей имущества.'],
+    ['К согласованной дате','Доплата перечисляется не позднее '+f('exchange_difference_date')+'.',[FDate('exchange_difference_date','Дата доплаты')]]
+   ],'Условие появляется только при неравноценном обмене. Согласуйте срок независимо от суммы доплаты.');
+   restrict('exchange_difference_timing',hasDifference);
+   specialize('exchange_difference_method','Каким способом вносится доплата?',[
+    D('Безналичный перевод','exchange_difference_account','Реквизиты получателя','Денежная доплата перечисляется по согласованным банковским реквизитам:'),
+    ['Наличными с подтверждением','Доплата передаётся наличными с письменным подтверждением получения, если такой расчёт допустим.']
+   ],'Выберите допустимый способ платежа и зафиксируйте подтверждение исполнения.',{custom:false});
+   restrict('exchange_difference_method',hasDifference);
+   // Avoid contradictory terms: the date from the old draft is retained for
+   // older answers but included only when the new date-based choice is active.
+   for(const side of [1,2] as const){
+    const label=side===1?'Доплату вносит первая сторона':'Доплату вносит вторая сторона';
+    const c=get('difference')!,i=c.options.indexOf(label);
+    c.texts[i]=(side===1?'Первая сторона доплачивает второй ':'Вторая сторона доплачивает первой ')+f('exchange_diff'+side)+' руб.';
+    c.details={...c.details,[label]:[money('exchange_diff'+side,'Доплата стороны '+side+', ₽')]};
+   }
+
+   finishSpecial(steps(['Предмет обмена и равноценность','exchange_object_1 exchange_1_vehicle_kit exchange_1_registration exchange_1_warranty exchange_1_animal_docs exchange_1_marital exchange_1_tax exchange_object_2 exchange_2_vehicle_kit exchange_2_registration exchange_2_warranty exchange_2_animal_docs exchange_2_marital exchange_2_tax difference exchange_difference_timing exchange_difference_method'],['Передача, документы и переход права','transfer transfer_docs final_property_title'],['Качество, обременения и ответственность','final_exchange_condition exchange_hidden_defects final_exchange_third_rights penalty exchange_eviction'],['Расходы и оформление','final_property_expenses']),['property_identification','acceptance']);
   }
 
  }

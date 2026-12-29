@@ -94,9 +94,10 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity"
+        "final_validity",
+        "term"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -227,10 +228,10 @@
         "excerptQuestionHeadings": 8
       },
       "referencePreviouslyObservedInitialGroups": 18,
-      "standardInitialGroupsExcludingPartySelectors": 15,
-      "standardInitialExplicitAndOptionalOptions": 76,
-      "extendedInitialGroupsExcludingPartySelectors": 21,
-      "extendedTotalGroups": 28,
+      "standardInitialGroupsExcludingPartySelectors": 20,
+      "standardInitialExplicitAndOptionalOptions": 123,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 29,
       "advancedQuestionIds": [
         "final_fee_expenses",
         "acceptance",
@@ -257,7 +258,8 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity"
+        "final_validity",
+        "semantic_info_rights"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -271,10 +273,15 @@
         "term",
         "special_expert_materials",
         "price_calculation",
+        "payment",
+        "payment_method",
+        "tax",
         "final_result_warranty",
         "final_fee_confidential",
+        "semantic_info_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -283,7 +290,14 @@
         "final_appendix"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [
+        "semantic_info_rights"
+      ],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 1,
+        "newExplicitOptions": 14
+      }
     },
     {
       "slug": "dogovor-soprovozhdeniya",
@@ -303,10 +317,10 @@
         "excerptQuestionHeadings": 8
       },
       "referencePreviouslyObservedInitialGroups": 18,
-      "standardInitialGroupsExcludingPartySelectors": 15,
-      "standardInitialExplicitAndOptionalOptions": 76,
-      "extendedInitialGroupsExcludingPartySelectors": 21,
-      "extendedTotalGroups": 28,
+      "standardInitialGroupsExcludingPartySelectors": 20,
+      "standardInitialExplicitAndOptionalOptions": 123,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 29,
       "advancedQuestionIds": [
         "final_fee_expenses",
         "acceptance",
@@ -333,7 +347,8 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity"
+        "final_validity",
+        "semantic_info_rights"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -347,10 +362,15 @@
         "term",
         "special_support_report",
         "price_calculation",
+        "payment",
+        "payment_method",
+        "tax",
         "final_result_warranty",
         "final_fee_confidential",
+        "semantic_info_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -359,7 +379,14 @@
         "final_appendix"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [
+        "semantic_info_rights"
+      ],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 1,
+        "newExplicitOptions": 14
+      }
     },
     {
       "slug": "dogovor-perevozki-gruza",
@@ -440,13 +467,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_cargo_retention",
-        "catalog_cargo_preparation",
-        "catalog_cargo_wrong_info",
-        "catalog_cargo_vehicle_failure"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "dogovor-arendy-instrumenta",
@@ -467,10 +489,10 @@
         "excerptQuestionHeadings": 7
       },
       "referencePreviouslyObservedInitialGroups": 16,
-      "standardInitialGroupsExcludingPartySelectors": 24,
-      "standardInitialExplicitAndOptionalOptions": 115,
-      "extendedInitialGroupsExcludingPartySelectors": 27,
-      "extendedTotalGroups": 29,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 129,
+      "extendedInitialGroupsExcludingPartySelectors": 29,
+      "extendedTotalGroups": 31,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -481,11 +503,15 @@
         "final_rent_ownership",
         "final_rent_extension",
         "rent_interval",
+        "deposit",
+        "final_rent_damage",
         "disputes",
         "contract_notice",
         "contract_end",
         "contract_force",
-        "final_validity"
+        "final_validity",
+        "semantic_rent_period",
+        "final_vehicle_buyout"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -495,6 +521,7 @@
       },
       "standardInitialOrder": [
         "final_rent_ownership",
+        "semantic_rent_period",
         "term",
         "final_rent_extension",
         "special_tool_consumables",
@@ -502,6 +529,7 @@
         "tax",
         "payment_method",
         "deposit",
+        "final_vehicle_buyout",
         "transfer",
         "transfer_docs",
         "maintenance",
@@ -520,7 +548,15 @@
         "final_appendix"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [
+        "semantic_rent_period",
+        "final_vehicle_buyout"
+      ],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 2,
+        "newExplicitOptions": 15
+      }
     },
     {
       "slug": "dogovor-razrabotki-sayta",
@@ -612,11 +648,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_digital_object",
-        "catalog_digital_author"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "dogovor-sozdaniya-logotipa",
@@ -641,16 +674,15 @@
         "excerptQuestionHeadings": 21
       },
       "referencePreviouslyObservedInitialGroups": 21,
-      "standardInitialGroupsExcludingPartySelectors": 20,
-      "standardInitialExplicitAndOptionalOptions": 80,
-      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 124,
+      "extendedInitialGroupsExcludingPartySelectors": 33,
       "extendedTotalGroups": 35,
       "advancedQuestionIds": [
         "adapt_digital_stages",
         "defects",
         "final_result_warranty",
         "final_quality_remedy",
-        "final_fee_expenses",
         "penalty",
         "final_fee_confidential",
         "final_execution",
@@ -696,11 +728,16 @@
         "acceptance",
         "revisions",
         "price_calculation",
+        "tax",
+        "payment",
+        "payment_method",
+        "final_fee_expenses",
         "third",
         "final_change_task",
         "final_author_warranty",
         "specific_condition",
         "final_delay_performer",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -709,9 +746,12 @@
         "final_appendix"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_digital_object"
-      ]
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 12
+      }
     },
     {
       "slug": "dogovor-fotosyomki",
@@ -728,12 +768,11 @@
         "excerptQuestionHeadings": 5
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 91,
-      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 144,
+      "extendedInitialGroupsExcludingPartySelectors": 32,
       "extendedTotalGroups": 34,
       "advancedQuestionIds": [
-        "final_fee_expenses",
         "acceptance",
         "defects",
         "service_delivery_form",
@@ -774,6 +813,10 @@
         "final_task_spec",
         "final_author_warranty",
         "price_calculation",
+        "payment",
+        "payment_method",
+        "final_fee_expenses",
+        "tax",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -781,6 +824,7 @@
         "revisions",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -790,7 +834,12 @@
         "specific_condition"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 12
+      }
     },
     {
       "slug": "dogovor-videosemki",
@@ -807,12 +856,11 @@
         "excerptQuestionHeadings": 5
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 91,
-      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 144,
+      "extendedInitialGroupsExcludingPartySelectors": 32,
       "extendedTotalGroups": 34,
       "advancedQuestionIds": [
-        "final_fee_expenses",
         "acceptance",
         "defects",
         "service_delivery_form",
@@ -853,6 +901,10 @@
         "final_task_spec",
         "final_author_warranty",
         "price_calculation",
+        "payment",
+        "payment_method",
+        "final_fee_expenses",
+        "tax",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -860,6 +912,7 @@
         "revisions",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -869,7 +922,12 @@
         "specific_condition"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 12
+      }
     },
     {
       "slug": "dogovor-vedeniya-socsetey",
@@ -886,9 +944,9 @@
         "excerptQuestionHeadings": 4
       },
       "referencePreviouslyObservedInitialGroups": 14,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 91,
-      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 140,
+      "extendedInitialGroupsExcludingPartySelectors": 32,
       "extendedTotalGroups": 34,
       "advancedQuestionIds": [
         "final_fee_expenses",
@@ -932,6 +990,9 @@
         "final_task_spec",
         "final_author_warranty",
         "price_calculation",
+        "payment",
+        "payment_method",
+        "tax",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -939,6 +1000,7 @@
         "revisions",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -948,7 +1010,12 @@
         "specific_condition"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 12
+      }
     },
     {
       "slug": "dogovor-dizayna",
@@ -1038,10 +1105,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_digital_object"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "dogovor-konsultacii",
@@ -1112,7 +1177,7 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -1195,10 +1260,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_work_permit"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "dogovor-remonta-pomeshcheniya",
@@ -1281,10 +1344,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_work_permit"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "dogovor-stroitelstva",
@@ -1372,10 +1433,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_work_permit"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "dogovor-uborki-pomeshcheniya",
@@ -1463,7 +1522,7 @@
         "cleaning_valuables",
         "cleaning_before"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": [],
       "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified."
     },
@@ -1549,7 +1608,7 @@
         "disputes",
         "final_appendix"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -1633,7 +1692,7 @@
         "disputes",
         "final_appendix"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -1719,7 +1778,7 @@
         "disputes",
         "final_appendix"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -1745,10 +1804,10 @@
         "excerptQuestionHeadings": 18
       },
       "referencePreviouslyObservedInitialGroups": 17,
-      "standardInitialGroupsExcludingPartySelectors": 32,
-      "standardInitialExplicitAndOptionalOptions": 139,
-      "extendedInitialGroupsExcludingPartySelectors": 35,
-      "extendedTotalGroups": 37,
+      "standardInitialGroupsExcludingPartySelectors": 33,
+      "standardInitialExplicitAndOptionalOptions": 150,
+      "extendedInitialGroupsExcludingPartySelectors": 36,
+      "extendedTotalGroups": 38,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -1760,11 +1819,15 @@
         "catalog_vehicle_rent_mode",
         "final_rent_extension",
         "rent_interval",
+        "deposit",
+        "final_vehicle_buyout",
+        "final_rent_damage",
         "disputes",
         "contract_notice",
         "contract_end",
         "contract_force",
-        "final_validity"
+        "final_validity",
+        "semantic_rent_period"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -1774,6 +1837,7 @@
       },
       "standardInitialOrder": [
         "final_rent_ownership",
+        "semantic_rent_period",
         "catalog_vehicle_rent_mode",
         "term",
         "final_rent_extension",
@@ -1808,8 +1872,13 @@
       ],
       "latestModelChanged": true,
       "latestAddedQuestionIds": [
-        "catalog_vehicle_rent_mode"
-      ]
+        "semantic_rent_period"
+      ],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 1,
+        "newExplicitOptions": 15
+      }
     },
     {
       "slug": "dogovor-predvaritelnoy-kupli-prodazhi",
@@ -1829,21 +1898,27 @@
         "excerptQuestionHeadings": 35
       },
       "referencePreviouslyObservedInitialGroups": 27,
-      "standardInitialGroupsExcludingPartySelectors": 22,
-      "standardInitialExplicitAndOptionalOptions": 86,
-      "extendedInitialGroupsExcludingPartySelectors": 24,
-      "extendedTotalGroups": 26,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 102,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 31,
       "advancedQuestionIds": [
         "final_execution",
         "review_copies",
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
+        "review_prelim_registration_fee",
         "contract_end",
         "contract_force",
         "disputes",
         "contract_notice",
-        "final_validity"
+        "final_validity",
+        "semantic_prelim_object",
+        "semantic_prelim_extract",
+        "semantic_prelim_proxy_1",
+        "semantic_prelim_proxy_2",
+        "semantic_prelim_main_payment"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -1852,12 +1927,16 @@
         "additionalFocusedRead": false
       },
       "standardInitialOrder": [
+        "semantic_prelim_object",
         "special_preliminary_checks",
         "review_prelim_encumbrance",
         "review_prelim_seller_docs",
+        "semantic_prelim_proxy_2",
+        "semantic_prelim_proxy_1",
         "review_prelim_buyer_funds",
         "catalog_prelim_credit",
         "advance",
+        "semantic_prelim_main_payment",
         "term",
         "review_prelim_registration_fee",
         "final_property_expenses",
@@ -1877,8 +1956,17 @@
       ],
       "latestModelChanged": true,
       "latestAddedQuestionIds": [
-        "catalog_prelim_credit"
-      ]
+        "semantic_prelim_object",
+        "semantic_prelim_extract",
+        "semantic_prelim_proxy_2",
+        "semantic_prelim_proxy_1",
+        "semantic_prelim_main_payment"
+      ],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 5,
+        "newExplicitOptions": 15
+      }
     },
     {
       "slug": "yuridicheskie-uslugi",
@@ -1950,7 +2038,7 @@
         "final_appendix",
         "specific_condition"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -2028,7 +2116,7 @@
         "final_appendix",
         "specific_condition"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -2045,12 +2133,11 @@
         "excerptQuestionHeadings": 3
       },
       "referencePreviouslyObservedInitialGroups": 23,
-      "standardInitialGroupsExcludingPartySelectors": 16,
-      "standardInitialExplicitAndOptionalOptions": 79,
-      "extendedInitialGroupsExcludingPartySelectors": 22,
-      "extendedTotalGroups": 29,
+      "standardInitialGroupsExcludingPartySelectors": 22,
+      "standardInitialExplicitAndOptionalOptions": 130,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 30,
       "advancedQuestionIds": [
-        "final_fee_expenses",
         "acceptance",
         "defects",
         "service_delivery_form",
@@ -2075,7 +2162,8 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity"
+        "final_validity",
+        "semantic_info_rights"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -2089,10 +2177,16 @@
         "term",
         "special_support_priority",
         "price_calculation",
+        "payment",
+        "payment_method",
+        "final_fee_expenses",
+        "tax",
         "final_result_warranty",
         "final_fee_confidential",
+        "semantic_info_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -2102,7 +2196,14 @@
         "specific_condition"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [
+        "semantic_info_rights"
+      ],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 1,
+        "newExplicitOptions": 14
+      }
     },
     {
       "slug": "prokat",
@@ -2179,7 +2280,7 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -2249,11 +2350,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_gift_value",
-        "catalog_gift_cancel"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "prodazha-garazha",
@@ -2319,13 +2417,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_sale_credit",
-        "catalog_sale_deposit",
-        "catalog_sale_broker",
-        "catalog_sale_items"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "prodazha-zemli",
@@ -2396,15 +2489,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_land_extract",
-        "catalog_land_buildings",
-        "catalog_sale_credit",
-        "catalog_sale_deposit",
-        "catalog_sale_broker",
-        "catalog_sale_items"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "franshiza",
@@ -2479,11 +2565,8 @@
         "disputes",
         "contract_notice"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_license_territory",
-        "catalog_license_delivery"
-      ],
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": [],
       "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified."
     },
     {
@@ -2508,18 +2591,21 @@
       },
       "referencePreviouslyObservedInitialGroups": 12,
       "standardInitialGroupsExcludingPartySelectors": 16,
-      "standardInitialExplicitAndOptionalOptions": 68,
+      "standardInitialExplicitAndOptionalOptions": 71,
       "extendedInitialGroupsExcludingPartySelectors": 17,
       "extendedTotalGroups": 19,
       "advancedQuestionIds": [
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
+        "assignment_materials",
+        "rights_transfer",
         "contract_force",
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity"
+        "final_validity",
+        "review_copies"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -2546,9 +2632,12 @@
         "final_appendix"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_rights_encumbrance"
-      ]
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 5
+      }
     },
     {
       "slug": "veterinarnye-uslugi",
@@ -2565,12 +2654,11 @@
         "excerptQuestionHeadings": 5
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 16,
-      "standardInitialExplicitAndOptionalOptions": 79,
-      "extendedInitialGroupsExcludingPartySelectors": 22,
-      "extendedTotalGroups": 29,
+      "standardInitialGroupsExcludingPartySelectors": 22,
+      "standardInitialExplicitAndOptionalOptions": 130,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 30,
       "advancedQuestionIds": [
-        "final_fee_expenses",
         "acceptance",
         "defects",
         "service_delivery_form",
@@ -2595,7 +2683,8 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity"
+        "final_validity",
+        "semantic_info_rights"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -2609,10 +2698,16 @@
         "term",
         "special_vet_consent",
         "price_calculation",
+        "payment",
+        "payment_method",
+        "final_fee_expenses",
+        "tax",
         "final_result_warranty",
         "final_fee_confidential",
+        "semantic_info_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -2622,7 +2717,14 @@
         "specific_condition"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [
+        "semantic_info_rights"
+      ],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 1,
+        "newExplicitOptions": 14
+      }
     },
     {
       "slug": "obuchenie",
@@ -2709,7 +2811,7 @@
         "education_result",
         "final_execution"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": [],
       "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified."
     },
@@ -2728,12 +2830,11 @@
         "excerptQuestionHeadings": 5
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 16,
-      "standardInitialExplicitAndOptionalOptions": 79,
-      "extendedInitialGroupsExcludingPartySelectors": 22,
-      "extendedTotalGroups": 29,
+      "standardInitialGroupsExcludingPartySelectors": 22,
+      "standardInitialExplicitAndOptionalOptions": 130,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 30,
       "advancedQuestionIds": [
-        "final_fee_expenses",
         "acceptance",
         "defects",
         "service_delivery_form",
@@ -2758,7 +2859,8 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity"
+        "final_validity",
+        "semantic_info_rights"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -2772,10 +2874,16 @@
         "term",
         "special_event_changes",
         "price_calculation",
+        "payment",
+        "payment_method",
+        "final_fee_expenses",
+        "tax",
         "final_result_warranty",
         "final_fee_confidential",
+        "semantic_info_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -2785,7 +2893,14 @@
         "specific_condition"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [
+        "semantic_info_rights"
+      ],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 1,
+        "newExplicitOptions": 14
+      }
     },
     {
       "slug": "dostavka-tovarov",
@@ -2806,10 +2921,10 @@
         "excerptQuestionHeadings": 18
       },
       "referencePreviouslyObservedInitialGroups": 24,
-      "standardInitialGroupsExcludingPartySelectors": 27,
-      "standardInitialExplicitAndOptionalOptions": 129,
-      "extendedInitialGroupsExcludingPartySelectors": 35,
-      "extendedTotalGroups": 37,
+      "standardInitialGroupsExcludingPartySelectors": 31,
+      "standardInitialExplicitAndOptionalOptions": 143,
+      "extendedInitialGroupsExcludingPartySelectors": 39,
+      "extendedTotalGroups": 41,
       "advancedQuestionIds": [
         "penalty",
         "final_fee_confidential",
@@ -2824,11 +2939,16 @@
       "mainAnswerSubsetIds": [
         "final_cargo_carrier",
         "final_cargo_subcontract",
+        "cargo_accept",
         "contract_force",
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity"
+        "final_validity",
+        "semantic_cargo_authority",
+        "semantic_delivery_vehicle_breakdown",
+        "semantic_cargo_price_mode",
+        "semantic_cargo_integrity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -2837,6 +2957,7 @@
         "additionalFocusedRead": false
       },
       "standardInitialOrder": [
+        "semantic_cargo_authority",
         "final_cargo_carrier",
         "term",
         "final_cargo_subcontract",
@@ -2847,8 +2968,10 @@
         "cargo_loading",
         "cargo_unloading",
         "cargo_accept",
+        "semantic_delivery_vehicle_breakdown",
         "cargo_insurance",
         "final_cargo_refusal",
+        "semantic_cargo_price_mode",
         "payment",
         "payment_method",
         "catalog_cargo_wrong_info",
@@ -2858,6 +2981,7 @@
         "final_delay_customer",
         "final_cargo_loss",
         "final_delay_performer",
+        "semantic_cargo_integrity",
         "contract_force",
         "contract_end",
         "disputes",
@@ -2867,11 +2991,16 @@
       ],
       "latestModelChanged": true,
       "latestAddedQuestionIds": [
-        "catalog_cargo_retention",
-        "catalog_cargo_preparation",
-        "catalog_cargo_wrong_info",
-        "catalog_cargo_vehicle_failure"
-      ]
+        "semantic_cargo_authority",
+        "semantic_delivery_vehicle_breakdown",
+        "semantic_cargo_price_mode",
+        "semantic_cargo_integrity"
+      ],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 4,
+        "newExplicitOptions": 9
+      }
     },
     {
       "slug": "arenda-parkinga",
@@ -2947,11 +3076,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_subrent_consent",
-        "catalog_rent_broker"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "remont-tehniki",
@@ -2969,14 +3095,13 @@
         "excerptQuestionHeadings": 4
       },
       "referencePreviouslyObservedInitialGroups": 16,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 100,
-      "extendedInitialGroupsExcludingPartySelectors": 29,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 148,
+      "extendedInitialGroupsExcludingPartySelectors": 34,
       "extendedTotalGroups": 36,
       "advancedQuestionIds": [
         "estimate",
         "work_itemization",
-        "final_fee_expenses",
         "defects",
         "service_delivery_form",
         "penalty",
@@ -3019,12 +3144,17 @@
         "special_repair_diagnostics",
         "specific_condition",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
+        "final_fee_expenses",
         "acceptance",
         "work_warranty",
         "final_fee_confidential",
         "work_result_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "work_retention",
         "contract_force",
         "contract_end",
@@ -3034,9 +3164,12 @@
         "final_appendix"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_work_permit"
-      ]
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 12
+      }
     },
     {
       "slug": "perevod-dokumentov",
@@ -3053,12 +3186,11 @@
         "excerptQuestionHeadings": 5
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 16,
-      "standardInitialExplicitAndOptionalOptions": 79,
-      "extendedInitialGroupsExcludingPartySelectors": 22,
-      "extendedTotalGroups": 29,
+      "standardInitialGroupsExcludingPartySelectors": 22,
+      "standardInitialExplicitAndOptionalOptions": 130,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 30,
       "advancedQuestionIds": [
-        "final_fee_expenses",
         "acceptance",
         "defects",
         "service_delivery_form",
@@ -3083,7 +3215,8 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity"
+        "final_validity",
+        "semantic_info_rights"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -3097,10 +3230,16 @@
         "term",
         "special_translation_format",
         "price_calculation",
+        "payment",
+        "payment_method",
+        "final_fee_expenses",
+        "tax",
         "final_result_warranty",
         "final_fee_confidential",
+        "semantic_info_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -3110,7 +3249,14 @@
         "specific_condition"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [
+        "semantic_info_rights"
+      ],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 1,
+        "newExplicitOptions": 14
+      }
     },
     {
       "slug": "landshaftnye-raboty",
@@ -3130,14 +3276,13 @@
         "excerptQuestionHeadings": 10
       },
       "referencePreviouslyObservedInitialGroups": 17,
-      "standardInitialGroupsExcludingPartySelectors": 20,
-      "standardInitialExplicitAndOptionalOptions": 97,
-      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 145,
+      "extendedInitialGroupsExcludingPartySelectors": 33,
       "extendedTotalGroups": 35,
       "advancedQuestionIds": [
         "estimate",
         "work_itemization",
-        "final_fee_expenses",
         "defects",
         "service_delivery_form",
         "penalty",
@@ -3179,12 +3324,17 @@
         "term",
         "special_landscape_care",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
+        "final_fee_expenses",
         "acceptance",
         "work_warranty",
         "final_fee_confidential",
         "work_result_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "work_retention",
         "contract_force",
         "contract_end",
@@ -3194,9 +3344,12 @@
         "final_appendix"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_work_permit"
-      ]
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 12
+      }
     },
     {
       "slug": "izgotovlenie-mebeli",
@@ -3216,14 +3369,13 @@
         "excerptQuestionHeadings": 10
       },
       "referencePreviouslyObservedInitialGroups": 17,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 100,
-      "extendedInitialGroupsExcludingPartySelectors": 29,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 148,
+      "extendedInitialGroupsExcludingPartySelectors": 34,
       "extendedTotalGroups": 36,
       "advancedQuestionIds": [
         "estimate",
         "work_itemization",
-        "final_fee_expenses",
         "defects",
         "service_delivery_form",
         "penalty",
@@ -3266,12 +3418,17 @@
         "specific_condition",
         "special_furniture_measurement",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
+        "final_fee_expenses",
         "acceptance",
         "work_warranty",
         "final_fee_confidential",
         "work_result_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "work_retention",
         "contract_force",
         "contract_end",
@@ -3281,9 +3438,12 @@
         "final_appendix"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_work_permit"
-      ]
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 12
+      }
     },
     {
       "slug": "arenda-reklamnogo-mesta",
@@ -3303,7 +3463,7 @@
       },
       "referencePreviouslyObservedInitialGroups": 22,
       "standardInitialGroupsExcludingPartySelectors": 28,
-      "standardInitialExplicitAndOptionalOptions": 130,
+      "standardInitialExplicitAndOptionalOptions": 137,
       "extendedInitialGroupsExcludingPartySelectors": 31,
       "extendedTotalGroups": 33,
       "advancedQuestionIds": [
@@ -3319,6 +3479,7 @@
         "rent_interval",
         "final_rent_utilities",
         "final_rent_internet",
+        "deposit",
         "contract_end",
         "disputes",
         "contract_force",
@@ -3362,9 +3523,12 @@
         "final_appendix"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_rent_broker"
-      ]
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 7
+      }
     },
     {
       "slug": "ustupka-trebovaniya",
@@ -3437,10 +3601,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_cession_invalid"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "arenda-garazha",
@@ -3522,10 +3684,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_rent_broker"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "arenda-sklada",
@@ -3606,10 +3766,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_rent_broker"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "arenda-ofisa",
@@ -3691,10 +3849,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_rent_broker"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "arenda-spectehniki",
@@ -3780,7 +3936,7 @@
         "machine_sublease",
         "contract_end"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": [],
       "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified. Operator choice follows own editor party fields, rather than preceding party roles."
     },
@@ -3874,10 +4030,8 @@
         "machine_sublease",
         "final_execution"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_vehicle_rent_mode"
-      ],
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": [],
       "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified."
     },
     {
@@ -3964,10 +4118,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_work_permit"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "repetitorstvo",
@@ -3983,7 +4135,7 @@
       "standardInitialGroupsExcludingPartySelectors": 12,
       "standardInitialExplicitAndOptionalOptions": 45,
       "extendedInitialGroupsExcludingPartySelectors": 21,
-      "extendedTotalGroups": 35,
+      "extendedTotalGroups": 36,
       "advancedQuestionIds": [
         "price_calculation",
         "payment",
@@ -4033,7 +4185,8 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity"
+        "final_validity",
+        "semantic_tutor_lesson_place"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -4056,8 +4209,15 @@
         "final_execution"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": [],
-      "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified. Includes separate subject-specific homework choice; reference is related, not tutoring-specific."
+      "latestAddedQuestionIds": [
+        "semantic_tutor_lesson_place"
+      ],
+      "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified. Includes separate subject-specific homework choice; reference is related, not tutoring-specific.",
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 1,
+        "newExplicitOptions": 3
+      }
     },
     {
       "slug": "fotograf-uslugi",
@@ -4074,12 +4234,11 @@
         "excerptQuestionHeadings": 5
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 91,
-      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 144,
+      "extendedInitialGroupsExcludingPartySelectors": 32,
       "extendedTotalGroups": 34,
       "advancedQuestionIds": [
-        "final_fee_expenses",
         "acceptance",
         "defects",
         "service_delivery_form",
@@ -4120,6 +4279,10 @@
         "final_task_spec",
         "final_author_warranty",
         "price_calculation",
+        "payment",
+        "payment_method",
+        "final_fee_expenses",
+        "tax",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -4127,6 +4290,7 @@
         "revisions",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -4136,7 +4300,12 @@
         "specific_condition"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 12
+      }
     },
     {
       "slug": "videosemka",
@@ -4153,12 +4322,11 @@
         "excerptQuestionHeadings": 5
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 91,
-      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 144,
+      "extendedInitialGroupsExcludingPartySelectors": 32,
       "extendedTotalGroups": 34,
       "advancedQuestionIds": [
-        "final_fee_expenses",
         "acceptance",
         "defects",
         "service_delivery_form",
@@ -4199,6 +4367,10 @@
         "final_task_spec",
         "final_author_warranty",
         "price_calculation",
+        "payment",
+        "payment_method",
+        "final_fee_expenses",
+        "tax",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -4206,6 +4378,7 @@
         "revisions",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -4215,7 +4388,12 @@
         "specific_condition"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 12
+      }
     },
     {
       "slug": "smm-uslugi",
@@ -4232,9 +4410,9 @@
         "excerptQuestionHeadings": 4
       },
       "referencePreviouslyObservedInitialGroups": 14,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 91,
-      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 140,
+      "extendedInitialGroupsExcludingPartySelectors": 32,
       "extendedTotalGroups": 34,
       "advancedQuestionIds": [
         "final_fee_expenses",
@@ -4278,6 +4456,9 @@
         "final_task_spec",
         "final_author_warranty",
         "price_calculation",
+        "payment",
+        "payment_method",
+        "tax",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -4285,6 +4466,7 @@
         "revisions",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -4294,7 +4476,12 @@
         "specific_condition"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 12
+      }
     },
     {
       "slug": "seo-uslugi",
@@ -4311,9 +4498,9 @@
         "excerptQuestionHeadings": 4
       },
       "referencePreviouslyObservedInitialGroups": 14,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 91,
-      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 140,
+      "extendedInitialGroupsExcludingPartySelectors": 32,
       "extendedTotalGroups": 34,
       "advancedQuestionIds": [
         "final_fee_expenses",
@@ -4357,6 +4544,9 @@
         "final_task_spec",
         "final_author_warranty",
         "price_calculation",
+        "payment",
+        "payment_method",
+        "tax",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -4364,6 +4554,7 @@
         "revisions",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -4373,7 +4564,12 @@
         "specific_condition"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 12
+      }
     },
     {
       "slug": "razrabotka-mobilnogo-prilozheniya",
@@ -4398,16 +4594,15 @@
         "excerptQuestionHeadings": 23
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 84,
-      "extendedInitialGroupsExcludingPartySelectors": 29,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 128,
+      "extendedInitialGroupsExcludingPartySelectors": 34,
       "extendedTotalGroups": 36,
       "advancedQuestionIds": [
         "adapt_digital_stages",
         "defects",
         "final_result_warranty",
         "final_quality_remedy",
-        "final_fee_expenses",
         "penalty",
         "final_fee_confidential",
         "final_execution",
@@ -4454,11 +4649,16 @@
         "acceptance",
         "revisions",
         "price_calculation",
+        "tax",
+        "payment",
+        "payment_method",
+        "final_fee_expenses",
         "third",
         "final_change_task",
         "final_author_warranty",
         "specific_condition",
         "final_delay_performer",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -4467,10 +4667,12 @@
         "final_appendix"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_digital_object",
-        "catalog_digital_author"
-      ]
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 12
+      }
     },
     {
       "slug": "partnerstvo",
@@ -4537,10 +4739,8 @@
         "contract_notice",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_coop_brand"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "pretenziya-kachestvo-uslug",
@@ -4580,7 +4780,7 @@
         "notice_delivery",
         "claim_attachments"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -4635,7 +4835,7 @@
         "final_balance_settle",
         "final_act_sign"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": [],
       "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified."
     },
@@ -4721,11 +4921,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_subrent_consent",
-        "catalog_rent_broker"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "arenda-zemelnogo-uchastka",
@@ -4807,10 +5004,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_rent_broker"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "arenda-avtomobilya",
@@ -4895,10 +5090,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_vehicle_rent_mode"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "polzovanie-avtomobilem",
@@ -4962,7 +5155,7 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -4980,9 +5173,9 @@
         "excerptQuestionHeadings": 4
       },
       "referencePreviouslyObservedInitialGroups": 14,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 91,
-      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 140,
+      "extendedInitialGroupsExcludingPartySelectors": 32,
       "extendedTotalGroups": 34,
       "advancedQuestionIds": [
         "final_fee_expenses",
@@ -5026,6 +5219,9 @@
         "final_task_spec",
         "final_author_warranty",
         "price_calculation",
+        "payment",
+        "payment_method",
+        "tax",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -5033,6 +5229,7 @@
         "revisions",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -5042,7 +5239,12 @@
         "specific_condition"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 12
+      }
     },
     {
       "slug": "buhgalterskie-uslugi",
@@ -5116,7 +5318,7 @@
         "final_appendix",
         "specific_condition"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -5205,7 +5407,7 @@
         "cleaning_valuables",
         "cleaning_before"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": [],
       "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified."
     },
@@ -5419,10 +5621,8 @@
         "final_execution",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_rights_encumbrance"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "razdel-imushchestva",
@@ -5464,7 +5664,7 @@
         "final_settlement_costs",
         "review_settlement_notary"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -5482,16 +5682,21 @@
         "excerptQuestionHeadings": 2
       },
       "referencePreviouslyObservedInitialGroups": 15,
-      "standardInitialGroupsExcludingPartySelectors": 10,
-      "standardInitialExplicitAndOptionalOptions": 35,
-      "extendedInitialGroupsExcludingPartySelectors": 13,
-      "extendedTotalGroups": 13,
+      "standardInitialGroupsExcludingPartySelectors": 13,
+      "standardInitialExplicitAndOptionalOptions": 48,
+      "extendedInitialGroupsExcludingPartySelectors": 16,
+      "extendedTotalGroups": 16,
       "advancedQuestionIds": [
         "review_claim_loss",
         "review_claim_additional",
         "review_claim_payment"
       ],
-      "mainAnswerSubsetIds": [],
+      "mainAnswerSubsetIds": [
+        "notice_delivery",
+        "semantic_claim_consumer",
+        "semantic_claim_extra_demand",
+        "semantic_claim_term"
+      ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
         "publicPageAccessible": true,
@@ -5501,17 +5706,29 @@
       "standardInitialOrder": [
         "specific_condition",
         "review_claim_breach",
+        "semantic_claim_consumer",
         "final_claim_previous",
         "review_claim_penalty",
+        "semantic_claim_extra_demand",
         "final_claim_details",
         "special_claim_payment_evidence",
+        "semantic_claim_term",
         "review_claim_reply",
         "review_claim_next",
         "notice_delivery",
         "claim_attachments"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [
+        "semantic_claim_consumer",
+        "semantic_claim_extra_demand",
+        "semantic_claim_term"
+      ],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 3,
+        "newExplicitOptions": 9
+      }
     },
     {
       "slug": "kuplya-prodazha",
@@ -5579,7 +5796,7 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -5657,10 +5874,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_rent_broker"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "okazanie-uslug",
@@ -5677,9 +5892,9 @@
         "excerptQuestionHeadings": 5
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 18,
-      "standardInitialExplicitAndOptionalOptions": 85,
-      "extendedInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 135,
+      "extendedInitialGroupsExcludingPartySelectors": 30,
       "extendedTotalGroups": 33,
       "advancedQuestionIds": [
         "service_location",
@@ -5700,7 +5915,8 @@
         "final_service_defect_remedy",
         "catalog_service_delay_customer",
         "final_service_exit",
-        "disputes"
+        "disputes",
+        "service_termination"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -5714,6 +5930,10 @@
         "service_start",
         "service_end",
         "service_price_kind",
+        "payment",
+        "service_payment_method",
+        "service_tax",
+        "final_service_expenses",
         "final_service_guarantee",
         "service_confidential",
         "final_service_ip",
@@ -5721,6 +5941,7 @@
         "service_acceptance_period",
         "catalog_service_delay_provider",
         "final_service_defect_remedy",
+        "catalog_service_delay_customer",
         "force",
         "final_service_exit",
         "disputes",
@@ -5729,10 +5950,12 @@
         "final_appendix"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_service_delay_provider",
-        "catalog_service_delay_customer"
-      ]
+      "latestAddedQuestionIds": [],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 0,
+        "newExplicitOptions": 8
+      }
     },
     {
       "slug": "trudovoy",
@@ -5797,11 +6020,8 @@
         "review_job_copies",
         "review_job_disputes"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_job_special_conditions",
-        "catalog_job_employer_duties"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "podryad",
@@ -5890,10 +6110,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_work_permit"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "zaim",
@@ -6061,9 +6279,10 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity"
+        "final_validity",
+        "term"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -6123,7 +6342,7 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -6190,11 +6409,8 @@
         "final_appendix",
         "contract_end"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_nda_categories",
-        "catalog_nda_owner"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "hranenie",
@@ -6391,7 +6607,7 @@
         "disputes",
         "final_appendix"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -6467,7 +6683,7 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -6577,13 +6793,8 @@
         "final_execution",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_gift_object",
-        "catalog_gift_value",
-        "catalog_gift_faults",
-        "catalog_gift_cancel"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "mena",
@@ -6599,7 +6810,7 @@
       "standardInitialGroupsExcludingPartySelectors": 12,
       "standardInitialExplicitAndOptionalOptions": 40,
       "extendedInitialGroupsExcludingPartySelectors": 20,
-      "extendedTotalGroups": 24,
+      "extendedTotalGroups": 38,
       "advancedQuestionIds": [
         "property_identification",
         "acceptance",
@@ -6616,8 +6827,22 @@
       ],
       "mainAnswerSubsetIds": [
         "exchange_object_1",
+        "exchange_1_vehicle_kit",
+        "exchange_1_registration",
+        "exchange_1_warranty",
+        "exchange_1_animal_docs",
+        "exchange_1_marital",
+        "exchange_1_tax",
         "exchange_object_2",
+        "exchange_2_vehicle_kit",
+        "exchange_2_registration",
+        "exchange_2_warranty",
+        "exchange_2_animal_docs",
+        "exchange_2_marital",
+        "exchange_2_tax",
         "difference",
+        "exchange_difference_timing",
+        "exchange_difference_method",
         "transfer",
         "transfer_docs",
         "final_property_title",
@@ -6654,8 +6879,28 @@
         "final_property_expenses"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": [],
-      "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified."
+      "latestAddedQuestionIds": [
+        "exchange_1_vehicle_kit",
+        "exchange_1_registration",
+        "exchange_1_warranty",
+        "exchange_1_animal_docs",
+        "exchange_1_marital",
+        "exchange_1_tax",
+        "exchange_2_vehicle_kit",
+        "exchange_2_registration",
+        "exchange_2_warranty",
+        "exchange_2_animal_docs",
+        "exchange_2_marital",
+        "exchange_2_tax",
+        "exchange_difference_timing",
+        "exchange_difference_method"
+      ],
+      "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified.",
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 14,
+        "newExplicitOptions": 33
+      }
     },
     {
       "slug": "remont-kvartiry",
@@ -6740,10 +6985,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_work_permit"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "razrabotka-sayta",
@@ -6835,11 +7078,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_digital_object",
-        "catalog_digital_author"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "dizayn-uslugi",
@@ -6929,10 +7169,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_digital_object"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "perevozka-gruza",
@@ -7013,13 +7251,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_cargo_retention",
-        "catalog_cargo_preparation",
-        "catalog_cargo_wrong_info",
-        "catalog_cargo_vehicle_failure"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "agentskiy-dogovor",
@@ -7086,11 +7319,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_agency_territory",
-        "catalog_agency_currency"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "dogovor-komissii",
@@ -7162,7 +7392,7 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -7233,11 +7463,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_mandate_authority",
-        "catalog_mandate_quality"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "licenzionny-dogovor",
@@ -7296,11 +7523,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_license_territory",
-        "catalog_license_delivery"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "avtorskiy-zakaz",
@@ -7389,10 +7613,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_digital_object"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "distancionny-trudovoy",
@@ -7448,10 +7670,8 @@
         "review_job_copies",
         "review_job_disputes"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_job_employer_duties"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "raspiska-dolga",
@@ -7495,10 +7715,8 @@
         "receipt_balance",
         "receipt_currency"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_receipt_place"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "dopolnitelnoe-soglashenie",
@@ -7543,10 +7761,8 @@
         "transfer_docs",
         "review_amend_history"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_amend_termination"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "rastorzhenie-dogovora",
@@ -7593,10 +7809,8 @@
         "review_termination_annex",
         "termination_final_act"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_termination_disputes"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "akt-uslug",
@@ -7633,7 +7847,7 @@
         "adapt_notice_delivery",
         "review_act_copies"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -7672,7 +7886,7 @@
         "adapt_notice_delivery",
         "review_act_copies"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -7710,7 +7924,7 @@
         "final_authority_certification",
         "authority_termination"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -7726,21 +7940,26 @@
         "excerptQuestionHeadings": 8
       },
       "referencePreviouslyObservedInitialGroups": 31,
-      "standardInitialGroupsExcludingPartySelectors": 29,
-      "standardInitialExplicitAndOptionalOptions": 131,
-      "extendedInitialGroupsExcludingPartySelectors": 31,
-      "extendedTotalGroups": 34,
+      "standardInitialGroupsExcludingPartySelectors": 33,
+      "standardInitialExplicitAndOptionalOptions": 146,
+      "extendedInitialGroupsExcludingPartySelectors": 35,
+      "extendedTotalGroups": 38,
       "advancedQuestionIds": [
         "final_execution",
         "review_copies",
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
+        "final_coop_ip",
         "final_validity",
         "contract_force",
         "contract_end",
         "disputes",
-        "contract_notice"
+        "contract_notice",
+        "semantic_coop_goal",
+        "semantic_coop_losses",
+        "semantic_coop_limit",
+        "semantic_coop_amend"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -7749,6 +7968,7 @@
         "additionalFocusedRead": true
       },
       "standardInitialOrder": [
+        "semantic_coop_goal",
         "final_coop_territory",
         "final_coop_marketing",
         "final_coop_contributions",
@@ -7768,6 +7988,8 @@
         "final_coop_publicity",
         "final_coop_warranties",
         "penalty",
+        "semantic_coop_losses",
+        "semantic_coop_limit",
         "term",
         "final_validity",
         "coop_exit",
@@ -7776,13 +7998,22 @@
         "contract_force",
         "contract_end",
         "disputes",
+        "semantic_coop_amend",
         "contract_notice",
         "final_appendix"
       ],
       "latestModelChanged": true,
       "latestAddedQuestionIds": [
-        "catalog_coop_brand"
-      ]
+        "semantic_coop_goal",
+        "semantic_coop_losses",
+        "semantic_coop_limit",
+        "semantic_coop_amend"
+      ],
+      "latestSemanticReview": {
+        "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
+        "newGroups": 4,
+        "newExplicitOptions": 12
+      }
     },
     {
       "slug": "dogovor-rassrochki",
@@ -7824,7 +8055,7 @@
         "review_debt_disputes",
         "review_debt_copies"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -7892,13 +8123,8 @@
         "contract_end",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_pledge_basis",
-        "catalog_pledge_later",
-        "catalog_pledge_current_repair",
-        "catalog_pledge_major_repair"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "dogovor-podryada-stroitelstvo",
@@ -7986,10 +8212,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_work_permit"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "dogovor-postavki-oborudovaniya",
@@ -8078,9 +8302,10 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity"
+        "final_validity",
+        "term"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -8152,7 +8377,7 @@
         "final_appendix",
         "specific_condition"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -8224,7 +8449,7 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
+      "latestModelChanged": false,
       "latestAddedQuestionIds": []
     },
     {
@@ -8407,12 +8632,8 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_sublicense_owner",
-        "catalog_license_territory",
-        "catalog_license_delivery"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     },
     {
       "slug": "dogovor-sotrudnichestva",
@@ -8479,10 +8700,8 @@
         "contract_notice",
         "final_appendix"
       ],
-      "latestModelChanged": true,
-      "latestAddedQuestionIds": [
-        "catalog_coop_brand"
-      ]
+      "latestModelChanged": false,
+      "latestAddedQuestionIds": []
     }
   ],
   "currentPublicPagesRequested": 79,
@@ -8501,5 +8720,56 @@
     "samePurposeRoutes": 82,
     "relatedRoutes": 28,
     "allExternalBranchesVerified": false
+  },
+  "latestRelatedReview": {
+    "allRelatedRoutesReviewed": 28,
+    "changedRoutes": [
+      "dogovor-ekspertizy",
+      "dogovor-soprovozhdeniya",
+      "dogovor-arendy-instrumenta",
+      "dogovor-sozdaniya-logotipa",
+      "dogovor-fotosyomki",
+      "dogovor-videosemki",
+      "dogovor-vedeniya-socsetey",
+      "dogovor-arendy-motocikla",
+      "dogovor-predvaritelnoy-kupli-prodazhi",
+      "tehnicheskaya-podderzhka",
+      "tovarny-znak",
+      "veterinarnye-uslugi",
+      "organizaciya-meropriyatiya",
+      "dostavka-tovarov",
+      "remont-tehniki",
+      "perevod-dokumentov",
+      "landshaftnye-raboty",
+      "izgotovlenie-mebeli",
+      "arenda-reklamnogo-mesta",
+      "repetitorstvo",
+      "fotograf-uslugi",
+      "videosemka",
+      "smm-uslugi",
+      "seo-uslugi",
+      "razrabotka-mobilnogo-prilozheniya",
+      "marketingovye-uslugi",
+      "pretenziya-vozvrat-deneg",
+      "okazanie-uslug",
+      "mena",
+      "dogovor-sovmestnoy-deyatelnosti"
+    ],
+    "externalBranchParity": "not verified",
+    "observedReferenceCategories": [
+      "information services",
+      "general services",
+      "advertising services",
+      "movable property rent",
+      "preliminary real estate sale",
+      "assignment of exclusive rights",
+      "cargo carriage",
+      "general rental",
+      "education",
+      "claims",
+      "partnership",
+      "movable exchange"
+    ],
+    "method": "Interactive sample-page review and independent local model mapping; other related reference pages remain based on earlier recorded observations. No direct like-for-like reference for 28 specialized routes."
   }
 }
