@@ -165,6 +165,17 @@ try {
  assert(structuredCount>0);console.log('Conditional branch checks: '+branchCases+'; stale branch cases in sampled catalogue: '+staleCases+'; structured sanctions: '+structuredCount);
  assert.equal(questionTypes.size,504);assert.equal(guidance,3237);
  console.log('Question context: '+guidance+' groups, '+questionTypes.size+' distinct types; all explicit option previews and display labels valid');
+ const supplyNew=contractModel(templates.find(t=>t.slug==='dogovor-postavki'));
+ assert.deepEqual(activeEditorChoices(supplyNew.choices,{supply_goods_kind:'Ассортимент в спецификации'},{},true).find(q=>q.id==='supply_list').options,['Таблица нескольких позиций']);
+ const subrent=contractModel(templates.find(t=>t.slug==='subarenda-pomeshcheniya'));
+ assert.deepEqual(activeEditorChoices(subrent.choices,{},{},true).find(q=>q.id==='final_rent_ownership').options,['Иное подтверждённое основание']);
+ for(const slug of ['licenzionny-dogovor','dogovor-sublicenzii','franshiza']){
+  const license=contractModel(templates.find(t=>t.slug===slug));
+  assert(!license.fields.some(f=>f.id==='territory'));
+  const territory=license.choices.find(q=>q.id==='catalog_license_territory');
+  assert.equal(territory.details['На территории Российской Федерации'].length,0);
+  assert(territory.details['Иная согласованная территория'].some(f=>f.id==='territory'));
+ }
  const workScenario=contractModel(templates.find(t=>t.slug==='podryad'));
  const workRights=activeEditorChoices(workScenario.choices,{},{},true).find(q=>q.id==='work_result_rights');
  assert(workRights.details['Исключительное право передаётся заказчику'].length===3);
