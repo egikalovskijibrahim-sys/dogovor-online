@@ -20,9 +20,19 @@ def handle(route):
     body=request.post_data_json if request.post_data else None
     REQUESTS.append((path,request.method,body))
     if path=="/auth/v1/signup":
-        route.fulfill(status=403,headers=headers,body=json.dumps({"error_code":"email_address_not_authorized","msg":"Email address not authorized"}))
+        count=sum(1 for endpoint,method,body in REQUESTS if endpoint==path)
+        if count==1:
+            route.fulfill(status=403,headers=headers,body=json.dumps({"error_code":"email_address_not_authorized","msg":"Email address not authorized"}))
+        else:
+            route.fulfill(status=200,headers=headers,body=json.dumps(USER))
         return
-    if path=="/auth/v1/recover" or path=="/auth/v1/logout":
+    if path=="/auth/v1/resend":
+        count=sum(1 for endpoint,method,body in REQUESTS if endpoint==path)
+        if count==1:
+            route.fulfill(status=429,headers=headers,body=json.dumps({"error_code":"over_email_send_rate_limit","msg":"For security purposes, you can only request this after 2 seconds."}))
+            return
+        payload={}
+    elif path=="/auth/v1/recover" or path=="/auth/v1/logout":
         payload={}
     elif path=="/auth/v1/user":
         payload=USER
@@ -55,6 +65,36 @@ with sync_playwright() as p:
     page.get_by_role("button",name="Отправить ссылку").click()
     expect(page.get_by_text("Если аккаунт существует",exact=False)).to_be_visible()
     assert ("/auth/v1/recover","POST",{"email":EMAIL}) in REQUESTS
+    # A real provider-style 429 must show a short timer, not trip a new request.
+    page=browser.new_page()
+    page.route(HOST+"/**",handle)
+    page.goto(BASE+"/account/")
+    page.get_by_label("Логин или email").fill(EMAIL)
+    page.get_by_role("button",name="Отправить письмо подтверждения повторно").click()
+    expect(page.get_by_role("alert").filter(has_text="Сервер ограничил частоту")).to_be_visible()
+    expect(page.get_by_role("button",name="Отправить повторно через",exact=False)).to_be_disabled()
+    expect(page.get_by_role("button",name="Отправить письмо подтверждения повторно")).to_be_enabled(timeout=6000)
+    page.get_by_role("button",name="Отправить письмо подтверждения повторно").click()
+    expect(page.get_by_text("Если email ещё не подтверждён",exact=False)).to_be_visible()
+    expect(page.get_by_role("button",name="Отправить повторно через",exact=False)).to_be_disabled()
+    assert sum(1 for endpoint,method,body in REQUESTS if endpoint=="/auth/v1/resend")==2
+    page.get_by_role("button",name="Забыли пароль?").click()
+    expect(page.get_by_role("button",name="Отправить ссылку")).to_be_disabled()
+    page.get_by_label("Email",exact=True).fill("other@example.invalid")
+    expect(page.get_by_role("button",name="Отправить ссылку")).to_be_enabled()
+    # Successful signup also starts the cooldown before the first resend.
+    page=browser.new_page()
+    page.route(HOST+"/**",handle)
+    page.goto(BASE+"/account/")
+    page.get_by_role("button",name="Регистрация",exact=True).click()
+    page.get_by_label("Ваше имя").fill("QA")
+    page.get_by_label("Email",exact=True).fill(EMAIL)
+    page.get_by_label("Пароль",exact=True).fill(PASSWORD)
+    page.get_by_label("Повторите пароль",exact=True).fill(PASSWORD)
+    page.locator("input[type=checkbox][required]").check()
+    page.get_by_role("button",name="Создать аккаунт").click()
+    expect(page.get_by_text("Для входа подтвердите email",exact=False)).to_be_visible()
+    expect(page.get_by_role("button",name="Отправить повторно через",exact=False)).to_be_disabled()
     # Simulated provider redirect, no real tokens anywhere.
     page=browser.new_page()
     page.route(HOST+"/**",handle)

@@ -12,7 +12,19 @@ const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||'';
 export const cloudConfigured=!!(base&&key);
 export function readSession():CloudSession|null{if(typeof window==='undefined')return null;try{const storage=window.sessionStorage;const s=JSON.parse(storage.getItem(SESSION_KEY)||'null');return s?.access_token&&s?.refresh_token?s:null;}catch{return null;}}
 function writeSession(s:CloudSession|null){if(typeof window==='undefined')return;try{const storage=window.sessionStorage;if(s)storage.setItem(SESSION_KEY,JSON.stringify({...s,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600)}));else storage.removeItem(SESSION_KEY);}catch{/* Storage may be unavailable in restricted or non-browser environments. */}}
-class CloudError extends Error{constructor(message:string,readonly status:number){super(message);}}
+class CloudError extends Error{constructor(message:string,readonly status:number,readonly retryAfterSeconds?:number){super(message);}}
+export const EMAIL_RESEND_DELAY_SECONDS=60;
+export function emailRetryAfterSeconds(error:unknown):number|undefined{
+ return error instanceof CloudError?error.retryAfterSeconds:undefined;
+}
+function mailRetryDelay(path:string,response:Response,message:string):number|undefined{
+ if(response.status!==429||!/^\/auth\/v1\/(signup|resend|recover)(?:\?|$)/.test(path))return;
+ const header=response.headers.get('Retry-After');
+ const headerSeconds=header?( /^\d+$/.test(header.trim())?Number(header):Math.ceil((Date.parse(header)-Date.now())/1000)):0;
+ const messageSeconds=Number(message.match(/after\s+(\d+)\s+seconds?/i)?.[1]||0);
+ const known=Math.max(0,Number.isFinite(headerSeconds)?headerSeconds:0,messageSeconds);
+ return known>0?Math.ceil(known):EMAIL_RESEND_DELAY_SECONDS;
+}
 class CloudTransportError extends Error{}
 function friendlyError(msg:string):string{
  if(/invalid login credentials/i.test(msg))return 'Неверный логин или пароль.';
@@ -41,7 +53,11 @@ async function request(path:string,options:RequestInit={},token?:string,timeoutM
  try{
   const response=await fetch(base+path,{...options,headers,cache:'no-store',signal:options.signal||controller.signal});
   const raw=await response.text();let data:any=null;try{data=raw?JSON.parse(raw):null;}catch{data=raw;}
-  if(!response.ok)throw new CloudError(friendlyError(String(data?.error_code||'')+' '+String(data?.msg||data?.message||data?.error_description||data?.error||('Ошибка сервиса ('+response.status+').'))),response.status);
+  if(!response.ok){
+   const detail=String(data?.error_code||'')+' '+String(data?.msg||data?.message||data?.error_description||data?.error||('Ошибка сервиса ('+response.status+').'));
+   const retryAfter=mailRetryDelay(path,response,detail);
+   throw new CloudError(retryAfter?'Сервер ограничил частоту отправки писем. Дождитесь окончания таймера и попробуйте снова.':friendlyError(detail),response.status,retryAfter);
+  }
   return data;
  }catch(e:any){
   if(e?.name==='AbortError')throw new CloudTransportError('Сервер не ответил за '+(timeoutMs/1000)+' секунд. Проверьте интернет и повторите подключение.');

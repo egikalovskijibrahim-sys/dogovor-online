@@ -11,13 +11,21 @@ let expectRequest;
 globalThis.fetch=async (url,options)=>{assert.ok(expectRequest,'Unexpected network request');return expectRequest(new URL(url),options);};
 const ok=(value)=>new Response(JSON.stringify(value),{status:200,'headers':{'content-type':'application/json'}});
 const user={id:'qa-user',email:'qa@example.invalid'};
-const {requestPasswordReset,consumeAuthRedirect,finishPasswordReset,readSession,signUp,signIn}=await import('../lib/cloud.ts');
+const {requestPasswordReset,consumeAuthRedirect,finishPasswordReset,readSession,signUp,signIn,resendConfirmation,emailRetryAfterSeconds,EMAIL_RESEND_DELAY_SECONDS}=await import('../lib/cloud.ts');
 expectRequest=(url,opts)=>{assert.equal(url.pathname,'/auth/v1/recover');assert.equal(url.searchParams.get('redirect_to'),'https://example.invalid'+path);assert.deepEqual(JSON.parse(opts.body),{email:user.email});assert.equal(opts.method,'POST');return ok({});};
 await requestPasswordReset(' '+user.email+' ');
 await assert.rejects(requestPasswordReset('invalid'),/корректный email/);
 expectRequest=(url,opts)=>{assert.equal(url.pathname,'/auth/v1/signup');return new Response(JSON.stringify({error_code:'email_address_not_authorized',msg:'Email address not authorized'}),{status:403});};
 await assert.rejects(signUp(user.email,'synthetic-pass','QA'),/Почтовый сервис/);
 assert.equal(readSession(),null);
+for(const [message,headers,expected] of [
+ ['For security purposes, you can only request this after 29 seconds.',{},29],
+ ['Rate limit exceeded',{'Retry-After':'120'},120],
+ ['Rate limit exceeded',{},EMAIL_RESEND_DELAY_SECONDS],
+]){
+ expectRequest=(url,opts)=>{assert.equal(url.pathname,'/auth/v1/resend');assert.deepEqual(JSON.parse(opts.body),{type:'signup',email:user.email});return new Response(JSON.stringify({error_code:'over_email_send_rate_limit',msg:message}),{status:429,headers});};
+ await assert.rejects(resendConfirmation(user.email),error=>emailRetryAfterSeconds(error)===expected&&/таймера/.test(error.message));
+}
 location.hash='#type=recovery&access_token=test-recovery-access&refresh_token=test-recovery-refresh';
 expectRequest=(url,opts)=>{assert.equal(url.pathname,'/auth/v1/user');assert.equal(opts.headers.get('Authorization'),'Bearer test-recovery-access');return ok(user);};
 const recovery=await consumeAuthRedirect();
