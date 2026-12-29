@@ -2246,39 +2246,63 @@
       "match": "same-purpose",
       "referenceObservation": {
         "url": "https://dogovor.ru/contracts/view/dogowor-okazaniya-yuridicheskih-uslug",
-        "method": "public-search-excerpts",
+        "method": "live public form; visible choice and representative branch inspection",
         "observedTopicCategories": [
-          "scope",
-          "payment",
-          "term"
+          "party statuses",
+          "task",
+          "qualification",
+          "authority",
+          "delegation",
+          "place",
+          "term",
+          "currency",
+          "payment schedule",
+          "payment method",
+          "acceptance",
+          "performer delay",
+          "quality remedy",
+          "customer delay",
+          "force majeure",
+          "termination",
+          "court",
+          "notices",
+          "validity",
+          "act"
         ],
-        "excerptQuestionHeadings": 4
+        "visibleRadioGroups": 18
       },
       "referencePreviouslyObservedInitialGroups": 18,
       "standardInitialGroupsExcludingPartySelectors": 16,
-      "standardInitialExplicitAndOptionalOptions": 80,
-      "extendedInitialGroupsExcludingPartySelectors": 23,
-      "extendedTotalGroups": 30,
+      "standardInitialExplicitAndOptionalOptions": 63,
+      "extendedInitialGroupsExcludingPartySelectors": 20,
+      "extendedTotalGroups": 32,
       "advancedQuestionIds": [
         "adapt_digital_stages",
+        "tax",
         "final_fee_expenses",
+        "final_result_warranty",
+        "final_fee_confidential",
         "acceptance",
         "defects",
         "service_delivery_form",
         "penalty",
+        "review_court",
         "final_execution",
         "review_copies",
-        "final_attachment_mode"
+        "final_appendix",
+        "final_attachment_mode",
+        "specific_condition",
+        "legal_scope_details"
       ],
       "mainAnswerSubsetIds": [
-        "adapt_digital_stages",
+        "opening_legal_task",
+        "opening_legal_credentials",
+        "legal_authority",
         "third",
         "term",
         "price_calculation",
         "payment",
         "payment_method",
-        "final_result_warranty",
-        "final_fee_confidential",
         "final_delay_performer",
         "final_quality_remedy",
         "final_delay_customer",
@@ -2287,35 +2311,41 @@
         "disputes",
         "contract_notice",
         "final_validity",
-        "opening_legal_task",
-        "opening_legal_credentials"
+        "adapt_digital_stages",
+        "final_result_warranty",
+        "final_fee_confidential",
+        "legal_scope_details"
       ],
-      "externalBranchParity": "not verified",
+      "externalBranchParity": "16 core decisions and 63 standard choices correspond by purpose to observed public choices; additional fields inspected for court representation, authority, terms, currency, advance, sanctions, refusal, selected court, electronic notices and contract period. Combinations and legal validity not exhaustively verified.",
       "latestPublicObservation": {
         "publicPageAccessible": true,
         "visibleGroupSampleCount": 18,
-        "additionalFocusedRead": false
+        "additionalFocusedRead": true,
+        "scope": "Reopened this form; inspected all 18 visible radio groups and representative dependent fields. Independently authored clauses; no assertion of legal equivalence."
       },
       "standardInitialOrder": [
         "opening_legal_task",
         "opening_legal_credentials",
+        "legal_authority",
         "third",
         "term",
         "price_calculation",
-        "final_result_warranty",
-        "final_fee_confidential",
+        "payment",
+        "payment_method",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "final_appendix",
-        "specific_condition"
+        "final_validity"
       ],
-      "latestModelChanged": false,
-      "latestAddedQuestionIds": [],
+      "latestModelChanged": true,
+      "latestAddedQuestionIds": [
+        "legal_authority",
+        "legal_scope_details"
+      ],
       "openingPartyProfile": {
         "statusChoicesByCanonicalParty": [
           [

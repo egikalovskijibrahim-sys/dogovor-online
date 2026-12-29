@@ -44,7 +44,7 @@ prefixes={
  'dogovor-remonta-pomeshcheniya':'opening_repair_object opening_repair_scope',
  'dogovor-konsultacii':'third term price_calculation',
  'dogovor-konsultacionnyh-uslug':'third term price_calculation',
- 'yuridicheskie-uslugi':'opening_legal_task opening_legal_credentials',
+ 'yuridicheskie-uslugi':'opening_legal_task opening_legal_credentials legal_authority third term price_calculation payment payment_method final_delay_performer final_quality_remedy final_delay_customer contract_force contract_end disputes contract_notice final_validity',
  'prokat':'opening_rental_asset opening_rental_title',
  'arenda-parkinga':'opening_parking_type opening_parking_limits',
  'arenda-zemelnogo-uchastka':'opening_land_scope final_rent_ownership term',
