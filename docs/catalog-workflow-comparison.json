@@ -3496,11 +3496,13 @@
         "excerptQuestionHeadings": 4
       },
       "referencePreviouslyObservedInitialGroups": 16,
-      "standardInitialGroupsExcludingPartySelectors": 26,
-      "standardInitialExplicitAndOptionalOptions": 148,
-      "extendedInitialGroupsExcludingPartySelectors": 34,
-      "extendedTotalGroups": 36,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 146,
+      "extendedInitialGroupsExcludingPartySelectors": 35,
+      "extendedTotalGroups": 37,
       "advancedQuestionIds": [
+        "catalog_work_permit",
+        "materials",
         "estimate",
         "work_itemization",
         "defects",
@@ -3528,7 +3530,8 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity"
+        "final_validity",
+        "opening_work_materials"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -3538,9 +3541,8 @@
       },
       "standardInitialOrder": [
         "adapt_digital_stages",
-        "catalog_work_permit",
         "third",
-        "materials",
+        "opening_work_materials",
         "term",
         "special_repair_diagnostics",
         "specific_condition",
@@ -3565,12 +3567,35 @@
         "final_appendix"
       ],
       "latestModelChanged": true,
-      "latestAddedQuestionIds": [],
+      "latestAddedQuestionIds": [
+        "opening_work_materials"
+      ],
       "latestSemanticReview": {
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 0,
         "newExplicitOptions": 12
-      }
+      },
+      "openingPartyProfile": {
+        "statusChoicesByCanonicalParty": [
+          [
+            "Физическое лицо",
+            "Юридическое лицо",
+            "Индивидуальный предприниматель"
+          ],
+          [
+            "Физическое лицо",
+            "Самозанятый",
+            "Индивидуальный предприниматель",
+            "Юридическое лицо"
+          ]
+        ],
+        "displayPartyOrder": [
+          1,
+          2
+        ],
+        "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "openingWorkflowChanged": true
     },
     {
       "slug": "perevod-dokumentov",
@@ -4535,11 +4560,14 @@
         "excerptQuestionHeadings": 20
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 20,
-      "standardInitialExplicitAndOptionalOptions": 96,
-      "extendedInitialGroupsExcludingPartySelectors": 28,
-      "extendedTotalGroups": 35,
+      "standardInitialGroupsExcludingPartySelectors": 21,
+      "standardInitialExplicitAndOptionalOptions": 105,
+      "extendedInitialGroupsExcludingPartySelectors": 32,
+      "extendedTotalGroups": 39,
       "advancedQuestionIds": [
+        "adapt_digital_stages",
+        "catalog_work_permit",
+        "materials",
         "estimate",
         "work_itemization",
         "final_fee_expenses",
@@ -4568,7 +4596,11 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity"
+        "final_validity",
+        "opening_work_materials",
+        "opening_auto_repair_kind",
+        "opening_auto_repair_site",
+        "opening_auto_repair_transfer"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -4577,11 +4609,12 @@
         "additionalFocusedRead": false
       },
       "standardInitialOrder": [
-        "adapt_digital_stages",
-        "catalog_work_permit",
+        "opening_auto_repair_kind",
         "third",
-        "materials",
+        "opening_auto_repair_site",
+        "opening_auto_repair_transfer",
         "term",
+        "opening_work_materials",
         "specific_condition",
         "price_calculation",
         "acceptance",
@@ -4598,8 +4631,34 @@
         "final_validity",
         "final_appendix"
       ],
-      "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestModelChanged": true,
+      "latestAddedQuestionIds": [
+        "opening_auto_repair_kind",
+        "opening_auto_repair_site",
+        "opening_auto_repair_transfer",
+        "opening_work_materials"
+      ],
+      "openingPartyProfile": {
+        "statusChoicesByCanonicalParty": [
+          [
+            "Физическое лицо",
+            "Индивидуальный предприниматель",
+            "Юридическое лицо"
+          ],
+          [
+            "Физическое лицо",
+            "Самозанятый",
+            "Индивидуальный предприниматель",
+            "Юридическое лицо"
+          ]
+        ],
+        "displayPartyOrder": [
+          1,
+          2
+        ],
+        "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "openingWorkflowChanged": true
     },
     {
       "slug": "repetitorstvo",
@@ -8969,7 +9028,30 @@
         "review_amend_history"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "openingPartyProfile": {
+        "statusChoicesByCanonicalParty": [
+          [
+            "Юридическое лицо",
+            "Индивидуальный предприниматель",
+            "Физическое лицо",
+            "Самозанятый",
+            "Иной правовой статус"
+          ],
+          [
+            "Юридическое лицо",
+            "Индивидуальный предприниматель",
+            "Физическое лицо",
+            "Самозанятый",
+            "Иной правовой статус"
+          ]
+        ],
+        "displayPartyOrder": [
+          1,
+          2
+        ],
+        "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      }
     },
     {
       "slug": "rastorzhenie-dogovora",
@@ -9017,7 +9099,30 @@
         "termination_final_act"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "openingPartyProfile": {
+        "statusChoicesByCanonicalParty": [
+          [
+            "Юридическое лицо",
+            "Индивидуальный предприниматель",
+            "Физическое лицо",
+            "Самозанятый",
+            "Иной правовой статус"
+          ],
+          [
+            "Юридическое лицо",
+            "Индивидуальный предприниматель",
+            "Физическое лицо",
+            "Самозанятый",
+            "Иной правовой статус"
+          ]
+        ],
+        "displayPartyOrder": [
+          1,
+          2
+        ],
+        "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      }
     },
     {
       "slug": "akt-uslug",
@@ -9234,11 +9339,19 @@
       },
       "referencePreviouslyObservedInitialGroups": 15,
       "standardInitialGroupsExcludingPartySelectors": 15,
-      "standardInitialExplicitAndOptionalOptions": 55,
-      "extendedInitialGroupsExcludingPartySelectors": 15,
-      "extendedTotalGroups": 15,
-      "advancedQuestionIds": [],
-      "mainAnswerSubsetIds": [],
+      "standardInitialExplicitAndOptionalOptions": 63,
+      "extendedInitialGroupsExcludingPartySelectors": 17,
+      "extendedTotalGroups": 17,
+      "advancedQuestionIds": [
+        "review_debt_basis",
+        "review_debt_documents"
+      ],
+      "mainAnswerSubsetIds": [
+        "review_debt_term",
+        "installment_table",
+        "opening_debt_origin",
+        "opening_debt_past_charges"
+      ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
         "publicPageAccessible": true,
@@ -9246,14 +9359,14 @@
         "additionalFocusedRead": true
       },
       "standardInitialOrder": [
-        "review_debt_basis",
-        "review_debt_documents",
+        "opening_debt_origin",
+        "opening_debt_past_charges",
         "review_debt_term",
-        "review_debt_overdue",
         "installment_table",
-        "payment_method",
         "final_debt_interest",
+        "payment_method",
         "final_debt_allocation",
+        "review_debt_overdue",
         "early_payment",
         "final_debt_security",
         "final_debt_confirmation",
@@ -9262,8 +9375,31 @@
         "review_debt_disputes",
         "review_debt_copies"
       ],
-      "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestModelChanged": true,
+      "latestAddedQuestionIds": [
+        "opening_debt_origin",
+        "opening_debt_past_charges"
+      ],
+      "openingPartyProfile": {
+        "statusChoicesByCanonicalParty": [
+          [
+            "Физическое лицо",
+            "Индивидуальный предприниматель",
+            "Юридическое лицо"
+          ],
+          [
+            "Физическое лицо",
+            "Индивидуальный предприниматель",
+            "Юридическое лицо"
+          ]
+        ],
+        "displayPartyOrder": [
+          1,
+          2
+        ],
+        "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "openingWorkflowChanged": true
     },
     {
       "slug": "dogovor-zaloga",
@@ -9284,21 +9420,26 @@
         "excerptQuestionHeadings": 16
       },
       "referencePreviouslyObservedInitialGroups": 20,
-      "standardInitialGroupsExcludingPartySelectors": 22,
-      "standardInitialExplicitAndOptionalOptions": 83,
-      "extendedInitialGroupsExcludingPartySelectors": 24,
-      "extendedTotalGroups": 26,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 90,
+      "extendedInitialGroupsExcludingPartySelectors": 25,
+      "extendedTotalGroups": 27,
       "advancedQuestionIds": [
         "final_execution",
         "review_copies",
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
+        "pledge_possession",
+        "final_pledge_substitute",
+        "final_pledge_scope",
+        "final_pledge_other_rights",
         "disputes",
         "contract_force",
         "final_validity",
         "contract_notice",
-        "contract_end"
+        "contract_end",
+        "opening_pledge_kind"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -9307,6 +9448,7 @@
         "additionalFocusedRead": false
       },
       "standardInitialOrder": [
+        "opening_pledge_kind",
         "catalog_pledge_basis",
         "term",
         "pledge_possession",
@@ -9330,8 +9472,30 @@
         "contract_end",
         "final_appendix"
       ],
-      "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestModelChanged": true,
+      "latestAddedQuestionIds": [
+        "opening_pledge_kind"
+      ],
+      "openingPartyProfile": {
+        "statusChoicesByCanonicalParty": [
+          [
+            "Физическое лицо",
+            "Индивидуальный предприниматель",
+            "Юридическое лицо"
+          ],
+          [
+            "Физическое лицо",
+            "Индивидуальный предприниматель",
+            "Юридическое лицо"
+          ]
+        ],
+        "displayPartyOrder": [
+          1,
+          2
+        ],
+        "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "openingWorkflowChanged": true
     },
     {
       "slug": "dogovor-podryada-stroitelstvo",
@@ -10041,7 +10205,7 @@
     "method": "Interactive sample-page review and independent local model mapping; other related reference pages remain based on earlier recorded observations. No direct like-for-like reference for 28 specialized routes."
   },
   "latestOpeningReview": {
-    "roleProfiles": 60,
+    "roleProfiles": 66,
     "initialSequenceChangedRoutes": [
       "dogovor-postavki",
       "dogovor-konsultacii",
@@ -10066,8 +10230,13 @@
       "dogovor-porucheniya",
       "raspiska-dolga",
       "dogovor-postavki-oborudovaniya",
-      "dogovor-konsultacionnyh-uslug"
+      "dogovor-konsultacionnyh-uslug",
+      "dogovor-zaloga",
+      "dogovor-rassrochki",
+      "remont-avtomobilya",
+      "remont-tehniki"
     ],
-    "scope": "Directly observed opening question categories and role availability; independently authored decisions. Full external branch or legal parity not verified."
+    "scope": "Directly observed opening question categories and role availability; independently authored decisions. Full external branch or legal parity not verified.",
+    "additionalReview": "Direct interactive observations of pledge, installment and automotive/equipment repair; two agreement types use an additional generic role with explicit details."
   }
 }

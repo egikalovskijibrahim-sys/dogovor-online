@@ -5,7 +5,7 @@ import type {Template} from './templates';
 const status = {
  F:'Физическое лицо', I:'Индивидуальный предприниматель',
  L:'Юридическое лицо', S:'Самозанятый', X:'Иностранный гражданин',
- U:'Учредитель организации'
+ U:'Учредитель организации', O:'Иной правовой статус'
 } as const;
 type Key=keyof typeof status;
 type Profile={options:[string,string];order?:[number,number]};
@@ -42,6 +42,10 @@ register('trudovoy','LIF','FX');
 // Remote employment has a natural-person employee; retain the foreign worker
 // option, even though its reference does not expose a separate status selector.
 register('distancionny-trudovoy','IL','FX');
+register('dogovor-zaloga dogovor-rassrochki','FIL','FIL');
+register('remont-avtomobilya','FIL','FSIL');
+register('remont-tehniki','FLI','FSIL');
+register('dopolnitelnoe-soglashenie rastorzhenie-dogovora','LIFSO','LIFSO');
 export const partyProfileSlugs=Object.keys(profiles);
 export function partyQuestionOrder(t:Template):number[] {
  return profiles[t.slug]?.order||[1,2];

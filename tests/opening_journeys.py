@@ -3,7 +3,7 @@ These assertions concern the local implementation, not complete third-party equi
 import json, os
 from playwright.sync_api import sync_playwright, expect
 BASE=os.getenv('BASE_URL','http://127.0.0.1:3101/dogovor-online').rstrip('/')
-F='Физическое лицо'; L='Юридическое лицо'; I='Индивидуальный предприниматель'; S='Самозанятый'; X='Иностранный гражданин'; U='Учредитель организации'
+F='Физическое лицо'; L='Юридическое лицо'; I='Индивидуальный предприниматель'; S='Самозанятый'; X='Иностранный гражданин'; U='Учредитель организации'; O='Иной правовой статус'
 profiles={
  'zaim':([F,L,I,U],[F,L,I],[1,2]),
  'procentny-zaim':([F,L,I,U],[F,L,I],[1,2]),
@@ -28,6 +28,12 @@ profiles={
  'trudovoy':([L,I,F],[F,X],[1,2]),
  'avtorskiy-zakaz':([L,I,F,X],[I,F,X],[1,2]),
  'nda':([F,I,L,X],[F,I,L,X],[1,2]),
+ 'dogovor-zaloga':([F,I,L],[F,I,L],[1,2]),
+ 'dogovor-rassrochki':([F,I,L],[F,I,L],[1,2]),
+ 'remont-avtomobilya':([F,I,L],[F,S,I,L],[1,2]),
+ 'remont-tehniki':([F,L,I],[F,S,I,L],[1,2]),
+ 'dopolnitelnoe-soglashenie':([L,I,F,S,O],[L,I,F,S,O],[1,2]),
+ 'rastorzhenie-dogovora':([L,I,F,S,O],[L,I,F,S,O],[1,2]),
 }
 prefixes={
  'dogovor-postavki':'supply_goods_kind specific_condition payment tax payment_method term delivery',
@@ -52,6 +58,10 @@ prefixes={
  'dogovor-komissii':'opening_commission_subject opening_commission_channel term',
  'raspiska-dolga':'receipt_purpose opening_receipt_basis payment_method',
  'subarenda-pomeshcheniya':'catalog_subrent_consent term',
+ 'dogovor-zaloga':'opening_pledge_kind catalog_pledge_basis term pledge_possession final_pledge_substitute final_pledge_scope final_pledge_other_rights',
+ 'dogovor-rassrochki':'opening_debt_origin opening_debt_past_charges review_debt_term installment_table final_debt_interest payment_method final_debt_allocation review_debt_overdue',
+ 'remont-avtomobilya':'opening_auto_repair_kind third opening_auto_repair_site opening_auto_repair_transfer term opening_work_materials',
+ 'remont-tehniki':'adapt_digital_stages third opening_work_materials term',
  'partnerstvo':'semantic_coop_goal final_coop_contributions coop_decisions final_coop_authority final_coop_territory coop_profit final_coop_cost_limit final_coop_marketing final_coop_admin final_coop_distribution opening_coop_governance',
 }
 def card(p,id):return p.locator('#choice_'+id)
@@ -101,6 +111,20 @@ with sync_playwright() as pw:
         if slug=='arenda-parkinga':
             pick(p,'opening_parking_limits','По размеру');expect(p.locator('#opening_parking_size')).to_be_visible()
             pick(p,'opening_parking_limits','Дополнительных ограничений нет');expect(p.locator('#opening_parking_size')).to_have_count(0)
+        if slug=='dogovor-zaloga':
+            pick(p,'opening_pledge_kind','Недвижимое имущество');expect(p.locator('#opening_pledge_realty')).to_be_visible()
+            pick(p,'opening_pledge_kind','Движимое имущество');expect(p.locator('#opening_pledge_realty')).to_have_count(0);expect(p.locator('#opening_pledge_movable')).to_be_visible()
+        if slug=='dogovor-rassrochki':
+            pick(p,'installment_table','Таблица');expect(p.locator('#installment_detail_rows')).to_be_visible()
+            pick(p,'installment_table','Равные ежемесячные суммы');expect(p.locator('#installment_detail_rows')).to_have_count(0);expect(p.locator('#opening_debt_equal')).to_be_visible()
+        if slug=='remont-avtomobilya':
+            pick(p,'opening_auto_repair_kind','Ремонт двигателя');expect(p.locator('#opening_auto_repair_details_2')).to_be_visible()
+            pick(p,'opening_auto_repair_kind','Ремонт коробки передач');expect(p.locator('#opening_auto_repair_details_2')).to_have_count(0);expect(p.locator('#opening_auto_repair_details_3')).to_be_visible()
+        if slug=='dopolnitelnoe-soglashenie':
+            p.locator('#status1 label.contract-option').filter(has=p.locator('input[value="Иной правовой статус"]')).click()
+            expect(p.locator('#other_status1')).to_be_visible();expect(p.locator('#other_authority1')).to_be_visible()
+            p.locator('#status1 label.contract-option').filter(has=p.locator('input[value="Физическое лицо"]')).click()
+            expect(p.locator('#other_status1')).to_have_count(0)
         if slug=='trudovoy':
             expect(p.locator('#status2 .party-status-label').first).to_have_text('Гражданин России')
         assert not errors,errors
