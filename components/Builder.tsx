@@ -39,7 +39,8 @@ const statuses=['Физическое лицо','Индивидуальный п
 const isMoneyLoan=(t:Template)=>['zaim','procentny-zaim','besprocentny-zaim'].includes(t.slug);
 function partyStatusField(t:Template,side:number,label:string):Field {
  let options=[...statuses];
- if(isMoneyLoan(t)&&side===1)options=[...statuses,'Учредитель организации'];
+ if(['dogovor-hraneniya','hranenie','dogovor-hraneniya-platnogo'].includes(t.slug))options=['Юридическое лицо','Индивидуальный предприниматель','Физическое лицо'];
+ else if(isMoneyLoan(t)&&side===1)options=[...statuses,'Учредитель организации'];
  else if(t.slug==='razdel-imushchestva')options=['Физическое лицо'];
  else if(/трудов/i.test(t.title)&&side===2)options=['Физическое лицо','Иностранный гражданин'];
  else if(t.slug==='dogovor-arendy-kvartiry')options=label.startsWith('Наниматель ')?['Физическое лицо','Иностранный гражданин']:[...statuses,side===1?'Самозанятый':'Иностранный гражданин'];
@@ -186,11 +187,12 @@ export default function Builder({template:t}:{template:Template}){
  const loanCalcWarning=loanCalcVisible&&values.price&&values.repayment_date&&(calculatedFields.loan_issue_date||values.loan_issue_date)&&!calculatedFields.loan_calc_total;
  const valueFor=(id:string)=>Object.prototype.hasOwnProperty.call(calculatedFields,id)?calculatedFields[id]:values[id];
  const formatReviewUnit=(id:string,unit:string)=>{
-  const periodCount:Record<string,string>={'review_claim_unit':'review_claim_count','loan_claim_unit':'loan_claim_days','review_force_unit':'review_force_count','structured_balance_unit':'structured_balance_days','advance_percent_unit':'advance_percent_days','invoice_unit':'invoice_days','supply_advance_unit':'supply_advance_days','supply_full_unit':'supply_full_days','sale_advance_unit':'sale_advance_days','sale_pack_unit':'sale_pack_days','coop_renew_unit':'coop_renew_count'};
+  const periodCount:Record<string,string>={'review_claim_unit':'review_claim_count','loan_claim_unit':'loan_claim_days','storage_visit_unit':'storage_visit_notice','review_force_unit':'review_force_count','structured_balance_unit':'structured_balance_days','advance_percent_unit':'advance_percent_days','invoice_unit':'invoice_days','supply_advance_unit':'supply_advance_days','supply_full_unit':'supply_full_days','sale_advance_unit':'sale_advance_days','sale_pack_unit':'sale_pack_days','coop_renew_unit':'coop_renew_count'};
   const countId=periodCount[id]||'';
   const count=countId?Number(valueFor(countId)):NaN;
   if(!Number.isInteger(count)||count<1)return unit;
-  const singular:Record<string,string>={'календарных дней':'календарного дня','рабочих дней':'рабочего дня','недель':'недели','месяцев':'месяца'};
+  if(id==='storage_visit_unit'){const n=count%10,c=count%100;const forms:Record<string,string[]>={'часов':['час','часа','часов'],'календарных дней':['календарный день','календарных дня','календарных дней'],'рабочих дней':['рабочий день','рабочих дня','рабочих дней']};return forms[unit]?.[n===1&&c!==11?0:n>=2&&n<=4&&(c<12||c>14)?1:2]||unit;}
+  const singular:Record<string,string>={'календарных дней':'календарного дня','рабочих дней':'рабочего дня','недель':'недели','месяцев':'месяца','часов':'часа'};
   return count%10===1&&count%100!==11?(singular[unit]||unit):unit;
  };
  const fieldVal=(id:string)=>{const f=byField.get(id),v=valueFor(id)?.trim();return !f?'':f.table?'см. таблицу «'+f.table.title+'»':v?dateText(formatReviewUnit(id,v)):f.required?'________________':'';};

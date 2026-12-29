@@ -31,7 +31,9 @@ async def main():
                     context=' '.join((await questions.first.locator('.contract-guide-between .contract-hint').inner_text()).split())
                     assert len(context)>=65
                     for side in (1,2):
-                        await page.locator('#status'+str(side)+' label.contract-option').first.click()
+                        physical=page.locator('#status'+str(side)).get_by_text('Физическое лицо',exact=True)
+                        if await physical.count():await physical.click()
+                        else:await page.locator('#status'+str(side)+' label.contract-option').first.click()
                         await page.locator('#party'+str(side)).fill('Участник '+str(side))
                     for _ in range(100):
                         q=page.locator('.contract-question:not(.party-question):not(.answered)')
