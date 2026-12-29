@@ -163,7 +163,7 @@ try {
   }
  }
  assert(structuredCount>0);console.log('Conditional branch checks: '+branchCases+'; stale branch cases in sampled catalogue: '+staleCases+'; structured sanctions: '+structuredCount);
- assert.equal(questionTypes.size,460);assert.equal(guidance,3144);
+ assert.equal(questionTypes.size,504);assert.equal(guidance,3237);
  console.log('Question context: '+guidance+' groups, '+questionTypes.size+' distinct types; all explicit option previews and display labels valid');
  const workScenario=contractModel(templates.find(t=>t.slug==='podryad'));
  const workRights=activeEditorChoices(workScenario.choices,{},{},true).find(q=>q.id==='work_result_rights');
