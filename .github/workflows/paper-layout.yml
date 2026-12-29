@@ -32,6 +32,8 @@ jobs:
           python -m http.server 3101 --bind 127.0.0.1 --directory /tmp/editor-preview &
           trap 'kill $!' EXIT
           python tests/opening_journeys.py
+          python tests/legal_services_journeys.py
+          EXPORT_DIR=/tmp/dogovor-editor-test/legal-services EXPORT_COUNT=3 python tests/export_quality.py
           python tests/catalog_journeys.py
           python tests/semantic_branches.py
           EXPORT_DIR=/tmp/dogovor-editor-test/catalog-journeys EXPORT_COUNT=18 python tests/export_quality.py
@@ -77,5 +79,6 @@ jobs:
             /tmp/dogovor-editor-test/quality-review-scenarios
             /tmp/dogovor-editor-test/storage-scenarios
             /tmp/dogovor-editor-test/loan-scenarios
+            /tmp/dogovor-editor-test/legal-services
             /tmp/dogovor-editor-test/closure-scenarios
           if-no-files-found: ignore

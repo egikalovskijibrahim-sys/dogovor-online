@@ -25,7 +25,21 @@ export function generatedAttachments(t:Template,answers:Values,choices:EditorCho
  const handover=(explicitVehicleAnnex&&selected('vehicle_appendix_act','Да'))||selected('acceptance','По акту','По подробному акту','Двусторонний акт')||selected('supply_transfer_doc','Передаточный акт')||selected('housing_inventory','Отдельным актом')||selected('transfer_docs','По акту')||selected('final_attachment_mode','Проект акта передачи','Проект акта оказанных услуг');
  // A standalone act is already the relevant document; do not append a second
  // draft act merely because the parties describe its evidence.
- if(kind==='exchange'&&t.slug==='mena'&&selected('transfer','Одновременная передача по акту','Раздельные даты передачи')){
+ if(t.slug==='yuridicheskie-uslugi'){
+  make('handover-act','Приложение — форма акта сдачи и приёмки юридических услуг',[
+   'Дата составления акта: __________________. Место составления: __________________.',
+   ...filledLine('Документы по поручению','opening_legal_docs'),
+   ...filledLine('Суд или инстанция','legal_court_instance'),
+   ...filledLine('Спор и участники','opening_legal_court'),
+   ...filledLine('Переговоры','opening_legal_talks'),
+   ...filledLine('Иное юридическое поручение','opening_legal_other'),
+   'Фактически выполненные работы или оказанные услуги, переданные результаты: __________________.',
+   'Период оказания услуг: __________________. Стоимость принятых услуг: __________________ руб.',
+   'Замечания к объёму, срокам и качеству либо отсутствие замечаний: __________________.',
+   'Остаток оплаты и иные сведения о расчётах: __________________.',
+   'Акт заполняется при фактическом оказании и приёмке услуг; настоящая форма сама по себе не подтверждает их выполнение.'
+  ]);
+ }else if(kind==='exchange'&&t.slug==='mena'&&selected('transfer','Одновременная передача по акту','Раздельные даты передачи')){
   make('exchange-handover','Приложение — проект двустороннего акта передачи',[
    ...filledLine('Имущество стороны 1','object1'),
    ...filledLine('Согласованная оценка стороны 1, ₽','exchange_1_value'),
