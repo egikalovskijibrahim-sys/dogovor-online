@@ -1795,6 +1795,8 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
     // A table is required only when that subject choice or the original
     // assortment selector asks for it. Existing table data is preserved.
     main('supply_list',['Таблица нескольких позиций','В основных полях'],{primaryCustom:false});
+    const list=get('supply_list')!,priorList=list.optionWhen;
+    list.optionWhen=(o,a,v)=>(!priorList||priorList(o,a,v))&&(a.supply_goods_kind!=='Ассортимент в спецификации'||o==='Таблица нескольких позиций');
     main('specific_condition',['Единовременная партия','Отдельными партиями по заявкам','Регулярная поставка','Согласно приложению'],{primaryCustom:false});
    }else{
     advanced('supply_goods_kind');
@@ -1831,6 +1833,12 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
    const isCar=kind==='vehicleRent';
    main('final_rent_ownership',['Право собственности','Иное подтверждённое основание'],{primaryCustom:false});
    title('final_rent_ownership','Владелец предоставляет собственное имущество?',{'Право собственности':'Да, собственник','Иное подтверждённое основание':'Нет, другое законное основание'});
+   if(t.slug==='subarenda-pomeshcheniya'){
+    const ownership=get('final_rent_ownership')!;
+    main(ownership.id,['Иное подтверждённое основание'],{primaryCustom:false});
+    const prior=ownership.optionWhen;ownership.optionWhen=(o,a,v)=>(!prior||prior(o,a,v))&&o!=='Право собственности';
+    title(ownership.id,'На каком основании арендатор предоставляет помещение в субаренду?',{'Иное подтверждённое основание':'Действующий договор аренды или иное подтверждённое полномочие'});
+   }
    variants('final_rent_extension',[['Без автоматического продления','По окончании срока вопрос о дальнейшем пользовании решается согласно договору и применимым правилам. Автоматическое продление отдельно не согласовано.']]);
    main('final_rent_extension',['Без автоматического продления','Автоматическое продление','По отдельному согласованию']);
    variants('rent_interval',[
@@ -1974,7 +1982,7 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
    arrange(steps(['Нарушения и завершающие расчёты','final_termination_fault final_termination_refund review_termination_deadline return_property final_termination_return'],['Момент прекращения и требования','review_termination_effective claims review_termination_survival catalog_termination_disputes term'],['Оформление и приложения','review_termination_sign review_termination_copies review_termination_annex termination_final_act']));
   }
   if(kind==='receipt'){
-   add('receipt_purpose','catalog_receipt_place','Нужно ли указать место составления расписки?',[
+   add('receipt_purpose','catalog_receipt_place','Нужно ли уточнить адрес составления расписки?',[
     detail('Указать населённый пункт или адрес','catalog_receipt_address','Место составления','Расписка составлена по следующему месту:')], 'Место составления помогает уточнить обстоятельства передачи денег. Оно не заменяет реквизиты сторон и подтверждение самой передачи.',{omit:true});
    arrange(steps(['Основание и подтверждение денежного расчёта','receipt_purpose payment_method review_receipt_payment_parts final_receipt_witness catalog_receipt_place final_receipt_time final_receipt_docs receipt_balance receipt_currency']));
   }
@@ -2048,8 +2056,14 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
   if(kind==='license'){
    add('license_type','catalog_license_territory','Где допускается использование объекта?',[
     ['На территории Российской Федерации','Право использования предоставляется на территории Российской Федерации в согласованном объёме.'],
-    detail('Иная согласованная территория','catalog_license_territory_info','Страны, регионы или иные границы','Лицензия действует на следующей согласованной территории:','textarea')
+    detail('Иная согласованная территория','territory','Страны, регионы или иные границы','Лицензия действует на следующей согласованной территории:','textarea')
    ],'Определите территориальные пределы предоставляемых способов использования. Это отдельное условие от простого или исключительного характера лицензии.');
+   // The old territory field is now used as a branch field. Reuse its ID so
+   // a draft still has its previous value; a fixed Russia choice must not
+   // produce a second, conflicting territory in the document.
+   m.fields=m.fields.filter(x=>x.id!=='territory');
+   for(const s of m.sections)s.text=s.text.split('\n').filter(line=>!line.includes(f('territory'))).join('\n');
+
    add('term','catalog_license_delivery','Как подтверждается предоставление права и материалов?',[
     ['Передаточный документ','Предоставление необходимых материалов подтверждается подписанным сторонами передаточным документом.'],
     detail('Электронный доступ','catalog_license_access','Канал, идентификатор доступа и подтверждение','Материалы предоставляются посредством согласованного электронного доступа:','textarea'),
