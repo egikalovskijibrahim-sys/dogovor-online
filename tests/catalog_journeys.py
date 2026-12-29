@@ -71,6 +71,7 @@ with sync_playwright() as p:
       'podryad':'adapt_digital_stages catalog_work_permit third materials term price_calculation acceptance work_warranty final_fee_confidential work_result_rights final_delay_performer final_quality_remedy work_retention contract_force contract_end disputes',
       'dogovor-arendy-kvartiry':'final_rent_ownership term housing_extension housing_residents final_housing_guests pets housing_smoking housing_meters maintenance rent_interval utilities housing_internet deposit payment_method housing_inventory final_housing_initial adapt_rent_return',
       'arenda':'final_rent_ownership term final_rent_extension final_rent_meter rent_interval tax final_rent_utilities final_rent_internet payment_method deposit catalog_rent_broker transfer final_rent_transfer_delay final_rent_pay_delay final_rent_damage final_rent_return_delay',
+      'subarenda-pomeshcheniya':'final_rent_ownership catalog_subrent_consent term final_rent_extension final_rent_meter rent_interval tax final_rent_utilities final_rent_internet payment_method deposit catalog_rent_broker transfer final_rent_transfer_delay final_rent_pay_delay final_rent_damage final_rent_return_delay',
       'dogovor-perevozki-gruza':'final_cargo_carrier final_cargo_subcontract catalog_cargo_retention final_cargo_route_stops catalog_cargo_preparation cargo_loading cargo_unloading cargo_accept cargo_insurance final_cargo_refusal payment catalog_cargo_wrong_info catalog_cargo_vehicle_failure final_cargo_wait final_cargo_loss',
       'prodazha-garazha':'sale_rights catalog_sale_credit catalog_sale_deposit payment payment_method final_property_expenses catalog_sale_broker final_property_registration transfer catalog_sale_items',
       'dogovor-zaloga':'catalog_pledge_basis term pledge_possession final_pledge_substitute final_pledge_scope final_pledge_other_rights final_pledge_disposal catalog_pledge_later pledge_insurance final_pledge_risk catalog_pledge_current_repair catalog_pledge_major_repair final_pledge_enforcement',
@@ -90,6 +91,9 @@ with sync_playwright() as p:
             seq='catalog_sublicense_owner final_license_object license_type catalog_license_territory term catalog_license_delivery rights_price license_report sublicense final_license_control review_license_registration review_license_warranty'
         order(page,seq.split())
         if slug=='dogovor-postavki':
+            choose(page,'supply_goods_kind','Ассортимент в спецификации')
+            expect(card(page,'supply_list').locator('input[value="В основных полях"]')).to_have_count(0)
+            choose(page,'supply_goods_kind','Готовые изделия')
             choose(page,'delivery','По адресу покупателя')
             page.locator('#catalog_supply_buyer_address').fill('Контрольный адрес покупателя')
             choose(page,'supply_delivery_organizer','Поставщик')
@@ -126,6 +130,14 @@ with sync_playwright() as p:
             choose(page,'catalog_sale_credit','Кредитные средства')
             page.locator('#catalog_sale_credit_details').fill('Контрольное кредитное условие')
             exports(page,slug,['Контрольное кредитное условие'])
+        elif slug=='subarenda-pomeshcheniya':
+            expect(card(page,'final_rent_ownership').locator('input[value="Право собственности"]')).to_have_count(0)
+        elif slug=='dogovor-sublicenzii':
+            choose(page,'catalog_license_territory','Иная согласованная территория')
+            page.locator('#territory').fill('Скрытая прежняя территория')
+            choose(page,'catalog_license_territory','На территории Российской Федерации')
+            expect(page.locator('#territory')).to_have_count(0)
+            exports(page,slug,['на территории Российской Федерации'],['Скрытая прежняя территория'])
         elif slug=='dogovor-zaloga':
             choose(page,'catalog_pledge_basis','Возникнет в будущем')
             page.locator('#catalog_pledge_future').fill('Контрольное будущее обязательство')
@@ -137,4 +149,4 @@ with sync_playwright() as p:
         page.close()
         print('PASS catalog workflow',slug,flush=True)
     browser.close()
-print('PASS: 17 representative ordered journeys and 8 actual Word/PDF pairs',flush=True)
+print('PASS: 18 representative ordered journeys and 9 actual Word/PDF pairs',flush=True)
