@@ -1,6 +1,6 @@
 """End-to-end smoke: complete, preview and export every configured template.
 Uses dummy test values; does not attest legal completeness or equivalence to another service."""
-import asyncio, os, zipfile
+import asyncio, os, zipfile, traceback
 import fitz
 from xml.etree import ElementTree as ET
 from pathlib import Path
@@ -168,6 +168,7 @@ async def main():
                     return None
                 except Exception as e:
                     print('FAIL',slug,repr(e),flush=True)
+                    traceback.print_exc()
                     return slug+': '+str(e)
                 finally:
                     await page.close()
