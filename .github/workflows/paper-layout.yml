@@ -32,7 +32,7 @@ jobs:
           python -m http.server 3101 --bind 127.0.0.1 --directory /tmp/editor-preview &
           trap 'kill $!' EXIT
           python tests/catalog_journeys.py
-          EXPORT_DIR=/tmp/dogovor-editor-test/catalog-journeys EXPORT_COUNT=9 python tests/export_quality.py
+          EXPORT_DIR=/tmp/dogovor-editor-test/catalog-journeys EXPORT_COUNT=18 python tests/export_quality.py
       - name: Verify storage choices and document exports
         run: |
           mkdir -p /tmp/editor-preview
