@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {Cloud,LogIn,LogOut,UserPlus,Users,RefreshCw,Copy,Share2,FileText,ShieldCheck,Download,Eye,MessageSquare} from 'lucide-react';
 import DocumentExtras from '@/components/DocumentExtras';
-import {acceptEmployeeInvite,manageEmployee,revokeEmployeeInvite,deleteDocument,cloudConfigured,currentUser,signIn,signOut,signUp,resendConfirmation,consumeAuthRedirect,requestPasswordReset,finishPasswordReset,type AuthRedirect,type RecoverySession,ensureWorkspace,listWorkspaces,saveDocument,createShare,createEmployeeInvite,listEmployeeInvites,listCounterparties,saveCounterparty,listWorkspaceMembers,listDocuments,listReviews,type CloudDocument,type CloudCounterparty,type Member,type Workspace,type EditorState,type Review,type EmployeeRole} from '@/lib/cloud';
+import {acceptEmployeeInvite,manageEmployee,revokeEmployeeInvite,deleteDocument,cloudConfigured,currentUser,signIn,signOut,signUp,resendConfirmation,EMAIL_RESEND_DELAY_SECONDS,emailRetryAfterSeconds,isProjectEmailLimit,consumeAuthRedirect,requestPasswordReset,finishPasswordReset,type AuthRedirect,type RecoverySession,ensureWorkspace,listWorkspaces,saveDocument,createShare,createEmployeeInvite,listEmployeeInvites,listCounterparties,saveCounterparty,listWorkspaceMembers,listDocuments,listReviews,type CloudDocument,type CloudCounterparty,type Member,type Workspace,type EditorState,type Review,type EmployeeRole} from '@/lib/cloud';
 import type {DocumentContent} from '@/lib/templates';
 import {localDataKey} from '@/lib/local-data';
 type LocalDoc={id:string;slug:string;title:string;updatedAt:string;content:DocumentContent;status?:'draft'|'ready';draft?:EditorState;cloudId?:string};
@@ -16,6 +16,30 @@ function formatDate(d:string){return new Date(d).toLocaleString('ru-RU');}
 export default function AccountPanel(){
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[confirmation,setConfirmation]=useState(''),[fullName,setFullName]=useState(''),[readPolicies,setReadPolicies]=useState(false);
  const [recovery,setRecovery]=useState<RecoverySession|null>(null);
+ const [mailCooldowns,setMailCooldowns]=useState<Map<string,number>>(()=>new Map()),[mailNow,setMailNow]=useState(0);
+ const mailAddress=email.trim().toLowerCase(),mailDeadline=Math.max(mailCooldowns.get(mailAddress)||0,mailCooldowns.get("*")||0);
+ const mailSeconds=Math.max(0,Math.ceil((mailDeadline-mailNow)/1000));
+ const mailWait=mailSeconds>=60?Math.floor(mailSeconds/60)+' мин. '+mailSeconds%60+' сек.':mailSeconds+' сек.';
+ useEffect(()=>{
+  if(!mailDeadline)return;
+  const tick=()=>{const now=Date.now();setMailNow(now);if(now>=mailDeadline)window.clearInterval(timer);};
+  const timer=window.setInterval(tick,1000);tick();
+  return()=>window.clearInterval(timer);
+ },[mailDeadline]);
+ function startMailCooldown(address:string,seconds:number){
+  const now=Date.now();setMailNow(now);
+  setMailCooldowns(old=>new Map(old).set(address,Math.max(old.get(address)||0,now+seconds*1000)));
+ }
+ async function sendMail<T>(action:()=>Promise<T>):Promise<T>{
+  if(mailDeadline>Date.now())throw new Error('Дождитесь окончания таймера повторной отправки.');
+  try{
+   const result=await action();startMailCooldown(mailAddress,EMAIL_RESEND_DELAY_SECONDS);return result;
+  }catch(e){
+   const retryAfter=emailRetryAfterSeconds(e);
+   if(retryAfter!==undefined)startMailCooldown(isProjectEmailLimit(e)?"*":mailAddress,retryAfter);
+   throw e;
+  }
+ }
  const redirect=useRef<Promise<AuthRedirect>|null>(null);
  const [user,setUser]=useState<any>(null),[workspace,setWorkspace]=useState<Workspace|null>(null),[workspaces,setWorkspaces]=useState<Workspace[]>([]),[invites,setInvites]=useState<any[]>([]),[members,setMembers]=useState<Member[]>([]),[cloudContacts,setCloudContacts]=useState<CloudCounterparty[]>([]),[cloudDocs,setCloudDocs]=useState<CloudDocument[]>([]);
  const [docs,setDocs]=useState<LocalDoc[]>([]),[inviteEmail,setInviteEmail]=useState(''),[inviteRole,setInviteRole]=useState<'admin'|'editor'|'viewer'>('editor');
@@ -68,12 +92,12 @@ export default function AccountPanel(){
  async function run(action:()=>Promise<void>){setBusy(true);setError('');setMessage('');try{await action();}catch(e:any){setError(e?.message||'Не удалось выполнить действие.');}finally{setBusy(false);}}
  function changeMode(mode:'login'|'signup'|'recover'){setAuthMode(mode);setPassword('');setConfirmation('');setReadPolicies(false);setError('');setMessage('');}
  async function auth(){await run(async()=>{
-  if(authMode==='recover'){await requestPasswordReset(email);setMessage('Если аккаунт существует и отправка доступна, на указанный email придёт ссылка для восстановления пароля. Проверьте также папку «Спам».');return;}
+  if(authMode==='recover'){await sendMail(()=>requestPasswordReset(email));setMessage('Если аккаунт существует и отправка доступна, на указанный email придёт ссылка для восстановления пароля. Проверьте также папку «Спам».');return;}
   if(authMode==='signup'){
    if(!readPolicies)throw new Error('Ознакомьтесь с условиями и политикой обработки данных.');
    if(password!==confirmation)throw new Error('Пароли не совпадают.');
    if(!fullName.trim())throw new Error('Укажите имя.');
-   const res=await signUp(email,password,fullName);setPassword('');setConfirmation('');setReadPolicies(false);
+   const res=await sendMail(()=>signUp(email,password,fullName));setPassword('');setConfirmation('');setReadPolicies(false);
    if(!res?.access_token){setMessage('Проверьте почту и папку «Спам». Для входа подтвердите email по ссылке из письма, затем войдите с паролем.');setAuthMode('login');return;}
   }else{
    const session=await signIn(email,password);setPassword('');
@@ -93,7 +117,7 @@ export default function AccountPanel(){
   setMessage('Пароль изменён. Войдите с новым паролем.');
  });}
  async function cancelRecovery(){await run(async()=>{redirect.current=null;setRecovery(null);setPassword('');setConfirmation('');setAuthMode('login');await loadAccount();});}
- async function resend(){await run(async()=>{await resendConfirmation(email);setMessage('Если email ещё не подтверждён и отправка доступна, придёт новое письмо. Если вы уже подтверждали email — войдите с паролем.');});}
+ async function resend(){await run(async()=>{await sendMail(()=>resendConfirmation(email));setMessage('Если email ещё не подтверждён и отправка доступна, придёт новое письмо. Если вы уже подтверждали email — войдите с паролем.');});}
  async function logout(){await run(async()=>{await signOut();setUser(null);setWorkspaces([]);clearWorkspace();setMessage('Вы вышли из аккаунта. Локальные документы остались в этом браузере.');});}
  async function selectWorkspace(id:string){await run(async()=>{const w=workspaces.find(x=>x.id===id);if(w)await loadWorkspace(w,user);});}
  async function upload(local:LocalDoc,existing:CloudDocument[]){
@@ -150,8 +174,9 @@ export default function AccountPanel(){
     {confirmation&&password!==confirmation&&<p className="account-error" role="status">Пароли не совпадают.</p>}
     <label className="account-consent"><input type="checkbox" required checked={readPolicies} onChange={e=>setReadPolicies(e.target.checked)}/><span>Я ознакомился с <Link href="/terms/" target="_blank">условиями использования</Link> и <Link href="/privacy/" target="_blank">политикой обработки персональных данных</Link>.</span></label>
    </>}
-   <button type="submit" className="button button-red" disabled={busy||!email.trim()||(authMode!=='recover'&&!password)||(authMode==='signup'&&(!fullName.trim()||password.length<8||password!==confirmation||!readPolicies))}>{authMode==='recover'?<RefreshCw size={17}/>:authMode==='login'?<LogIn size={17}/>:<UserPlus size={17}/>} {authMode==='recover'?'Отправить ссылку':authMode==='login'?'Войти':'Создать аккаунт'}</button>
-   {authMode==='login'&&<div><button type="button" className="quiet-btn" disabled={busy} onClick={()=>changeMode('recover')}>Забыли пароль?</button><button type="button" className="quiet-btn" disabled={busy||!email.trim()||email.trim().toLowerCase()==='user'} onClick={resend}><RefreshCw size={16}/> Отправить письмо подтверждения повторно</button></div>}
+   <button type="submit" className="button button-red" disabled={busy||!email.trim()||(authMode!=='login'&&mailSeconds>0)||(authMode!=='recover'&&!password)||(authMode==='signup'&&(!fullName.trim()||password.length<8||password!==confirmation||!readPolicies))}>{authMode==='recover'?<RefreshCw size={17}/>:authMode==='login'?<LogIn size={17}/>:<UserPlus size={17}/>} {authMode==='recover'?'Отправить ссылку':authMode==='login'?'Войти':'Создать аккаунт'}</button>
+   {authMode==='login'&&<div><button type="button" className="quiet-btn" disabled={busy} onClick={()=>changeMode('recover')}>Забыли пароль?</button><button type="button" className="quiet-btn" disabled={busy||mailSeconds>0||!email.trim()||email.trim().toLowerCase()==='user'} onClick={resend}><RefreshCw size={16}/> {mailSeconds>0?'Отправить повторно через '+mailWait:'Отправить письмо подтверждения повторно'}</button></div>}
+   {mailSeconds>0&&<p className="muted">Следующий запрос письма можно повторить не раньше чем через {mailWait} Проверьте также папку «Спам».</p>}
    {authMode==='recover'&&<button type="button" className="quiet-btn" disabled={busy} onClick={()=>changeMode('login')}>Вернуться ко входу</button>}
   </form>}
   {cloudConfigured&&!loading&&!checkDelayed&&user&&!recovery&&<>
