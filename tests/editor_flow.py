@@ -190,6 +190,8 @@ with sync_playwright() as p:
     # Generic template uses the same editor and real-time amount calculation.
     page.goto(BASE+'/templates/dogovor-postavki/',wait_until='networkidle')
     assert page.locator('.contract-question').count()>5
+    choose(page,'supply_goods_kind','Готовые изделия')
+    choose(page,'supply_list','В основных полях')
     page.locator('#goods_quantity').fill('12');page.locator('#unit_price').fill('1250')
     assert page.locator('#price').input_value()=='15000.00'
     page.locator('#city').fill('Казань');page.locator('#date').fill('2026-12-27')

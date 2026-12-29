@@ -51,7 +51,8 @@ def pair(page,slug,required,forbidden=(),numbered=False,signatures=None):
                 content=normalized(' '.join(ET.fromstring(xml).itertext()))
         else:
             with fitz.open(path) as pdf:
-                content=normalized(' '.join(p.get_text() for p in pdf))
+                # Page numbers are outside the contract body and must not split a clause.
+                content=normalized(' '.join(re.sub(r'(?m)^\s*\d+\s*/\s*\d+\s*$', '', p.get_text()) for p in pdf))
         for marker in required:
             assert marker in preview and marker in content,(slug,ext,marker)
         for marker in forbidden:

@@ -24,6 +24,15 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: qa-public
       - run: pip install playwright pymupdf
       - run: python -m playwright install --with-deps chromium
+      - name: Verify catalogue journeys and document exports
+        run: |
+          mkdir -p /tmp/editor-preview
+          ln -sfn "$PWD/out" /tmp/editor-preview/dogovor-online
+          ln -sfn "$PWD/out/fonts" /tmp/editor-preview/fonts
+          python -m http.server 3101 --bind 127.0.0.1 --directory /tmp/editor-preview &
+          trap 'kill $!' EXIT
+          python tests/catalog_journeys.py
+          EXPORT_DIR=/tmp/dogovor-editor-test/catalog-journeys EXPORT_COUNT=9 python tests/export_quality.py
       - name: Verify storage choices and document exports
         run: |
           mkdir -p /tmp/editor-preview
@@ -61,6 +70,7 @@ jobs:
           name: document-paper-screenshots
           path: |
             /tmp/dogovor-editor-test/paper
+            /tmp/dogovor-editor-test/catalog-journeys
             /tmp/dogovor-editor-test/vehicle-scenarios
             /tmp/dogovor-editor-test/quality-review-scenarios
             /tmp/dogovor-editor-test/storage-scenarios

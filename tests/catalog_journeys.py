@@ -1,0 +1,152 @@
+"""Check representative independently authored journeys and their exported clauses.
+Not a claim of full legal or external branch equivalence. Uses synthetic data."""
+import os, json, zipfile
+from pathlib import Path
+import fitz
+from playwright.sync_api import sync_playwright, expect
+BASE=os.getenv('BASE_URL','http://127.0.0.1:3101/dogovor-online').rstrip('/')
+OUT=Path(os.getenv('TEST_OUTPUT','/tmp/dogovor-editor-test'))/'catalog-journeys'
+OUT.mkdir(parents=True,exist_ok=True)
+def card(page,id):return page.locator('#choice_'+id)
+def choose(page,id,option):
+    c=card(page,id)
+    expect(c).to_be_visible()
+    c.locator('label.contract-option').filter(has=page.locator('input[value='+json.dumps(option,ensure_ascii=False)+']')).click()
+def order(page,ids):
+    actual=page.locator('.contract-paper .contract-question:not(.party-question)').evaluate_all("(els)=>els.map(el=>el.id.replace(/^choice_/,''))")
+    assert len(actual)==len(set(actual)),actual
+    assert all(x in actual for x in ids), (ids,actual)
+    assert [actual.index(x) for x in ids]==sorted(actual.index(x) for x in ids), (ids,actual)
+def complete(page):
+    for side in (1,2):
+        group=page.locator('#status'+str(side))
+        if not group.locator('input:checked').count():group.locator('label.contract-option').first.click()
+        page.locator('#party'+str(side)).fill('Тестовая сторона '+str(side))
+    for _ in range(100):
+        unanswered=page.locator('.contract-question:not(.party-question):not(.answered)')
+        if not unanswered.count():break
+        c=unanswered.first
+        omit=c.locator('label.contract-option').filter(has=page.locator('input[value="Не включать условие"]'))
+        (omit if omit.count() else c.locator('label.contract-option').first).click()
+    else:raise AssertionError('Unresolved conditions')
+    for f in page.locator('.contract-paper .contract-field input, .contract-paper .contract-field textarea, .contract-paper .contract-field select, .contract-paper .contract-table-editor input').all():
+        if not f.is_visible() or not f.is_enabled() or f.input_value():continue
+        if f.evaluate('(el)=>el.tagName')=='SELECT':f.select_option(index=1)
+        elif f.get_attribute('inputmode') in ('decimal','numeric'):f.fill('2')
+        elif f.get_attribute('type')=='date':f.fill('2026-12-29')
+        else:f.fill('Согласованные контрольные сведения')
+    expect(page.locator('.contract-progress-top b')).to_have_text('100%')
+def normalized(s):return ' '.join(s.split())
+def exports(page,slug,markers,absent=()):
+    complete(page)
+    page.get_by_role('button',name='Предпросмотр').click()
+    final=page.locator('.contract-final')
+    expect(final).to_be_visible()
+    outputs=[normalized(final.inner_text())]
+    for ext,label in [('docx','Word (DOCX)'),('pdf','PDF')]:
+        with page.expect_download(timeout=30000) as event:
+            page.locator('.contract-download').get_by_role('button',name=label,exact=True).click()
+        path=OUT/(slug+'.'+ext);event.value.save_as(path)
+        if ext=='docx':
+            with zipfile.ZipFile(path) as z:
+                import xml.etree.ElementTree as ET
+                outputs.append(normalized(' '.join(ET.fromstring(z.read('word/document.xml')).itertext())))
+        else:
+            with fitz.open(path) as pdf:outputs.append(normalized(' '.join(p.get_text() for p in pdf)))
+    for body in outputs:
+        for text in markers:assert text in body,(slug,text,body)
+        for text in absent:assert text not in body,(slug,text)
+        assert '[[field:' not in body and '[[choice:' not in body and 'Как выбрать ответ' not in body
+    page.get_by_role('button',name='Редактировать',exact=True).click()
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM') or None,args=['--no-sandbox','--disable-dev-shm-usage'])
+    cases={
+      'dogovor-postavki':'supply_goods_kind specific_condition payment tax payment_method term delivery supply_delivery_organizer supply_unload supply_transfer_doc supply_warranty final_supply_delivery_delay final_supply_remedy final_supply_pay_delay contract_force contract_end disputes contract_notice final_validity',
+      'postavka':'supply_goods_kind specific_condition payment tax payment_method term delivery supply_delivery_organizer supply_unload supply_transfer_doc supply_warranty final_supply_delivery_delay final_supply_remedy',
+      'dogovor-postavki-oborudovaniya':'supply_cadence payment tax payment_method term delivery supply_delivery_organizer supply_unload supply_transfer_doc specific_condition supply_warranty',
+      'okazanie-uslug':'service_frequency third service_start service_end service_price_kind final_service_guarantee service_confidential final_service_ip acceptance catalog_service_delay_provider final_service_defect_remedy force final_service_exit disputes service_termination service_validity',
+      'dogovor-konsultacii':'adapt_digital_stages third term price_calculation final_result_warranty final_fee_confidential final_delay_performer final_quality_remedy contract_force contract_end disputes contract_notice final_validity',
+      'dogovor-razrabotki-sayta':'catalog_digital_object final_task_spec term catalog_digital_author service_delivery_form rights price_calculation third final_change_task final_author_warranty final_delay_performer contract_force contract_end disputes contract_notice final_validity',
+      'dogovor-dizayna':'catalog_digital_object final_task_spec term service_delivery_form rights price_calculation third final_change_task final_author_warranty final_delay_performer',
+      'podryad':'adapt_digital_stages catalog_work_permit third materials term price_calculation acceptance work_warranty final_fee_confidential work_result_rights final_delay_performer final_quality_remedy work_retention contract_force contract_end disputes',
+      'dogovor-arendy-kvartiry':'final_rent_ownership term housing_extension housing_residents final_housing_guests pets housing_smoking housing_meters maintenance rent_interval utilities housing_internet deposit payment_method housing_inventory final_housing_initial adapt_rent_return',
+      'arenda':'final_rent_ownership term final_rent_extension final_rent_meter rent_interval tax final_rent_utilities final_rent_internet payment_method deposit catalog_rent_broker transfer final_rent_transfer_delay final_rent_pay_delay final_rent_damage final_rent_return_delay',
+      'subarenda-pomeshcheniya':'final_rent_ownership catalog_subrent_consent term final_rent_extension final_rent_meter rent_interval tax final_rent_utilities final_rent_internet payment_method deposit catalog_rent_broker transfer final_rent_transfer_delay final_rent_pay_delay final_rent_damage final_rent_return_delay',
+      'dogovor-perevozki-gruza':'final_cargo_carrier final_cargo_subcontract catalog_cargo_retention final_cargo_route_stops catalog_cargo_preparation cargo_loading cargo_unloading cargo_accept cargo_insurance final_cargo_refusal payment catalog_cargo_wrong_info catalog_cargo_vehicle_failure final_cargo_wait final_cargo_loss',
+      'prodazha-garazha':'sale_rights catalog_sale_credit catalog_sale_deposit payment payment_method final_property_expenses catalog_sale_broker final_property_registration transfer catalog_sale_items',
+      'dogovor-zaloga':'catalog_pledge_basis term pledge_possession final_pledge_substitute final_pledge_scope final_pledge_other_rights final_pledge_disposal catalog_pledge_later pledge_insurance final_pledge_risk catalog_pledge_current_repair catalog_pledge_major_repair final_pledge_enforcement',
+      'trudovoy':'final_job_duties final_job_qualification final_job_type probation employment_term employment_worktime adapt_work_place final_job_rest final_wage_type final_wage_index catalog_job_special_conditions work_bonus employment_payment_method employment_pay_days final_job_guarantees final_job_work_product employment_discipline employment_liability employment_confidential catalog_job_employer_duties',
+      'dogovor-sublicenzii':'catalog_sublicense_owner final_license_object license_type catalog_license_territory term catalog_license_delivery rights_price license_report sublicense final_license_control review_license_registration review_license_warranty',
+      'nda':'nda_direction final_nda_basis catalog_nda_categories final_nda_channel final_nda_receipt final_nda_medium catalog_nda_owner nda_return',
+      'darenie-avtomobilya':'catalog_gift_value final_gift_relation vehicle_encumbrance transfer final_property_expenses catalog_gift_cancel',
+    }
+    for slug,seq in cases.items():
+        page=browser.new_page(viewport={'width':1440,'height':960},accept_downloads=True)
+        errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+        page.goto(BASE+'/templates/'+slug+'/',wait_until='domcontentloaded')
+        page.get_by_text('Черновик сохраняется автоматически').wait_for()
+        # Conditional elements in a route must appear before their successors.
+        # Activate applicable parent choices for the explicitly tested path.
+        if slug=='dogovor-sublicenzii':
+            seq='catalog_sublicense_owner final_license_object license_type catalog_license_territory term catalog_license_delivery rights_price license_report sublicense final_license_control review_license_registration review_license_warranty'
+        order(page,seq.split())
+        if slug=='dogovor-postavki':
+            choose(page,'supply_goods_kind','Ассортимент в спецификации')
+            expect(card(page,'supply_list').locator('input[value="В основных полях"]')).to_have_count(0)
+            choose(page,'supply_goods_kind','Готовые изделия')
+            choose(page,'delivery','По адресу покупателя')
+            page.locator('#catalog_supply_buyer_address').fill('Контрольный адрес покупателя')
+            choose(page,'supply_delivery_organizer','Поставщик')
+            exports(page,slug,['Контрольный адрес покупателя','организует поставщик'])
+        elif slug=='okazanie-uslug':
+            choose(page,'service_price_kind','Фиксированная цена')
+            order(page,'service_price_kind payment service_payment_method final_service_expenses final_service_guarantee catalog_service_delay_provider final_service_defect_remedy catalog_service_delay_customer'.split())
+            choose(page,'catalog_service_delay_provider','Разовый штраф')
+            page.locator('#catalog_service_delay_provider_fixed_amount').fill('1750')
+            page.locator('#catalog_service_delay_provider_sum').fill('Контрольная причина просрочки')
+            choose(page,'final_service_defect_remedy','Возврат уплаченных средств')
+            exports(page,slug,['1750','Контрольная причина просрочки','возвращает средства'])
+            choose(page,'service_price_kind','Безвозмездно')
+            expect(card(page,'catalog_service_delay_customer')).to_have_count(0)
+            expect(card(page,'payment')).to_have_count(0)
+        elif slug=='dogovor-razrabotki-sayta':
+            choose(page,'catalog_digital_object','Веб-сайт')
+            choose(page,'catalog_digital_author','Исполнитель организует создание')
+            exports(page,slug,['Вид результата','веб-сайт','привлечённые авторы'])
+        elif slug=='arenda':
+            choose(page,'catalog_rent_broker','Комиссия согласована')
+            page.locator('#catalog_rent_broker_terms').fill('Согласованная проверочная комиссия')
+            choose(page,'final_rent_internet','Платит арендатор')
+            exports(page,slug,['Согласованная проверочная комиссия','интернет оплачивает арендатор'])
+        elif slug=='podryad':
+            choose(page,'catalog_work_permit','Необходимое разрешение имеется')
+            page.locator('#catalog_work_permit_number').fill('Согласованное проверочное разрешение')
+            exports(page,slug,['Согласованное проверочное разрешение'])
+        elif slug=='dogovor-perevozki-gruza':
+            choose(page,'final_cargo_subcontract','Разрешено с ответственностью перевозчика')
+            choose(page,'catalog_cargo_wrong_info','Возмещение обоснованных убытков')
+            exports(page,slug,['сохраняя ответственность','недостоверные сведения'])
+        elif slug=='prodazha-garazha':
+            choose(page,'catalog_sale_credit','Кредитные средства')
+            page.locator('#catalog_sale_credit_details').fill('Контрольное кредитное условие')
+            exports(page,slug,['Контрольное кредитное условие'])
+        elif slug=='subarenda-pomeshcheniya':
+            expect(card(page,'final_rent_ownership').locator('input[value="Право собственности"]')).to_have_count(0)
+        elif slug=='dogovor-sublicenzii':
+            choose(page,'catalog_license_territory','Иная согласованная территория')
+            page.locator('#territory').fill('Скрытая прежняя территория')
+            choose(page,'catalog_license_territory','На территории Российской Федерации')
+            expect(page.locator('#territory')).to_have_count(0)
+            exports(page,slug,['на территории Российской Федерации'],['Скрытая прежняя территория'])
+        elif slug=='dogovor-zaloga':
+            choose(page,'catalog_pledge_basis','Возникнет в будущем')
+            page.locator('#catalog_pledge_future').fill('Контрольное будущее обязательство')
+            choose(page,'catalog_pledge_later','Ограничен условиями соглашения')
+            exports(page,slug,['Контрольное будущее обязательство','ограничение последующего залога'])
+        assert not errors,errors
+        page.set_viewport_size({'width':390,'height':844})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),slug
+        page.close()
+        print('PASS catalog workflow',slug,flush=True)
+    browser.close()
+print('PASS: 18 representative ordered journeys and 9 actual Word/PDF pairs',flush=True)
