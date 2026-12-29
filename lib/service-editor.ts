@@ -6,6 +6,8 @@ export type EditorChoice={
  guide?:{summary:string; explanation:string; options?:Record<string,string>};
  hint?:string; omit?:boolean; custom?:boolean; legacyOnly?:boolean; optionLabels?:Record<string,string>;
  when?:(answers:Record<string,string>,values?:Record<string,string>)=>boolean;
+ /** A basic-flow question may be revealed by a prior answer while remaining available in extended settings. */
+ standardWhen?:(answers:Record<string,string>,values?:Record<string,string>)=>boolean;
  optionWhen?:(option:string,answers:Record<string,string>,values:Record<string,string>)=>boolean;
  details?:Record<string,Field[]>;
  /** An option can adapt its legal text and fields to other active answers. */
@@ -18,7 +20,8 @@ export type EditorChoice={
 export function activeEditorChoices(choices:EditorChoice[],answers:Record<string,string>,values:Record<string,string>={},standard=false):EditorChoice[]{
  const retained=(q:EditorChoice)=>!!answers[q.id]&&answers[q.id]!=='Не включать условие';
  const available=choices.filter(q=>(!q.legacyOnly||retained(q))&&(!standard||!q.advanced||retained(q)));
- let active=available.filter(q=>!q.when);
+ const basicVisible=(q:EditorChoice,a:Record<string,string>)=>!standard||!q.standardWhen||retained(q)||q.standardWhen(a,values);
+ let active=available.filter(q=>!q.when&&basicVisible(q,{}));
  let effective:Record<string,string>={};
  const allowed=(q:EditorChoice,a:string,live:Record<string,string>)=>(!standard||!q.primaryOptions||q.primaryOptions.includes(a)||answers[q.id]===a)&&(!q.optionWhen||q.optionWhen(a,live,values));
  const visibleOptions=(q:EditorChoice,live:Record<string,string>)=>{
@@ -38,12 +41,12 @@ export function activeEditorChoices(choices:EditorChoice[],answers:Record<string
    const a=answers[q.id];
    if((q.options.includes(a)&&allowed(q,a,effective))||(q.omit&&a==='Не включать условие')||(q.custom!==false&&a==='Свой вариант'))nextEffective[q.id]=a;
   }
-  const next=available.filter(q=>!q.when||q.when(nextEffective,values));
+  const next=available.filter(q=>(!q.when||q.when(nextEffective,values))&&basicVisible(q,nextEffective));
   if(next.length===active.length&&next.every((q,j)=>q===active[j])&&Object.keys(nextEffective).length===Object.keys(effective).length&&Object.entries(nextEffective).every(([id,a])=>effective[id]===a))return next.map(q=>visibleOptions(q,nextEffective));
   active=next;effective=nextEffective;
  }
  // Cycles cannot make the editor hang or emit contradictory branches.
- return available.filter(q=>!q.when).map(q=>visibleOptions(q,{}));
+ return available.filter(q=>!q.when&&basicVisible(q,{})).map(q=>visibleOptions(q,{}));
 }
 
 export const fieldRef=(id:string)=>'[[field:'+id+']]';

@@ -77,7 +77,7 @@ def row(page,id,data):
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM') or None,args=['--no-sandbox','--disable-dev-shm-usage'])
     page,errors=new(browser,'zaim')
-    assert page.locator('#status1 .party-status-label').all_inner_texts()==['Физическое лицо','Индивидуальный предприниматель','Юридическое лицо','Учредитель организации']
+    assert page.locator('#status1 .party-status-label').all_inner_texts()==['Физическое лицо','Юридическое лицо','Индивидуальный предприниматель','Учредитель организации']
     page.locator('#status1 label.contract-option').filter(has=page.locator('input[value="Учредитель организации"]')).click()
     page.locator('#status2 label.contract-option').filter(has=page.locator('input[value="Юридическое лицо"]')).click()
     fill(page,'founder_company1','Испытательная организация')
