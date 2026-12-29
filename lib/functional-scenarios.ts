@@ -1583,6 +1583,553 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
   const order=sections.flatMap(s=>Array.from(s.text.matchAll(/\[\[choice:([\w-]+)\]\]/g),match=>match[1]));
   m.choices.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
  }
+ // The default journeys use independently authored legal decisions grouped by
+ // transaction type. Keep specialist controls, prior option IDs and all fixed
+ // fields. The same ordered clause stream drives the editor and both exports.
+ if(!loan&&kind!=='storage'&&kind!=='vehicleSale'){
+  const title=(id:string,name:string,labels:Record<string,string>={})=>{const c=get(id);if(c){c.title=name;c.optionLabels={...c.optionLabels,...labels};}};
+  const main=(id:string,opts:string[],config:Partial<EditorChoice>={})=>{
+   const c=get(id);if(!c)return;
+   const keys=opts.filter(o=>c.options.includes(o));
+   if(!keys.length)return;
+   const map=new Map(c.options.map((o,i)=>[o,c.texts[i]]));
+   c.options=[...keys,...c.options.filter(o=>!keys.includes(o))];c.texts=c.options.map(o=>map.get(o)!);
+   c.primaryOptions=keys;Object.assign(c,config);
+  };
+  const advanced=(...ids:string[])=>ids.forEach(id=>{const c=get(id);if(c)c.advanced=true;});
+  const summary=(message:string)=>({summary:message,explanation:'Выберите подходящее условие и заполните связанные поля. Обязательные требования законодательства сохраняются.'});
+  const add=(anchor:string,id:string,name:string,options:Variant[],message:string,config:Partial<EditorChoice>={})=>{
+   insert(anchor,[choice(id,name,options,{guide:summary(message),...config})]);
+  };
+  type Step=[string,string[]];
+  const steps=(...parts:[string,string][]):Step[]=>parts.map(([name,ids])=>[name,ids.split(' ').filter(Boolean)]);
+  // The existing fixed paragraphs and fields are not rewritten by this
+  // layout operation. Original question-only lines are moved exactly once;
+  // appendices retain their independent data composition.
+  const arrange=(plan:Step[])=>{
+   const slots=new Map<string,number>();
+   const existing=new Set(m.choices.map(c=>c.id));
+   const grouped=plan.map(([name,ids],i)=>{
+    const unique=ids.filter(id=>existing.has(id)&&!slots.has(id));
+    unique.forEach(id=>slots.set(id,i));
+    return {title:name,ids:unique,body:[] as string[],extra:[] as string[]};
+   });
+   const tail:Clause[]=[];
+   for(const [index,s] of m.sections.entries()){
+    if(s.title.startsWith('Приложение')){tail.push(s);continue;}
+    const lines=s.text.split('\n');
+    const matching=lines.map(l=>l.trim().match(/^\[\[choice:([\w-]+)\]\]$/)?.[1]).filter((id):id is string=>!!id);
+    const linked=matching.map(id=>slots.get(id)).filter((v):v is number=>v!==undefined);
+    // Keep the initial identifying information at the head of the document.
+    // Otherwise retain fixed clauses with the most closely related block.
+    const target=index===0?0:linked.length?[...linked].sort((a,b)=>linked.filter(x=>x===b).length-linked.filter(x=>x===a).length||a-b)[0]:undefined;
+    const rest=lines.filter(l=>{const id=l.trim().match(/^\[\[choice:([\w-]+)\]\]$/)?.[1];return !id||!slots.has(id);});
+    if(target===undefined){if(rest.some(l=>l.trim()))tail.push({...s,text:rest.join('\n')});continue;}
+    for(const l of rest){if(!l.trim())continue;if(/^\s*\[\[choice:/.test(l))grouped[target].extra.push(l);else grouped[target].body.push(l);}
+   }
+   const arranged=grouped.map(s=>({title:s.title,text:[...s.body,...s.ids.map(q),...s.extra].join('\n')})).filter(s=>s.text.trim());
+   m.sections=[...arranged,...tail];
+   const sequence=Array.from(m.sections.map(s=>s.text).join('\n').matchAll(/\[\[choice:([\w-]+)\]\]/g),x=>x[1]);
+   m.choices.sort((a,b)=>sequence.indexOf(a.id)-sequence.indexOf(b.id));
+  };
+  const closing=steps(['Прекращение договора и разрешение споров','contract_force contract_end disputes review_court contract_notice'],['Срок действия и приложения','final_validity final_execution review_copies final_appendix final_attachment_mode']);
+  // Generic closing clauses are kept separate from the subject. The common
+  // court, force majeure, termination and delivery options are real choices,
+  // not cosmetic label changes.
+  if(get('disputes')){
+   main('disputes',['По общим правилам','Согласованная подсудность','Претензионный порядок с точным сроком'],{primaryCustom:false});
+   title('disputes','Как определяется порядок рассмотрения споров?');
+  }
+  if(get('contract_force')){
+   main('contract_force',['С уведомлением','Подробный порядок'],{omit:true,omitFirst:true});
+   title('contract_force','Условия о непреодолимой силе',{'С уведомлением':'Общая оговорка','Подробный порядок':'Перечень обстоятельств и порядок действий'});
+  }
+  if(get('contract_end')){
+   variants('contract_end',[
+    detail('Нарушение обязательств другой стороной','catalog_end_breach','Основания, срок уведомления, расчёты при прекращении','При существенном или ином согласованном нарушении допускается прекращение договора в предусмотренных законом случаях и следующем порядке:','textarea')
+   ]);
+   main('contract_end',['По установленному законом порядку','Дополнительный порядок','Нарушение обязательств другой стороной'],{omit:true});
+  }
+  if(get('contract_notice')){
+   variants('contract_notice',[
+    detail('Курьерская доставка','catalog_courier_address','Адреса и способ подтверждения получения','Документы передаются курьером с подтверждением доставки по следующим реквизитам:','textarea')
+   ]);
+   main('contract_notice',['Личное вручение','Почтовое отправление','Курьерская доставка','Электронно','Любой согласованный способ']);
+  }
+  const commonRemedies=(id:string)=>{
+   if(!get(id))return;
+   variants(id,[
+    ['Возврат уплаченных средств','При наличии предусмотренных законом или договором оснований исполнитель возвращает средства за неисполненную либо ненадлежащим образом исполненную часть обязательства.'],
+    ['Способ защиты выбирает заказчик','Заказчик вправе выбирать применимый по закону и договору способ защиты: устранение недостатков, повторное исполнение, уменьшение цены или возврат причитающихся средств.']
+   ]);
+   const c=get(id)!;
+   main(id,[...c.options.filter(o=>['Устранить недостатки','Выполнить повторно','Соразмерная компенсация','Исправление','Повторное оказание','Компенсация'].includes(o)),'Возврат уплаченных средств','Способ защиты выбирает заказчик'],{omit:true,omitFirst:true});
+  };
+  const infoProtection=(id:string)=>{
+   if(!get(id))return;
+   variants(id,[['Специальный режим не согласован','']]);
+   main(id,[...get(id)!.options.filter(o=>o!=='Специальный режим не согласован'),'Специальный режим не согласован'],{primaryOmit:false,primaryCustom:false});
+   title(id,'Согласовать защиту переданных сведений?',{'Да':'Да, предусмотреть','Указать условия':'Да, согласовать условия','Специальный режим не согласован':'Нет отдельного условия'});
+  };
+  const guarantee=(id:string)=>{
+   if(!get(id))return;
+   variants(id,[['Без дополнительной гарантии','Дополнительная договорная гарантия не устанавливается. Обязательные гарантии и права в отношении недостатков сохраняются.']]);
+   const c=get(id)!;
+   main(id,[...c.options],{omit:true,omitFirst:true});
+   title(id,'Гарантийные условия',{'Указать условия':'Установить гарантию'});
+  };
+  const feeOptions=(priceId:string,payId:string,methodId:string)=>{
+   if(get(priceId))main(priceId,priceId==='service_price_kind'?['Фиксированная цена','Расчёт после выполнения','По времени работы','Периодический платёж','Безвозмездно','По тарифам / спецификации']:['Фиксированная сумма','После выполнения','Почасовая ставка','Регулярная абонентская плата','Безвозмездно','По утверждённым тарифам']);
+   if(get(payId)){
+    const c=get(payId)!;
+    if(priceId!=='service_price_kind')variants(payId,[
+     ['При предоставлении услуги или работы','Согласованная цена уплачивается при предоставлении результата или соответствующей части услуг.'],
+     detail('Абонентская оплата','catalog_subscription_due','Размер, период и день платежа','Абонентская плата вносится по следующим параметрам:','textarea')
+    ]);
+    main(payId,priceId==='service_price_kind'?['После исполнения','Полностью заранее','Частичный аванс','В момент оказания','Приёмка результата','По ежемесячному графику','По этапам или периодам','На установленную дату','Не устанавливать отдельный срок']:['После исполнения','Полная предоплата','Частичная предоплата','При предоставлении услуги или работы','В день приёмки','По графику','На установленную дату','Абонентская оплата','По таблице платежей']);
+    if(priceId==='service_price_kind')c.omit=true;
+   }
+   if(get(methodId)){
+    variants(methodId,[
+     detail('Выбирает исполнитель','catalog_payee_method','Допустимые способы и реквизиты','Получатель определяет способ расчёта в пределах согласованных способов:','textarea')
+    ]);
+    if(methodId==='service_payment_method')variants(methodId,[
+     ['По выставленному счёту','Оплата осуществляется по платёжным реквизитам в счёте исполнителя.'],
+     ['На банковскую карту','Оплата производится переводом по согласованным реквизитам банковской карты.'],
+     ['По выбору заказчика','Заказчик выбирает согласованный наличный или безналичный способ оплаты.']
+    ]);
+    main(methodId,methodId==='service_payment_method'?['По выставленному счёту','Банковским переводом','СБП','Наличными','По выбору заказчика','На банковскую карту','Выбирает исполнитель','Любым согласованным способом']:['По счёту','Безналичный перевод','СБП','Наличными','Выбор плательщика','Перевод на карту','Выбирает исполнитель']);
+   }
+  };
+  if(['service','work','digital','education'].includes(kind)){
+   variants('adapt_digital_stages',[
+    detail('Регулярное исполнение','catalog_periodicity','Периодичность, объём и способ согласования','Исполнение осуществляется с согласованной периодичностью:','textarea')
+   ]);
+   title('adapt_digital_stages',kind==='work'?'Как организовано выполнение работ?':'Как организовано исполнение?',{'Единая сдача':'Однократное исполнение','По этапам':'Отдельные этапы','Регулярное исполнение':'Регулярно','По заявкам':'По отдельным заявкам'});
+   main('adapt_digital_stages',['Единая сдача','По этапам','Регулярное исполнение','По заявкам'],{primaryCustom:false});
+   variants('term',[
+    ['С подписания договора','Исполнение начинается после заключения договора; конечный срок определяется согласованным объёмом и установленными сторонами сроками.'],
+    ['Две календарные даты','Срок исполнения: с '+f('catalog_start_date')+' по '+f('catalog_finish_date')+'.',[field('catalog_start_date','Дата начала','date'),field('catalog_finish_date','Дата окончания','date')]],
+    ['После согласованной предоплаты','Начало исполнения зависит от внесения предусмотренного договором аванса. Продолжительность: '+f('catalog_advance_duration')+'.',[field('catalog_advance_duration','Срок после предоплаты')]]
+   ]);
+   const termChoice=get('term');
+   if(termChoice){const prior=termChoice.optionWhen;termChoice.optionWhen=(o,a,v)=>(!prior||prior(o,a,v))&&(o!=='После согласованной предоплаты'||a.price_calculation!=='Безвозмездно');}
+   main('term',kind==='digital'?['Конкретная дата','Период','По графику']:['Две календарные даты','С момента согласования задания','С подписания договора','После согласованной предоплаты','После полной оплаты','В период действия договора','По графику','Конкретная дата','Период']);
+   if(get('third'))main('third',['Исполнитель лично','С привлечением третьих лиц','С согласия заказчика','Сотрудники исполнителя'],{primaryCustom:false});
+   feeOptions('price_calculation','payment','payment_method');
+   commonRemedies('final_quality_remedy');
+   guarantee('final_result_warranty');guarantee('work_warranty');infoProtection('final_fee_confidential');
+   // Distinct liability decisions preserve scope and amount of each penalty.
+   for(const id of ['final_delay_performer','final_delay_customer'])main(id,['Пени за просрочку','Разовый штраф','Пени и штраф'],{omit:true,omitFirst:true});
+   if(kind==='work'){
+    add('third','catalog_work_permit','Требуется лицензия или иное обязательное разрешение?',[
+     ['Особое разрешение не требуется','Стороны исходят из того, что согласованные работы не требуют специального разрешения. При наличии обязательного требования исполнитель обязан его соблюдать.'],
+     detail('Необходимое разрешение имеется','catalog_work_permit_number','Вид, реквизиты разрешения и обладатель','Для выполнения работ требуется следующее действующее разрешение:','textarea')
+    ],'Уточните наличие обязательных документов для конкретного вида работ. Если они требуются законом, договор не заменяет их получение.');
+    main('catalog_work_permit',get('catalog_work_permit')!.options,{primaryCustom:false});
+    variants('work_retention',[['Без договорного удержания','Дополнительное договорное право удержания не устанавливается; применяются обязательные нормы закона.']]);
+    advanced('estimate','work_itemization','final_fee_expenses','defects','service_delivery_form','delay_terms');
+    arrange([...steps(['Предмет и порядок выполнения','adapt_digital_stages catalog_work_permit third materials term special_repair_diagnostics specific_condition'],['Цена и расчёты','price_calculation payment tax payment_method final_fee_expenses'],['Сдача и качество результата','acceptance work_warranty final_fee_confidential work_result_rights'],['Ответственность участников','final_delay_performer final_quality_remedy final_delay_customer work_retention']),...closing]);
+   }else if(kind==='digital'&&['dogovor-razrabotki-sayta','razrabotka-sayta','razrabotka-mobilnogo-prilozheniya','dogovor-sozdaniya-logotipa','dogovor-dizayna','dizayn-uslugi','avtorskiy-zakaz'].includes(t.slug)){
+    const software=['dogovor-razrabotki-sayta','razrabotka-sayta','razrabotka-mobilnogo-prilozheniya'].includes(t.slug);
+    const design=['dogovor-sozdaniya-logotipa','dogovor-dizayna','dizayn-uslugi'].includes(t.slug);
+    if(software||design||t.slug==='avtorskiy-zakaz'){
+     const kinds=software?(t.slug==='razrabotka-mobilnogo-prilozheniya'?['Мобильное приложение','Программный модуль']:['Веб-сайт','Веб-приложение или программный продукт']):design?(t.slug==='dogovor-sozdaniya-logotipa'?['Логотип','Комплект фирменной графики']:['Графические материалы','Коммуникационный дизайн','Дизайн сайта','Интерфейс приложения','Анимационная графика','Предметный дизайн','Дизайн интерьера','Ландшафтный проект']):['Литературное произведение','Изображение или графика','Аудиовизуальный материал','Программа или иной результат'];
+     add('final_task_spec','catalog_digital_object','Вид создаваемого результата',kinds.map(k=>[k,'Вид результата, создаваемого по заданию заказчика: '+k.toLowerCase()+'.']),'Определите категорию результата. Технические характеристики, состав работ и критерии приёмки уточняются в самом задании.');
+    }
+    if(software)add('final_author_warranty','catalog_digital_author','Исполнитель сам является автором результата?',[
+     ['Исполнитель — автор','Исполнитель подтверждает, что создаёт согласованный результат самостоятельно, с учётом правомерно используемых материалов.'],
+     ['Исполнитель организует создание','Если результат создают работники или привлечённые авторы, исполнитель обеспечивает правомерное получение прав в согласованном объёме.']
+    ],'Различайте фактического автора и лицо, которое организует разработку и распоряжается результатом. Это влияет на оформление интеллектуальных прав.');
+    variants('final_task_spec',[detail('Согласованная заявка','catalog_project_request','Номер, дата и содержание заявки','Требования определяются согласованной заявкой:','textarea')]);
+    main('final_task_spec',design?['Отдельное техническое задание','В самом договоре']:['В самом договоре','Отдельное техническое задание','Согласованная заявка']);
+    main('service_delivery_form',['Электронно','На материальном носителе'],{primaryCustom:false});
+    main('rights',['Передача исключительного права','Лицензия']);
+    variants('final_change_task',[['Отступления исключены','Исполнитель соблюдает согласованное задание; изменения выполняются только по оформленному сторонами изменению задания.']]);
+    main('final_change_task',['В пределах согласованного допуска','Отступления исключены'],{primaryOmit:false,primaryCustom:false});
+    variants('final_author_warranty',[['Без отдельных заверений','']]);
+    main('final_author_warranty',['Без отдельных заверений','Указать условия'],{primaryOmit:false,primaryCustom:false});
+    main('payment',['Полная предоплата','Частичная предоплата','После исполнения','В день приёмки']);
+    main('payment_method',['Наличными','Безналичный перевод','Комбинированный']);
+    // Other digital/service specialities keep their own role, scope and
+    // delivery controls instead of receiving irrelevant website-only choices.
+    advanced('adapt_digital_stages','defects','final_fee_expenses','final_result_warranty','final_quality_remedy','final_fee_confidential');
+    arrange([...steps(['Задание и сроки разработки','catalog_digital_object final_task_spec term catalog_digital_author adapt_digital_stages'],['Передача результата и интеллектуальные права','service_delivery_form rights acceptance revisions'],['Вознаграждение и порядок расчёта','price_calculation tax payment payment_method'],['Исполнение и заверения','third final_change_task final_author_warranty specific_condition'],['Ответственность по договору','final_delay_performer final_delay_customer']),...closing]);
+   }else if(kind==='service'||kind==='digital'){
+    // Preserve the service-specific object (expertise, audit, legal advice,
+    // photo, maintenance and others), but use a clear main path.
+    advanced('acceptance','defects','service_delivery_form','final_fee_expenses');
+    arrange([...steps(['Предмет и исполнение услуг','adapt_digital_stages third term'],['Стоимость и расчёты','price_calculation payment payment_method tax final_fee_expenses'],['Качество и режим информации','final_result_warranty final_fee_confidential rights acceptance'],['Ответственность участников','final_delay_performer final_quality_remedy final_delay_customer']),...closing]);
+   }else{
+    arrange([...steps(['Организация обучения','education_format education_schedule education_cancel'],['Вознаграждение и расчёты','price_calculation payment payment_method tax final_fee_expenses'],['Подтверждение и качество','acceptance final_result_warranty final_fee_confidential service_delivery_form'],['Ответственность','final_delay_performer final_quality_remedy final_delay_customer']),...closing]);
+   }
+  }
+  if(kind==='serviceBase'){
+   feeOptions('service_price_kind','payment','service_payment_method');
+   commonRemedies('final_service_defect_remedy');guarantee('final_service_guarantee');infoProtection('service_confidential');
+   variants('final_service_exit',[['По законодательству','Договор прекращается по основаниям и в порядке, предусмотренным применимым законодательством.']]);
+   main('final_service_exit',['По законодательству','Указать условия'],{omit:true});
+   for(const [id,name,what] of [
+    ['catalog_service_delay_provider','Ответственность за задержку оказания услуг','Просрочка исполнения со стороны исполнителя'],
+    ['catalog_service_delay_customer','Ответственность заказчика за просрочку платежа','Просрочка оплаты со стороны заказчика']
+   ] as const){
+    const c=sanction(id,name,what,{guide:summary('Установите договорные последствия именно этого нарушения. Срок, сумма и база расчёта должны согласовываться с условиями оплаты и исполнения.'),when:id.endsWith('customer')?paid('service_price_kind'):undefined});
+    insert('service_delay',[c]);
+    // Old drafts retain their combined clause; never duplicate it in new
+    // documents when the user has explicitly selected the former decision.
+    const condition=c.when;c.when=(a,v)=>(!condition||condition(a,v))&&(!a.service_delay||a.service_delay==='Не включать условие');
+    main(id,['Пени за просрочку','Разовый штраф','Пени и штраф'],{omit:true,omitFirst:true});
+   }
+   const legacy=get('service_delay');if(legacy)legacy.legacyOnly=true;
+   advanced('service_location','service_tasks_table','service_materials','service_info','service_defects','service_originals');
+   arrange(steps(['Предмет и организация услуг','service_frequency third service_start service_end'],['Цена и порядок оплаты','service_price_kind payment service_payment_method service_tax final_service_expenses'],['Качество, информация и права','final_service_guarantee service_confidential final_service_ip acceptance'],['Ответственность участников','catalog_service_delay_provider final_service_defect_remedy catalog_service_delay_customer service_delay'],['Прекращение и урегулирование разногласий','force final_service_exit disputes review_court service_termination'],['Срок действия и приложения','service_validity final_appendix final_attachment_mode']));
+  }
+  if(kind==='supply'){
+   const equipment=t.slug==='dogovor-postavki-oborudovaniya';
+   if(!equipment){
+    variants('supply_goods_kind',[
+     detail('Материалы общего назначения','catalog_supply_material','Виды, единицы и характеристики материалов','К поставке относятся следующие материалы:','textarea'),
+     ['Ассортимент в спецификации','Стороны определяют ассортимент и количество по согласованной спецификации.']
+    ]);
+    main('supply_goods_kind',['Готовые изделия','Машины и оборудование','Строительное сырьё и материалы','Детали и комплектующие','Материалы общего назначения','Пищевая продукция','Ассортимент в спецификации'],{primaryOmit:false});
+    // A table is required only when that subject choice or the original
+    // assortment selector asks for it. Existing table data is preserved.
+    main('supply_list',['Таблица нескольких позиций','В основных полях'],{primaryCustom:false});
+    main('specific_condition',['Единовременная партия','Отдельными партиями по заявкам','Регулярная поставка','Согласно приложению'],{primaryCustom:false});
+   }else{
+    advanced('supply_goods_kind');
+    variants('supply_cadence',[detail('Согласно приложению','catalog_equipment_schedule','Номер и дата согласованного графика','Периоды и состав поставки определяются по приложению:')]);
+    main('supply_cadence',['Один раз','По графику','Регулярно','Согласно приложению'],{primaryCustom:false});
+   }
+   title('supply_goods_kind','Что входит в поставку?');
+   main('payment',['После исполнения','Полная предоплата','Частичная предоплата','Одновременно с передачей','За каждую принятую партию','По таблице платежей',...(equipment?['После выставления счёта']:[])]);
+   main('tax',['НДС не выделяется','Освобождение или необлагаемая операция','НДС 22%','НДС 5%','НДС 7%','Указать НДС']);
+   main('payment_method',['Наличными','Безналичный перевод','Перевод на карту','Аккредитив','Выбор плательщика',...(equipment?['По счёту']:[])]);
+   main('term',['Конкретная дата','После получения аванса','После полной оплаты','В момент поступления оплаты','По графику','По таблице сроков']);
+   // Transfer location is separate from the person organizing transportation.
+   variants('delivery',[
+    detail('По адресу покупателя','catalog_supply_buyer_address','Точный адрес покупателя','Товары передаются покупателю по адресу:'),
+    detail('По адресу поставщика','catalog_supply_seller_address','Точный адрес поставщика','Товары передаются на объекте поставщика по адресу:'),
+    detail('Согласованный иной адрес','catalog_supply_other_address','Точный адрес места передачи','Согласовано иное место фактической передачи:')
+   ]);
+   title('delivery','Где передаётся поставка?');
+   main('delivery',['По адресу покупателя','По адресу поставщика','Согласованный иной адрес']);
+   const organizer=get('supply_delivery_organizer');if(organizer){organizer.when=a=>a.delivery!=='Самовывоз';organizer.omit=true;}
+   main('supply_delivery_organizer',['Поставщик','Покупатель','Согласованный перевозчик'],{omit:true});
+   main('supply_unload',['Поставщик','Покупатель','Перевозчик'],{omit:true});
+   main('supply_transfer_doc',['Передаточный акт','УПД','Накладная','Иной передаточный документ']);
+   main('supply_warranty',['Без дополнительной гарантии','За счёт поставщика','Гарантия производителя'],{omit:true,omitFirst:true});
+   main('final_supply_delivery_delay',['Пени за просрочку','Уменьшение цены за задержку','Разовый штраф'],{omit:true,omitFirst:true});
+   main('final_supply_remedy',['Соразмерное снижение цены','Устранение недостатков','Возмещение затрат на ремонт','Замена товара','Требование выбирает покупатель'],{omit:true,omitFirst:true});
+   main('final_supply_pay_delay',['Пени за просрочку','Разовый штраф','Приостановка встречного исполнения','Неустойка или приостановка'],{omit:true,omitFirst:true});
+   advanced('final_supply_packaging','supply_risk','transfer_docs','acceptance','goods_defects','final_appendix');
+   arrange(steps(['Предмет и периодичность поставки','supply_goods_kind supply_list '+(equipment?'supply_cadence':'specific_condition')],['Стоимость и расчёты','payment tax payment_method'],['Порядок передачи','term delivery supply_delivery_organizer supply_unload supply_transfer_doc '+(equipment?'specific_condition ':'')+'supply_warranty'],['Ответственность по договору','final_supply_delivery_delay final_supply_remedy final_supply_pay_delay'],['Прекращение и споры','contract_force contract_end disputes review_court contract_notice'],['Срок действия и продление','final_validity supply_extension final_execution review_copies final_appendix final_attachment_mode']));
+  }
+  if(['rent','housing','vehicleRent','freeUse'].includes(kind)){
+   const home=kind==='housing';
+   const real=home||['arenda','arenda-ofisa','arenda-garazha','arenda-sklada','arenda-parkinga','arenda-zemelnogo-uchastka','subarenda-pomeshcheniya','arenda-reklamnogo-mesta'].includes(t.slug);
+   const isCar=kind==='vehicleRent';
+   main('final_rent_ownership',['Право собственности','Иное подтверждённое основание'],{primaryCustom:false});
+   title('final_rent_ownership','Владелец предоставляет собственное имущество?',{'Право собственности':'Да, собственник','Иное подтверждённое основание':'Нет, другое законное основание'});
+   variants('final_rent_extension',[['Без автоматического продления','По окончании срока вопрос о дальнейшем пользовании решается согласно договору и применимым правилам. Автоматическое продление отдельно не согласовано.']]);
+   main('final_rent_extension',['Без автоматического продления','Автоматическое продление','По отдельному согласованию']);
+   variants('rent_interval',[
+    detail('Почасовая оплата','catalog_rent_hourly','Ставка за час и момент платежа','Плата за использование имущества рассчитывается по согласованной почасовой ставке и сроку расчёта:','textarea'),
+    detail('Ежемесячный аванс','catalog_rent_prepaid_day','День месяца и сумма','Плата за очередной месяц вносится авансом по следующим условиям:','textarea'),
+    detail('По окончании расчётного периода','catalog_rent_end_period','Период и срок после его окончания','Плата вносится после истечения очередного расчётного периода по следующим правилам:','textarea')
+   ]);
+   main('rent_interval',real?['Ежемесячно','Ежемесячный аванс','По окончании расчётного периода','Единый платёж','По графику']:['Ежемесячно','Почасовая оплата','Ежедневно','За неделю','Единый платёж','По графику','По окончании расчётного периода']);
+   if(real&&!home){
+    variants('final_rent_utilities',[
+     ['Платит арендодатель','Обязанность оплатить коммунальные и эксплуатационные услуги в согласованной части несёт арендодатель.'],
+     detail('Платит арендатор','catalog_rent_utilities','Виды услуг и порядок расчётов','Коммунальные и эксплуатационные услуги оплачиваются арендатором по следующим условиям:','textarea')
+    ]);
+    main('final_rent_utilities',['Платит арендодатель','Платит арендатор','В составе платы','Отдельно по документам']);
+    variants('final_rent_meter',[
+     ['Арендодатель фиксирует показания','Показания приборов учёта фиксирует арендодатель с предоставлением сведений арендатору.'],
+     detail('Арендатор передаёт показания','catalog_rent_meter_day','Дата, порядок и канал передачи','Арендатор передаёт показания в согласованном порядке:','textarea')
+    ]);
+    main('final_rent_meter',['Арендодатель фиксирует показания','Арендатор передаёт показания'],{omit:true});
+    variants('final_rent_internet',[['Платит арендодатель','Согласованные расходы на интернет несёт арендодатель.'],['Платит арендатор','Согласованные услуги связи и интернет оплачивает арендатор.']]);
+    main('final_rent_internet',['Платит арендатор','Платит арендодатель'],{omit:true});
+    if(!get('housing_broker'))add('deposit','catalog_rent_broker','Оплачивается ли посредническое вознаграждение?',[
+     ['Нет отдельной комиссии','Сторонами не согласована отдельная посредническая комиссия в рамках настоящего договора.'],
+     detail('Комиссия согласована','catalog_rent_broker_terms','Получатель, сумма и срок','Стороны согласовали следующие сведения о посреднических расходах:','textarea')
+    ],'Разделите арендную плату и возможную комиссию агента. Настоящий договор сам по себе не создаёт обязанности перед третьим лицом.');
+   }
+   if(home){
+    main('housing_extension',['Отдельное соглашение','Согласованное продление'],{primaryCustom:false});
+    variants('housing_meters',[['По согласованному порядку','Стороны совместно фиксируют показания приборов учёта при передаче объекта и в согласованные расчётные даты.']]);
+    const meter=get('housing_meters');if(meter)meter.when=undefined;
+    main('housing_meters',['Наймодатель','Наниматель','По согласованному порядку'],{omit:true});
+    title('maintenance','Кто организует ремонт и содержание?',{'Передающая сторона':'Наймодатель','Пользователь':'Наниматель','Распределяются':'По распределению обязанностей'});
+    variants('housing_broker',[['Комиссия не предусмотрена','Отдельная посредническая комиссия настоящим договором не устанавливается.']]);
+    main('housing_broker',['Комиссия не предусмотрена','Произвольная сумма']);
+    advanced('transfer_docs','tax','final_validity','contract_force','contract_notice');
+    arrange(steps(['Предмет, срок и условия найма','final_rent_ownership term housing_extension transfer'],['Правила проживания и содержание','housing_residents final_housing_guests pets housing_smoking housing_meters maintenance'],['Оплата найма и дополнительные расходы','rent_interval utilities housing_internet deposit payment_method housing_broker'],['Передача и возврат жилого помещения','housing_inventory final_housing_initial adapt_rent_return'],['Ответственность участников','final_rent_transfer_delay final_rent_pay_delay final_rent_damage final_rent_return_delay'],['Прекращение, споры и приложения','contract_end disputes review_court final_appendix final_validity final_execution review_copies final_attachment_mode']));
+   }else if(kind==='rent'||isCar){
+    if(isCar){
+     add('final_rent_ownership','catalog_vehicle_rent_mode','Как предоставляется транспорт?',[
+      ['Без экипажа','Транспорт предоставляется без оказания услуг по управлению.'],
+      ['С экипажем','Транспорт предоставляется с услугами по управлению и технической эксплуатации в согласованном объёме.']
+     ],'Вид аренды определяет, кто управляет транспортом и выполняет его техническую эксплуатацию. Условия должны соответствовать фактическому предоставлению транспорта.');
+     const mode=get('catalog_vehicle_rent_mode')!;
+     if(t.slug==='arenda-transporta-ekipazh')main(mode.id,['С экипажем'],{primaryCustom:false});
+     else main(mode.id,['Без экипажа'],{primaryCustom:false});
+    }
+    if(t.slug==='arenda-parkinga'||t.slug==='subarenda-pomeshcheniya'){
+     add('final_rent_ownership','catalog_subrent_consent',t.slug==='arenda-parkinga'?'Разрешена ли передача места в субаренду?':'Получено ли согласие собственника на субаренду?',[
+      ['Согласие имеется','Передача имущества в пользование третьему лицу согласована с уполномоченным лицом в необходимом объёме.'],
+      ['Согласие отсутствует или требуется','Передача в субаренду недопустима до получения обязательного по закону или договору согласия.']
+     ],'Согласуйте допустимость субаренды. Учитывайте условия основного договора, объём полномочий и ограничения, установленные законом.');
+    }
+    if(real){
+     arrange(steps(['Предмет и срок пользования','final_rent_ownership catalog_subrent_consent term final_rent_extension final_rent_meter'],['Плата и содержание имущества','rent_interval tax final_rent_utilities final_rent_internet payment_method deposit catalog_rent_broker maintenance'],['Передача и возврат','transfer transfer_docs specific_condition adapt_rent_return rent_improvements'],['Ответственность сторон','final_rent_transfer_delay final_rent_pay_delay final_rent_damage final_rent_return_delay'],['Прекращение, споры и документы','contract_end disputes review_court contract_force contract_notice final_validity final_appendix final_execution review_copies final_attachment_mode']));
+    }else{
+     arrange(steps(['Предмет и способ пользования','final_rent_ownership catalog_vehicle_rent_mode term final_rent_extension mileage vehicle_condition vehicle_encumbrance vehicle_title_basis vehicle_equipment'],['Плата и обеспечение','rent_interval tax payment_method deposit final_vehicle_buyout'],['Передача и эксплуатация','transfer transfer_docs maintenance vehicle_insurance specific_condition adapt_rent_return'],['Ответственность за нарушение условий','final_rent_transfer_delay final_rent_damage final_rent_pay_delay final_rent_return_delay final_vehicle_accident'],['Споры и срок действия','disputes review_court contract_notice contract_end contract_force final_validity final_appendix final_execution review_copies final_attachment_mode']));
+    }
+   }else{
+    arrange(steps(['Предмет и срок пользования','final_rent_ownership term final_rent_extension mileage vehicle_condition vehicle_encumbrance'],['Передача и содержание','transfer transfer_docs maintenance final_free_inspection final_free_third_use adapt_rent_return rent_improvements'],['Ответственность сторон','final_rent_transfer_delay final_rent_return_delay final_rent_damage'],['Прекращение и споры','contract_end disputes review_court contract_force contract_notice final_validity final_appendix']));
+   }
+  }
+  if(kind==='cargo'){
+   advanced('final_fee_confidential','acceptance','defects','final_result_warranty','final_quality_remedy');
+   variants('final_cargo_carrier',[detail('На основании аренды','catalog_cargo_lease','Документ, срок и реквизиты аренды','Перевозчик использует транспорт на основании аренды:','textarea')]);
+   main('final_cargo_carrier',['Перевозчику','На основании аренды','Другому владельцу']);
+   variants('final_cargo_subcontract',[
+    ['Разрешено с ответственностью перевозчика','Перевозчик может привлекать других лиц, сохраняя ответственность перед заказчиком в предусмотренных законом и договором пределах.'],
+    ['Не разрешено','Привлечение иных перевозчиков не допускается без согласования с заказчиком, кроме случаев, предусмотренных законом.']
+   ]);
+   main('final_cargo_subcontract',['Разрешено с ответственностью перевозчика','Не разрешено'],{omit:true});
+   add('final_cargo_subcontract','catalog_cargo_retention','Допускается удержание груза до расчёта?',[
+    ['В установленных законом случаях','Перевозчик может использовать право удержания груза в случаях и пределах, предусмотренных законом и договором.'],
+    ['Договорное удержание не предусмотрено','Дополнительное право удержания договором не устанавливается; применяются обязательные нормы закона.']
+   ],'Разграничьте последствия неоплаты и обязанность выдать груз. Недопустимо удерживать имущество вопреки обязательным требованиям.',{omit:true});
+   add('cargo_loading','catalog_cargo_preparation','Кто обеспечивает готовность груза к отправлению?',[
+    ['Отправитель','Отправитель подготавливает груз, упаковку и сведения для перевозки в согласованное время.'],
+    detail('Обязанности распределены','catalog_cargo_prepare','Упаковка, документы, сроки и ответственные','Подготовка к перевозке осуществляется по следующим согласованным правилам:','textarea')
+   ],'Распределите подготовку груза к отгрузке, упаковку, документы и сроки. Эти обязанности отличаются от фактической погрузки.',{omit:true});
+   add('cargo_accept','catalog_cargo_vehicle_failure','Что делать, если транспорт не соответствует заданию?',[
+    ['Заменить транспорт','При непригодности предоставленного транспорта перевозчик предоставляет подходящую замену в согласованный срок: '+f('catalog_cargo_replace_due')+'.',[field('catalog_cargo_replace_due','Срок предоставления замены')]],
+    ['Отказ в предусмотренных случаях','Заказчик вправе воспользоваться применимыми по закону и договору средствами защиты, если перевозка не может быть выполнена согласованным транспортом.']
+   ],'Определите порядок замены неисправного или неподходящего транспорта и последствия невозможности согласованной перевозки.',{omit:true});
+   add('final_cargo_loss','catalog_cargo_wrong_info','Ответственность за неверные сведения о грузе',[
+    ['Возмещение обоснованных убытков','Сторона, предоставившая недостоверные сведения, отвечает за вызванные этим убытки при наличии предусмотренных законом оснований.'],
+    detail('Договорная санкция','catalog_cargo_info_penalty','Мера ответственности, сумма и основания','За недостоверные сведения предусматривается согласованная мера ответственности:','textarea')
+   ],'Укажите последствия ошибок в характеристиках груза и сопроводительных сведениях без исключения обязательной ответственности перевозчика.',{omit:true});
+   arrange(steps(['Предмет перевозки и транспорт','final_cargo_carrier term final_cargo_subcontract catalog_cargo_retention'],['Отправление, перевозка и выдача груза','final_cargo_route_stops catalog_cargo_preparation cargo_loading cargo_unloading cargo_accept cargo_insurance final_cargo_refusal'],['Стоимость и расчёты','price_calculation payment tax payment_method'],['Ответственность участников','final_cargo_refusal catalog_cargo_wrong_info catalog_cargo_vehicle_failure cargo_delay final_cargo_wait final_delay_customer final_cargo_loss final_delay_performer'],['Прекращение, споры и документы','contract_force contract_end disputes review_court contract_notice final_validity final_appendix']));
+  }
+  // Individual non-family documents keep their important domain controls.
+  // Reorder those with clear public analogues without using a generic service
+  // order for a legally different transaction.
+  if(kind==='cession'){
+   add('final_cession_assurance','catalog_cession_invalid','Ответственность за недействительность уступаемого требования',[
+    ['По установленным законом правилам','Цедент отвечает за действительность уступленного требования в предусмотренных законом пределах.'],
+    detail('Дополнительные гарантии цедента','catalog_cession_invalid_terms','Основания, срок и размер договорной ответственности','При недействительности уступленного требования действуют следующие дополнительные условия ответственности:','textarea')
+   ],'Отличайте ответственность кредитора за действительность уступаемого требования от ответственности должника за фактическое исполнение обязательства.',{omit:true});
+   arrange([...steps(['Предмет уступки и уведомление должника','final_cession_consent debtor_notice review_cession_notification final_cession_transfer final_cession_assurance'],['Цена и передача документов','payment cession_tax_treatment transfer_docs review_cession_existing_payments review_cession_claim_status cession_evidence'],['Конфиденциальность и ответственность','transaction_confidentiality final_cession_docs_delay catalog_cession_invalid final_cession_pay_delay recourse']),...closing]);
+  }
+  if(kind==='confidential'){
+   add('final_nda_basis','catalog_nda_categories','Какие сведения относятся к защищаемым?',[
+    detail('Согласованный перечень','catalog_nda_data','Категории сведений и исключения','Конфиденциальными признаются следующие сведения:','textarea'),
+    detail('Сведения, обозначенные при передаче','catalog_nda_marking','Способ маркировки и подтверждения передачи','Режим распространяется на сведения, обозначенные при передаче в следующем порядке:','textarea')
+   ],'Определите круг защищаемой информации и способ её идентификации. Общедоступные и обязательные к раскрытию сведения не могут произвольно объявляться закрытыми.');
+   add('final_nda_medium','catalog_nda_owner','Кому принадлежит материальный носитель?',[
+    ['Передающей стороне','Право собственности на переданный носитель сохраняется у передающей стороны, если иное не согласовано.'],
+    ['Получающей стороне','Право собственности на носитель предоставляется получателю; режим конфиденциальности и интеллектуальные права на сведения отдельно не изменяются.']
+   ],'Отделите право на физический экземпляр от права использования сведений и исключительных прав на содержащиеся в нём материалы.',{omit:true});
+   arrange(steps(['Предмет и круг защищаемой информации','nda_direction final_nda_basis catalog_nda_categories final_nda_channel final_nda_receipt final_nda_medium catalog_nda_owner'],['Обязанности при использовании и возврате','nda_return nda_exclusions review_nda_required_disclosure review_nda_incident'],['Ответственность за нарушение','penalty contract_force'],['Споры, обмен и продолжительность защиты','disputes review_court contract_notice term final_validity final_nda_after final_execution review_copies final_appendix']));
+  }
+  if(kind==='pledge'){
+   add('pledge_possession','catalog_pledge_basis','Когда возникает обеспечиваемое обязательство?',[
+    ['Уже возникло','Залог обеспечивает существующее обязательство, определённое настоящим договором.'],
+    detail('Возникнет в будущем','catalog_pledge_future','Основание возникновения, условия и момент','Залог обеспечивает будущее обязательство при его возникновении на следующих условиях:','textarea')
+   ],'Определите основное обязательство, которое обеспечивается залогом, и момент его возникновения. Данные должны позволять идентифицировать обязательство.');
+   add('final_pledge_disposal','catalog_pledge_later','Допустим ли последующий залог?',[
+    ['Допускается по правилам закона','Последующий залог возможен при соблюдении предусмотренных законом и договором условий и обязанностей по уведомлению.'],
+    ['Ограничен условиями соглашения','Стороны согласовали ограничение последующего залога в пределах, допускаемых законом.']
+   ],'Уточните возможность последующих обременений. Согласованный порядок не должен отменять обязательные правила об очередности и уведомлении.');
+   for(const [id,name,what] of [['catalog_pledge_current_repair','Текущий ремонт заложенного имущества','Текущее обслуживание и ремонт'],['catalog_pledge_major_repair','Капитальный ремонт заложенного имущества','Капитальный ремонт']] as const)add('pledge_storage',id,name,[
+    ['Залогодатель',what+' в согласованной части организует залогодатель.'],
+    ['Залогодержатель',what+' в согласованной части организует залогодержатель.']
+   ],'Распределите обязанности по содержанию и ремонту предмета залога. Обязательные требования по сохранности имущества продолжают действовать.',{omit:true});
+   arrange(steps(['Предмет залога и основное обязательство','catalog_pledge_basis term pledge_possession final_pledge_substitute final_pledge_scope final_pledge_other_rights final_pledge_disposal catalog_pledge_later'],['Сохранность и расходы','pledge_insurance final_pledge_risk pledge_storage catalog_pledge_current_repair catalog_pledge_major_repair transfer_docs'],['Обращение взыскания и ответственность','final_pledge_enforcement penalty'],['Споры и заключительные условия','disputes review_court contract_force final_validity contract_notice contract_end final_appendix']));
+  }
+  if(kind==='amendment'){
+   add('other_terms','catalog_amend_termination','Необходимо ли прекратить отдельные обязательства?',[
+    ['Полное прекращение','Стороны согласовали прекращение основного договора в пределах, допускаемых законодательством, с сохранением обязательств, которые должны действовать после прекращения.'],
+    detail('Частичное прекращение','catalog_amend_part','Какие обязательства прекращаются, с какой даты','Стороны прекращают следующие части ранее согласованных обязательств:','textarea')
+   ],'Укажите, прекращается весь договор или только согласованная часть обязательств. Учитывайте расчёты и права, возникшие к моменту прекращения.',{omit:true});
+   arrange(steps(['Содержание изменений','final_amend_price final_amend_payment final_amend_term other_terms catalog_amend_termination'],['Действие и оформление соглашения','effective review_amend_form amend_copies final_amend_appendices transfer_docs review_amend_history']));
+  }
+  if(kind==='termination'){
+   variants('review_termination_effective',[
+    ['После расчётов и передачи','Основной договор прекращается после исполнения согласованных завершающих расчётов и возврата имущества или документов, если иной обязательный момент не установлен законом.'],
+    ['После возврата имущества','Основной договор прекращается после согласованного возврата имущества и документов в предусмотренных законом пределах.']
+   ]);
+   add('review_termination_survival','catalog_termination_disputes','Порядок разрешения оставшихся разногласий',[
+    ['По применимому законодательству','Оставшиеся споры разрешаются в порядке, предусмотренном применимым законодательством Российской Федерации.'],
+    detail('Согласованная подсудность','catalog_termination_court','Наименование суда и адрес','При наличии допустимого соглашения о подсудности споры рассматриваются следующим судом:','textarea')
+   ],'Уточните подсудность неурегулированных требований после прекращения, не изменяя обязательную компетенцию судов и специальные гарантии.',{omit:true});
+   arrange(steps(['Нарушения и завершающие расчёты','final_termination_fault final_termination_refund review_termination_deadline return_property final_termination_return'],['Момент прекращения и требования','review_termination_effective claims review_termination_survival catalog_termination_disputes term'],['Оформление и приложения','review_termination_sign review_termination_copies review_termination_annex termination_final_act']));
+  }
+  if(kind==='receipt'){
+   add('receipt_purpose','catalog_receipt_place','Нужно ли указать место составления расписки?',[
+    detail('Указать населённый пункт или адрес','catalog_receipt_address','Место составления','Расписка составлена по следующему месту:')], 'Место составления помогает уточнить обстоятельства передачи денег. Оно не заменяет реквизиты сторон и подтверждение самой передачи.',{omit:true});
+   arrange(steps(['Основание и подтверждение денежного расчёта','receipt_purpose payment_method review_receipt_payment_parts final_receipt_witness catalog_receipt_place final_receipt_time final_receipt_docs receipt_balance receipt_currency']));
+  }
+  if(kind==='authority'){
+   arrange(steps(['Полномочия представителя','authority_doc review_authority_limits final_authority_payment substitution'],['Срок, оформление и прекращение полномочий','term final_authority_sign final_authority_certification authority_termination']));
+  }
+  if(kind==='sale'&&t.slug!=='kuplya-prodazha'){
+   // A sale of registered property has additional decisions about financing,
+   // advance payment, registration costs and factual delivery.
+   if(t.slug==='prodazha-zemli'){
+    add('sale_rights','catalog_land_extract','Есть ли актуальная выписка из ЕГРН?',[
+     detail('Выписка представлена','catalog_land_extract_info','Дата, номер и сведения выписки','Продавцом предоставлены следующие сведения из ЕГРН:','textarea'),
+     ['Выписка будет получена','Стороны согласовали получение актуальных сведений ЕГРН до регистрации перехода права.']
+    ],'Уточните сведения об участке, правообладателе и зарегистрированных ограничениях. Наличие выписки не заменяет фактическую проверку соответствующих данных.');
+    add('sale_rights','catalog_land_buildings','Есть ли здания или сооружения на участке?',[
+     ['Отсутствуют','По сведениям продавца на участке отсутствуют здания и сооружения, требующие отдельного описания в сделке.'],
+     detail('Имеются объекты','catalog_land_buildings_info','Объекты, кадастровые номера, собственники и судьба прав','На участке имеются следующие объекты:','textarea')
+    ],'Отдельно укажите постройки, их правовой статус и связь со сделкой. Соблюдайте установленные законом правила отчуждения участка и находящихся на нём объектов.');
+   }
+   add('payment','catalog_sale_credit','Привлекается ли кредит для приобретения объекта?',[
+    ['Собственные средства','Покупатель производит расчёты за счёт собственных средств.'],
+    detail('Кредитные средства','catalog_sale_credit_details','Кредитор, сумма, сроки и согласованный способ расчётов','Приобретение финансируется с использованием кредитных средств по следующим согласованным параметрам:','textarea')
+   ],'Разграничьте цену договора и источник финансирования. Условия кредитора или ипотеки согласуются отдельно и не возникают автоматически из этого договора.');
+   add('payment','catalog_sale_deposit','Передавались ли деньги до заключения договора?',[
+    ['Предварительная передача отсутствовала','До заключения договора предварительная сумма в счёт цены не передавалась.'],
+    detail('Аванс получен','catalog_sale_advance','Сумма, дата, документ и порядок зачёта','В счёт цены ранее перечислен аванс:','textarea'),
+    detail('Задаток по соглашению','catalog_sale_earnest','Сумма, дата и реквизиты соглашения о задатке','Стороны указывают сведения о ранее согласованном и переданном задатке:','textarea')
+   ],'Укажите основание и размер ранее переданных денежных средств. Аванс и задаток имеют разные последствия; при сомнении необходимо уточнить документ.');
+   add('final_property_expenses','catalog_sale_broker','Участие посредника и комиссия',[
+    ['Не согласована в данном договоре','Отдельная посредническая комиссия настоящим договором не устанавливается.'],
+    detail('Стоимость посреднических услуг согласована','catalog_sale_broker_info','Получатель, сумма и основание выплаты','Сведения о согласованных посреднических расходах:','textarea')
+   ],'Отделите комиссию посредника от цены отчуждаемого имущества и расходов на регистрацию. Обязанность третьего лица определяется отдельным соглашением.',{omit:true});
+   add('transfer','catalog_sale_items','Передаются ли дополнительные вещи вместе с объектом?',[
+    ['Отдельные вещи не передаются','Отдельное движимое имущество в согласованный состав передачи не включено.'],
+    detail('Передаются по перечню','catalog_sale_items_list','Названия, количество, состояние и стоимость при необходимости','Вместе с основным объектом передаются следующие вещи:','textarea')
+   ],'Укажите дополнительные вещи и оборудование, переходящие к покупателю, чтобы отличать их от самого объекта недвижимости.',{omit:true});
+   arrange(steps(['Предмет и сведения об объекте','catalog_land_extract catalog_land_buildings sale_rights property_identification'],['Финансирование и расчёты','catalog_sale_credit catalog_sale_deposit payment payment_method tax final_property_expenses catalog_sale_broker'],['Регистрация и передача объекта','final_property_registration final_property_title transfer catalog_sale_items final_property_occupancy transfer_docs acceptance specific_condition'],['Ответственность и прекращение','penalty contract_end contract_force'],['Разногласия и заключительные условия','disputes review_court contract_notice final_validity final_execution review_copies final_appendix']));
+  }
+  if(kind==='preliminary'){
+   add('review_prelim_buyer_funds','catalog_prelim_credit','Предполагается ли кредитное финансирование?',[
+    ['Без кредита','Для заключения основного договора покупатель планирует использовать собственные средства.'],
+    detail('С кредитом','catalog_prelim_credit_info','Предполагаемые сроки одобрения и условия финансирования','Покупатель планирует привлечь кредитные средства; стороны согласовали следующий порядок подготовки к основному договору:','textarea')
+   ],'Зафиксируйте намерения по источнику средств без создания обязанности банка выдать кредит. При необходимости согласуйте последствия отказа в финансировании.');
+   arrange(steps(['Объект и подготовка основной сделки','special_preliminary_checks review_prelim_encumbrance review_prelim_seller_docs review_prelim_buyer_funds catalog_prelim_credit'],['Цена, предварительные платежи и срок','advance term review_prelim_registration_fee final_property_expenses review_prelim_preparation'],['Заключение основного договора и передача','final_preliminary_registration final_property_title review_prelim_handover preliminary_notice'],['Последствия нарушения обязательств','review_prelim_breach penalty contract_end contract_force'],['Разногласия и оформление','disputes review_court contract_notice final_validity final_execution review_copies final_appendix final_attachment_mode']));
+  }
+  if(kind==='gift'||kind==='vehicleGift'){
+   add('final_gift_relation','catalog_gift_value','Следует ли указать оценку дара?',[
+    ['Не указывать оценку','Стороны не устанавливают договорную цену дара; передача является безвозмездной.'],
+    ['Указать оценочную стоимость','Оценочная стоимость дара составляет '+f('catalog_gift_amount')+' руб.; она указана для идентификации и не является встречным платежом.',[amount('catalog_gift_amount','Оценочная стоимость, ₽')]]
+   ],'Уточните, нужна ли оценочная стоимость имущества. Дарение безвозмездно, и указание стоимости само по себе не превращает его в продажу.');
+   if(kind==='gift'){
+    add('transfer','catalog_gift_object','Категория передаваемого дара',[
+     ['Движимое имущество','Предмет дарения — согласованное движимое имущество, индивидуализированное в договоре.'],
+     ['Денежные средства','Предмет дарения — денежные средства в размере, согласованном в описании дара.'],
+     ['Имущественное право','Предметом дарения является указанное в договоре передаваемое имущественное право. Передача осуществляется с соблюдением применимых правил.']
+    ],'Уточните вид дара. Для недвижимости и иных объектов со специальным порядком отчуждения необходимо использовать соответствующую форму договора.');
+    add('final_gift_condition','catalog_gift_faults','Известны ли недостатки дара?',[
+     ['Не известны','Дарителю не известны недостатки, о которых он обязан предупредить одаряемого.'],
+     detail('Имеются известные недостатки','catalog_gift_faults_info','Описание недостатков и возможных последствий','Даритель сообщил об известных ему недостатках дара:','textarea')
+    ],'Сообщите об известных обстоятельствах, влияющих на безопасное использование дара. Обязанности дарителя, установленные законом, сохраняются.');
+   }
+   add('final_gift_condition','catalog_gift_cancel','Сохранить право отмены при смерти одаряемого?',[
+    ['Не согласовывать дополнительное право','Дополнительное право отмены дарения в связи со смертью одаряемого не устанавливается.'],
+    ['Даритель вправе отменить дарение, пережив одаряемого','В случае, если даритель переживёт одаряемого, даритель вправе отменить дарение в предусмотренном гражданским законодательством порядке.']
+   ],'Решите, предусматривается ли отдельное право отмены дарения на случай, если даритель переживёт одаряемого. Иные законные основания отмены сохраняются.');
+   arrange(steps(['Дар и участники','catalog_gift_object catalog_gift_value final_gift_relation vehicle_encumbrance mileage vehicle_condition catalog_gift_faults final_gift_condition'],['Порядок и расходы передачи','transfer final_property_title final_property_expenses transfer_docs property_identification final_vehicle_assurances'],['Прекращение и споры','catalog_gift_cancel contract_end penalty disputes review_court contract_force contract_notice'],['Оформление и приложения','final_validity final_execution review_copies final_appendix final_attachment_mode']));
+  }
+  if(kind==='exchange'){
+   arrange(steps(['Предмет обмена и заверения','final_exchange_condition final_exchange_third_rights property_identification'],['Доплата и порядок передачи','difference transfer acceptance final_property_title final_property_expenses'],['Ответственность, прекращение и споры','penalty contract_force contract_end disputes review_court contract_notice'],['Заключительные условия','final_validity final_execution review_copies final_appendix final_attachment_mode']));
+  }
+  if(kind==='license'){
+   add('license_type','catalog_license_territory','Где допускается использование объекта?',[
+    ['На территории Российской Федерации','Право использования предоставляется на территории Российской Федерации в согласованном объёме.'],
+    detail('Иная согласованная территория','catalog_license_territory_info','Страны, регионы или иные границы','Лицензия действует на следующей согласованной территории:','textarea')
+   ],'Определите территориальные пределы предоставляемых способов использования. Это отдельное условие от простого или исключительного характера лицензии.');
+   add('term','catalog_license_delivery','Как подтверждается предоставление права и материалов?',[
+    ['Передаточный документ','Предоставление необходимых материалов подтверждается подписанным сторонами передаточным документом.'],
+    detail('Электронный доступ','catalog_license_access','Канал, идентификатор доступа и подтверждение','Материалы предоставляются посредством согласованного электронного доступа:','textarea'),
+    detail('Материальный носитель','catalog_license_medium','Носитель и порядок его передачи','Материалы передаются на следующем носителе:','textarea')
+   ],'Согласуйте способ подтверждения предоставления материалов или доступа, не смешивая его с моментом возникновения права, определяемым законом и договором.');
+   if(t.slug==='dogovor-sublicenzii'){
+    add('review_sublicense_consent','catalog_sublicense_owner','Нужно ли уточнить первоначального правообладателя?',[
+     detail('Указать сведения','catalog_sublicense_owner_info','Правообладатель и реквизиты исходного договора','Первоначальный правообладатель и основание полномочий лицензиата:','textarea')
+    ],'Проверьте исходную лицензию, правообладателя и допустимость сублицензии. Предоставляемые права не могут превышать объём прав лицензиата.',{omit:true});
+   }
+   arrange(steps(['Предмет, пределы и предоставление права','catalog_sublicense_owner final_license_object license_type catalog_license_territory review_sublicense_consent review_sublicense_limits term catalog_license_delivery'],['Платежи и отчётность','rights_price tax license_report sublicense final_license_control review_license_registration review_license_warranty specific_condition'],['Ответственность за нарушение','review_license_fee_delay review_license_access_delay penalty final_license_confidential'],['Прекращение и урегулирование споров','contract_force contract_end disputes review_court contract_notice'],['Срок действия и оформление','final_validity final_execution review_copies final_appendix final_attachment_mode']));
+  }
+  if(kind==='assignment'){
+   add('final_rights_registration','catalog_rights_encumbrance','Есть ли ограничения в отношении исключительного права?',[
+    ['Не известны','По сведениям правообладателя отсутствуют нераскрытые договорные или зарегистрированные ограничения, препятствующие распоряжению согласованным правом.'],
+    detail('Имеются ограничения','catalog_rights_encumbrance_info','Вид ограничения, сведения о третьем лице, документ','Правообладатель сообщил о следующих ограничениях распоряжения правом:','textarea')
+   ],'Уточните залог, ранее предоставленные лицензии и иные ограничения распоряжения правом. Сведения должны соответствовать действительным обстоятельствам.');
+   arrange(steps(['Предмет и сведения о праве','final_rights_registration catalog_rights_encumbrance final_rights_warranty special_trademark_record'],['Передача и вознаграждение','assignment_materials rights_transfer rights_price tax'],['Ответственность и урегулирование споров','penalty contract_force contract_end disputes review_court contract_notice'],['Срок действия и оформление','final_validity final_execution review_copies final_appendix final_attachment_mode']));
+  }
+  if(kind==='employment'||kind==='remoteEmployment'){
+   add('employment_discipline','catalog_job_employer_duties','Ответственность работодателя',[
+    ['За просрочку выплаты зарплаты','Работодатель несёт ответственность за нарушение сроков выплаты заработной платы в порядке и размере, установленных трудовым законодательством.'],
+    ['За незаконное лишение возможности трудиться','При незаконном лишении возможности трудиться работодатель возмещает неполученный заработок в предусмотренных законом случаях и порядке.'],
+    ['Обе предусмотренные законом гарантии','Ответственность за задержку выплат и незаконное лишение возможности трудиться определяется трудовым законодательством.']
+   ],'Обязательная ответственность работодателя действует независимо от содержания договора. Выбор уточняет, какие именно гарантии требуется явно отразить.',{omit:true,primaryCustom:false});
+   if(kind==='employment')add('employment_worktime','catalog_job_special_conditions','Работа в условиях, отличающихся от обычных',[
+    ['Не планируется','На дату заключения договора работа в особых режимах сверх согласованного графика не планируется. При их возникновении применяются обязательные гарантии.'],
+    detail('Особые условия предусмотрены','catalog_job_special_rule','Вид режима, основания и предусмотренные законом гарантии','Стороны уточнили следующие особенности труда и применимые гарантии:','textarea')
+   ],'Укажите предусмотренные особенности режима работы, например ночное время или иные отклонения от обычного графика. Договор не отменяет обязательных гарантий.');
+   arrange(steps(['Трудовая функция и условия занятости','final_job_duties final_job_qualification final_job_type probation employment_term'],['Рабочее время, место и отдых','employment_worktime adapt_work_place employment_remote_equipment final_job_rest'],['Оплата труда и гарантии','final_wage_type final_wage_index catalog_job_special_conditions work_bonus employment_payment_method employment_pay_days final_job_guarantees final_job_work_product'],['Обязанности и ответственность','employment_discipline employment_liability employment_confidential catalog_job_employer_duties employment_personal_data'],['Прекращение и оформление договора','employment_termination final_job_property_return final_job_local_acts review_job_copies review_job_disputes']));
+  }
+  if(kind==='agency'){
+   const commission=t.slug==='dogovor-komissii', mandate=t.slug==='dogovor-porucheniya';
+   if(mandate){
+    add('agency_name','catalog_mandate_authority','Оформляется ли доверенность поверенному?',[
+     ['Доверенность выдаётся','Доверитель оформляет поверенному доверенность в требуемой законом форме и в пределах согласованного поручения.'],
+     ['Отдельная доверенность не предусмотрена','Отдельная доверенность не оформляется, если для согласованных действий закон не требует подтверждения полномочий в такой форме.']
+    ],'Уточните документ о полномочиях поверенного, объём представительства и необходимую форму. При обязательности доверенности договор её не заменяет.');
+    guarantee('review_license_warranty');
+    add('agency_report','catalog_mandate_quality','Последствия ненадлежащего выполнения поручения',[
+     ['Исправление в допустимой части','Поверенный устраняет нарушения при возможности исправления и несёт ответственность в предусмотренных законом пределах.'],
+     detail('Согласованная компенсация','catalog_mandate_damage','Основания и порядок компенсации','При ненадлежащем выполнении поручения действуют следующие договорные условия компенсации:','textarea')
+    ],'Отдельно определите последствия недостатков исполнения поручения, а не только просрочку. Важны полномочия, вина и причинённые убытки.',{omit:true});
+   }else if(!commission){
+    add('term','catalog_agency_territory','Где агент исполняет поручение?',[
+     ['Территория не ограничивается договором','Отдельное географическое ограничение исполнения поручения не установлено.'],
+     detail('Согласованная территория','catalog_agency_territory_info','Территория, объекты и пределы поручения','Агент выполняет поручение на следующей согласованной территории:','textarea')
+    ],'Определите территориальные пределы поручения агента. Ограничения не должны противоречить обязательным требованиям закона.');
+    add('final_agency_price','catalog_agency_currency','В какой валюте выражено вознаграждение?',[
+     ['Рубли','Вознаграждение выражено и уплачивается в российских рублях.'],
+     detail('Рублёвый эквивалент согласованной валюты','catalog_agency_currency_terms','Валюта выражения, курс, дата определения курса','Вознаграждение выражается в согласованном эквиваленте с расчётом в порядке, допустимом законодательством:','textarea')
+    ],'Уточните валюту выражения денежного обязательства и правила определения рублёвого эквивалента, если он применяется.');
+   }
+   if(commission){
+    arrange(steps(['Поручение и пределы комиссии','agency_name review_commission_territory review_commission_exclusive term final_agency_frequency'],['Вознаграждение, расходы и отчётность','final_agency_price payment tax final_agency_expense review_commission_storage agency_report final_agency_report_deadline review_commission_discount review_commission_proceeds'],['Исполнение поручения и риски','review_commission_sub review_commission_guarantee review_commission_risk final_agency_third agency_approval'],['Ответственность по договору','final_agency_delay final_agency_pay_delay penalty'],['Прекращение и заключительные условия','contract_force contract_end disputes review_court contract_notice transaction_confidentiality final_validity final_execution review_copies final_appendix']));
+   }else{
+    arrange(steps(['Содержание и срок поручения','agency_name catalog_mandate_authority catalog_agency_territory term final_agency_frequency final_agency_third'],['Вознаграждение и расходы','final_agency_price catalog_agency_currency payment tax final_agency_expense'],['Отчётность и согласование','agency_report final_agency_report_deadline agency_approval transaction_confidentiality'],['Ответственность участников','final_agency_delay catalog_mandate_quality final_agency_pay_delay penalty'],['Прекращение и споры','contract_force contract_end disputes review_court contract_notice final_validity final_execution review_copies final_appendix']));
+   }
+  }
+  if(kind==='cooperation'){
+   add('final_coop_ip','catalog_coop_brand','Как используются фирменные материалы участников?',[
+    ['Без права самостоятельного использования','Использование товарных знаков и фирменных материалов другого участника допускается только при наличии надлежащего согласия.'],
+    detail('В согласованных пределах','catalog_coop_brand_terms','Материалы, способы использования, территория и срок','Стороны согласовали следующий порядок использования фирменных материалов с соблюдением необходимых разрешений:','textarea')
+   ],'Разграничьте совместные результаты и ранее существующие обозначения или материалы участников. Сотрудничество не означает автоматического предоставления лицензии.',{omit:true});
+   arrange(steps(['Предмет и организация проекта','final_coop_territory final_coop_marketing final_coop_contributions final_coop_cost_limit coop_profit final_coop_distribution'],['Управление и принятие решений','coop_decisions final_coop_admin final_coop_authority final_coop_meeting final_coop_protocol final_coop_new_member'],['Права, информация и заверения','final_coop_ip catalog_coop_brand final_coop_confidentiality final_coop_publicity final_coop_warranties'],['Ответственность и прекращение','penalty term final_validity coop_renewal coop_exit final_coop_incomplete final_coop_continuity contract_force contract_end'],['Споры, обмен и оформление','disputes review_court contract_notice final_execution review_copies final_appendix final_attachment_mode']));
+  }
+  if(kind==='claim'){
+   arrange(steps(['Основания претензии и требования','specific_condition review_claim_breach final_claim_previous review_claim_penalty review_claim_loss review_claim_additional final_claim_details review_claim_payment'],['Срок, порядок ответа и направление','review_claim_reply review_claim_next notice_delivery claim_attachments']));
+  }
+  if(kind==='act'){
+   arrange(steps(['Подтверждаемые обстоятельства','review_act_volume review_act_timing review_handover_condition review_handover_place review_balance_basis review_balance_currency review_balance_documents final_balance_details act_claims review_act_remedy review_act_tax review_act_due final_balance_settle'],['Оформление и приложения','act_items transfer_docs final_act_sign adapt_notice_delivery review_act_copies']));
+  }
+  if(kind==='installment'){
+   arrange(steps(['Основание и размер задолженности','review_debt_basis review_debt_documents review_debt_term review_debt_overdue'],['График и способ платежей','installment_table payment_method final_debt_interest final_debt_allocation early_payment final_debt_security final_debt_confirmation'],['Нарушения, изменение и споры','penalty review_debt_change review_debt_disputes review_debt_copies']));
+  }
+  if(kind==='settlement'){
+   arrange(steps(['Состав и оценка имущества','settlement_inventory review_settlement_valuation final_settlement_status review_settlement_personal review_settlement_debt review_settlement_home review_settlement_rights'],['Передача, компенсация и расходы','compensation review_settlement_comp_payment transfer transfer_docs final_settlement_registration final_settlement_costs'],['Оформление раздела','review_settlement_notary']));
+  }
+ }
+
  for(const c of m.choices)if(c.omit&&c.options.some(o=>o==='Пени за просрочку')&&c.options.some(o=>o==='Разовый штраф'))c.omitFirst=true;
  if(['claim','receipt','authority'].includes(kind))for(const s of m.sections)if(s.title==='Дополнительные договорённости')s.title='Дополнительные сведения';
  m.sections=m.sections.filter(s=>s.text.trim());
