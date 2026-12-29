@@ -163,7 +163,7 @@ try {
   }
  }
  assert(structuredCount>0);console.log('Conditional branch checks: '+branchCases+'; stale branch cases in sampled catalogue: '+staleCases+'; structured sanctions: '+structuredCount);
- assert.equal(questionTypes.size,458);assert.equal(guidance,3138);
+ assert.equal(questionTypes.size,460);assert.equal(guidance,3144);
  console.log('Question context: '+guidance+' groups, '+questionTypes.size+' distinct types; all explicit option previews and display labels valid');
  const workScenario=contractModel(templates.find(t=>t.slug==='podryad'));
  const workRights=activeEditorChoices(workScenario.choices,{},{},true).find(q=>q.id==='work_result_rights');
@@ -320,6 +320,24 @@ try {
  assert(active(service,'payment',{service_price_kind:'Фиксированная цена'}));
  assert(service.choices.find(q=>q.id==='service_payment_method').options.includes('СБП'));
  const storage=model('dogovor-hraneniya');
+ const coreStorage=['final_storage_object','final_storage_place','transfer_docs','term','storage_start','final_storage_use','final_storage_value','final_storage_third','final_storage_unclaimed','final_storage_loading','storage_access','storage_continued_fee','final_storage_calc','storage_costs','final_storage_extra_cost','final_storage_payment','storage_payment_event','final_storage_method','final_storage_insurance','storage_damaged_refusal','final_storage_loss','storage_post_expiry','final_storage_return_delay','storage_conditions_delay','final_storage_pay_delay','disputes','contract_force','contract_notice','storage_effective'];
+ for(const slug of ['dogovor-hraneniya','hranenie','dogovor-hraneniya-platnogo']){
+  const m=model(slug),std=a=>activeEditorChoices(m.choices,a,{},true),byId=(id,a={})=>std(a).find(q=>q.id===id);
+  assert.deepEqual(std({}).map(q=>q.id),coreStorage,slug+' initial sequence');
+  assert.deepEqual(byId('final_storage_object').options,['Товар или продукция','Личные вещи','Транспорт','Скоропортящиеся товары','Перечень в описи']);
+  assert.deepEqual(byId('storage_access').options,['Посещения не согласованы','После уведомления','Без предварительной заявки']);
+  assert.equal(byId('final_storage_third').omit,false);
+  assert.equal(byId('final_storage_unclaimed').options.length,4);
+  assert.equal(byId('final_storage_calc').options.length,slug==='dogovor-hraneniya-platnogo'?5:6);
+  assert(!byId('storage_paid'));
+  if(slug!=='dogovor-hraneniya-platnogo'){
+   const a={final_storage_calc:'Безвозмездное хранение',storage_start:'От аванса',final_storage_payment:'Предоплата и доплата'};
+   for(const id of ['storage_continued_fee','final_storage_payment','storage_payment_event','final_storage_method','final_storage_pay_delay','tax'])assert(!byId(id,a),id);
+   assert.deepEqual(byId('storage_start',a).options,['От фактического приёма']);
+   assert(byId('final_storage_extra_cost',a).details['Согласовать возмещение'].some(f=>f.id==='storage_extra_free_cap'));
+  }
+ }
+
  for(const slug of ['dogovor-hraneniya','hranenie','dogovor-hraneniya-platnogo']){
   const m=model(slug),q=m.choices.find(c=>c.id==='final_storage_object');
   assert(q.details['Транспорт'].some(f=>f.id==='storage_vehicle_vin'));

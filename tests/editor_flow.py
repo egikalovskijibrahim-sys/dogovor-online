@@ -536,6 +536,7 @@ with sync_playwright() as p:
     assert 'Уникальный вклад четвёртого' not in text
     page.goto(BASE+'/templates/dogovor-hraneniya/',wait_until='domcontentloaded')
     page.get_by_text('Черновик сохраняется автоматически').wait_for()
+    page.get_by_role('button',name='Доп. настройки',exact=True).click()
     choose(page,'final_storage_object','Транспорт')
     page.locator('#storage_vehicle_vin').fill('TESTVIN-CONTROL')
     assert page.locator('#storage_vehicle_plate').is_visible()
