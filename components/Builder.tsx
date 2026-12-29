@@ -41,6 +41,8 @@ function partyStatusField(t:Template,side:number,label:string):Field {
  let options=[...statuses];
  if(['dogovor-hraneniya','hranenie','dogovor-hraneniya-platnogo'].includes(t.slug))options=['Юридическое лицо','Индивидуальный предприниматель','Физическое лицо'];
  else if(isMoneyLoan(t)&&side===1)options=[...statuses,'Учредитель организации'];
+ else if(t.slug==='franshiza')options=['Индивидуальный предприниматель','Юридическое лицо'];
+ else if(['obuchenie','repetitorstvo'].includes(t.slug)&&side===2)options=[...statuses,'Самозанятый'];
  else if(t.slug==='razdel-imushchestva')options=['Физическое лицо'];
  else if(/трудов/i.test(t.title)&&side===2)options=['Физическое лицо','Иностранный гражданин'];
  else if(t.slug==='dogovor-arendy-kvartiry')options=label.startsWith('Наниматель ')?['Физическое лицо','Иностранный гражданин']:[...statuses,side===1?'Самозанятый':'Иностранный гражданин'];
