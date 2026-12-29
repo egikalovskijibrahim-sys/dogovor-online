@@ -80,6 +80,8 @@ with sync_playwright() as p:
       'nda':'nda_direction final_nda_basis catalog_nda_categories final_nda_channel final_nda_receipt final_nda_medium catalog_nda_owner nda_return',
       'darenie-avtomobilya':'catalog_gift_value final_gift_relation vehicle_encumbrance transfer final_property_expenses catalog_gift_cancel',
     }
+    specialist_cases={'dogovor-uborki-pomeshcheniya': 'cleaning_object adapt_digital_stages cleaning_worklist specific_condition cleaning_chemicals price_calculation payment cleaning_access special_cleaning_check cleaning_valuables cleaning_before', 'franshiza': 'final_license_object franchise_activity catalog_license_territory franchise_exclusive franchise_entry rights_price specific_condition review_license_registration final_license_control franchise_noncompete final_validity contract_end contract_force disputes contract_notice', 'obuchenie': 'education_student education_format education_program education_schedule education_fee education_cancel education_provider_cancel education_refund education_materials education_result final_execution', 'arenda-spectehniki': 'machine_operator machine_type machine_location machine_delivery machine_breakdown rent_interval machine_idle machine_payment deposit machine_insurance penalty machine_sublease contract_end', 'arenda-transporta-ekipazh': 'machine_type catalog_vehicle_rent_mode rent_interval machine_payment crew_operating_cost vehicle_insurance machine_breakdown crew_traffic_fines crew_cargo_risk penalty contract_end machine_sublease final_execution', 'repetitorstvo': 'education_student education_format education_program education_schedule education_fee education_cancel education_provider_cancel education_refund education_materials education_result special_tutor_homework final_execution', 'akt-sverki': 'reconciliation_scope reconciliation_period reconciliation_opening reconciliation_operations review_balance_basis act_claims reconciliation_penalty final_balance_settle final_act_sign', 'kliningovye-uslugi': 'cleaning_object adapt_digital_stages cleaning_worklist specific_condition cleaning_chemicals price_calculation payment cleaning_access special_cleaning_check cleaning_valuables cleaning_before', 'mena': 'exchange_object_1 exchange_object_2 difference transfer transfer_docs final_property_title final_exchange_condition exchange_hidden_defects final_exchange_third_rights penalty exchange_eviction final_property_expenses'}
+    cases.update(specialist_cases)
     for slug,seq in cases.items():
         page=browser.new_page(viewport={'width':1440,'height':960},accept_downloads=True)
         errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -90,7 +92,72 @@ with sync_playwright() as p:
         if slug=='dogovor-sublicenzii':
             seq='catalog_sublicense_owner final_license_object license_type catalog_license_territory term catalog_license_delivery rights_price license_report sublicense final_license_control review_license_registration review_license_warranty'
         order(page,seq.split())
-        if slug=='dogovor-postavki':
+        if slug in specialist_cases:
+            actual=page.locator('.contract-paper .contract-question:not(.party-question)').evaluate_all("(els)=>els.map(el=>el.id.replace(/^choice_/,''))")
+            assert actual==seq.split(),(slug,actual,seq)
+        if slug=='franshiza':
+            for side in (1,2):
+                assert page.locator('#status'+str(side)+' input').evaluate_all('(els)=>els.map(el=>el.value)')==['Индивидуальный предприниматель','Юридическое лицо']
+            choose(page,'franchise_entry','Без отдельного вступительного платежа')
+            expect(card(page,'rights_price').locator('input[value="Без отдельных роялти"]')).to_have_count(0)
+            choose(page,'franchise_entry','Разовая оплата')
+            page.locator('#franchise_entry_amount').fill('123456')
+            choose(page,'final_license_control','Установить дополнительные меры')
+            order(page,'final_license_control franchise_quality_audit franchise_confidential_controls franchise_noncompete'.split())
+            choose(page,'franchise_quality_audit','Плановые и внеплановые проверки')
+            page.locator('#franchise_audit_terms').fill('Контрольные проверки франшизы')
+            choose(page,'final_license_control','Применяются требования закона')
+            expect(card(page,'franchise_quality_audit')).to_have_count(0)
+            exports(page,slug,['123456','Вступительное вознаграждение'],['Контрольные проверки франшизы'])
+        elif slug in ('obuchenie','repetitorstvo'):
+            choose(page,'education_format','Онлайн с живым преподавателем')
+            page.locator('#education_live_platform').fill('Контрольная учебная платформа')
+            choose(page,'education_format','Очно')
+            expect(page.locator('#education_live_platform')).to_have_count(0)
+            page.locator('#education_place').fill('Контрольное учебное помещение')
+            choose(page,'education_fee','Оплата каждого занятия')
+            page.locator('#education_class_price').fill('1250')
+            choose(page,'education_provider_cancel','Возврат и договорная неустойка')
+            page.locator('#education_cancel_penalty').fill('680')
+            exports(page,slug,['Контрольное учебное помещение','1250','680'],['Контрольная учебная платформа'])
+        elif slug in ('dogovor-uborki-pomeshcheniya','kliningovye-uslugi'):
+            choose(page,'price_calculation','Ставка за квадратный метр')
+            page.locator('#cleaning_m2_rate').fill('725')
+            choose(page,'cleaning_access','Ключи передаются по акту')
+            page.locator('#cleaning_key_act').fill('Контрольный перечень ключей')
+            choose(page,'cleaning_access','Пропуск по списку')
+            expect(page.locator('#cleaning_key_act')).to_have_count(0)
+            page.locator('#cleaning_access_list').fill('Контрольный список доступа')
+            exports(page,slug,['725','Контрольный список доступа'],['Контрольный перечень ключей'])
+        elif slug=='arenda-spectehniki':
+            choose(page,'machine_operator','Машинист арендодателя')
+            choose(page,'machine_idle','По отдельной сниженной ставке')
+            page.locator('#machine_idle_rate').fill('1350')
+            choose(page,'machine_location','На согласованном объекте')
+            page.locator('#machine_site').fill('Контрольный объект эксплуатации')
+            exports(page,slug,['1350','Контрольный объект эксплуатации','квалифицированным машинистом'])
+        elif slug=='arenda-transporta-ekipazh':
+            choose(page,'catalog_vehicle_rent_mode','По отдельным заявкам')
+            page.locator('#crew_requests').fill('Контрольные заявки на транспорт')
+            choose(page,'machine_breakdown','Предоставить замену в срок')
+            page.locator('#machine_replace_due').fill('Контрольный срок замены')
+            exports(page,slug,['Контрольные заявки на транспорт','Контрольный срок замены'])
+        elif slug=='akt-sverki':
+            choose(page,'review_balance_basis','Долг перед второй стороной')
+            page.locator('#closing_balance').fill('4250')
+            choose(page,'act_claims','Выявлены конкретные расхождения')
+            page.locator('#recon_differences').fill('Контрольное расхождение расчёта')
+            exports(page,slug,['4250','Контрольное расхождение расчёта'])
+        elif slug=='mena':
+            choose(page,'difference','Доплату вносит первая сторона')
+            page.locator('#exchange_diff1').fill('55123')
+            choose(page,'difference','Доплату вносит вторая сторона')
+            expect(page.locator('#exchange_diff1')).to_have_count(0)
+            page.locator('#exchange_diff2').fill('64123')
+            choose(page,'final_exchange_third_rights','Раскрыты в перечне')
+            page.locator('#exchange_encumbrance_list').fill('Контрольное обременение вещи')
+            exports(page,slug,['64123','Контрольное обременение вещи'],['55123'])
+        elif slug=='dogovor-postavki':
             choose(page,'supply_goods_kind','Ассортимент в спецификации')
             expect(card(page,'supply_list').locator('input[value="В основных полях"]')).to_have_count(0)
             choose(page,'supply_goods_kind','Готовые изделия')
@@ -149,4 +216,4 @@ with sync_playwright() as p:
         page.close()
         print('PASS catalog workflow',slug,flush=True)
     browser.close()
-print('PASS: 18 representative ordered journeys and 9 actual Word/PDF pairs',flush=True)
+print('PASS: 27 representative ordered journeys and 18 actual Word/PDF pairs',flush=True)

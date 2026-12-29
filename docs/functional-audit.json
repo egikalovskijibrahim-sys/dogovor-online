@@ -1,6 +1,6 @@
 {
   "date": "2026-12-28",
-  "scope": "Public reference sections, catalog, visible initial question groups; no account or hidden rule inspection. Same-purpose is a match by purpose, not a guarantee of equivalence. Related entries are analogous. Counts do not attest equality or legal completeness. On 28 Dec: independent second pass on all current model routes, focused on common closing clauses and known gaps. Revisited twelve public reference documents; no claim that every reference branch was opened. Loan question groups and options refreshed using independently written loan scenarios; shared typography adjusted throughout catalog.",
+  "scope": "Public reference sections, catalog, visible initial question groups; no account or hidden rule inspection. Same-purpose is a match by purpose, not a guarantee of equivalence. Related entries are analogous. Counts do not attest equality or legal completeness. On 28 Dec: independent second pass on all current model routes, focused on common closing clauses and known gaps. Revisited twelve public reference documents; no claim that every reference branch was opened. Loan question groups and options refreshed using independently written loan scenarios; shared typography adjusted throughout catalog. Follow-up on 29 Dec directly opened five previously inaccessible comparison pages and two specialist analogs; mapped public initial questions to nine independent local forms. No external full-branch parity claim.",
   "templates": [
     {
       "slug": "dogovor-postavki",
@@ -181,13 +181,16 @@
     {
       "slug": "dogovor-uborki-pomeshcheniya",
       "title": "Договор уборки помещения",
-      "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
-      "match": "related",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-klininga",
+      "match": "same-purpose",
       "observedQuestionGroups": 22,
       "questionsBefore": 15,
       "questionsAfter": 27,
       "optionsBefore": 46,
-      "optionsAfter": 93
+      "optionsAfter": 93,
+      "specialistPassObservedNonPartyQuestions": 11,
+      "specialistPassQuestionGroups": 35,
+      "specialistPassExplicitOptions": 150
     },
     {
       "slug": "dogovor-arendy-kvartiry",
@@ -330,7 +333,10 @@
       "questionsBefore": 11,
       "questionsAfter": 24,
       "optionsBefore": 23,
-      "optionsAfter": 60
+      "optionsAfter": 60,
+      "specialistPassObservedNonPartyQuestions": 15,
+      "specialistPassQuestionGroups": 33,
+      "specialistPassExplicitOptions": 117
     },
     {
       "slug": "tovarny-znak",
@@ -363,7 +369,10 @@
       "questionsBefore": 14,
       "questionsAfter": 26,
       "optionsBefore": 40,
-      "optionsAfter": 83
+      "optionsAfter": 83,
+      "specialistPassObservedNonPartyQuestions": 11,
+      "specialistPassQuestionGroups": 34,
+      "specialistPassExplicitOptions": 130
     },
     {
       "slug": "organizaciya-meropriyatiya",
@@ -500,13 +509,16 @@
     {
       "slug": "arenda-spectehniki",
       "title": "Договор аренды спецтехники",
-      "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-oborudovaniya",
-      "match": "related",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-spectehniki",
+      "match": "same-purpose",
       "observedQuestionGroups": 17,
       "questionsBefore": 15,
       "questionsAfter": 27,
       "optionsBefore": 39,
-      "optionsAfter": 77
+      "optionsAfter": 77,
+      "specialistPassObservedNonPartyQuestions": 13,
+      "specialistPassQuestionGroups": 38,
+      "specialistPassExplicitOptions": 133
     },
     {
       "slug": "arenda-transporta-ekipazh",
@@ -517,7 +529,10 @@
       "questionsBefore": 21,
       "questionsAfter": 35,
       "optionsBefore": 50,
-      "optionsAfter": 90
+      "optionsAfter": 90,
+      "specialistPassObservedNonPartyQuestions": 13,
+      "specialistPassQuestionGroups": 44,
+      "specialistPassExplicitOptions": 145
     },
     {
       "slug": "remont-avtomobilya",
@@ -539,7 +554,10 @@
       "questionsBefore": 14,
       "questionsAfter": 26,
       "optionsBefore": 40,
-      "optionsAfter": 83
+      "optionsAfter": 83,
+      "specialistPassObservedNonPartyQuestions": 11,
+      "specialistPassQuestionGroups": 35,
+      "specialistPassExplicitOptions": 132
     },
     {
       "slug": "fotograf-uslugi",
@@ -627,7 +645,10 @@
       "questionsBefore": 4,
       "questionsAfter": 11,
       "optionsBefore": 7,
-      "optionsAfter": 16
+      "optionsAfter": 16,
+      "specialistPassObservedNonPartyQuestions": 9,
+      "specialistPassQuestionGroups": 16,
+      "specialistPassExplicitOptions": 40
     },
     {
       "slug": "subarenda-pomeshcheniya",
@@ -698,13 +719,16 @@
     {
       "slug": "kliningovye-uslugi",
       "title": "Договор клининговых услуг",
-      "reference": "https://dogovor.ru/light/dogovor-okazaniya-uslug",
-      "match": "related",
+      "reference": "https://dogovor.ru/contracts/view/dogovor-klininga",
+      "match": "same-purpose",
       "observedQuestionGroups": 22,
       "questionsBefore": 15,
       "questionsAfter": 27,
       "optionsBefore": 46,
-      "optionsAfter": 93
+      "optionsAfter": 93,
+      "specialistPassObservedNonPartyQuestions": 11,
+      "specialistPassQuestionGroups": 35,
+      "specialistPassExplicitOptions": 150
     },
     {
       "slug": "procentny-zaim",
@@ -925,7 +949,10 @@
       "questionsBefore": 9,
       "questionsAfter": 19,
       "optionsBefore": 19,
-      "optionsAfter": 47
+      "optionsAfter": 47,
+      "specialistPassObservedNonPartyQuestions": 12,
+      "specialistPassQuestionGroups": 24,
+      "specialistPassExplicitOptions": 80
     },
     {
       "slug": "remont-kvartiry",

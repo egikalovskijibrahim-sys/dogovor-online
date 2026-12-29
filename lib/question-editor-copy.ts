@@ -503,13 +503,15 @@ const loanContext: Record<string,string> = {
 /** Keep explicit catalogue coverage visible to the tests: an uncovered question
  * must not quietly fall back to a generic explanation. */
 export function questionContext(q:EditorChoice,slug:string):string {
+ if(q.specialized&&q.guide?.summary)return q.guide.summary;
  const loan=(MONEY_LOAN_SLUGS as readonly string[]).includes(slug);
- return q.id==='specific_condition'?specific[q.title]||'':(loan?loanContext[q.id]:undefined)||context[q.id]||q.guide?.summary||'';
+ return q.id==='specific_condition'?specific[q.title]||q.guide?.summary||'':(loan?loanContext[q.id]:undefined)||context[q.id]||q.guide?.summary||'';
 }
 export function editorQuestionTitle(q:EditorChoice,slug:string):string {
  return (MONEY_LOAN_SLUGS as readonly string[]).includes(slug)?loanTitles[q.id]||q.title:q.title;
 }
 export function editorOptionLabel(q:EditorChoice,option:string,slug:string):string {
+ if(q.specialized&&q.primaryOptions?.includes(option))return option;
  return ((MONEY_LOAN_SLUGS as readonly string[]).includes(slug)?loanLabels[q.id]?.[option]:undefined)||q.optionLabels?.[option]||(slug==='kuplya-prodazha-avto'?undefined:commonLabels[q.id]?.[option])||option;
 }
 

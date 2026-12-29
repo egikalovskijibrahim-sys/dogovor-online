@@ -110,7 +110,7 @@ try {
     const raw={...firstAnswers,[parent.id]:option};
     const active=activeEditorChoices(all,raw,values), live=Object.fromEntries(active.filter(q=>raw[q.id]).map(q=>[q.id,raw[q.id]]));
     const ids=new Set(active.map(q=>q.id));
-    assert(active.every(q=>!q.when||q.when(live,values)),t.slug+' stale active branch');
+    assert(active.every(q=>!q.when||q.when(live,values)),t.slug+' stale active branch '+parent.id+' '+option+' '+active.filter(q=>q.when&&!q.when(live,values)).map(q=>q.id).join(','));
     assert.deepEqual(activeEditorChoices(all,live,values).map(q=>q.id),active.map(q=>q.id),t.slug+' branch stabilization');
     if(all.some(q=>!q.legacyOnly&&q.when&&q.when(raw,values)&&!ids.has(q.id)))staleCases++;
     branchCases++;
@@ -163,7 +163,7 @@ try {
   }
  }
  assert(structuredCount>0);console.log('Conditional branch checks: '+branchCases+'; stale branch cases in sampled catalogue: '+staleCases+'; structured sanctions: '+structuredCount);
- assert.equal(questionTypes.size,504);assert.equal(guidance,3237);
+ assert.equal(questionTypes.size,544);assert.equal(guidance,3295);
  console.log('Question context: '+guidance+' groups, '+questionTypes.size+' distinct types; all explicit option previews and display labels valid');
  const supplyNew=contractModel(templates.find(t=>t.slug==='dogovor-postavki'));
  assert.deepEqual(activeEditorChoices(supplyNew.choices,{supply_goods_kind:'Ассортимент в спецификации'},{},true).find(q=>q.id==='supply_list').options,['Таблица нескольких позиций']);
