@@ -163,7 +163,7 @@ try {
   }
  }
  assert(structuredCount>0);console.log('Conditional branch checks: '+branchCases+'; stale branch cases in sampled catalogue: '+staleCases+'; structured sanctions: '+structuredCount);
- assert.equal(questionTypes.size,544);assert.equal(guidance,3295);
+ assert.equal(questionTypes.size,577);assert.equal(guidance,3335);
  console.log('Question context: '+guidance+' groups, '+questionTypes.size+' distinct types; all explicit option previews and display labels valid');
  const supplyNew=contractModel(templates.find(t=>t.slug==='dogovor-postavki'));
  assert.deepEqual(activeEditorChoices(supplyNew.choices,{supply_goods_kind:'Ассортимент в спецификации'},{},true).find(q=>q.id==='supply_list').options,['Таблица нескольких позиций']);

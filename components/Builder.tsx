@@ -145,6 +145,10 @@ export default function Builder({template:t}:{template:Template}){
      if(legacyAdvance&&legacyBalance){restored.payment=CUSTOM;restoredCustom.payment='Аванс — '+legacyAdvance+'; остаток оплачивается '+legacyBalance+'.';}
     }
     if(d.values?.pay_dates&&!restored.employment_pay_days&&model.choices.some(q=>q.id==='employment_pay_days'))restored.employment_pay_days='По согласованному порядку';
+    if(t.slug==='mena'&&!restored.exchange_difference_timing){
+     const oldDate=restored.difference==='Доплату вносит первая сторона'?d.values?.exchange_due1:restored.difference==='Доплату вносит вторая сторона'?d.values?.exchange_due2:'';
+     if(oldDate){restored.exchange_difference_timing='К согласованной дате';setValues(v=>({...v,exchange_difference_date:oldDate}));}
+    }
     setAnswers(restored);setCustom(restoredCustom);savedId.current=d.documentId||null;}
   }
   catch{} finally{setReady(true);}
