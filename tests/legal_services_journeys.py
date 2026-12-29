@@ -120,6 +120,21 @@ with sync_playwright() as pw:
     p.locator('#opening_legal_docs').fill('Подготовить проект искового заявления')
     p.locator('#legal_price_rub').fill('50000')
     preview_export(p,'legal-basic',['Подготовить проект искового заявления','50000'],['Нотариальные расходы'])
+    # Conditional questions visible only in extended settings remain optional
+    # for a non-professional provider. The contract remains ready to export.
+    expect(card(p,'tax')).to_have_count(0)
+    p.get_by_role('button',name='Доп. настройки',exact=True).click()
+    expect(card(p,'tax')).to_be_visible()
+    expect(card(p,'tax').get_by_text('Необязательная настройка. Можно не выбирать ответ.',exact=True)).to_be_visible()
+    expect(p.locator('.contract-progress-top b')).to_have_text('100%')
+    p.get_by_role('button',name='Доп. настройки',exact=True).click()
+    expect(card(p,'tax')).to_have_count(0)
+    # Choosing the professional role makes the tax question available.
+    p.locator('#status2').get_by_text('Юридическое лицо',exact=True).click()
+    expect(card(p,'tax')).to_be_visible()
+    p.locator('#status2').get_by_text('Физическое лицо',exact=True).click()
+    expect(card(p,'tax')).to_have_count(0)
+
     # Every specialised input must be tied to the current answer, not a
     # previously visited branch. Test court to negotiation and back.
     pick(p,'opening_legal_task','Представление интересов в суде');p.locator('#legal_court_instance').fill('Скрытая инстанция')

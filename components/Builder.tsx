@@ -228,7 +228,12 @@ export default function Builder({template:t}:{template:Template}){
  };
  const fieldVal=(id:string)=>{const f=byField.get(id),v=valueFor(id)?.trim();return !f?'':f.table?'см. таблицу «'+f.table.title+'»':v?dateText(formatReviewUnit(id,v)):f.required?'________________':'';};
  const required=fields.filter(f=>f.required);
- const requiredChoices=choices.filter(q=>!q.advanced||!!answers[q.id]);
+ // Questions exposed only by extended settings are advisory until selected.
+ // standardWhen can hide an otherwise primary question (for example VAT
+ // for a physical-person provider); opening settings must not silently
+ // make it mandatory or block an already complete document.
+ const standardChoiceIds=extended?new Set(activeEditorChoices(model.choices,answers,values,true).map(q=>q.id)):null;
+ const requiredChoices=choices.filter(q=>!!answers[q.id]||(!q.advanced&&(!standardChoiceIds||standardChoiceIds.has(q.id))));
  const unresolved=[...required.filter(f=>!fieldDone(f,valueFor(f.id))).map(f=>f.id),...requiredChoices.filter(q=>!done(q,answers,custom)).map(q=>'choice_'+q.id)];
  const complete=unresolved.length===0;
  const completion=Math.round((required.length+requiredChoices.length-unresolved.length)/Math.max(1,required.length+requiredChoices.length)*100);
@@ -467,7 +472,7 @@ export default function Builder({template:t}:{template:Template}){
     <div className="contract-options">{optionList(q).map(option=><label className={'contract-option '+(a===option?'selected':'')} key={option}><input type="radio" name={'condition_'+id} value={option} checked={a===option} onChange={()=>pick(q,option)}/><span className="contract-radio"/><span>{label(option)}</span></label>)}</div>
    </fieldset>}
    {own&&clausePrefix&&<span className="contract-custom-number">{clausePrefix.trim()}</span>}{own&&<textarea className="contract-custom" aria-label={'Своё условие: '+q.title} placeholder="Напишите собственную формулировку" value={custom[id]||''} onChange={e=>{setCustom(p=>({...p,[id]:e.target.value}));setErrors(p=>p.filter(x=>x!=='choice_'+id));}} rows={3}/>}
-   {q.advanced&&!a&&<small className="contract-omitted">Необязательная настройка. Можно не выбирать ответ.</small>}
+   {(q.advanced||(standardChoiceIds&&!standardChoiceIds.has(q.id)))&&!a&&<small className="contract-omitted">Необязательная настройка. Можно не выбирать ответ.</small>}
    {q.legacyOnly&&<small className="contract-omitted">Это условие сохранено из старого черновика. Сопоставьте его с новыми условиями договора; при необходимости исключите этот пункт.</small>}
    {a===OMIT&&<small className="contract-omitted">Этот пункт не войдёт в документ.</small>}
    {errors.includes('choice_'+id)&&!selected&&<p className="field-error">Выберите ответ или заполните свой вариант.</p>}</div>
