@@ -51,7 +51,13 @@ def pair(page,slug,required,forbidden=(),numbered=False,signatures=None):
                 content=normalized(' '.join(ET.fromstring(xml).itertext()))
         else:
             with fitz.open(path) as pdf:
-                content=normalized(' '.join(p.get_text() for p in pdf))
+                # The footer is not contract content. A clause may continue
+                # at the top of the next page; retain every body word but
+                # remove only the exact standalone page-number footer.
+                content=normalized(' '.join(
+                    block[4] for index,p in enumerate(pdf,1) for block in p.get_text('blocks')
+                    if not (block[1]>p.rect.height-16*72/25.4 and
+                            block[4].strip()==f'{index} / {len(pdf)}')))
         for marker in required:
             assert marker in preview and marker in content,(slug,ext,marker)
         for marker in forbidden:

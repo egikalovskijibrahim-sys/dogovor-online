@@ -149,7 +149,9 @@ async def main():
                     assert 'Уникальный представитель организации' in text
                     assert 'Проверка скрытого паспорта' not in text
                     await page.get_by_role('button',name='Редактировать',exact=True).click()
-                    await page.locator('#status1').get_by_text('Индивидуальный предприниматель' if slug=='franshiza' else 'Физическое лицо',exact=True).click()
+                    restore=page.locator('#status1 label.contract-option').filter(has=page.locator('input[value="Физическое лицо"]'))
+                    if not await restore.count():restore=page.locator('#status1 label.contract-option').filter(has=page.locator('input[value="Индивидуальный предприниматель"]'))
+                    await restore.click()
                     assert await page.locator('#representative1').count()==0 and await page.locator('#authority1').count()==0
                     # Previously active and retained physical-person fields
                     # should restore without requiring a second entry.

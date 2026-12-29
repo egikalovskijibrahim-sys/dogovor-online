@@ -74,6 +74,7 @@ with sync_playwright() as p:
             method='service_payment_method' if base else 'payment_method'
             visible(page,'payment');visible(page,method)
             choose(page,price,'Фиксированная цена' if base else 'Фиксированная сумма')
+            if base:page.get_by_role('button',name='Доп. настройки',exact=True).click()
             choose(page,method,'Платёжным поручением')
             page.locator('#semantic_payment_order').fill('Проверочный номер поручения 87654')
             choose(page,price,'Безвозмездно')

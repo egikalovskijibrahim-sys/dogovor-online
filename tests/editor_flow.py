@@ -15,7 +15,7 @@ def choose(page,id,label):
     if not option.is_visible() and extended.count() and extended.get_attribute('aria-pressed')=='false':extended.click()
     option.click()
 def party(page,i,name,status='Физическое лицо'):
-    page.locator('#status'+str(i)).get_by_text(status,exact=True).click()
+    page.locator('#status'+str(i)+' label.contract-option').filter(has=page.locator('input[value='+json.dumps(status,ensure_ascii=False)+']')).click()
     page.locator('#party'+str(i)).fill(name)
 def assert_party_status_order(page, mobile=False):
     options=page.locator('#status1 .party-status-options-three .contract-option')

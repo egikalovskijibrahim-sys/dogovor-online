@@ -78,7 +78,7 @@ with sync_playwright() as p:
                 expect(page.locator('#status1 input[value="Физическое лицо"]')).to_be_checked()
                 expect(page.locator('#status2 input[value="Физическое лицо"]')).to_be_checked()
                 labels=page.locator('#status1 .party-status-label').all_inner_texts()
-                assert labels==['Физическое лицо','Индивидуальный предприниматель','Юридическое лицо']
+                assert labels==['Физическое лицо','Юридическое лицо','Индивидуальный предприниматель']
                 page.evaluate("window.scrollTo(0,Math.max(0,document.querySelector('.contract-toolbar').getBoundingClientRect().top+window.scrollY-12))")
                 page.screenshot(path=str(OUT/f'car-{width}.png'),animations='disabled')
                 expect(page.locator('#contract-section-0 h3')).to_have_text('1. Предмет договора')

@@ -17,6 +17,7 @@ import {generatedAttachments} from '@/lib/generated-attachments';
 import {currentUser,readSession} from '@/lib/cloud';
 import {localDataKey} from '@/lib/local-data';
 import {partyRoster,isCooperation,canExpandParties} from '@/lib/party-roster';
+import {primaryPartyStatuses,partyQuestionOrder,statusOptionText} from '@/lib/party-journeys';
 type Choice=EditorChoice;
 const OMIT='Не включать условие';
 const CUSTOM='Свой вариант';
@@ -37,7 +38,7 @@ const optionList=(q:Choice)=>Array.from(new Set([...(q.omit&&q.omitFirst?[OMIT]:
 const done=(q:Choice,answers:Values,custom:Values)=>optionList(q).includes(answers[q.id])&&(answers[q.id]!==CUSTOM||!blank(custom[q.id]));
 const statuses=['Физическое лицо','Индивидуальный предприниматель','Юридическое лицо'];
 const isMoneyLoan=(t:Template)=>['zaim','procentny-zaim','besprocentny-zaim'].includes(t.slug);
-function partyStatusField(t:Template,side:number,label:string):Field {
+function partyStatusField(t:Template,side:number,label:string,selected?:string,multiple=false):Field {
  let options=[...statuses];
  if(['dogovor-hraneniya','hranenie','dogovor-hraneniya-platnogo'].includes(t.slug))options=['Юридическое лицо','Индивидуальный предприниматель','Физическое лицо'];
  else if(isMoneyLoan(t)&&side===1)options=[...statuses,'Учредитель организации'];
@@ -47,7 +48,7 @@ function partyStatusField(t:Template,side:number,label:string):Field {
  else if(/трудов/i.test(t.title)&&side===2)options=['Физическое лицо','Иностранный гражданин'];
  else if(t.slug==='dogovor-arendy-kvartiry')options=label.startsWith('Наниматель ')?['Физическое лицо','Иностранный гражданин']:[...statuses,side===1?'Самозанятый':'Иностранный гражданин'];
  else if(side===2&&(t.category==='Услуги и работы'||t.category==='Интеллектуальные права'||/услуг|работ|подряд/i.test(t.title)))options=[...statuses,'Самозанятый','Иностранный гражданин'];
- return {id:'status'+side,label:'Статус: '+label,type:'select',options,required:true};
+ return {id:'status'+side,label:'Статус: '+label,type:'select',options:multiple&&t.slug==='dogovor-arendy-kvartiry'&&side>=2?options:primaryPartyStatuses(t,side,options,selected),required:true};
 }
 function partyDetailFields(t:Template,side:number,status:string):Field[]{
  const original=partyFields(t).filter(f=>f.id.endsWith(String(side))&&f.id!=='party'+side&&f.id!=='requisites'+side);
@@ -57,6 +58,7 @@ function partyDetailFields(t:Template,side:number,status:string):Field[]{
  const details:Field[]=[];
  const vehicleSale=['kuplya-prodazha-avto','darenie-avtomobilya'].includes(t.slug);
  if(!status)return [];
+ if(status==='Иной правовой статус')return [f('other_status','Правовой статус участника','Укажите вид субъекта или статус',true),f('other_authority','Основание действий и полномочия','Наименование документа, должность или полномочия',true),f('address','Адрес участника','Полный адрес')];
  if(isCompany)details.push(f('representative','Представитель организации','ФИО представителя',true),f('authority','Основание полномочий','Устав или доверенность',true));
  if(isCompany||isIP){
   if(isCompany&&!original.some(x=>x.id==='kpp'+side))details.push(f('kpp','КПП','9 цифр'));
@@ -163,7 +165,7 @@ export default function Builder({template:t}:{template:Template}){
  const choiceDetails=choices.flatMap(q=>detailsFor(q));
  const roster=partyRoster(t,values);
  const partyLabel=(side:number)=>roster[side-1]?.label||'Участник '+side;
- const statusesFields=roster.map(({side,label})=>partyStatusField(t,side,label));
+ const statusesFields=roster.map(({side,label})=>partyStatusField(t,side,label,values['status'+side],roster.length>2));
  const selectedStatus=(side:number)=>{const f=statusesFields[side-1],value=values['status'+side];return f.options?.includes(value)?value:'';};
  const partyDetails=roster.map(({side})=>partyDetailFields(t,side,selectedStatus(side)));
  const partyNames:Field[]=roster.map(({side,label})=>({...partyFields(t).find(f=>f.id==='party'+side),id:'party'+side,label:label+' — ФИО или наименование',type:'text',placeholder:selectedStatus(side)==='Юридическое лицо'?'Наименование организации':selectedStatus(side)==='Индивидуальный предприниматель'?'ФИО предпринимателя':'ФИО — '+label.toLowerCase(),required:true}));
@@ -472,17 +474,17 @@ export default function Builder({template:t}:{template:Template}){
  }
  function statusCard(side:number){
   const f=statusesFields[side-1],value=selectedStatus(side);
-  const guidance=value==='Юридическое лицо'?'В текст вводятся наименование организации, ФИО представителя и документ, на основании которого он действует. Остальные сведения указываются в реквизитах.':value==='Индивидуальный предприниматель'?'В договоре указывается полное имя предпринимателя и его статус. Регистрационные сведения и адрес заполняются в разделе реквизитов.':value==='Учредитель организации'?'Укажите ФИО займодавца и сведения об организации, участником которой он является. Уточните, что деньги предоставляются от его собственного имени.':value==='Иностранный гражданин'?'В тексте указываются ФИО и статус участника, а в реквизитах — сведения о гражданстве и документе, удостоверяющем личность.':value==='Самозанятый'?'В текст вносятся ФИО участника и указание на его статус. Реквизиты заполняются отдельно.':value?'Укажите фамилию, имя и отчество участника (при наличии). Паспортные данные и адрес вносятся отдельно в разделе реквизитов.':'Выбранный статус определяет форму вводной части и перечень сведений, необходимых для оформления реквизитов.';
+  const guidance=value==='Иной правовой статус'?'Укажите точное наименование участника, его правовой статус и основание полномочий. Эти сведения будут включены в реквизиты.':value==='Юридическое лицо'?'В текст вводятся наименование организации, ФИО представителя и документ, на основании которого он действует. Остальные сведения указываются в реквизитах.':value==='Индивидуальный предприниматель'?'В договоре указывается полное имя предпринимателя и его статус. Регистрационные сведения и адрес заполняются в разделе реквизитов.':value==='Учредитель организации'?'Укажите ФИО займодавца и сведения об организации, участником которой он является. Уточните, что деньги предоставляются от его собственного имени.':value==='Иностранный гражданин'?'В тексте указываются ФИО и статус участника, а в реквизитах — сведения о гражданстве и документе, удостоверяющем личность.':value==='Самозанятый'?'В текст вносятся ФИО участника и указание на его статус. Реквизиты заполняются отдельно.':value?'Укажите фамилию, имя и отчество участника (при наличии). Паспортные данные и адрес вносятся отдельно в разделе реквизитов.':'Выбранный статус определяет форму вводной части и перечень сведений, необходимых для оформления реквизитов.';
   return <div className={'contract-question party-question '+(value?'answered ':'')+(errors.includes(f.id)?'invalid':'')} id={f.id}>
-   <div className="contract-question-controls"><fieldset aria-describedby={hints?'help_'+f.id:undefined}><legend>Выберите статус: {partyLabel(side)}</legend>
-    <div className={'contract-options party-status-options'+(f.options?.length===3?' party-status-options-three':'')}>{f.options?.map(option=><label key={option} className={'contract-option '+(value===option?'selected':'')}><input type="radio" checked={value===option} name={f.id} value={option} onChange={()=>update(f.id,option)}/><span className="contract-radio" aria-hidden="true"/><span className="party-status-label">{option}</span></label>)}</div>
+   <div className="contract-question-controls"><fieldset aria-describedby={hints?'help_'+f.id:undefined}><legend>{t.slug==='trudovoy'&&side===2?'Гражданство работника':'Правовой статус: '+partyLabel(side)}</legend>
+    <div className={'contract-options party-status-options'+(f.options?.length===3?' party-status-options-three':'')}>{f.options?.map(option=><label key={option} className={'contract-option '+(value===option?'selected':'')}><input type="radio" checked={value===option} name={f.id} value={option} onChange={()=>update(f.id,option)}/><span className="contract-radio" aria-hidden="true"/><span className="party-status-label">{statusOptionText(t,side,option)}</span></label>)}</div>
    </fieldset>{errors.includes(f.id)&&!value&&<small className="field-error">Выберите статус стороны.</small>}</div>
    {hints&&<div className="contract-guide contract-guide-between" id={'help_'+f.id}><p className="contract-hint"><AlertCircle size={17}/><span>{guidance}</span></p></div>}
   </div>;
  }
- function partyIntro(side:number){
+ function partyIntro(side:number,showStatus=true){
   const status=selectedStatus(side),label=partyLabel(side);
-  return <div className="contract-party" id={'party-section-'+side}>{statusCard(side)}
+  return <div className="contract-party" id={'party-section-'+side}>{showStatus&&statusCard(side)}
    {status&&<div className="contract-paragraph contract-party-text">{unilateral?label+': ':''}{status==='Индивидуальный предприниматель'?'Индивидуальный предприниматель ':''}{renderField('party'+side)}
     {status==='Юридическое лицо'&&<> в лице {renderField('representative'+side)}, действующего на основании {renderField('authority'+side)}</>}
     {status==='Самозанятый'?' (самозанятый)':status==='Иностранный гражданин'?' (иностранный гражданин)':status==='Учредитель организации'?' (учредитель организации)':''}
@@ -508,7 +510,7 @@ export default function Builder({template:t}:{template:Template}){
     {canShowPreview?<div className="contract-final"><h2>{content.title}</h2><div className="contract-meta">{content.meta}</div><p>{content.intro}</p>{content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((p,j)=><p key={j}>{p}</p>)}</section>)}<DocumentExtras content={{tables:content.tables}}/><h3>{content.signatureHeading||"Реквизиты и подписи"}</h3><div className="contract-signatures">{content.signatures.map((s,i)=><div key={i}><b>{s.label}</b><p>{s.name}</p><p>{s.requisites}</p><p>Подпись: __________________</p></div>)}</div><DocumentExtras content={{specification:content.specification,attachments:content.attachments,signatures:content.signatures}}/></div>:<>
     <div className="contract-doc-title"><h2>{t.title}</h2><span>№ {renderField('number')}</span></div>
     <div className="contract-meta"><span>г. {renderField('city')}</span><span>Дата: {renderField('date')}</span></div>
-    <section id="contract-parties" className="contract-section contract-preamble"><h3 className="contract-editor-caption">{isForm?'Участники документа':'Стороны договора'}</h3><details className="contract-contacts"><summary>Загрузить или сохранить контрагента <ChevronDown size={15}/></summary>{storageReady&&<CounterpartyBook key={storageUserId||'anonymous'} values={values} onChange={update} roster={roster.map(r=>({...r,activeFields:['status'+r.side,'party'+r.side,'requisites'+r.side,...partyDetails[r.side-1].map(f=>f.id)]}))} userId={storageUserId}/>}</details>{canExpandParties(t)&&<label className="contract-party-count" htmlFor="party_count">{isCooperation(t)?'Количество участников':'Состав нанимателей'}<select id="party_count" value={String(roster.length)} onChange={e=>update('party_count',e.target.value)}>{isCooperation(t)?Array.from({length:9},(_,i)=><option key={i+2} value={i+2}>{i+2} {i+2<=4?'участника':'участников'}</option>):<><option value="2">Один наниматель</option><option value="3">Два нанимателя</option></>}</select></label>}{roster.map(({side})=><div key={side}>{partyIntro(side)}</div>)}<p>{isVehicleSale?vehicleIntroEnd:isForm?formIntroEnd:contractIntroEnd}</p></section>
+    <section id="contract-parties" className="contract-section contract-preamble"><h3 className="contract-editor-caption">{isForm?'Участники документа':'Стороны договора'}</h3><details className="contract-contacts"><summary>Загрузить или сохранить контрагента <ChevronDown size={15}/></summary>{storageReady&&<CounterpartyBook key={storageUserId||'anonymous'} values={values} onChange={update} roster={roster.map(r=>({...r,activeFields:['status'+r.side,'party'+r.side,'requisites'+r.side,...partyDetails[r.side-1].map(f=>f.id)]}))} userId={storageUserId}/>}</details>{canExpandParties(t)&&<label className="contract-party-count" htmlFor="party_count">{isCooperation(t)?'Сколько участников заключают соглашение?':'Состав нанимателей'}<select id="party_count" value={String(roster.length)} onChange={e=>update('party_count',e.target.value)}>{isCooperation(t)?<><option value={2}>Два участника</option><option value={3}>Три участника</option><optgroup label="Более трёх участников">{Array.from({length:7},(_,i)=><option key={i+4} value={i+4}>{i+4} {i===0?'участника':'участников'}</option>)}</optgroup></>:<><option value="2">Один наниматель</option><option value="3">Два нанимателя</option></>}</select></label>}{partyQuestionOrder(t)[0]===2&&roster.length===2? <>{partyQuestionOrder(t).map(side=><div key={side}>{statusCard(side)}</div>)}{roster.map(({side})=><div key={side}>{partyIntro(side,false)}</div>)}</>:roster.map(({side})=><div key={side}>{partyIntro(side)}</div>)}<p>{isVehicleSale?vehicleIntroEnd:isForm?formIntroEnd:contractIntroEnd}</p></section>
     {sectionPlans.map((s,i)=><section className="contract-section" id={'contract-section-'+i} key={i}><h3>{i+1}. {s.title}</h3>{s.rows.map(({source,prefix,prefixes},j)=>{const questionOnly=/^\[\[choice:[\w-]+\]\]$/.test(source.trim());return <div className={'contract-paragraph'+(/^\d+\.\d+\./.test(source)||prefix?' contract-numbered-paragraph':'')} key={j}>{prefix&&!questionOnly&&<span className="contract-clause-number">{prefix}</span>}{renderText(source,true,prefix,prefixes)}</div>;})}</section>)}
     <section className="contract-section" id="contract-requisites"><h3>{unilateral?"Реквизиты участников и подпись составителя":"Реквизиты и подписи сторон"}</h3><div className="contract-signatures">{roster.map(({side,label})=><div key={side}><h4>{label}</h4><p>{renderField('party'+side)}</p>{['Юридическое лицо','Индивидуальный предприниматель'].includes(values['status'+side])&&<InnLookup key={'inn-'+side+'-'+(storageUserId||'guest')} contactStorageKey={localDataKey('dogovor-online-counterparties-v1',storageUserId)} initialInn={values['inn'+side]||''} allowedStatuses={[values['status'+side]]} onApply={data=>{Object.entries(data).forEach(([id,v])=>update(id+side,v));}}/>}{partyDetails[side-1].map(f=><div className="contract-requisite" key={f.id}><label htmlFor={f.id}>{f.label}{f.required?' *':''}</label>{renderField(f.id)}</div>)}<div className="contract-requisite"><label htmlFor={'requisites'+side}>Дополнительные реквизиты</label>{renderField('requisites'+side)}</div>{(!unilateral||side===1)&&<p>Подпись: __________________</p>}</div>)}</div></section>
     </>}
