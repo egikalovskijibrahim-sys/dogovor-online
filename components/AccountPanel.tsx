@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {Cloud,LogIn,LogOut,UserPlus,Users,RefreshCw,Copy,Share2,FileText,ShieldCheck,Download,Eye,MessageSquare} from 'lucide-react';
 import DocumentExtras from '@/components/DocumentExtras';
-import {acceptEmployeeInvite,manageEmployee,revokeEmployeeInvite,deleteDocument,cloudConfigured,currentUser,signIn,signOut,signUp,resendConfirmation,EMAIL_RESEND_DELAY_SECONDS,emailRetryAfterSeconds,consumeAuthRedirect,requestPasswordReset,finishPasswordReset,type AuthRedirect,type RecoverySession,ensureWorkspace,listWorkspaces,saveDocument,createShare,createEmployeeInvite,listEmployeeInvites,listCounterparties,saveCounterparty,listWorkspaceMembers,listDocuments,listReviews,type CloudDocument,type CloudCounterparty,type Member,type Workspace,type EditorState,type Review,type EmployeeRole} from '@/lib/cloud';
+import {acceptEmployeeInvite,manageEmployee,revokeEmployeeInvite,deleteDocument,cloudConfigured,currentUser,signIn,signOut,signUp,resendConfirmation,EMAIL_RESEND_DELAY_SECONDS,emailRetryAfterSeconds,isProjectEmailLimit,consumeAuthRedirect,requestPasswordReset,finishPasswordReset,type AuthRedirect,type RecoverySession,ensureWorkspace,listWorkspaces,saveDocument,createShare,createEmployeeInvite,listEmployeeInvites,listCounterparties,saveCounterparty,listWorkspaceMembers,listDocuments,listReviews,type CloudDocument,type CloudCounterparty,type Member,type Workspace,type EditorState,type Review,type EmployeeRole} from '@/lib/cloud';
 import type {DocumentContent} from '@/lib/templates';
 import {localDataKey} from '@/lib/local-data';
 type LocalDoc={id:string;slug:string;title:string;updatedAt:string;content:DocumentContent;status?:'draft'|'ready';draft?:EditorState;cloudId?:string};
@@ -17,8 +17,9 @@ export default function AccountPanel(){
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[confirmation,setConfirmation]=useState(''),[fullName,setFullName]=useState(''),[readPolicies,setReadPolicies]=useState(false);
  const [recovery,setRecovery]=useState<RecoverySession|null>(null);
  const [mailCooldowns,setMailCooldowns]=useState<Map<string,number>>(()=>new Map()),[mailNow,setMailNow]=useState(0);
- const mailAddress=email.trim().toLowerCase(),mailDeadline=mailCooldowns.get(mailAddress)||0;
+ const mailAddress=email.trim().toLowerCase(),mailDeadline=Math.max(mailCooldowns.get(mailAddress)||0,mailCooldowns.get("*")||0);
  const mailSeconds=Math.max(0,Math.ceil((mailDeadline-mailNow)/1000));
+ const mailWait=mailSeconds>=60?Math.floor(mailSeconds/60)+' мин. '+mailSeconds%60+' сек.':mailSeconds+' сек.';
  useEffect(()=>{
   if(!mailDeadline)return;
   const tick=()=>{const now=Date.now();setMailNow(now);if(now>=mailDeadline)window.clearInterval(timer);};
@@ -35,7 +36,7 @@ export default function AccountPanel(){
    const result=await action();startMailCooldown(mailAddress,EMAIL_RESEND_DELAY_SECONDS);return result;
   }catch(e){
    const retryAfter=emailRetryAfterSeconds(e);
-   if(retryAfter!==undefined)startMailCooldown(mailAddress,retryAfter);
+   if(retryAfter!==undefined)startMailCooldown(isProjectEmailLimit(e)?"*":mailAddress,retryAfter);
    throw e;
   }
  }
@@ -174,8 +175,8 @@ export default function AccountPanel(){
     <label className="account-consent"><input type="checkbox" required checked={readPolicies} onChange={e=>setReadPolicies(e.target.checked)}/><span>Я ознакомился с <Link href="/terms/" target="_blank">условиями использования</Link> и <Link href="/privacy/" target="_blank">политикой обработки персональных данных</Link>.</span></label>
    </>}
    <button type="submit" className="button button-red" disabled={busy||!email.trim()||(authMode!=='login'&&mailSeconds>0)||(authMode!=='recover'&&!password)||(authMode==='signup'&&(!fullName.trim()||password.length<8||password!==confirmation||!readPolicies))}>{authMode==='recover'?<RefreshCw size={17}/>:authMode==='login'?<LogIn size={17}/>:<UserPlus size={17}/>} {authMode==='recover'?'Отправить ссылку':authMode==='login'?'Войти':'Создать аккаунт'}</button>
-   {authMode==='login'&&<div><button type="button" className="quiet-btn" disabled={busy} onClick={()=>changeMode('recover')}>Забыли пароль?</button><button type="button" className="quiet-btn" disabled={busy||mailSeconds>0||!email.trim()||email.trim().toLowerCase()==='user'} onClick={resend}><RefreshCw size={16}/> {mailSeconds>0?'Отправить повторно через '+mailSeconds+' сек.':'Отправить письмо подтверждения повторно'}</button></div>}
-   {mailSeconds>0&&<p className="muted">Следующий запрос письма для этого адреса можно повторить не раньше чем через {mailSeconds} сек. Проверьте также папку «Спам».</p>}
+   {authMode==='login'&&<div><button type="button" className="quiet-btn" disabled={busy} onClick={()=>changeMode('recover')}>Забыли пароль?</button><button type="button" className="quiet-btn" disabled={busy||mailSeconds>0||!email.trim()||email.trim().toLowerCase()==='user'} onClick={resend}><RefreshCw size={16}/> {mailSeconds>0?'Отправить повторно через '+mailWait:'Отправить письмо подтверждения повторно'}</button></div>}
+   {mailSeconds>0&&<p className="muted">Следующий запрос письма можно повторить не раньше чем через {mailWait} Проверьте также папку «Спам».</p>}
    {authMode==='recover'&&<button type="button" className="quiet-btn" disabled={busy} onClick={()=>changeMode('login')}>Вернуться ко входу</button>}
   </form>}
   {cloudConfigured&&!loading&&!checkDelayed&&user&&!recovery&&<>

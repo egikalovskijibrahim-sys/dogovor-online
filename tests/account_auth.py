@@ -31,6 +31,9 @@ def handle(route):
         if count==1:
             route.fulfill(status=429,headers=headers,body=json.dumps({"error_code":"over_email_send_rate_limit","msg":"For security purposes, you can only request this after 2 seconds."}))
             return
+        if count==3:
+            route.fulfill(status=429,headers=headers,body=json.dumps({"error_code":"over_email_send_rate_limit","msg":"email rate limit exceeded"}))
+            return
         payload={}
     elif path=="/auth/v1/recover" or path=="/auth/v1/logout":
         payload={}
@@ -94,6 +97,16 @@ with sync_playwright() as p:
     page.locator("input[type=checkbox][required]").check()
     page.get_by_role("button",name="Создать аккаунт").click()
     expect(page.get_by_text("Для входа подтвердите email",exact=False)).to_be_visible()
+    expect(page.get_by_role("button",name="Отправить повторно через",exact=False)).to_be_disabled()
+    # The global email limit blocks further mail actions even for another address.
+    page=browser.new_page()
+    page.route(HOST+"/**",handle)
+    page.goto(BASE+"/account/")
+    page.get_by_label("Логин или email").fill(EMAIL)
+    page.get_by_role("button",name="Отправить письмо подтверждения повторно").click()
+    expect(page.get_by_role("alert").filter(has_text="Общий лимит")).to_be_visible()
+    expect(page.get_by_role("button",name="Отправить повторно через",exact=False)).to_be_disabled()
+    page.get_by_label("Логин или email").fill("other@example.invalid")
     expect(page.get_by_role("button",name="Отправить повторно через",exact=False)).to_be_disabled()
     # Simulated provider redirect, no real tokens anywhere.
     page=browser.new_page()
