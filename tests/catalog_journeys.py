@@ -85,6 +85,16 @@ with sync_playwright() as p:
     for slug,seq in cases.items():
         page=browser.new_page(viewport={'width':1440,'height':960},accept_downloads=True)
         errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+        if slug=='franshiza':
+            page.add_init_script("""(() => {
+                const key='dogovor-online-draft-franshiza:user:anonymous';
+                if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({
+                    values:{},custom:{},answers:{
+                        franchise_entry:'Без отдельного вступительного платежа',
+                        rights_price:'Без отдельных роялти'
+                    }
+                }));
+            })()""")
         page.goto(BASE+'/templates/'+slug+'/',wait_until='domcontentloaded')
         page.get_by_text('Черновик сохраняется автоматически').wait_for()
         # Conditional elements in a route must appear before their successors.
@@ -98,6 +108,9 @@ with sync_playwright() as p:
         if slug=='franshiza':
             for side in (1,2):
                 assert page.locator('#status'+str(side)+' input').evaluate_all('(els)=>els.map(el=>el.value)')==['Юридическое лицо','Индивидуальный предприниматель']
+            # A contradictory stored draft must leave an unresolved question,
+            # not admit both no-payment answers.
+            expect(page.locator('#choice_franchise_entry.answered, #choice_rights_price.answered')).to_have_count(1)
             choose(page,'franchise_entry','Без отдельного вступительного платежа')
             expect(card(page,'rights_price').locator('input[value="Без отдельных роялти"]')).to_have_count(0)
             choose(page,'franchise_entry','Разовая оплата')

@@ -2210,9 +2210,8 @@ export function completeFunctionalScenarios(t:Template,kind:string,m:ContractMod
    const roy=get('rights_price')!,entry=get('franchise_entry')!;
    roy.optionWhen=(o,a)=>o!=='Без отдельной платы'&&(o!=='Без отдельных роялти'||a.franchise_entry!=='Без отдельного вступительного платежа');
    entry.optionWhen=(o,a)=>o!=='Без отдельного вступительного платежа'||a.rights_price!=='Без отдельных роялти';
-   // A commercial concession is remunerated. A draft may choose either
-   // remuneration model, but cannot omit both payments simultaneously.
-   get('rights_price')!.optionWhen=(o,a)=>o!=='Без отдельных роялти'||a.franchise_entry!=='Без отдельного вступительного платежа';
+   // Keep the legacy no-fee alias disabled as well; do not overwrite the
+   // option filter above (otherwise extended settings expose it again).
    specialize('specific_condition','Какую помощь правообладатель оказывает при открытии?',[
     D('Документы, стандарты и инструктаж','franchise_launch_basic','Перечень документов и программа инструктажа','Правообладатель передаёт материалы и обучает сотрудников по программе:'),
     D('Также сопровождение открытия','franchise_launch_full','Работы при подготовке объекта, ответственные и сроки','Помимо передачи стандартов и обучения правообладатель оказывает помощь в запуске:'),

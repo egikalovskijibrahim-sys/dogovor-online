@@ -37,9 +37,15 @@ export function activeEditorChoices(choices:EditorChoice[],answers:Record<string
  };
  for(let i=0;i<=choices.length*2+2;i++){
   const nextEffective:Record<string,string>={};
+  // Resolve mutually exclusive saved answers in a stable model order.
+  // Simultaneously testing against the previous snapshot can repeatedly
+  // accept and reject both values, eventually exposing contradictory options.
+  const working={...effective};
   for(const q of active){
    const a=answers[q.id];
-   if((q.options.includes(a)&&allowed(q,a,effective))||(q.omit&&a==='Не включать условие')||(q.custom!==false&&a==='Свой вариант'))nextEffective[q.id]=a;
+   if((q.options.includes(a)&&allowed(q,a,working))||(q.omit&&a==='Не включать условие')||(q.custom!==false&&a==='Свой вариант')){
+    nextEffective[q.id]=a;working[q.id]=a;
+   }else delete working[q.id];
   }
   const next=available.filter(q=>(!q.when||q.when(nextEffective,values))&&basicVisible(q,nextEffective));
   if(next.length===active.length&&next.every((q,j)=>q===active[j])&&Object.keys(nextEffective).length===Object.keys(effective).length&&Object.entries(nextEffective).every(([id,a])=>effective[id]===a))return next.map(q=>visibleOptions(q,nextEffective));
