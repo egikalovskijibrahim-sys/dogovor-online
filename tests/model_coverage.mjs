@@ -7,8 +7,8 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const temp=mkdtempSync(join(tmpdir(),'contract-model-'));
 try {
- for(const name of ['templates','service-editor','contract-models','scenario-options','functional-scenarios','document-tables','generated-attachments','party-roster','vehicle-calculations','loan-calculations','vehicle-guide','question-editor-copy']){
-  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|functional-scenarios|document-tables|generated-attachments|party-roster|vehicle-calculations|loan-calculations|vehicle-guide|question-editor-copy)'/g,"from './$1.ts'");
+ for(const name of ['templates','service-editor','contract-models','scenario-options','functional-scenarios','catalog-journeys','document-tables','generated-attachments','party-roster','vehicle-calculations','loan-calculations','vehicle-guide','question-editor-copy']){
+  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|functional-scenarios|catalog-journeys|document-tables|generated-attachments|party-roster|vehicle-calculations|loan-calculations|vehicle-guide|question-editor-copy)'/g,"from './$1.ts'");
   writeFileSync(join(temp,name+'.ts'),code);
  }
  const {activeEditorChoices}=await import(pathToFileURL(join(temp,'service-editor.ts')).href);
@@ -163,7 +163,7 @@ try {
   }
  }
  assert(structuredCount>0);console.log('Conditional branch checks: '+branchCases+'; stale branch cases in sampled catalogue: '+staleCases+'; structured sanctions: '+structuredCount);
- assert.equal(questionTypes.size,607);assert.equal(guidance,3372);
+ assert.equal(questionTypes.size,630);assert.equal(guidance,3427);
  console.log('Question context: '+guidance+' groups, '+questionTypes.size+' distinct types; all explicit option previews and display labels valid');
  const supplyNew=contractModel(templates.find(t=>t.slug==='dogovor-postavki'));
  assert.deepEqual(activeEditorChoices(supplyNew.choices,{supply_goods_kind:'Ассортимент в спецификации'},{},true).find(q=>q.id==='supply_list').options,['Таблица нескольких позиций']);
@@ -365,6 +365,55 @@ try {
  }
  assert(active(car,'final_vehicle_marital',{}, {status1:'Физическое лицо'}));
  assert(!active(car,'final_vehicle_marital',{}, {status1:'Юридическое лицо'}));
+
+ // Full-catalog follow-up: payment alternatives are available while considering
+ // price, become inactive for gratuitous service, and retain their data for a
+ // later paid choice. Test the professional tax branch independently.
+ for(const slug of ['dogovor-konsultacii','dogovor-konsultacionnyh-uslug','buhgalterskie-uslugi','dogovor-razrabotki-sayta','dogovor-dizayna','reklamnye-uslugi','dogovor-podpiski-servis','podryad','dogovor-montazha','dogovor-remonta-pomeshcheniya','remont-kvartiry','dogovor-stroitelstva']){
+  const m=model(slug),std=(a={},v={})=>activeEditorChoices(m.choices,a,v,true);
+  for(const id of ['payment','payment_method','final_delay_customer']){
+   assert(std().some(c=>c.id===id),slug+' initial paid decision '+id);
+   assert(!std({price_calculation:'Безвозмездно',[id]:m.choices.find(c=>c.id===id).options[0]}).some(c=>c.id===id),slug+' gratuitous exclusion '+id);
+  }
+ }
+ for(const slug of ['okazanie-uslug','yuridicheskie-uslugi']){
+  const m=model(slug),id=slug==='okazanie-uslug'?'service_tax':'tax';
+  assert(!activeEditorChoices(m.choices,{},{status2:'Физическое лицо'},true).some(c=>c.id===id));
+  assert(activeEditorChoices(m.choices,{},{status2:'Юридическое лицо'},true).some(c=>c.id===id),slug+' professional tax decision');
+ }
+ const checkCatalog=(slug,id,label,field)=>{
+  const m=model(slug),c=m.choices.find(c=>c.id===id);
+  assert(c&&c.options.includes(label),slug+' missing reviewed answer '+id);
+  assert(c.details[label].some(f=>f.id===field),slug+' missing concrete field '+field);
+  assert(c.texts[c.options.indexOf(label)].includes('[[field:'+field+']]'),slug+' missing document value '+field);
+ };
+ checkCatalog('dogovor-postavki','payment','Оплата по заявкам и приложению','journey_supply_pay_schedule');
+ checkCatalog('podryad','journey_work_change','Согласованный лимит и процедура','journey_work_change_limit');
+ checkCatalog('dogovor-montazha','journey_site_access','Распределить обязанности отдельно','journey_site_access_terms');
+ checkCatalog('tehnicheskaya-podderzhka','journey_support_requests','По согласованным уровням обслуживания','journey_support_sla');
+ checkCatalog('dogovor-perevozki-gruza','journey_cargo_fee','По расстоянию или фактическому объёму','journey_cargo_tariff');
+ checkCatalog('arenda-oborudovaniya','journey_rent_total_loss','Отдельный порядок фиксации и расчёта','journey_rent_loss_terms');
+ checkCatalog('bezvozmezdnoe-polzovanie','journey_free_insurance','Страхует получатель','journey_free_user_insurance');
+ checkCatalog('agentskiy-dogovor','journey_agent_customer_returns','Распределить операции','journey_agent_receipts');
+ checkCatalog('dogovor-komissii','final_agency_price','Доля согласованной выручки','journey_commission_rate');
+ checkCatalog('razdel-imushchestva','journey_settlement_mortgage','Ипотека сохраняется','journey_settlement_mortgage_terms');
+ checkCatalog('raspiska-dolga','receipt_purpose','Аванс по договору','journey_receipt_advance_basis');
+ checkCatalog('akt-priema-peredachi','journey_handover_tax','Отразить ставку и сумму','journey_handover_vat_rate');
+ const actNew=model('akt-uslug');
+ const actBranch=a=>activeEditorChoices(actNew.choices,a,{},true);
+ assert(actBranch({act_claims:'Замечания по отдельной части услуг'}).some(c=>c.id==='review_act_remedy'));
+ assert(!actBranch({act_claims:'Без замечаний',review_act_remedy:'Указать порядок'}).some(c=>c.id==='review_act_remedy'));
+ const registry=JSON.parse(readFileSync('docs/catalog-workflow-comparison.json','utf8'));
+ assert.equal(registry.templates.length,110);
+ assert.equal(new Set(registry.templates.map(x=>x.reference)).size,81);
+ assert(registry.templates.every(x=>x.fullCatalogObservation?.initialRadioGroups>0));
+ for(const t of templates){
+  const row=registry.templates.find(x=>x.slug===t.slug),m=contractModel(t);
+  const active=new Set(activeEditorChoices(m.choices,{},{},true).map(c=>c.id));
+  const order=[...new Set(m.sections.flatMap(s=>Array.from(s.text.matchAll(/\[\[choice:([\w-]+)\]\]/g),r=>r[1])))].filter(id=>active.has(id));
+  assert.deepEqual(row.standardInitialOrder,order,t.slug+' catalog audit sequence');
+ }
+ console.log('PASS full-catalog mapping and newly reviewed branches: all 110 routes, 81 observed reference forms.');
  for(const t of templates){const m=contractModel(t);assert(new Set(m.choices.map(q=>q.id)).size===m.choices.length);assert(m.choices.some(q=>q.id.startsWith('final_')),t.slug+' final audit scenario');}
 
  console.log('PASS:',templates.length,'models,',options,'option branches; field/choice references and domain exclusions.');

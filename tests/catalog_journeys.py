@@ -164,7 +164,9 @@ with sync_playwright() as p:
             choose(page,'delivery','По адресу покупателя')
             page.locator('#catalog_supply_buyer_address').fill('Контрольный адрес покупателя')
             choose(page,'supply_delivery_organizer','Поставщик')
-            exports(page,slug,['Контрольный адрес покупателя','организует поставщик'])
+            choose(page,'payment','Оплата по заявкам и приложению')
+            page.locator('#journey_supply_pay_schedule').fill('Контрольный график по заявкам')
+            exports(page,slug,['Контрольный адрес покупателя','организует поставщик','Контрольный график по заявкам'])
         elif slug=='okazanie-uslug':
             choose(page,'service_price_kind','Фиксированная цена')
             order(page,'service_price_kind payment service_payment_method final_service_expenses final_service_guarantee catalog_service_delay_provider final_service_defect_remedy catalog_service_delay_customer'.split())
@@ -188,11 +190,19 @@ with sync_playwright() as p:
         elif slug=='podryad':
             choose(page,'catalog_work_permit','Необходимое разрешение имеется')
             page.locator('#catalog_work_permit_number').fill('Согласованное проверочное разрешение')
-            exports(page,slug,['Согласованное проверочное разрешение'])
+            choose(page,'journey_work_change','Согласованный лимит и процедура')
+            page.locator('#journey_work_change_limit').fill('Контрольный лимит дополнительных работ')
+            choose(page,'journey_work_change','Отдельное письменное согласование')
+            expect(page.locator('#journey_work_change_limit')).to_have_count(0)
+            choose(page,'journey_work_change','Согласованный лимит и процедура')
+            expect(page.locator('#journey_work_change_limit')).to_have_value('Контрольный лимит дополнительных работ')
+            exports(page,slug,['Согласованное проверочное разрешение','Контрольный лимит дополнительных работ'])
         elif slug=='dogovor-perevozki-gruza':
             choose(page,'final_cargo_subcontract','Разрешено с ответственностью перевозчика')
             choose(page,'catalog_cargo_wrong_info','Возмещение обоснованных убытков')
-            exports(page,slug,['сохраняя ответственность','недостоверные сведения'])
+            choose(page,'journey_cargo_fee','По расстоянию или фактическому объёму')
+            page.locator('#journey_cargo_tariff').fill('Контрольный тариф за тонну')
+            exports(page,slug,['сохраняя ответственность','недостоверные сведения','Контрольный тариф за тонну'])
         elif slug=='prodazha-garazha':
             choose(page,'catalog_sale_credit','Кредитные средства')
             page.locator('#catalog_sale_credit_details').fill('Контрольное кредитное условие')

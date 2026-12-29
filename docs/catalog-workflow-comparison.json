@@ -1,6 +1,6 @@
 {
   "date": "2026-12-29",
-  "scope": "Catalog-wide functional review; 81 comparison URLs registered, 82 local templates matched by purpose, 28 to related forms. Follow-up interactive review opened five previously unavailable pages plus two additional direct-purpose analogs; initial questionnaire topics mapped into nine own forms. Historical excerpt counts remain recorded. Not proof of equality of every option, conditional branch, exported clause or professional legal completeness.",
+  "scope": "110 routes (82 same-purpose and 28 related); all 81 mapped reference pages opened and initial visible radio groups counted; comparison of functional topics, locally checked decisions and conditional groups. Not full external option-by-option equivalence or legal certification.",
   "uniqueReferencePages": 81,
   "publicExcerptResults": 72,
   "initialFormBrowserObservations": 7,
@@ -31,7 +31,7 @@
       },
       "referencePreviouslyObservedInitialGroups": 22,
       "standardInitialGroupsExcludingPartySelectors": 19,
-      "standardInitialExplicitAndOptionalOptions": 107,
+      "standardInitialExplicitAndOptionalOptions": 109,
       "extendedInitialGroupsExcludingPartySelectors": 29,
       "extendedTotalGroups": 34,
       "advancedQuestionIds": [
@@ -116,7 +116,19 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": [
+          "payment",
+          "supply_transfer_doc"
+        ]
+      }
     },
     {
       "slug": "dogovor-hraneniya",
@@ -245,6 +257,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 31,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -288,6 +309,7 @@
         "payment_method",
         "final_result_warranty",
         "final_fee_confidential",
+        "semantic_info_rights",
         "final_delay_performer",
         "final_quality_remedy",
         "final_delay_customer",
@@ -295,8 +317,7 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "semantic_info_rights"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -311,8 +332,8 @@
         "special_expert_materials",
         "price_calculation",
         "payment",
-        "payment_method",
         "tax",
+        "payment_method",
         "final_result_warranty",
         "final_fee_confidential",
         "semantic_info_rights",
@@ -334,6 +355,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 1,
         "newExplicitOptions": 14
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 18,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -354,13 +384,12 @@
         "excerptQuestionHeadings": 8
       },
       "referencePreviouslyObservedInitialGroups": 18,
-      "standardInitialGroupsExcludingPartySelectors": 20,
-      "standardInitialExplicitAndOptionalOptions": 123,
-      "extendedInitialGroupsExcludingPartySelectors": 27,
-      "extendedTotalGroups": 29,
+      "standardInitialGroupsExcludingPartySelectors": 22,
+      "standardInitialExplicitAndOptionalOptions": 132,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 30,
       "advancedQuestionIds": [
         "final_fee_expenses",
-        "acceptance",
         "defects",
         "service_delivery_form",
         "penalty",
@@ -377,6 +406,7 @@
         "payment_method",
         "final_result_warranty",
         "final_fee_confidential",
+        "semantic_info_rights",
         "final_delay_performer",
         "final_quality_remedy",
         "final_delay_customer",
@@ -384,8 +414,7 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "semantic_info_rights"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -397,11 +426,13 @@
         "adapt_digital_stages",
         "third",
         "term",
+        "journey_support_requests",
         "special_support_report",
         "price_calculation",
         "payment",
-        "payment_method",
         "tax",
+        "payment_method",
+        "acceptance",
         "final_result_warranty",
         "final_fee_confidential",
         "semantic_info_rights",
@@ -423,6 +454,17 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 1,
         "newExplicitOptions": 14
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 18,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_support_requests"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -446,10 +488,10 @@
         "excerptQuestionHeadings": 24
       },
       "referencePreviouslyObservedInitialGroups": 26,
-      "standardInitialGroupsExcludingPartySelectors": 26,
-      "standardInitialExplicitAndOptionalOptions": 125,
-      "extendedInitialGroupsExcludingPartySelectors": 34,
-      "extendedTotalGroups": 36,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 130,
+      "extendedInitialGroupsExcludingPartySelectors": 35,
+      "extendedTotalGroups": 37,
       "advancedQuestionIds": [
         "penalty",
         "final_fee_confidential",
@@ -488,6 +530,7 @@
         "cargo_accept",
         "cargo_insurance",
         "final_cargo_refusal",
+        "journey_cargo_fee",
         "payment",
         "payment_method",
         "catalog_cargo_wrong_info",
@@ -523,6 +566,17 @@
           1
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 26,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_cargo_fee"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -543,11 +597,11 @@
         ],
         "excerptQuestionHeadings": 7
       },
-      "referencePreviouslyObservedInitialGroups": 16,
-      "standardInitialGroupsExcludingPartySelectors": 26,
-      "standardInitialExplicitAndOptionalOptions": 129,
-      "extendedInitialGroupsExcludingPartySelectors": 29,
-      "extendedTotalGroups": 31,
+      "referencePreviouslyObservedInitialGroups": 18,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 133,
+      "extendedInitialGroupsExcludingPartySelectors": 30,
+      "extendedTotalGroups": 32,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -556,17 +610,17 @@
       ],
       "mainAnswerSubsetIds": [
         "final_rent_ownership",
+        "semantic_rent_period",
         "final_rent_extension",
         "rent_interval",
         "deposit",
+        "final_vehicle_buyout",
         "final_rent_damage",
         "disputes",
         "contract_notice",
         "contract_end",
         "contract_force",
-        "final_validity",
-        "semantic_rent_period",
-        "final_vehicle_buyout"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -593,6 +647,7 @@
         "rent_improvements",
         "final_rent_transfer_delay",
         "final_rent_damage",
+        "journey_rent_total_loss",
         "final_rent_pay_delay",
         "final_rent_return_delay",
         "disputes",
@@ -611,6 +666,17 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 2,
         "newExplicitOptions": 15
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 18,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_rent_total_loss"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -636,9 +702,9 @@
         "excerptQuestionHeadings": 23
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 20,
-      "standardInitialExplicitAndOptionalOptions": 80,
-      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 103,
+      "extendedInitialGroupsExcludingPartySelectors": 33,
       "extendedTotalGroups": 35,
       "advancedQuestionIds": [
         "adapt_digital_stages",
@@ -691,11 +757,15 @@
         "acceptance",
         "revisions",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
         "third",
         "final_change_task",
         "final_author_warranty",
         "specific_condition",
         "final_delay_performer",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -704,7 +774,16 @@
         "final_appendix"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "dogovor-sozdaniya-logotipa",
@@ -783,8 +862,8 @@
         "acceptance",
         "revisions",
         "price_calculation",
-        "tax",
         "payment",
+        "tax",
         "payment_method",
         "final_fee_expenses",
         "third",
@@ -806,6 +885,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 0,
         "newExplicitOptions": 12
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 21,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -869,9 +957,9 @@
         "final_author_warranty",
         "price_calculation",
         "payment",
+        "tax",
         "payment_method",
         "final_fee_expenses",
-        "tax",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -915,6 +1003,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -978,9 +1075,9 @@
         "final_author_warranty",
         "price_calculation",
         "payment",
+        "tax",
         "payment_method",
         "final_fee_expenses",
-        "tax",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -1024,6 +1121,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -1088,8 +1194,8 @@
         "final_author_warranty",
         "price_calculation",
         "payment",
-        "payment_method",
         "tax",
+        "payment_method",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -1112,6 +1218,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 0,
         "newExplicitOptions": 12
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 14,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -1137,9 +1252,9 @@
         "excerptQuestionHeadings": 21
       },
       "referencePreviouslyObservedInitialGroups": 21,
-      "standardInitialGroupsExcludingPartySelectors": 18,
-      "standardInitialExplicitAndOptionalOptions": 79,
-      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialGroupsExcludingPartySelectors": 22,
+      "standardInitialExplicitAndOptionalOptions": 102,
+      "extendedInitialGroupsExcludingPartySelectors": 31,
       "extendedTotalGroups": 33,
       "advancedQuestionIds": [
         "adapt_digital_stages",
@@ -1191,10 +1306,14 @@
         "acceptance",
         "revisions",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
         "third",
         "final_change_task",
         "final_author_warranty",
         "final_delay_performer",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -1203,7 +1322,16 @@
         "final_appendix"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 21,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "dogovor-konsultacii",
@@ -1220,9 +1348,9 @@
         "excerptQuestionHeadings": 5
       },
       "referencePreviouslyObservedInitialGroups": 15,
-      "standardInitialGroupsExcludingPartySelectors": 13,
-      "standardInitialExplicitAndOptionalOptions": 67,
-      "extendedInitialGroupsExcludingPartySelectors": 20,
+      "standardInitialGroupsExcludingPartySelectors": 17,
+      "standardInitialExplicitAndOptionalOptions": 99,
+      "extendedInitialGroupsExcludingPartySelectors": 25,
       "extendedTotalGroups": 27,
       "advancedQuestionIds": [
         "adapt_digital_stages",
@@ -1263,10 +1391,14 @@
         "third",
         "term",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
         "final_result_warranty",
         "final_fee_confidential",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -1296,7 +1428,16 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 15,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "dogovor-montazha",
@@ -1316,10 +1457,10 @@
         "excerptQuestionHeadings": 3
       },
       "referencePreviouslyObservedInitialGroups": 26,
-      "standardInitialGroupsExcludingPartySelectors": 20,
-      "standardInitialExplicitAndOptionalOptions": 98,
-      "extendedInitialGroupsExcludingPartySelectors": 29,
-      "extendedTotalGroups": 36,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 144,
+      "extendedInitialGroupsExcludingPartySelectors": 37,
+      "extendedTotalGroups": 39,
       "advancedQuestionIds": [
         "adapt_digital_stages",
         "estimate",
@@ -1334,6 +1475,8 @@
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
+        "opening_build_object",
+        "opening_build_scope",
         "adapt_digital_stages",
         "catalog_work_permit",
         "third",
@@ -1350,9 +1493,7 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "opening_build_object",
-        "opening_build_scope"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -1368,12 +1509,19 @@
         "materials",
         "term",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
+        "journey_work_change",
+        "journey_site_access",
         "acceptance",
         "work_warranty",
+        "journey_work_inspection",
         "final_fee_confidential",
         "work_result_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "work_retention",
         "contract_force",
         "contract_end",
@@ -1406,7 +1554,20 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 26,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_site_access",
+          "journey_work_change",
+          "journey_work_inspection"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "dogovor-remonta-pomeshcheniya",
@@ -1427,10 +1588,10 @@
         "excerptQuestionHeadings": 6
       },
       "referencePreviouslyObservedInitialGroups": 27,
-      "standardInitialGroupsExcludingPartySelectors": 20,
-      "standardInitialExplicitAndOptionalOptions": 99,
-      "extendedInitialGroupsExcludingPartySelectors": 29,
-      "extendedTotalGroups": 36,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 145,
+      "extendedInitialGroupsExcludingPartySelectors": 37,
+      "extendedTotalGroups": 39,
       "advancedQuestionIds": [
         "adapt_digital_stages",
         "estimate",
@@ -1445,6 +1606,8 @@
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
+        "opening_repair_object",
+        "opening_repair_scope",
         "adapt_digital_stages",
         "catalog_work_permit",
         "third",
@@ -1461,9 +1624,7 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "opening_repair_object",
-        "opening_repair_scope"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -1479,12 +1640,19 @@
         "materials",
         "term",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
+        "journey_work_change",
+        "journey_site_access",
         "acceptance",
         "work_warranty",
+        "journey_work_inspection",
         "final_fee_confidential",
         "work_result_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "work_retention",
         "contract_force",
         "contract_end",
@@ -1516,7 +1684,20 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 27,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_site_access",
+          "journey_work_change",
+          "journey_work_inspection"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "dogovor-stroitelstva",
@@ -1541,10 +1722,10 @@
         "excerptQuestionHeadings": 29
       },
       "referencePreviouslyObservedInitialGroups": 24,
-      "standardInitialGroupsExcludingPartySelectors": 20,
-      "standardInitialExplicitAndOptionalOptions": 96,
-      "extendedInitialGroupsExcludingPartySelectors": 28,
-      "extendedTotalGroups": 35,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 142,
+      "extendedInitialGroupsExcludingPartySelectors": 36,
+      "extendedTotalGroups": 38,
       "advancedQuestionIds": [
         "estimate",
         "work_itemization",
@@ -1590,12 +1771,19 @@
         "term",
         "specific_condition",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
+        "journey_work_change",
+        "journey_site_access",
         "acceptance",
         "work_warranty",
+        "journey_work_inspection",
         "final_fee_confidential",
         "work_result_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "work_retention",
         "contract_force",
         "contract_end",
@@ -1626,6 +1814,19 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 24,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_site_access",
+          "journey_work_change",
+          "journey_work_inspection"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -1638,7 +1839,7 @@
         "observedInitialNonPartyQuestions": 11,
         "allExternalConditionalBranchesObserved": false
       },
-      "referencePreviouslyObservedInitialGroups": 22,
+      "referencePreviouslyObservedInitialGroups": 13,
       "standardInitialGroupsExcludingPartySelectors": 11,
       "standardInitialExplicitAndOptionalOptions": 42,
       "extendedInitialGroupsExcludingPartySelectors": 25,
@@ -1737,6 +1938,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 13,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -1843,6 +2053,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -1946,6 +2165,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 21,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -2051,6 +2279,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 21,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -2150,6 +2387,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 1,
         "newExplicitOptions": 15
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 17,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -2238,6 +2484,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 5,
         "newExplicitOptions": 15
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 27,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -2274,11 +2529,10 @@
       "referencePreviouslyObservedInitialGroups": 18,
       "standardInitialGroupsExcludingPartySelectors": 16,
       "standardInitialExplicitAndOptionalOptions": 63,
-      "extendedInitialGroupsExcludingPartySelectors": 20,
+      "extendedInitialGroupsExcludingPartySelectors": 21,
       "extendedTotalGroups": 32,
       "advancedQuestionIds": [
         "adapt_digital_stages",
-        "tax",
         "final_fee_expenses",
         "final_result_warranty",
         "final_fee_confidential",
@@ -2366,7 +2620,16 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 18,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "reklamnye-uslugi",
@@ -2383,9 +2646,9 @@
         "excerptQuestionHeadings": 4
       },
       "referencePreviouslyObservedInitialGroups": 14,
-      "standardInitialGroupsExcludingPartySelectors": 20,
-      "standardInitialExplicitAndOptionalOptions": 87,
-      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 119,
+      "extendedInitialGroupsExcludingPartySelectors": 31,
       "extendedTotalGroups": 33,
       "advancedQuestionIds": [
         "final_fee_expenses",
@@ -2428,6 +2691,9 @@
         "final_task_spec",
         "final_author_warranty",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -2435,6 +2701,7 @@
         "revisions",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -2444,7 +2711,16 @@
         "specific_condition"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 14,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "tehnicheskaya-podderzhka",
@@ -2460,12 +2736,11 @@
         "excerptQuestionHeadings": 3
       },
       "referencePreviouslyObservedInitialGroups": 23,
-      "standardInitialGroupsExcludingPartySelectors": 22,
-      "standardInitialExplicitAndOptionalOptions": 130,
-      "extendedInitialGroupsExcludingPartySelectors": 28,
-      "extendedTotalGroups": 30,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 139,
+      "extendedInitialGroupsExcludingPartySelectors": 29,
+      "extendedTotalGroups": 31,
       "advancedQuestionIds": [
-        "acceptance",
         "defects",
         "service_delivery_form",
         "penalty",
@@ -2482,6 +2757,7 @@
         "payment_method",
         "final_result_warranty",
         "final_fee_confidential",
+        "semantic_info_rights",
         "final_delay_performer",
         "final_quality_remedy",
         "final_delay_customer",
@@ -2489,8 +2765,7 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "semantic_info_rights"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -2502,12 +2777,14 @@
         "adapt_digital_stages",
         "third",
         "term",
+        "journey_support_requests",
         "special_support_priority",
         "price_calculation",
         "payment",
-        "payment_method",
-        "final_fee_expenses",
         "tax",
+        "payment_method",
+        "acceptance",
+        "final_fee_expenses",
         "final_result_warranty",
         "final_fee_confidential",
         "semantic_info_rights",
@@ -2530,6 +2807,17 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 1,
         "newExplicitOptions": 14
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 23,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_support_requests"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -2556,10 +2844,10 @@
         "excerptQuestionHeadings": 10
       },
       "referencePreviouslyObservedInitialGroups": 23,
-      "standardInitialGroupsExcludingPartySelectors": 24,
-      "standardInitialExplicitAndOptionalOptions": 119,
-      "extendedInitialGroupsExcludingPartySelectors": 28,
-      "extendedTotalGroups": 30,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 127,
+      "extendedInitialGroupsExcludingPartySelectors": 30,
+      "extendedTotalGroups": 32,
       "advancedQuestionIds": [
         "final_rent_ownership",
         "penalty",
@@ -2568,6 +2856,8 @@
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
+        "opening_rental_asset",
+        "opening_rental_title",
         "final_rent_ownership",
         "final_rent_extension",
         "rent_interval",
@@ -2575,9 +2865,7 @@
         "contract_notice",
         "contract_end",
         "contract_force",
-        "final_validity",
-        "opening_rental_asset",
-        "opening_rental_title"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -2596,12 +2884,14 @@
         "deposit",
         "transfer",
         "transfer_docs",
+        "journey_hire_pickup",
         "maintenance",
         "specific_condition",
         "adapt_rent_return",
         "rent_improvements",
         "final_rent_transfer_delay",
         "final_rent_damage",
+        "journey_rent_total_loss",
         "final_rent_pay_delay",
         "final_rent_return_delay",
         "disputes",
@@ -2632,7 +2922,19 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 23,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_hire_pickup",
+          "journey_rent_total_loss"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "darenie-avtomobilya",
@@ -2721,6 +3023,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 14,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -2788,7 +3099,16 @@
         "final_appendix"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 17,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "prodazha-zemli",
@@ -2860,7 +3180,16 @@
         "final_appendix"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 18,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "franshiza",
@@ -2876,7 +3205,7 @@
       "standardInitialGroupsExcludingPartySelectors": 15,
       "standardInitialExplicitAndOptionalOptions": 54,
       "extendedInitialGroupsExcludingPartySelectors": 22,
-      "extendedTotalGroups": 33,
+      "extendedTotalGroups": 34,
       "advancedQuestionIds": [
         "license_type",
         "term",
@@ -2954,6 +3283,17 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 17,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_license_fee_report"
+        ],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -3024,6 +3364,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 0,
         "newExplicitOptions": 5
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 12,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -3063,6 +3412,7 @@
         "payment_method",
         "final_result_warranty",
         "final_fee_confidential",
+        "semantic_info_rights",
         "final_delay_performer",
         "final_quality_remedy",
         "final_delay_customer",
@@ -3070,8 +3420,7 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "semantic_info_rights"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -3086,9 +3435,9 @@
         "special_vet_consent",
         "price_calculation",
         "payment",
+        "tax",
         "payment_method",
         "final_fee_expenses",
-        "tax",
         "final_result_warranty",
         "final_fee_confidential",
         "semantic_info_rights",
@@ -3111,6 +3460,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 1,
         "newExplicitOptions": 14
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -3220,6 +3578,15 @@
           1
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 13,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -3259,6 +3626,7 @@
         "payment_method",
         "final_result_warranty",
         "final_fee_confidential",
+        "semantic_info_rights",
         "final_delay_performer",
         "final_quality_remedy",
         "final_delay_customer",
@@ -3266,8 +3634,7 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "semantic_info_rights"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -3282,9 +3649,9 @@
         "special_event_changes",
         "price_calculation",
         "payment",
+        "tax",
         "payment_method",
         "final_fee_expenses",
-        "tax",
         "final_result_warranty",
         "final_fee_confidential",
         "semantic_info_rights",
@@ -3307,6 +3674,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 1,
         "newExplicitOptions": 14
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -3328,10 +3704,10 @@
         "excerptQuestionHeadings": 18
       },
       "referencePreviouslyObservedInitialGroups": 24,
-      "standardInitialGroupsExcludingPartySelectors": 31,
-      "standardInitialExplicitAndOptionalOptions": 143,
-      "extendedInitialGroupsExcludingPartySelectors": 39,
-      "extendedTotalGroups": 41,
+      "standardInitialGroupsExcludingPartySelectors": 32,
+      "standardInitialExplicitAndOptionalOptions": 148,
+      "extendedInitialGroupsExcludingPartySelectors": 40,
+      "extendedTotalGroups": 42,
       "advancedQuestionIds": [
         "penalty",
         "final_fee_confidential",
@@ -3344,18 +3720,18 @@
         "final_quality_remedy"
       ],
       "mainAnswerSubsetIds": [
+        "semantic_cargo_authority",
         "final_cargo_carrier",
         "final_cargo_subcontract",
         "cargo_accept",
+        "semantic_delivery_vehicle_breakdown",
+        "semantic_cargo_price_mode",
+        "semantic_cargo_integrity",
         "contract_force",
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "semantic_cargo_authority",
-        "semantic_delivery_vehicle_breakdown",
-        "semantic_cargo_price_mode",
-        "semantic_cargo_integrity"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -3378,6 +3754,7 @@
         "semantic_delivery_vehicle_breakdown",
         "cargo_insurance",
         "final_cargo_refusal",
+        "journey_cargo_fee",
         "semantic_cargo_price_mode",
         "payment",
         "payment_method",
@@ -3407,6 +3784,17 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 4,
         "newExplicitOptions": 9
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 24,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_cargo_fee"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -3508,7 +3896,16 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "remont-tehniki",
@@ -3547,6 +3944,7 @@
         "adapt_digital_stages",
         "catalog_work_permit",
         "third",
+        "opening_work_materials",
         "term",
         "price_calculation",
         "payment",
@@ -3560,8 +3958,7 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "opening_work_materials"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -3625,7 +4022,16 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 16,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "perevod-dokumentov",
@@ -3664,6 +4070,7 @@
         "payment_method",
         "final_result_warranty",
         "final_fee_confidential",
+        "semantic_info_rights",
         "final_delay_performer",
         "final_quality_remedy",
         "final_delay_customer",
@@ -3671,8 +4078,7 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "semantic_info_rights"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -3687,9 +4093,9 @@
         "special_translation_format",
         "price_calculation",
         "payment",
+        "tax",
         "payment_method",
         "final_fee_expenses",
-        "tax",
         "final_result_warranty",
         "final_fee_confidential",
         "semantic_info_rights",
@@ -3712,6 +4118,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 1,
         "newExplicitOptions": 14
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -3732,10 +4147,10 @@
         "excerptQuestionHeadings": 10
       },
       "referencePreviouslyObservedInitialGroups": 17,
-      "standardInitialGroupsExcludingPartySelectors": 25,
-      "standardInitialExplicitAndOptionalOptions": 145,
-      "extendedInitialGroupsExcludingPartySelectors": 33,
-      "extendedTotalGroups": 35,
+      "standardInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialExplicitAndOptionalOptions": 159,
+      "extendedInitialGroupsExcludingPartySelectors": 36,
+      "extendedTotalGroups": 38,
       "advancedQuestionIds": [
         "estimate",
         "work_itemization",
@@ -3783,9 +4198,12 @@
         "payment",
         "tax",
         "payment_method",
+        "journey_work_change",
+        "journey_site_access",
         "final_fee_expenses",
         "acceptance",
         "work_warranty",
+        "journey_work_inspection",
         "final_fee_confidential",
         "work_result_rights",
         "final_delay_performer",
@@ -3805,6 +4223,19 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 0,
         "newExplicitOptions": 12
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 17,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_site_access",
+          "journey_work_change",
+          "journey_work_inspection"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -3825,10 +4256,10 @@
         "excerptQuestionHeadings": 10
       },
       "referencePreviouslyObservedInitialGroups": 17,
-      "standardInitialGroupsExcludingPartySelectors": 26,
-      "standardInitialExplicitAndOptionalOptions": 148,
-      "extendedInitialGroupsExcludingPartySelectors": 34,
-      "extendedTotalGroups": 36,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 153,
+      "extendedInitialGroupsExcludingPartySelectors": 35,
+      "extendedTotalGroups": 37,
       "advancedQuestionIds": [
         "estimate",
         "work_itemization",
@@ -3877,6 +4308,7 @@
         "payment",
         "tax",
         "payment_method",
+        "journey_work_change",
         "final_fee_expenses",
         "acceptance",
         "work_warranty",
@@ -3899,6 +4331,17 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 0,
         "newExplicitOptions": 12
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 17,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_work_change"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -3984,6 +4427,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 0,
         "newExplicitOptions": 7
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -4010,14 +4462,12 @@
         "excerptQuestionHeadings": 32
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 22,
-      "standardInitialExplicitAndOptionalOptions": 95,
-      "extendedInitialGroupsExcludingPartySelectors": 25,
-      "extendedTotalGroups": 27,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 103,
+      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "extendedTotalGroups": 28,
       "advancedQuestionIds": [
         "penalty",
-        "final_execution",
-        "review_copies",
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
@@ -4055,6 +4505,8 @@
         "disputes",
         "contract_notice",
         "final_validity",
+        "final_execution",
+        "journey_cession_form",
         "final_appendix"
       ],
       "latestModelChanged": false,
@@ -4077,6 +4529,17 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_cession_form"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -4102,10 +4565,10 @@
         "excerptQuestionHeadings": 14
       },
       "referencePreviouslyObservedInitialGroups": 14,
-      "standardInitialGroupsExcludingPartySelectors": 26,
-      "standardInitialExplicitAndOptionalOptions": 123,
-      "extendedInitialGroupsExcludingPartySelectors": 29,
-      "extendedTotalGroups": 31,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 128,
+      "extendedInitialGroupsExcludingPartySelectors": 30,
+      "extendedTotalGroups": 32,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -4146,6 +4609,7 @@
         "maintenance",
         "transfer",
         "transfer_docs",
+        "journey_rent_inventory",
         "adapt_rent_return",
         "rent_improvements",
         "final_rent_transfer_delay",
@@ -4180,6 +4644,17 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 14,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_rent_inventory"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -4204,10 +4679,10 @@
         "excerptQuestionHeadings": 14
       },
       "referencePreviouslyObservedInitialGroups": 21,
-      "standardInitialGroupsExcludingPartySelectors": 26,
-      "standardInitialExplicitAndOptionalOptions": 123,
-      "extendedInitialGroupsExcludingPartySelectors": 29,
-      "extendedTotalGroups": 31,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 128,
+      "extendedInitialGroupsExcludingPartySelectors": 30,
+      "extendedTotalGroups": 32,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -4248,6 +4723,7 @@
         "maintenance",
         "transfer",
         "transfer_docs",
+        "journey_rent_inventory",
         "adapt_rent_return",
         "rent_improvements",
         "final_rent_transfer_delay",
@@ -4283,6 +4759,17 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 21,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_rent_inventory"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -4307,10 +4794,10 @@
         "excerptQuestionHeadings": 14
       },
       "referencePreviouslyObservedInitialGroups": 20,
-      "standardInitialGroupsExcludingPartySelectors": 27,
-      "standardInitialExplicitAndOptionalOptions": 126,
-      "extendedInitialGroupsExcludingPartySelectors": 30,
-      "extendedTotalGroups": 32,
+      "standardInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialExplicitAndOptionalOptions": 131,
+      "extendedInitialGroupsExcludingPartySelectors": 31,
+      "extendedTotalGroups": 33,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -4351,6 +4838,7 @@
         "maintenance",
         "transfer",
         "transfer_docs",
+        "journey_rent_inventory",
         "specific_condition",
         "adapt_rent_return",
         "rent_improvements",
@@ -4385,6 +4873,17 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 20,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_rent_inventory"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -4397,7 +4896,7 @@
         "observedInitialNonPartyQuestions": 13,
         "allExternalConditionalBranchesObserved": false
       },
-      "referencePreviouslyObservedInitialGroups": 17,
+      "referencePreviouslyObservedInitialGroups": 15,
       "standardInitialGroupsExcludingPartySelectors": 13,
       "standardInitialExplicitAndOptionalOptions": 49,
       "extendedInitialGroupsExcludingPartySelectors": 26,
@@ -4473,7 +4972,16 @@
       ],
       "latestModelChanged": false,
       "latestAddedQuestionIds": [],
-      "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified. Operator choice follows own editor party fields, rather than preceding party roles."
+      "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified. Operator choice follows own editor party fields, rather than preceding party roles.",
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 15,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "arenda-transporta-ekipazh",
@@ -4567,7 +5075,16 @@
       ],
       "latestModelChanged": false,
       "latestAddedQuestionIds": [],
-      "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified."
+      "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified.",
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 15,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "remont-avtomobilya",
@@ -4590,9 +5107,9 @@
         "excerptQuestionHeadings": 20
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 21,
-      "standardInitialExplicitAndOptionalOptions": 105,
-      "extendedInitialGroupsExcludingPartySelectors": 32,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 137,
+      "extendedInitialGroupsExcludingPartySelectors": 37,
       "extendedTotalGroups": 39,
       "advancedQuestionIds": [
         "adapt_digital_stages",
@@ -4610,10 +5127,14 @@
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
+        "opening_auto_repair_kind",
+        "third",
+        "opening_auto_repair_site",
+        "opening_auto_repair_transfer",
+        "term",
+        "opening_work_materials",
         "adapt_digital_stages",
         "catalog_work_permit",
-        "third",
-        "term",
         "price_calculation",
         "payment",
         "payment_method",
@@ -4626,11 +5147,7 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "opening_work_materials",
-        "opening_auto_repair_kind",
-        "opening_auto_repair_site",
-        "opening_auto_repair_transfer"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -4647,12 +5164,16 @@
         "opening_work_materials",
         "specific_condition",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
         "acceptance",
         "work_warranty",
         "final_fee_confidential",
         "work_result_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "work_retention",
         "contract_force",
         "contract_end",
@@ -4688,7 +5209,16 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "repetitorstvo",
@@ -4806,6 +5336,15 @@
           1
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 13,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -4869,9 +5408,9 @@
         "final_author_warranty",
         "price_calculation",
         "payment",
+        "tax",
         "payment_method",
         "final_fee_expenses",
-        "tax",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -4915,6 +5454,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -4978,9 +5526,9 @@
         "final_author_warranty",
         "price_calculation",
         "payment",
+        "tax",
         "payment_method",
         "final_fee_expenses",
-        "tax",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -5024,6 +5572,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -5088,8 +5645,8 @@
         "final_author_warranty",
         "price_calculation",
         "payment",
-        "payment_method",
         "tax",
+        "payment_method",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -5112,6 +5669,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 0,
         "newExplicitOptions": 12
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 14,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -5176,8 +5742,8 @@
         "final_author_warranty",
         "price_calculation",
         "payment",
-        "payment_method",
         "tax",
+        "payment_method",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -5200,6 +5766,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 0,
         "newExplicitOptions": 12
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 14,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -5280,8 +5855,8 @@
         "acceptance",
         "revisions",
         "price_calculation",
-        "tax",
         "payment",
+        "tax",
         "payment_method",
         "final_fee_expenses",
         "third",
@@ -5303,6 +5878,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 0,
         "newExplicitOptions": 12
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -5384,7 +5968,16 @@
       ],
       "latestModelChanged": false,
       "latestAddedQuestionIds": [],
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 31,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "pretenziya-kachestvo-uslug",
@@ -5425,7 +6018,16 @@
         "claim_attachments"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 11,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "akt-sverki",
@@ -5481,7 +6083,16 @@
       ],
       "latestModelChanged": false,
       "latestAddedQuestionIds": [],
-      "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified."
+      "specialistReview": "Visible functional topics and order mapped into own questions, options and clauses; unobserved external expansions and legal equivalence not certified.",
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 11,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "subarenda-pomeshcheniya",
@@ -5588,7 +6199,16 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 19,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "arenda-zemelnogo-uchastka",
@@ -5613,10 +6233,10 @@
         "excerptQuestionHeadings": 22
       },
       "referencePreviouslyObservedInitialGroups": 18,
-      "standardInitialGroupsExcludingPartySelectors": 27,
-      "standardInitialExplicitAndOptionalOptions": 127,
-      "extendedInitialGroupsExcludingPartySelectors": 30,
-      "extendedTotalGroups": 32,
+      "standardInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialExplicitAndOptionalOptions": 132,
+      "extendedInitialGroupsExcludingPartySelectors": 31,
+      "extendedTotalGroups": 33,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -5624,6 +6244,7 @@
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
+        "opening_land_scope",
         "final_rent_ownership",
         "final_rent_extension",
         "final_rent_meter",
@@ -5634,8 +6255,7 @@
         "disputes",
         "contract_force",
         "contract_notice",
-        "final_validity",
-        "opening_land_scope"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -5659,6 +6279,7 @@
         "maintenance",
         "transfer",
         "transfer_docs",
+        "journey_rent_inventory",
         "adapt_rent_return",
         "rent_improvements",
         "final_rent_transfer_delay",
@@ -5693,7 +6314,18 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 18,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_rent_inventory"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "arenda-avtomobilya",
@@ -5799,6 +6431,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 17,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -5812,14 +6453,12 @@
         "excerptQuestionHeadings": 0
       },
       "referencePreviouslyObservedInitialGroups": 24,
-      "standardInitialGroupsExcludingPartySelectors": 24,
-      "standardInitialExplicitAndOptionalOptions": 97,
-      "extendedInitialGroupsExcludingPartySelectors": 27,
-      "extendedTotalGroups": 29,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 113,
+      "extendedInitialGroupsExcludingPartySelectors": 29,
+      "extendedTotalGroups": 31,
       "advancedQuestionIds": [
         "penalty",
-        "final_execution",
-        "review_copies",
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
@@ -5839,6 +6478,7 @@
       },
       "standardInitialOrder": [
         "final_rent_ownership",
+        "journey_free_purpose",
         "term",
         "final_rent_extension",
         "mileage",
@@ -5849,6 +6489,7 @@
         "transfer",
         "transfer_docs",
         "maintenance",
+        "journey_free_insurance",
         "final_free_inspection",
         "final_free_third_use",
         "adapt_rent_return",
@@ -5861,7 +6502,8 @@
         "contract_force",
         "contract_notice",
         "final_validity",
-        "final_appendix"
+        "final_appendix",
+        "final_execution"
       ],
       "latestModelChanged": false,
       "latestAddedQuestionIds": [],
@@ -5885,6 +6527,21 @@
           1
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 24,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_free_insurance",
+          "journey_free_purpose"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": [
+          "final_free_inspection",
+          "final_free_third_use"
+        ]
       }
     },
     {
@@ -5949,8 +6606,8 @@
         "final_author_warranty",
         "price_calculation",
         "payment",
-        "payment_method",
         "tax",
+        "payment_method",
         "final_result_warranty",
         "final_fee_confidential",
         "rights",
@@ -5973,6 +6630,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 0,
         "newExplicitOptions": 12
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 14,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -5992,9 +6658,9 @@
         "excerptQuestionHeadings": 7
       },
       "referencePreviouslyObservedInitialGroups": 18,
-      "standardInitialGroupsExcludingPartySelectors": 15,
-      "standardInitialExplicitAndOptionalOptions": 75,
-      "extendedInitialGroupsExcludingPartySelectors": 21,
+      "standardInitialGroupsExcludingPartySelectors": 19,
+      "standardInitialExplicitAndOptionalOptions": 107,
+      "extendedInitialGroupsExcludingPartySelectors": 26,
       "extendedTotalGroups": 28,
       "advancedQuestionIds": [
         "final_fee_expenses",
@@ -6035,10 +6701,14 @@
         "third",
         "term",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
         "final_result_warranty",
         "final_fee_confidential",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -6068,6 +6738,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 18,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -6080,7 +6759,7 @@
         "observedInitialNonPartyQuestions": 11,
         "allExternalConditionalBranchesObserved": false
       },
-      "referencePreviouslyObservedInitialGroups": 22,
+      "referencePreviouslyObservedInitialGroups": 13,
       "standardInitialGroupsExcludingPartySelectors": 11,
       "standardInitialExplicitAndOptionalOptions": 42,
       "extendedInitialGroupsExcludingPartySelectors": 25,
@@ -6179,6 +6858,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 13,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -6277,6 +6965,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 15,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -6302,7 +6999,7 @@
         ],
         "excerptQuestionHeadings": 15
       },
-      "referencePreviouslyObservedInitialGroups": 19,
+      "referencePreviouslyObservedInitialGroups": 15,
       "standardInitialGroupsExcludingPartySelectors": 12,
       "standardInitialExplicitAndOptionalOptions": 44,
       "extendedInitialGroupsExcludingPartySelectors": 17,
@@ -6371,6 +7068,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 15,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -6432,7 +7138,16 @@
         "final_appendix"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 12,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "razdel-imushchestva",
@@ -6447,10 +7162,10 @@
         "excerptQuestionHeadings": 2
       },
       "referencePreviouslyObservedInitialGroups": 15,
-      "standardInitialGroupsExcludingPartySelectors": 13,
-      "standardInitialExplicitAndOptionalOptions": 41,
-      "extendedInitialGroupsExcludingPartySelectors": 13,
-      "extendedTotalGroups": 14,
+      "standardInitialGroupsExcludingPartySelectors": 15,
+      "standardInitialExplicitAndOptionalOptions": 53,
+      "extendedInitialGroupsExcludingPartySelectors": 15,
+      "extendedTotalGroups": 16,
       "advancedQuestionIds": [],
       "mainAnswerSubsetIds": [],
       "externalBranchParity": "not verified",
@@ -6463,8 +7178,10 @@
         "settlement_inventory",
         "review_settlement_valuation",
         "final_settlement_status",
+        "journey_settlement_marriage_contract",
         "review_settlement_personal",
         "review_settlement_debt",
+        "journey_settlement_mortgage",
         "review_settlement_home",
         "review_settlement_rights",
         "compensation",
@@ -6475,7 +7192,22 @@
         "review_settlement_notary"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 15,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_settlement_marriage_contract",
+          "journey_settlement_mortgage"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": [
+          "final_settlement_status",
+          "review_settlement_debt"
+        ]
+      }
     },
     {
       "slug": "pretenziya-vozvrat-deneg",
@@ -6538,6 +7270,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 3,
         "newExplicitOptions": 9
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 15,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -6567,8 +7308,8 @@
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
-        "final_attachment_mode",
-        "review_copies"
+        "review_copies",
+        "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
         "disputes",
@@ -6588,10 +7329,10 @@
         "sale_packaging",
         "sale_warranty",
         "sale_rights",
+        "transfer",
         "payment",
         "payment_method",
         "tax",
-        "transfer",
         "final_property_title",
         "final_property_expenses",
         "transfer_docs",
@@ -6626,6 +7367,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 12,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -6645,10 +7395,10 @@
         "excerptQuestionHeadings": 8
       },
       "referencePreviouslyObservedInitialGroups": 19,
-      "standardInitialGroupsExcludingPartySelectors": 27,
-      "standardInitialExplicitAndOptionalOptions": 126,
-      "extendedInitialGroupsExcludingPartySelectors": 30,
-      "extendedTotalGroups": 32,
+      "standardInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialExplicitAndOptionalOptions": 133,
+      "extendedInitialGroupsExcludingPartySelectors": 31,
+      "extendedTotalGroups": 33,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -6676,6 +7426,7 @@
       },
       "standardInitialOrder": [
         "final_rent_ownership",
+        "journey_rent_asset_type",
         "term",
         "final_rent_extension",
         "final_rent_meter",
@@ -6725,6 +7476,17 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 19,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_rent_asset_type"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -6749,7 +7511,6 @@
       "advancedQuestionIds": [
         "service_location",
         "service_tasks_table",
-        "service_tax",
         "service_defects",
         "service_originals",
         "final_attachment_mode",
@@ -6828,7 +7589,16 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "trudovoy",
@@ -6851,7 +7621,7 @@
         ],
         "excerptQuestionHeadings": 35
       },
-      "referencePreviouslyObservedInitialGroups": 23,
+      "referencePreviouslyObservedInitialGroups": 22,
       "standardInitialGroupsExcludingPartySelectors": 28,
       "standardInitialExplicitAndOptionalOptions": 96,
       "extendedInitialGroupsExcludingPartySelectors": 28,
@@ -6916,7 +7686,16 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "podryad",
@@ -6943,10 +7722,10 @@
         "excerptQuestionHeadings": 29
       },
       "referencePreviouslyObservedInitialGroups": 25,
-      "standardInitialGroupsExcludingPartySelectors": 19,
-      "standardInitialExplicitAndOptionalOptions": 94,
-      "extendedInitialGroupsExcludingPartySelectors": 28,
-      "extendedTotalGroups": 35,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 131,
+      "extendedInitialGroupsExcludingPartySelectors": 34,
+      "extendedTotalGroups": 36,
       "advancedQuestionIds": [
         "materials",
         "estimate",
@@ -6964,6 +7743,7 @@
         "adapt_digital_stages",
         "catalog_work_permit",
         "third",
+        "opening_work_materials",
         "term",
         "price_calculation",
         "payment",
@@ -6977,8 +7757,7 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "opening_work_materials"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -6993,12 +7772,17 @@
         "opening_work_materials",
         "term",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
+        "journey_work_change",
         "acceptance",
         "work_warranty",
         "final_fee_confidential",
         "work_result_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "work_retention",
         "contract_force",
         "contract_end",
@@ -7030,7 +7814,18 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 25,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_work_change"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "zaim",
@@ -7127,6 +7922,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 15,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -7155,7 +7959,7 @@
       },
       "referencePreviouslyObservedInitialGroups": 22,
       "standardInitialGroupsExcludingPartySelectors": 19,
-      "standardInitialExplicitAndOptionalOptions": 107,
+      "standardInitialExplicitAndOptionalOptions": 109,
       "extendedInitialGroupsExcludingPartySelectors": 29,
       "extendedTotalGroups": 34,
       "advancedQuestionIds": [
@@ -7240,7 +8044,19 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": [
+          "payment",
+          "supply_transfer_doc"
+        ]
+      }
     },
     {
       "slug": "bezvozmezdnoe-polzovanie",
@@ -7253,14 +8069,12 @@
         "excerptQuestionHeadings": 0
       },
       "referencePreviouslyObservedInitialGroups": 24,
-      "standardInitialGroupsExcludingPartySelectors": 19,
-      "standardInitialExplicitAndOptionalOptions": 80,
-      "extendedInitialGroupsExcludingPartySelectors": 22,
-      "extendedTotalGroups": 24,
+      "standardInitialGroupsExcludingPartySelectors": 22,
+      "standardInitialExplicitAndOptionalOptions": 96,
+      "extendedInitialGroupsExcludingPartySelectors": 24,
+      "extendedTotalGroups": 26,
       "advancedQuestionIds": [
         "penalty",
-        "final_execution",
-        "review_copies",
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
@@ -7280,11 +8094,13 @@
       },
       "standardInitialOrder": [
         "final_rent_ownership",
+        "journey_free_purpose",
         "term",
         "final_rent_extension",
         "transfer",
         "transfer_docs",
         "maintenance",
+        "journey_free_insurance",
         "final_free_inspection",
         "final_free_third_use",
         "adapt_rent_return",
@@ -7297,7 +8113,8 @@
         "contract_force",
         "contract_notice",
         "final_validity",
-        "final_appendix"
+        "final_appendix",
+        "final_execution"
       ],
       "latestModelChanged": false,
       "latestAddedQuestionIds": [],
@@ -7321,6 +8138,21 @@
           1
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 24,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_free_insurance",
+          "journey_free_purpose"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": [
+          "final_free_inspection",
+          "final_free_third_use"
+        ]
       }
     },
     {
@@ -7343,14 +8175,12 @@
         "excerptQuestionHeadings": 17
       },
       "referencePreviouslyObservedInitialGroups": 21,
-      "standardInitialGroupsExcludingPartySelectors": 19,
-      "standardInitialExplicitAndOptionalOptions": 77,
-      "extendedInitialGroupsExcludingPartySelectors": 22,
-      "extendedTotalGroups": 24,
+      "standardInitialGroupsExcludingPartySelectors": 21,
+      "standardInitialExplicitAndOptionalOptions": 85,
+      "extendedInitialGroupsExcludingPartySelectors": 23,
+      "extendedTotalGroups": 25,
       "advancedQuestionIds": [
         "nda_direction",
-        "final_execution",
-        "review_copies",
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
@@ -7370,6 +8200,7 @@
         "final_nda_basis",
         "catalog_nda_categories",
         "final_nda_channel",
+        "journey_nda_oral",
         "final_nda_receipt",
         "final_nda_medium",
         "catalog_nda_owner",
@@ -7384,6 +8215,7 @@
         "term",
         "final_validity",
         "final_nda_after",
+        "final_execution",
         "final_appendix",
         "contract_end"
       ],
@@ -7410,7 +8242,18 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 21,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_nda_oral"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "hranenie",
@@ -7539,6 +8382,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 31,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -7649,7 +8501,16 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "arenda-oborudovaniya",
@@ -7673,10 +8534,10 @@
         "excerptQuestionHeadings": 19
       },
       "referencePreviouslyObservedInitialGroups": 17,
-      "standardInitialGroupsExcludingPartySelectors": 25,
-      "standardInitialExplicitAndOptionalOptions": 118,
-      "extendedInitialGroupsExcludingPartySelectors": 28,
-      "extendedTotalGroups": 30,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 122,
+      "extendedInitialGroupsExcludingPartySelectors": 29,
+      "extendedTotalGroups": 31,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -7684,16 +8545,16 @@
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
+        "opening_equipment_format",
         "final_rent_ownership",
+        "opening_equipment_period",
         "final_rent_extension",
         "rent_interval",
         "disputes",
         "contract_notice",
         "contract_end",
         "contract_force",
-        "final_validity",
-        "opening_equipment_format",
-        "opening_equipment_period"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -7719,6 +8580,7 @@
         "rent_improvements",
         "final_rent_transfer_delay",
         "final_rent_damage",
+        "journey_rent_total_loss",
         "final_rent_pay_delay",
         "final_rent_return_delay",
         "disputes",
@@ -7749,7 +8611,18 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 17,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_rent_total_loss"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "kuplya-prodazha-avto",
@@ -7823,6 +8696,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 18,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -7897,6 +8779,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 14,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -8022,6 +8913,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 14,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -8045,10 +8945,10 @@
         "excerptQuestionHeadings": 9
       },
       "referencePreviouslyObservedInitialGroups": 25,
-      "standardInitialGroupsExcludingPartySelectors": 19,
-      "standardInitialExplicitAndOptionalOptions": 91,
-      "extendedInitialGroupsExcludingPartySelectors": 28,
-      "extendedTotalGroups": 35,
+      "standardInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialExplicitAndOptionalOptions": 137,
+      "extendedInitialGroupsExcludingPartySelectors": 36,
+      "extendedTotalGroups": 38,
       "advancedQuestionIds": [
         "materials",
         "estimate",
@@ -8066,6 +8966,7 @@
         "adapt_digital_stages",
         "catalog_work_permit",
         "third",
+        "opening_work_materials",
         "term",
         "price_calculation",
         "payment",
@@ -8079,8 +8980,7 @@
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "opening_work_materials"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -8095,12 +8995,19 @@
         "opening_work_materials",
         "term",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
+        "journey_work_change",
+        "journey_site_access",
         "acceptance",
         "work_warranty",
+        "journey_work_inspection",
         "final_fee_confidential",
         "work_result_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "work_retention",
         "contract_force",
         "contract_end",
@@ -8132,7 +9039,20 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 25,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_site_access",
+          "journey_work_change",
+          "journey_work_inspection"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "razrabotka-sayta",
@@ -8157,9 +9077,9 @@
         "excerptQuestionHeadings": 23
       },
       "referencePreviouslyObservedInitialGroups": 22,
-      "standardInitialGroupsExcludingPartySelectors": 20,
-      "standardInitialExplicitAndOptionalOptions": 80,
-      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialGroupsExcludingPartySelectors": 24,
+      "standardInitialExplicitAndOptionalOptions": 103,
+      "extendedInitialGroupsExcludingPartySelectors": 33,
       "extendedTotalGroups": 35,
       "advancedQuestionIds": [
         "adapt_digital_stages",
@@ -8212,11 +9132,15 @@
         "acceptance",
         "revisions",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
         "third",
         "final_change_task",
         "final_author_warranty",
         "specific_condition",
         "final_delay_performer",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -8225,7 +9149,16 @@
         "final_appendix"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "dizayn-uslugi",
@@ -8250,9 +9183,9 @@
         "excerptQuestionHeadings": 21
       },
       "referencePreviouslyObservedInitialGroups": 21,
-      "standardInitialGroupsExcludingPartySelectors": 18,
-      "standardInitialExplicitAndOptionalOptions": 79,
-      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialGroupsExcludingPartySelectors": 22,
+      "standardInitialExplicitAndOptionalOptions": 102,
+      "extendedInitialGroupsExcludingPartySelectors": 31,
       "extendedTotalGroups": 33,
       "advancedQuestionIds": [
         "adapt_digital_stages",
@@ -8304,10 +9237,14 @@
         "acceptance",
         "revisions",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
         "third",
         "final_change_task",
         "final_author_warranty",
         "final_delay_performer",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -8316,7 +9253,16 @@
         "final_appendix"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 21,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "perevozka-gruza",
@@ -8339,10 +9285,10 @@
         "excerptQuestionHeadings": 24
       },
       "referencePreviouslyObservedInitialGroups": 26,
-      "standardInitialGroupsExcludingPartySelectors": 26,
-      "standardInitialExplicitAndOptionalOptions": 125,
-      "extendedInitialGroupsExcludingPartySelectors": 34,
-      "extendedTotalGroups": 36,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 130,
+      "extendedInitialGroupsExcludingPartySelectors": 35,
+      "extendedTotalGroups": 37,
       "advancedQuestionIds": [
         "penalty",
         "final_fee_confidential",
@@ -8381,6 +9327,7 @@
         "cargo_accept",
         "cargo_insurance",
         "final_cargo_refusal",
+        "journey_cargo_fee",
         "payment",
         "payment_method",
         "catalog_cargo_wrong_info",
@@ -8416,6 +9363,17 @@
           1
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 26,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_cargo_fee"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -8436,10 +9394,10 @@
         "excerptQuestionHeadings": 10
       },
       "referencePreviouslyObservedInitialGroups": 21,
-      "standardInitialGroupsExcludingPartySelectors": 23,
-      "standardInitialExplicitAndOptionalOptions": 104,
-      "extendedInitialGroupsExcludingPartySelectors": 26,
-      "extendedTotalGroups": 28,
+      "standardInitialGroupsExcludingPartySelectors": 25,
+      "standardInitialExplicitAndOptionalOptions": 114,
+      "extendedInitialGroupsExcludingPartySelectors": 28,
+      "extendedTotalGroups": 30,
       "advancedQuestionIds": [
         "penalty",
         "final_execution",
@@ -8447,12 +9405,12 @@
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
+        "opening_agent_instructions",
         "contract_force",
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "opening_agent_instructions"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -8470,9 +9428,11 @@
         "final_agency_price",
         "catalog_agency_currency",
         "payment",
+        "journey_agency_method",
         "tax",
         "final_agency_expense",
         "agency_report",
+        "journey_agent_customer_returns",
         "final_agency_report_deadline",
         "agency_approval",
         "transaction_confidentiality",
@@ -8506,7 +9466,19 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 21,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_agency_method",
+          "journey_agent_customer_returns"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "dogovor-komissii",
@@ -8525,10 +9497,10 @@
         "excerptQuestionHeadings": 3
       },
       "referencePreviouslyObservedInitialGroups": 28,
-      "standardInitialGroupsExcludingPartySelectors": 27,
-      "standardInitialExplicitAndOptionalOptions": 123,
-      "extendedInitialGroupsExcludingPartySelectors": 33,
-      "extendedTotalGroups": 35,
+      "standardInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialExplicitAndOptionalOptions": 133,
+      "extendedInitialGroupsExcludingPartySelectors": 34,
+      "extendedTotalGroups": 36,
       "advancedQuestionIds": [
         "agency_name",
         "review_commission_territory",
@@ -8539,13 +9511,13 @@
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
+        "opening_commission_subject",
+        "opening_commission_channel",
         "contract_force",
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "opening_commission_subject",
-        "opening_commission_channel"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -8560,6 +9532,7 @@
         "final_agency_frequency",
         "final_agency_price",
         "payment",
+        "journey_agency_method",
         "tax",
         "final_agency_expense",
         "review_commission_storage",
@@ -8605,7 +9578,21 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 28,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_agency_method"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": [
+          "final_agency_price",
+          "review_commission_proceeds"
+        ]
+      }
     },
     {
       "slug": "dogovor-porucheniya",
@@ -8628,10 +9615,10 @@
         "excerptQuestionHeadings": 17
       },
       "referencePreviouslyObservedInitialGroups": 21,
-      "standardInitialGroupsExcludingPartySelectors": 22,
-      "standardInitialExplicitAndOptionalOptions": 101,
-      "extendedInitialGroupsExcludingPartySelectors": 26,
-      "extendedTotalGroups": 28,
+      "standardInitialGroupsExcludingPartySelectors": 23,
+      "standardInitialExplicitAndOptionalOptions": 106,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 29,
       "advancedQuestionIds": [
         "agency_name",
         "penalty",
@@ -8640,12 +9627,12 @@
         "final_attachment_mode"
       ],
       "mainAnswerSubsetIds": [
+        "opening_mandate_area",
         "contract_force",
         "contract_end",
         "disputes",
         "contract_notice",
-        "final_validity",
-        "opening_mandate_area"
+        "final_validity"
       ],
       "externalBranchParity": "not verified",
       "latestPublicObservation": {
@@ -8661,6 +9648,7 @@
         "final_agency_third",
         "final_agency_price",
         "payment",
+        "journey_agency_method",
         "tax",
         "final_agency_expense",
         "agency_report",
@@ -8698,7 +9686,18 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 21,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_agency_method"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "licenzionny-dogovor",
@@ -8714,7 +9713,7 @@
       "standardInitialGroupsExcludingPartySelectors": 22,
       "standardInitialExplicitAndOptionalOptions": 96,
       "extendedInitialGroupsExcludingPartySelectors": 24,
-      "extendedTotalGroups": 26,
+      "extendedTotalGroups": 27,
       "advancedQuestionIds": [
         "final_execution",
         "review_copies",
@@ -8779,6 +9778,17 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 17,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_license_fee_report"
+        ],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -8803,9 +9813,9 @@
         "excerptQuestionHeadings": 23
       },
       "referencePreviouslyObservedInitialGroups": 18,
-      "standardInitialGroupsExcludingPartySelectors": 18,
-      "standardInitialExplicitAndOptionalOptions": 76,
-      "extendedInitialGroupsExcludingPartySelectors": 26,
+      "standardInitialGroupsExcludingPartySelectors": 22,
+      "standardInitialExplicitAndOptionalOptions": 99,
+      "extendedInitialGroupsExcludingPartySelectors": 31,
       "extendedTotalGroups": 33,
       "advancedQuestionIds": [
         "adapt_digital_stages",
@@ -8857,10 +9867,14 @@
         "acceptance",
         "revisions",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
         "third",
         "final_change_task",
         "final_author_warranty",
         "final_delay_performer",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -8889,6 +9903,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 18,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -8963,6 +9986,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 20,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -8984,10 +10016,10 @@
         "excerptQuestionHeadings": 12
       },
       "referencePreviouslyObservedInitialGroups": 8,
-      "standardInitialGroupsExcludingPartySelectors": 10,
-      "standardInitialExplicitAndOptionalOptions": 39,
-      "extendedInitialGroupsExcludingPartySelectors": 10,
-      "extendedTotalGroups": 10,
+      "standardInitialGroupsExcludingPartySelectors": 11,
+      "standardInitialExplicitAndOptionalOptions": 46,
+      "extendedInitialGroupsExcludingPartySelectors": 11,
+      "extendedTotalGroups": 11,
       "advancedQuestionIds": [],
       "mainAnswerSubsetIds": [
         "opening_receipt_basis"
@@ -9004,6 +10036,7 @@
         "payment_method",
         "review_receipt_payment_parts",
         "final_receipt_witness",
+        "journey_receipt_identity",
         "catalog_receipt_place",
         "final_receipt_time",
         "final_receipt_docs",
@@ -9012,7 +10045,20 @@
       ],
       "latestModelChanged": false,
       "latestAddedQuestionIds": [],
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 8,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_receipt_identity"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": [
+          "receipt_purpose"
+        ]
+      }
     },
     {
       "slug": "dopolnitelnoe-soglashenie",
@@ -9081,6 +10127,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 10,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -9152,6 +10207,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 12,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -9165,10 +10229,10 @@
         "excerptQuestionHeadings": 0
       },
       "referencePreviouslyObservedInitialGroups": 11,
-      "standardInitialGroupsExcludingPartySelectors": 10,
-      "standardInitialExplicitAndOptionalOptions": 34,
-      "extendedInitialGroupsExcludingPartySelectors": 10,
-      "extendedTotalGroups": 11,
+      "standardInitialGroupsExcludingPartySelectors": 11,
+      "standardInitialExplicitAndOptionalOptions": 43,
+      "extendedInitialGroupsExcludingPartySelectors": 11,
+      "extendedTotalGroups": 12,
       "advancedQuestionIds": [],
       "mainAnswerSubsetIds": [],
       "externalBranchParity": "not verified",
@@ -9179,6 +10243,7 @@
       },
       "standardInitialOrder": [
         "review_act_volume",
+        "journey_act_service_type",
         "review_act_timing",
         "act_claims",
         "review_act_tax",
@@ -9190,7 +10255,22 @@
         "review_act_copies"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 11,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_act_service_type"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": [
+          "act_claims",
+          "review_act_timing",
+          "review_act_volume"
+        ]
+      }
     },
     {
       "slug": "akt-priema-peredachi",
@@ -9206,10 +10286,10 @@
         }
       },
       "referencePreviouslyObservedInitialGroups": 4,
-      "standardInitialGroupsExcludingPartySelectors": 8,
-      "standardInitialExplicitAndOptionalOptions": 26,
-      "extendedInitialGroupsExcludingPartySelectors": 8,
-      "extendedTotalGroups": 8,
+      "standardInitialGroupsExcludingPartySelectors": 9,
+      "standardInitialExplicitAndOptionalOptions": 31,
+      "extendedInitialGroupsExcludingPartySelectors": 9,
+      "extendedTotalGroups": 9,
       "advancedQuestionIds": [],
       "mainAnswerSubsetIds": [],
       "externalBranchParity": "not verified",
@@ -9220,6 +10300,7 @@
       },
       "standardInitialOrder": [
         "review_handover_condition",
+        "journey_handover_tax",
         "review_handover_place",
         "act_claims",
         "act_items",
@@ -9229,7 +10310,18 @@
         "review_act_copies"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 4,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_handover_tax"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "doverennost-predstavitelstvo",
@@ -9245,7 +10337,7 @@
       },
       "referencePreviouslyObservedInitialGroups": 6,
       "standardInitialGroupsExcludingPartySelectors": 8,
-      "standardInitialExplicitAndOptionalOptions": 27,
+      "standardInitialExplicitAndOptionalOptions": 30,
       "extendedInitialGroupsExcludingPartySelectors": 8,
       "extendedTotalGroups": 8,
       "advancedQuestionIds": [],
@@ -9267,7 +10359,18 @@
         "authority_termination"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 6,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": [
+          "authority_doc"
+        ]
+      }
     },
     {
       "slug": "dogovor-sovmestnoy-deyatelnosti",
@@ -9355,6 +10458,15 @@
         "scope": "Public workflow topics and own model options; independent clauses; not full external branch parity",
         "newGroups": 4,
         "newExplicitOptions": 12
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 31,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -9429,7 +10541,16 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 15,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "dogovor-zaloga",
@@ -9525,7 +10646,16 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 20,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "dogovor-podryada-stroitelstvo",
@@ -9550,10 +10680,10 @@
         "excerptQuestionHeadings": 29
       },
       "referencePreviouslyObservedInitialGroups": 24,
-      "standardInitialGroupsExcludingPartySelectors": 20,
-      "standardInitialExplicitAndOptionalOptions": 96,
-      "extendedInitialGroupsExcludingPartySelectors": 28,
-      "extendedTotalGroups": 35,
+      "standardInitialGroupsExcludingPartySelectors": 27,
+      "standardInitialExplicitAndOptionalOptions": 142,
+      "extendedInitialGroupsExcludingPartySelectors": 36,
+      "extendedTotalGroups": 38,
       "advancedQuestionIds": [
         "estimate",
         "work_itemization",
@@ -9599,12 +10729,19 @@
         "term",
         "specific_condition",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
+        "journey_work_change",
+        "journey_site_access",
         "acceptance",
         "work_warranty",
+        "journey_work_inspection",
         "final_fee_confidential",
         "work_result_rights",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "work_retention",
         "contract_force",
         "contract_end",
@@ -9635,6 +10772,19 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 24,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_site_access",
+          "journey_work_change",
+          "journey_work_inspection"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -9662,7 +10812,7 @@
       },
       "referencePreviouslyObservedInitialGroups": 22,
       "standardInitialGroupsExcludingPartySelectors": 20,
-      "standardInitialExplicitAndOptionalOptions": 107,
+      "standardInitialExplicitAndOptionalOptions": 109,
       "extendedInitialGroupsExcludingPartySelectors": 30,
       "extendedTotalGroups": 35,
       "advancedQuestionIds": [
@@ -9728,7 +10878,19 @@
       ],
       "latestModelChanged": false,
       "latestAddedQuestionIds": [],
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": [
+          "payment",
+          "supply_transfer_doc"
+        ]
+      }
     },
     {
       "slug": "dogovor-podpiski-servis",
@@ -9744,13 +10906,12 @@
         "excerptQuestionHeadings": 3
       },
       "referencePreviouslyObservedInitialGroups": 23,
-      "standardInitialGroupsExcludingPartySelectors": 15,
-      "standardInitialExplicitAndOptionalOptions": 75,
-      "extendedInitialGroupsExcludingPartySelectors": 21,
-      "extendedTotalGroups": 28,
+      "standardInitialGroupsExcludingPartySelectors": 21,
+      "standardInitialExplicitAndOptionalOptions": 116,
+      "extendedInitialGroupsExcludingPartySelectors": 27,
+      "extendedTotalGroups": 29,
       "advancedQuestionIds": [
         "final_fee_expenses",
-        "acceptance",
         "defects",
         "service_delivery_form",
         "penalty",
@@ -9786,11 +10947,17 @@
         "adapt_digital_stages",
         "third",
         "term",
+        "journey_support_requests",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
+        "acceptance",
         "final_result_warranty",
         "final_fee_confidential",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -9800,7 +10967,18 @@
         "specific_condition"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 23,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_support_requests"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "dogovor-konsultacionnyh-uslug",
@@ -9817,9 +10995,9 @@
         "excerptQuestionHeadings": 5
       },
       "referencePreviouslyObservedInitialGroups": 15,
-      "standardInitialGroupsExcludingPartySelectors": 13,
-      "standardInitialExplicitAndOptionalOptions": 67,
-      "extendedInitialGroupsExcludingPartySelectors": 20,
+      "standardInitialGroupsExcludingPartySelectors": 17,
+      "standardInitialExplicitAndOptionalOptions": 99,
+      "extendedInitialGroupsExcludingPartySelectors": 25,
       "extendedTotalGroups": 27,
       "advancedQuestionIds": [
         "adapt_digital_stages",
@@ -9860,10 +11038,14 @@
         "third",
         "term",
         "price_calculation",
+        "payment",
+        "tax",
+        "payment_method",
         "final_result_warranty",
         "final_fee_confidential",
         "final_delay_performer",
         "final_quality_remedy",
+        "final_delay_customer",
         "contract_force",
         "contract_end",
         "disputes",
@@ -9893,7 +11075,16 @@
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
       },
-      "openingWorkflowChanged": true
+      "openingWorkflowChanged": true,
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 15,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "dogovor-hraneniya-platnogo",
@@ -10022,6 +11213,15 @@
           2
         ],
         "externalRoleComparison": "opening roles compared where analogous; related forms retain relevant party roles"
+      },
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 31,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
       }
     },
     {
@@ -10044,11 +11244,11 @@
         ],
         "excerptQuestionHeadings": 21
       },
-      "referencePreviouslyObservedInitialGroups": 23,
+      "referencePreviouslyObservedInitialGroups": 22,
       "standardInitialGroupsExcludingPartySelectors": 25,
       "standardInitialExplicitAndOptionalOptions": 102,
       "extendedInitialGroupsExcludingPartySelectors": 27,
-      "extendedTotalGroups": 29,
+      "extendedTotalGroups": 30,
       "advancedQuestionIds": [
         "final_execution",
         "review_copies",
@@ -10095,7 +11295,18 @@
         "final_appendix"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 22,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_license_fee_report"
+        ],
+        "initialOrderChanged": false,
+        "optionGroupsChanged": []
+      }
     },
     {
       "slug": "dogovor-sotrudnichestva",
@@ -10110,10 +11321,10 @@
         "excerptQuestionHeadings": 4
       },
       "referencePreviouslyObservedInitialGroups": 26,
-      "standardInitialGroupsExcludingPartySelectors": 28,
-      "standardInitialExplicitAndOptionalOptions": 127,
-      "extendedInitialGroupsExcludingPartySelectors": 30,
-      "extendedTotalGroups": 33,
+      "standardInitialGroupsExcludingPartySelectors": 30,
+      "standardInitialExplicitAndOptionalOptions": 134,
+      "extendedInitialGroupsExcludingPartySelectors": 32,
+      "extendedTotalGroups": 35,
       "advancedQuestionIds": [
         "final_execution",
         "review_copies",
@@ -10140,6 +11351,7 @@
         "coop_profit",
         "final_coop_distribution",
         "coop_decisions",
+        "journey_coop_reporting",
         "final_coop_admin",
         "final_coop_authority",
         "final_coop_meeting",
@@ -10148,6 +11360,7 @@
         "final_coop_ip",
         "catalog_coop_brand",
         "final_coop_confidentiality",
+        "journey_coop_data",
         "final_coop_publicity",
         "final_coop_warranties",
         "penalty",
@@ -10163,7 +11376,19 @@
         "final_appendix"
       ],
       "latestModelChanged": false,
-      "latestAddedQuestionIds": []
+      "latestAddedQuestionIds": [],
+      "fullCatalogObservation": {
+        "method": "direct-browser-initial-visible-radio-groups",
+        "initialRadioGroups": 26,
+        "includesPartySelectors": true,
+        "conditionalBranchComparison": "not exhaustive",
+        "newQuestionIds": [
+          "journey_coop_data",
+          "journey_coop_reporting"
+        ],
+        "initialOrderChanged": true,
+        "optionGroupsChanged": []
+      }
     }
   ],
   "currentPublicPagesRequested": 79,
@@ -10268,5 +11493,17 @@
     ],
     "scope": "Directly observed opening question categories and role availability; independently authored decisions. Full external branch or legal parity not verified.",
     "additionalReview": "Direct interactive observations of pledge, installment and automotive/equipment repair; two agreement types use an additional generic role with explicit details."
+  },
+  "fullCatalogReview": {
+    "date": "2026-12-29",
+    "observedReferencePages": 81,
+    "auditedRoutes": 110,
+    "samePurpose": 82,
+    "closestRelated": 28,
+    "scope": "Initial visible functional decisions observed on all mapped public reference pages. Locally tested branches; no claim of identical wording, legal certification or exhaustive external branch coverage.",
+    "new_groups": 55,
+    "routes_order_changed": 59,
+    "routes_options_changed": 10,
+    "routes_model_snapshot_changed": 69
   }
 }

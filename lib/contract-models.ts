@@ -4,6 +4,7 @@ import {vehicleGuide} from './vehicle-guide';
 import {VAT_INCLUDED,VAT_ON_TOP} from './vehicle-calculations';
 import {tableField} from './document-tables';
 import {completeFunctionalScenarios} from './functional-scenarios';
+import {completeCatalogJourney} from './catalog-journeys';
 import {fieldRef as r, choiceRef as a, type EditorChoice, serviceChoices, serviceFields, serviceSections} from './service-editor';
 
 export type ContractModel = {fields: Field[]; choices: EditorChoice[]; sections: Clause[]};
@@ -501,8 +502,8 @@ export function contractKind(t:Template):Kind|'serviceBase'{
 }
 
 export function contractModel(t:Template):ContractModel{
- if(t.slug==='okazanie-uslug')return completeFunctionalScenarios(t,'serviceBase',enhanceModel(t,'serviceBase',{fields:serviceFields,choices:serviceChoices,sections:serviceSections}));
+ if(t.slug==='okazanie-uslug')return completeCatalogJourney(t,'serviceBase',completeFunctionalScenarios(t,'serviceBase',enhanceModel(t,'serviceBase',{fields:serviceFields,choices:serviceChoices,sections:serviceSections})));
  const c=configs[t.slug];if(!c)throw new Error('Нет индивидуальной схемы: '+t.slug);
  if(c.kind==='vehicleSale')return vehicleSaleModel(c.specs.map(field));
- return completeFunctionalScenarios(t,c.kind,enhanceModel(t,c.kind,commonFields(t,c)));
+ return completeCatalogJourney(t,c.kind,completeFunctionalScenarios(t,c.kind,enhanceModel(t,c.kind,commonFields(t,c))));
 }
