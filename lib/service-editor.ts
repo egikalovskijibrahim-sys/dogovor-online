@@ -2,7 +2,7 @@ import type {Field,Clause} from './templates';
 
 export type EditorChoice={
  id:string; title:string; options:string[]; texts:string[];
- advanced?:boolean; primaryOptions?:string[]; primaryOmit?:boolean; primaryCustom?:boolean; omitFirst?:boolean;
+ advanced?:boolean; specialized?:boolean; primaryOptions?:string[]; primaryOmit?:boolean; primaryCustom?:boolean; omitFirst?:boolean;
  guide?:{summary:string; explanation:string; options?:Record<string,string>};
  hint?:string; omit?:boolean; custom?:boolean; legacyOnly?:boolean; optionLabels?:Record<string,string>;
  when?:(answers:Record<string,string>,values?:Record<string,string>)=>boolean;
