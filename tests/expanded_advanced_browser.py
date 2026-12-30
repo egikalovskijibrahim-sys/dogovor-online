@@ -16,7 +16,13 @@ MARKER='Проверочная доставка по адресу Северны
 def choose(page,question,answer):
     page.locator('#choice_'+question).get_by_text(answer,exact=True).click()
 def progress(page):
-    expect(page.locator('.contract-progress-top b')).to_have_text('100%')
+    indicator=page.locator('.contract-progress-top b')
+    value=indicator.inner_text()
+    if value!='100%':
+        questions=page.locator('.contract-question:not(.party-question)').evaluate_all("(els)=>els.map(e=>({id:e.id,answered:e.classList.contains('answered'),text:e.innerText.slice(0,140)}))")
+        fields=page.locator('.contract-field').evaluate_all("(els)=>els.filter(e=>!e.querySelector('input,textarea,select')?.value).map(e=>({id:e.id,label:e.getAttribute('aria-label')||e.innerText.slice(0,100)}))")
+        invalid=page.locator('.contract-field.invalid').evaluate_all("(els)=>els.map(e=>({id:e.id,text:e.innerText.slice(0,120)}))")
+        raise AssertionError(f"Expected 100% readiness, got {value}; questions={questions}; blank_fields={fields}; invalid={invalid}")
 def fill(page):
     for f in page.locator('.contract-paper .contract-field input, .contract-paper .contract-field textarea, .contract-paper .contract-field select').all():
         if not f.is_visible() or not f.is_enabled() or f.input_value(): continue
