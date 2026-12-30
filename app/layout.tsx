@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import './theme.css';
 import './document.css';
+import './polish.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 const siteUrl=process.env.NEXT_PUBLIC_SITE_URL?.trim();
