@@ -74,7 +74,7 @@ with sync_playwright() as p:
     assert page.locator('.contract-paper').evaluate('(el)=>getComputedStyle(el).backgroundColor')=='rgb(255, 255, 255)'
     page.screenshot(path=str(OUT/'editor-dark-light-paper.png'))
     page.get_by_role('button',name='Светлый лист',exact=True).click()
-    page.wait_for_function("getComputedStyle(document.querySelector('#number')).backgroundColor === 'rgb(25, 45, 70)'")
+    page.wait_for_function("getComputedStyle(document.querySelector('#number')).backgroundColor === 'rgb(37, 29, 52)'")
     assert field.input_value()=='123'
     page.screenshot(path=str(OUT/'editor-dark.png'))
     page.reload(wait_until='networkidle')
