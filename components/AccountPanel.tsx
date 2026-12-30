@@ -6,6 +6,7 @@ import DocumentExtras from '@/components/DocumentExtras';
 import {acceptEmployeeInvite,manageEmployee,revokeEmployeeInvite,deleteDocument,cloudConfigured,currentUser,signIn,signOut,signUp,resendConfirmation,EMAIL_RESEND_DELAY_SECONDS,emailRetryAfterSeconds,isProjectEmailLimit,consumeAuthRedirect,requestPasswordReset,finishPasswordReset,type AuthRedirect,type RecoverySession,ensureWorkspace,listWorkspaces,saveDocument,createShare,createEmployeeInvite,listEmployeeInvites,listCounterparties,saveCounterparty,listWorkspaceMembers,listDocuments,listReviews,type CloudDocument,type CloudCounterparty,type Member,type Workspace,type EditorState,type Review,type EmployeeRole} from '@/lib/cloud';
 import type {DocumentContent} from '@/lib/templates';
 import {localDataKey,localDocumentEntries,replaceLocalDocumentEntries} from '@/lib/local-data';
+import {PROJECT_MAIL_COOLDOWN_KEY,readProjectMailDeadline,rememberProjectMailDeadline} from '@/lib/mail-cooldown';
 type LocalDoc={id:string;slug:string;title:string;updatedAt:string;content:DocumentContent;status?:'draft'|'ready';draft?:EditorState;cloudId?:string};
 const DOCS='dogovor-online-documents-v1',CONTACTS='dogovor-online-counterparties-v1',WORKSPACE='dogovor-cloud-workspace-v1',INVITE='dogovor-pending-invite-v1';
 const roles={owner:'Владелец',admin:'Администратор',editor:'Редактор',viewer:'Только просмотр'} as const;
@@ -26,12 +27,28 @@ export default function AccountPanel(){
   const timer=window.setInterval(tick,1000);tick();
   return()=>window.clearInterval(timer);
  },[mailDeadline]);
+ useEffect(()=>{
+  const restore=()=>{
+   const now=Date.now(),saved=readProjectMailDeadline(now);
+   setMailNow(now);
+   if(saved)setMailCooldowns(old=>saved>(old.get("*")||0)?new Map(old).set("*",saved):old);
+  };
+  restore();
+  const sync=(event:StorageEvent)=>{if(event.key===PROJECT_MAIL_COOLDOWN_KEY||event.key===null)restore();};
+  window.addEventListener('storage',sync);
+  return()=>window.removeEventListener('storage',sync);
+ },[]);
  function startMailCooldown(address:string,seconds:number){
-  const now=Date.now();setMailNow(now);
-  setMailCooldowns(old=>new Map(old).set(address,Math.max(old.get(address)||0,now+seconds*1000)));
+  const now=Date.now(),candidate=now+seconds*1000;
+  const deadline=address==="*"?rememberProjectMailDeadline(candidate,now):candidate;
+  setMailNow(now);
+  setMailCooldowns(old=>new Map(old).set(address,Math.max(old.get(address)||0,deadline)));
  }
  async function sendMail<T>(action:()=>Promise<T>):Promise<T>{
-  if(mailDeadline>Date.now())throw new Error('Дождитесь окончания таймера повторной отправки.');
+  const now=Date.now(),saved=readProjectMailDeadline(now);
+  // Recheck storage at action time in case another tab just hit the project limit.
+  if(saved){setMailNow(now);setMailCooldowns(old=>saved>(old.get("*")||0)?new Map(old).set("*",saved):old);}
+  if(Math.max(mailDeadline,saved)>now)throw new Error('Дождитесь окончания таймера повторной отправки.');
   try{
    const result=await action();startMailCooldown(mailAddress,EMAIL_RESEND_DELAY_SECONDS);return result;
   }catch(e){
@@ -178,9 +195,10 @@ export default function AccountPanel(){
    </>}
    <button type="submit" className="button button-red" disabled={busy||!email.trim()||(authMode!=='login'&&mailSeconds>0)||(authMode!=='recover'&&!password)||(authMode==='signup'&&(!fullName.trim()||password.length<8||password!==confirmation||!readPolicies))}>{authMode==='recover'?<RefreshCw size={17}/>:authMode==='login'?<LogIn size={17}/>:<UserPlus size={17}/>} {authMode==='recover'?'Отправить ссылку':authMode==='login'?'Войти':'Создать аккаунт'}</button>
    {authMode==='login'&&<div><button type="button" className="quiet-btn" disabled={busy} onClick={()=>changeMode('recover')}>Забыли пароль?</button><button type="button" className="quiet-btn" disabled={busy||mailSeconds>0||!email.trim()||email.trim().toLowerCase()==='user'} onClick={resend}><RefreshCw size={16}/> {mailSeconds>0?'Отправить повторно через '+mailWait:'Отправить письмо подтверждения повторно'}</button></div>}
-   {mailSeconds>0&&<p className="muted">Следующий запрос письма можно повторить не раньше чем через {mailWait} Проверьте также папку «Спам».</p>}
+   {mailSeconds>0&&<p className="muted">{(mailCooldowns.get("*")||0)>mailNow?'Общий лимит почты временно исчерпан. ':''}Следующий запрос письма можно повторить не раньше чем через {mailWait}. Проверьте также папку «Спам».</p>}
    {authMode==='recover'&&<button type="button" className="quiet-btn" disabled={busy} onClick={()=>changeMode('login')}>Вернуться ко входу</button>}
   </form>}
+  {cloudConfigured&&!loading&&!checkDelayed&&!user&&!recovery&&<section className="account-card"><h2>Без регистрации</h2><p>Вы можете заполнить и скачать договор в Word или PDF без аккаунта. Черновики останутся в этом браузере; облако и совместное согласование требуют входа.</p><Link className="button outline" href="/templates/">Создать договор без регистрации</Link></section>}
   {cloudConfigured&&!loading&&!checkDelayed&&user&&!recovery&&<>
    <section className="account-card account-user"><div><strong>{user.user_metadata?.full_name||user.email}</strong><p>{user.email}</p><small>{workspace?.name||'Рабочий кабинет'}{role?' · '+roles[role]:''}</small></div><div><button className="quiet-btn" onClick={()=>run(async()=>{await loadAccount();setMessage('Данные обновлены.');})} disabled={busy}><RefreshCw size={16}/> Обновить</button> <button className="quiet-btn" onClick={logout} disabled={busy}><LogOut size={16}/> Выйти</button></div></section>
    {workspaces.length>1&&<section className="account-card"><label>Рабочий кабинет<select aria-label="Рабочий кабинет" disabled={busy} value={workspace?.id||''} onChange={e=>selectWorkspace(e.target.value)}>{workspaces.map(w=><option key={w.id} value={w.id}>{w.name}{w.owner_id===user.id?' (личный)':''}</option>)}</select></label></section>}

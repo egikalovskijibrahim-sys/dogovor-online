@@ -26,6 +26,16 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: qa-public
       - run: pip install playwright pymupdf
       - run: python -m playwright install --with-deps chromium
+      - name: Verify account and persistent mail cooldown
+        run: |
+          mkdir -p /tmp/account-preview
+          ln -s "$PWD/out" /tmp/account-preview/dogovor-online
+          ln -s "$PWD/out/fonts" /tmp/account-preview/fonts
+          python -m http.server 3101 --bind 127.0.0.1 --directory /tmp/account-preview &
+          trap 'kill $!' EXIT
+          node --experimental-transform-types tests/auth_flow.mjs
+          node --experimental-strip-types tests/mail_cooldown.mjs
+          python tests/account_auth.py
       - name: Exercise editor, exports and mobile layout
         run: |
           mkdir -p /tmp/editor-preview
@@ -34,13 +44,11 @@ jobs:
           python -m http.server 3101 --bind 127.0.0.1 --directory /tmp/editor-preview &
           trap 'kill $!' EXIT
           node --experimental-strip-types tests/local_document_scope.mjs
-          node --experimental-transform-types tests/auth_flow.mjs
           node --experimental-transform-types tests/share_read_retry.mjs
           node --experimental-strip-types tests/catalog_search.mjs
           python tests/static_site_links.py
           python tests/site_navigation.py
           python tests/account_review_history.py
-          python tests/account_auth.py
           python tests/cloud_document_isolation.py
           node --experimental-strip-types tests/model_coverage.mjs
           node --experimental-strip-types tests/scenario_reachability.mjs
