@@ -259,3 +259,74 @@ html[data-theme=dark] .catalog-category-heading:hover{background:var(--dark-hove
 html[data-theme=dark] .how{background:#151d2b;border-color:var(--dark-line)}
 html[data-theme=dark] .final-cta{background:linear-gradient(110deg,#29203e,#493078 72%,#6040a8)}
 html[data-theme=dark] .final-cta .button-red{background:#eee7ff;color:#4d2d91;border-color:#eee7ff}
+
+
+/* Dark mode refinement: graphite with a restrained violet undertone. */
+html[data-theme="dark"]{
+  --blue:#a98aff;--red:#8b63fa;--red-dark:#7546f5;
+  --navy:#eee8fb;--navy-dark:#f7f2ff;--ink:#eee8fb;--muted:#b9aecb;
+  --border:#40344f;--background:#171321;--white:#211b2c;
+  --dark-page:#171321;--dark-panel:#211b2c;--dark-soft:#2b2339;
+  --dark-hover:#342a47;--dark-line:#40344f;--dark-text:#f0eafa;
+  --dark-muted:#b9aecb;--dark-accent:#c0a8ff;
+  color-scheme:dark;background:var(--dark-page);
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] body:has(.builder-page){background:var(--dark-page);color:var(--dark-text)}
+html[data-theme="dark"] :is(.header,.features,.footer,.how,.catalog-filters,.legal-content,.account-card,.cabinet-navigation,.cabinet-section,.cabinet-doc,.cabinet-modal-card,.share-paper,.step-card,.template-card,.counterparty-book,.app-mock,.paper-mock,.export-float,.done-float){
+  background:var(--dark-panel);border-color:var(--dark-line);color:var(--dark-text)
+}
+html[data-theme="dark"] .header{background:color-mix(in srgb,#211b2c 92%,transparent)}
+html[data-theme="dark"] .hero{background:radial-gradient(ellipse at 82% 35%,#39294f 0,transparent 42%),linear-gradient(112deg,#1b1727,#251d34 68%,#2c2140);border-color:#49395b}
+html[data-theme="dark"] .catalog-filters-modern{background:linear-gradient(145deg,#251d34,#211b2c);border-color:#49395b}
+html[data-theme="dark"] :is(.catalog-search-modern,.catalog-sort select,.catalog-chip){background:#211b2c;border-color:#49395b;color:#eee8fb}
+html[data-theme="dark"] .catalog-search-modern{box-shadow:inset 0 1px 0 #ffffff08}
+html[data-theme="dark"] .catalog-search-modern kbd{background:#30263f;border-color:#514263;color:#c6b8db}
+html[data-theme="dark"] .catalog-category-label,
+html[data-theme="dark"] .catalog-sort{color:#b9aecb}
+html[data-theme="dark"] .catalog-chip span,
+html[data-theme="dark"] .catalog-category-total{background:#382c49;color:#d4c7e8}
+html[data-theme="dark"] .catalog-chip.active{background:#7546f5;border-color:#9c7bff;color:#fff;box-shadow:0 5px 16px #7546f540}
+html[data-theme="dark"] .catalog-category-section{background:#211b2c;border-color:#40344f}
+html[data-theme="dark"] .catalog-category-section:has(.catalog-category-heading[aria-expanded=true]){border-color:#6c5591;box-shadow:0 8px 22px #09061145}
+html[data-theme="dark"] .catalog-category-heading{color:#f0eafa}
+html[data-theme="dark"] .catalog-category-heading:hover{background:#2b2339}
+html[data-theme="dark"] .catalog-category-icon{background:#38294c;color:#c0a8ff}
+html[data-theme="dark"] .catalog-category-chevron{color:#c0a8ff}
+html[data-theme="dark"] :is(.template-card,.step-card){background:#211b2c;border-color:#40344f}
+html[data-theme="dark"] .template-card:hover,
+html[data-theme="dark"] .step-card:hover{border-color:#8066ad;box-shadow:0 14px 32px #09061155}
+html[data-theme="dark"] :is(.template-icon,.compact .template-icon,.catalog-category-icon,.hero .eyebrow){background:#38294c;color:#c0a8ff;border-color:#514064}
+html[data-theme="dark"] .how{background:#1b1727;border-color:#40344f}
+html[data-theme="dark"] .final-cta{background:linear-gradient(110deg,#30213f,#503078 72%,#7546f5)}
+html[data-theme="dark"] :is(.button:not(.button-red):not(.outline),.header-cta){background:#7546f5;border-color:#7546f5;color:#fff}
+html[data-theme="dark"] :is(.button:not(.button-red):not(.outline),.header-cta):hover{background:#6234dc;border-color:#6234dc}
+html[data-theme="dark"] :is(.button.outline,.theme-toggle,.search,.category-btn){background:#211b2c;border-color:#49395b;color:#f0eafa}
+html[data-theme="dark"] :is(.button.outline,.theme-toggle,.search,.category-btn):hover{background:#342a47;border-color:#8066ad;color:#fff}
+html[data-theme="dark"] :is(.category-btn.selected,.category-btn.active){background:#7546f5;border-color:#9c7bff;color:#fff}
+html[data-theme="dark"] .contract-search-select-trigger,
+html[data-theme="dark"] .contract-search-select-menu,
+html[data-theme="dark"] .contract-search-select-search{background:#211b2c;border-color:#49395b;color:#f0eafa}
+html[data-theme="dark"] .contract-search-select-search input{background:#2b2339;border-color:#514064;color:#f0eafa}
+html[data-theme="dark"] .contract-search-select-option{color:#eee8fb}
+html[data-theme="dark"] .contract-search-select-option:hover,
+html[data-theme="dark"] .contract-search-select-option.selected{background:#38294c;color:#d2beff}
+html[data-theme="dark"] .contract-search-select-footer{border-color:#49395b;color:#b9aecb}
+html[data-theme="dark"] .contract-workspace :is(.contract-toolbar,.contract-paper,.contract-side-card,.contract-bottom-bar,.contract-signatures>div,.contract-table-editor,.contract-contacts,.contract-question,.contract-result,.contract-final,.contract-final-table){background:#211b2c;border-color:#40344f;color:#f0eafa}
+html[data-theme="dark"] .contract-workspace .contract-question{background:#2b2339;border-color:#49395b}
+html[data-theme="dark"] .contract-workspace .contract-question.answered{background:#302641;border-color:#655080}
+html[data-theme="dark"] .contract-workspace .contract-option{background:#30263e;border-color:#514064;color:#eee8fb}
+html[data-theme="dark"] .contract-workspace .contract-option:hover{background:#3b2d50;border-color:#8066ad}
+html[data-theme="dark"] .contract-workspace .contract-option.selected{background:#493467;border-color:#a98aff;color:#fff;box-shadow:0 0 0 1px #a98aff}
+html[data-theme="dark"] .contract-workspace :is(.contract-field,.contract-field.filled) :is(input,textarea,select),
+html[data-theme="dark"] .contract-workspace :is(.contract-custom,.contract-table-editor td input){background:#191523;border-color:#514064;color:#f0eafa}
+html[data-theme="dark"] .contract-workspace :is(.contract-field,.contract-field.filled) :is(input,textarea,select):focus,
+html[data-theme="dark"] .contract-workspace .contract-custom:focus{border-color:#a98aff;box-shadow:0 0 0 3px #a98aff30}
+html[data-theme="dark"] .contract-workspace .contract-progress .progress-track{background:#3a3048}
+html[data-theme="dark"] .contract-workspace .contract-progress .progress-track>div{background:#9b78ff}
+html[data-theme="dark"] .contract-workspace :is(.contract-progress .button,.contract-bottom-bar .button-red){background:#7546f5;border-color:#7546f5;color:#fff}
+html[data-theme="dark"] .contract-workspace :is(.contract-progress .button,.contract-bottom-bar .button-red):hover{background:#6234dc;border-color:#6234dc}
+html[data-theme="dark"] :is(.catalog-end-note,.contract-search-select-empty){color:#b9aecb}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb{background:#665579;border:3px solid transparent;background-clip:padding-box}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover{background:#8a72a8;border:3px solid transparent;background-clip:padding-box}
+@media(max-width:650px){html[data-theme="dark"] .nav.nav-open{background:#211b2c;border-color:#40344f;box-shadow:0 12px 24px #09061199}}
