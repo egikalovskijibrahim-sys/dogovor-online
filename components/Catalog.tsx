@@ -48,7 +48,7 @@ export default function Catalog(){
   <div className="catalog-filters catalog-filters-modern">
    <label className="search catalog-search-modern">
     <Search size={21}/>
-    <input type="search" placeholder="Найти договор: аренда, услуги, автомобиль…" aria-label="Поиск по каталогу договоров" value={query} onChange={e=>updateQuery(e.target.value)}/>
+    <input type="search" placeholder="Найти договор: аренда, услуги, автомобиль…" aria-label="Поиск по названию договора" value={query} onChange={e=>updateQuery(e.target.value)}/>
     {query&&<button type="button" aria-label="Очистить поиск" onClick={()=>updateQuery('')}><X size={18}/></button>}
     <kbd>Поиск</kbd>
    </label>
