@@ -1,4 +1,5 @@
-﻿import type {TableConfig,DocumentTable} from './document-tables';
+import {expandedTemplates} from './expanded-templates';
+import type {TableConfig,DocumentTable} from './document-tables';
 export type Field = { id:string; label:string; placeholder?:string; type?:'text'|'textarea'|'date'|'select'|'table'; table?:TableConfig; numeric?:{min?:number;max?:number;integer?:boolean}; options?:string[]; required?:boolean };
 export type Clause = {title:string; text:string};
 export type Template = {slug:string; title:string; short:string; description:string; category:string; parties:[string,string]; subjectLabel:string; subjectPlaceholder:string; fields:Field[]; clauses:Clause[]; icon:string; popular?:boolean};
@@ -31,7 +32,7 @@ const improvements: Record<string,string> = {
 'dogovor-predvaritelnoy-kupli-prodazhi':'Условия будущей сделки'
 };
 
-export const templates:Template[]=[
+export const originalTemplates:Template[]=[
 ...([
 ['dogovor-postavki','Договор поставки','Сделки с имуществом','Поставщик','Покупатель','Наименование и количество товаров','Цена поставки','Срок поставки'],
 ['dogovor-hraneniya','Договор хранения','Услуги и работы','Поклажедатель','Хранитель','Описание передаваемого имущества','Вознаграждение','Срок хранения'],
@@ -574,6 +575,7 @@ icon:'file'
  {slug:'dogovor-sublicenzii',title:'Сублицензионный договор',short:'Сублицензия',description:'Предоставление права использования объекта на основании лицензии.',category:'Интеллектуальные права',parties:['Лицензиат','Сублицензиат'],icon:'copyright',subjectLabel:'Объект и исходная лицензия',subjectPlaceholder:'Объект, реквизиты исходного лицензионного договора',fields:[f('scope','Разрешённые способы использования','Перечень способов'),f('term','Срок сублицензии','Период'),f('territory','Территория использования','Страна или регион'),f('price','Вознаграждение, ₽','15000')],clauses:[{title:'Объект сублицензии',text:'Предоставляется право использования объекта: {{subject}}.'},{title:'Объём прав',text:'Способы использования: {{scope}}. Территория: {{territory}}.'},{title:'Срок и вознаграждение',text:'Срок: {{term}}. Вознаграждение: {{price}} руб.'}]},
  {slug:'dogovor-sotrudnichestva',title:'Соглашение о сотрудничестве',short:'Сотрудничество',description:'Фиксация направлений и порядка взаимодействия организаций или граждан.',category:'Корпоративные документы',parties:['Участник 1','Участник 2'],icon:'handshake',subjectLabel:'Цель и направления сотрудничества',subjectPlaceholder:'Проект, обязанности и ожидаемые результаты',fields:[f('duties1','Обязанности первого участника','Перечень обязанностей'),f('duties2','Обязанности второго участника','Перечень обязанностей'),f('term','Срок сотрудничества','Период'),f('communication','Порядок взаимодействия','Контакты и обмен информацией')],clauses:[{title:'Предмет сотрудничества',text:'Стороны сотрудничают по следующим направлениям: {{subject}}.'},{title:'Обязанности сторон',text:'Первый участник: {{duties1}}. Второй участник: {{duties2}}.'},{title:'Срок и взаимодействие',text:'Срок: {{term}}. Порядок взаимодействия: {{communication}}.'}]}
 ];
+export const templates:Template[]=[...originalTemplates,...expandedTemplates];
 export const basics:Field[]=[f('number','Номер договора','1', 'text',false),f('city','Город','Москва'),f('date','Дата договора','','date')];
 export function partyFields(t:Template):Field[]{
  const common=[

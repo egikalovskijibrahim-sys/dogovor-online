@@ -1,3 +1,5 @@
+import {expansionBySlug} from './expanded-templates';
+import {expandedContractModel} from './expanded-contract-model';
 import type {Field, Clause, Template} from './templates';
 import {enhanceModel} from './scenario-options';
 import {vehicleGuide} from './vehicle-guide';
@@ -496,12 +498,14 @@ function vehicleSaleModel(baseFields:Field[]):ContractModel{
 
 /** Stable semantic type for downstream rendering; never infer it from the title. */
 export function contractKind(t:Template):Kind|'serviceBase'{
+ const expanded=expansionBySlug.get(t.slug);if(expanded)return expanded.kind;
  if(t.slug==='okazanie-uslug')return 'serviceBase';
  const config=configs[t.slug];if(!config)throw new Error('Нет индивидуальной схемы: '+t.slug);
  return config.kind;
 }
 
 export function contractModel(t:Template):ContractModel{
+ const expanded=expansionBySlug.get(t.slug);if(expanded)return expandedContractModel(expanded);
  if(t.slug==='okazanie-uslug')return completeCatalogJourney(t,'serviceBase',completeFunctionalScenarios(t,'serviceBase',enhanceModel(t,'serviceBase',{fields:serviceFields,choices:serviceChoices,sections:serviceSections})));
  const c=configs[t.slug];if(!c)throw new Error('Нет индивидуальной схемы: '+t.slug);
  if(c.kind==='vehicleSale')return vehicleSaleModel(c.specs.map(field));

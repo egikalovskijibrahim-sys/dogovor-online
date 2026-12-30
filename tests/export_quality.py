@@ -12,7 +12,7 @@ from xml.etree import ElementTree as ET
 import fitz
 
 ROOT = Path(os.getenv('EXPORT_DIR', '/tmp/dogovor-editor-test/all-contracts'))
-EXPECTED = int(os.getenv('EXPORT_COUNT', '110'))
+EXPECTED = int(os.getenv('EXPORT_COUNT', '410'))
 NS = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
 W = '{' + NS['w'] + '}'
 headings = ('РЕКВИЗИТЫ И ПОДПИСИ СТОРОН','РЕКВИЗИТЫ И ПОДПИСЬ ЗАЯВИТЕЛЯ','РЕКВИЗИТЫ И ПОДПИСЬ ПОЛУЧАТЕЛЯ','РЕКВИЗИТЫ И ПОДПИСЬ ДОВЕРИТЕЛЯ')

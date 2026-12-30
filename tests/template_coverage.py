@@ -19,7 +19,7 @@ class EditorPage(HTMLParser):
         if tag=='button': self.buttons.append(a)
 
 pages=sorted(Path('out/templates').glob('*/index.html'))
-assert len(pages)==110, f'Expected 110 template routes; got {len(pages)}'
+assert len(pages)==410, f'Expected 410 template routes; got {len(pages)}'
 counts=[]
 for path in pages:
     page=EditorPage();page.feed(path.read_text())

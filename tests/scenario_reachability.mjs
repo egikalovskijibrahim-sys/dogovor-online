@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os'; import {join} from 'node:path'; import {pathToFileURL} from 'node:url';
 const temp=mkdtempSync(join(tmpdir(),'dogovor-model-reach-'));
-const modules=['templates','service-editor','contract-models','scenario-options','functional-scenarios','catalog-journeys','document-tables','generated-attachments','party-roster','vehicle-calculations','loan-calculations','vehicle-guide','question-editor-copy'];
+const modules=['templates','expanded-templates','expanded-contract-model','service-editor','contract-models','scenario-options','functional-scenarios','catalog-journeys','document-tables','generated-attachments','party-roster','vehicle-calculations','loan-calculations','vehicle-guide','question-editor-copy'];
 try{
  for(const name of modules){const src=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/([\w-]+)'/g,"from './$1.ts'");writeFileSync(join(temp,name+'.ts'),src);}
- const {templates}=await import(pathToFileURL(join(temp,'templates.ts')));
+ const {originalTemplates:templates}=await import(pathToFileURL(join(temp,'templates.ts')));
  const {contractModel}=await import(pathToFileURL(join(temp,'contract-models.ts')));
  const {activeEditorChoices}=await import(pathToFileURL(join(temp,'service-editor.ts')));
  const roles=['Физическое лицо','Индивидуальный предприниматель','Юридическое лицо','Самозанятый','Иностранный гражданин','Учредитель организации'];

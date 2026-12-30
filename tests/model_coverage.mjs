@@ -7,8 +7,8 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const temp=mkdtempSync(join(tmpdir(),'contract-model-'));
 try {
- for(const name of ['templates','service-editor','contract-models','scenario-options','functional-scenarios','catalog-journeys','document-tables','generated-attachments','party-roster','vehicle-calculations','loan-calculations','vehicle-guide','question-editor-copy']){
-  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/(templates|service-editor|contract-models|scenario-options|functional-scenarios|catalog-journeys|document-tables|generated-attachments|party-roster|vehicle-calculations|loan-calculations|vehicle-guide|question-editor-copy)'/g,"from './$1.ts'");
+ for(const name of ['templates','expanded-templates','expanded-contract-model','service-editor','contract-models','scenario-options','functional-scenarios','catalog-journeys','document-tables','generated-attachments','party-roster','vehicle-calculations','loan-calculations','vehicle-guide','question-editor-copy']){
+  const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/([\w-]+)'/g,"from './$1.ts'");
   writeFileSync(join(temp,name+'.ts'),code);
  }
  const {activeEditorChoices}=await import(pathToFileURL(join(temp,'service-editor.ts')).href);
@@ -22,7 +22,7 @@ try {
  assert.deepEqual(free[1].texts,['DATE CLAUSE']);
  assert.equal(free[1].details['on-payment'],undefined);
  assert.equal(activeEditorChoices(optionConditional,{fee:'paid',transfer:'on-payment'}).length,3);
- const {templates}=await import(pathToFileURL(join(temp,'templates.ts')).href);
+ const {originalTemplates:templates}=await import(pathToFileURL(join(temp,'templates.ts')).href);
  const {contractModel}=await import(pathToFileURL(join(temp,'contract-models.ts')).href);
  const {questionContext,editorQuestionTitle,editorOptionLabel,exampleClause,additionalEditorOptions}=await import(pathToFileURL(join(temp,'question-editor-copy.ts')).href);
  const {vehicleTaxTotals,VAT_INCLUDED,VAT_ON_TOP}=await import(pathToFileURL(join(temp,'vehicle-calculations.ts')).href);
@@ -418,3 +418,5 @@ try {
 
  console.log('PASS:',templates.length,'models,',options,'option branches; field/choice references and domain exclusions.');
 } finally {rmSync(temp,{recursive:true,force:true});}
+
+await import("./expanded_templates.mjs");

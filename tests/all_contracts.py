@@ -7,7 +7,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 BASE=os.getenv('BASE_URL','http://127.0.0.1:3101/dogovor-online').rstrip('/')
 PAGES=sorted(p.parent.name for p in Path('out/templates').glob('*/index.html'))
-assert len(PAGES)==110
+assert len(PAGES)==410
 VERIFY_EXPORTS=os.getenv('VERIFY_EXPORTS','1')=='1'
 OUT=Path(os.getenv('TEST_OUTPUT','/tmp/dogovor-editor-test'))/'all-contracts'
 OUT.mkdir(parents=True,exist_ok=True)
