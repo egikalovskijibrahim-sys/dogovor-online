@@ -1,0 +1,54 @@
+name: Verify live website after deployment
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/production-smoke.yml'
+      - 'tests/all_contracts.py'
+      - 'tests/expanded_advanced_browser.py'
+      - 'tests/export_quality.py'
+  workflow_run:
+    workflows: ['Deploy website']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-smoke:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      BASE_URL: https://egikalovskijibrahim-sys.github.io/dogovor-online
+      TEST_OUTPUT: /tmp/dogovor-live-smoke
+      BLOCK_CLOUD_API: '1'
+      VERIFY_EXPORTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pymupdf
+      - run: python -m playwright install --with-deps chromium
+      - name: Exercise nine published constructors as a guest
+        env:
+          SMOKE_TEMPLATE_SLUGS: kuplya-prodazha-avto dogovor-arendy-kvartiry zaim okazanie-uslug trudovoy podryad dareniye kuplya-prodazha doc-sale-laptop
+        run: |
+          python tests/all_contracts.py
+          EXPORT_DIR=/tmp/dogovor-live-smoke/all-contracts EXPORT_COUNT=9 python tests/export_quality.py
+      - name: Verify published advanced questions and annex exports
+        run: |
+          python tests/expanded_advanced_browser.py
+          EXPORT_DIR=/tmp/dogovor-live-smoke/expanded-advanced EXPORT_COUNT=1 python tests/export_quality.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-smoke-synthetic-exports
+          path: /tmp/dogovor-live-smoke
+          if-no-files-found: ignore

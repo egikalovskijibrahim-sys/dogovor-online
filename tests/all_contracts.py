@@ -1,13 +1,19 @@
 """End-to-end smoke: complete, preview and export every configured template.
 Uses dummy test values; does not attest legal completeness or equivalence to another service."""
-import asyncio, os, zipfile, traceback
+import asyncio, os, re, zipfile, traceback
 import fitz
 from xml.etree import ElementTree as ET
 from pathlib import Path
 from playwright.async_api import async_playwright
 BASE=os.getenv('BASE_URL','http://127.0.0.1:3101/dogovor-online').rstrip('/')
-PAGES=sorted(p.parent.name for p in Path('out/templates').glob('*/index.html'))
-assert len(PAGES)==410
+# Explicit focused smoke list; the default CI still requires the complete catalogue.
+selection=os.getenv('SMOKE_TEMPLATE_SLUGS','').strip()
+if selection:
+    PAGES=selection.split()
+    assert len(PAGES)==len(set(PAGES)) and all(re.fullmatch(r'[a-z0-9-]+',slug) for slug in PAGES), 'Invalid smoke selection'
+else:
+    PAGES=sorted(p.parent.name for p in Path('out/templates').glob('*/index.html'))
+    assert len(PAGES)==410
 VERIFY_EXPORTS=os.getenv('VERIFY_EXPORTS','1')=='1'
 OUT=Path(os.getenv('TEST_OUTPUT','/tmp/dogovor-editor-test'))/'all-contracts'
 OUT.mkdir(parents=True,exist_ok=True)
@@ -18,6 +24,9 @@ async def main():
         async def test(slug):
             async with semaphore:
                 page=await browser.new_page(viewport={'width':1440,'height':900},accept_downloads=True)
+                if os.getenv('BLOCK_CLOUD_API')=='1':
+                    # Published-site QA runs as a guest, with no cloud requests.
+                    await page.route('https://*.supabase.co/**',lambda route: route.abort())
                 errors=[]
                 page.on('pageerror',lambda e:errors.append(str(e)))
                 try:
