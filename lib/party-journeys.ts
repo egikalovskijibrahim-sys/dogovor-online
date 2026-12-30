@@ -1,4 +1,5 @@
 import type {Template} from './templates';
+import {expansionBySlug} from './expanded-templates';
 
 // Role options are based on the actual contracting parties, not on a category
 // heuristic. Values remain stable for previously saved drafts.
@@ -51,7 +52,9 @@ export function partyQuestionOrder(t:Template):number[] {
  return profiles[t.slug]?.order||[1,2];
 }
 export function primaryPartyStatuses(t:Template,side:number,legacy:string[],selected?:string):string[]{
- const profile=profiles[t.slug];
+ const expanded=expansionBySlug.get(t.slug);
+ const expansionProfile:Profile|undefined=expanded?.kind==='supply'?{options:['IL','IL']}:expanded?.kind==='cargo'?{options:['FIL','IL']}:undefined;
+ const profile=profiles[t.slug]||expansionProfile;
  if(!profile||side>2)return legacy;
  const options:string[]=Array.from(profile.options[side-1]||'').map(k=>status[k as Key]);
  // A selected older value can still be edited and exported; don't silently
