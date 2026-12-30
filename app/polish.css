@@ -1,0 +1,94 @@
+/* Polished motion and interaction layer — respects reduced-motion preferences. */
+:root{
+  --motion-fast:160ms;
+  --motion-base:240ms;
+  --motion-slow:420ms;
+  --ease-out:cubic-bezier(.2,.75,.25,1);
+  --focus-ring:0 0 0 4px color-mix(in srgb,var(--blue) 17%,transparent);
+}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{ text-rendering:optimizeLegibility }
+.header{
+  position:sticky;top:0;
+  background:color-mix(in srgb,var(--white) 91%,transparent);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  transition:box-shadow var(--motion-base) var(--ease-out),background var(--motion-base) var(--ease-out);
+}
+.header:has(+ main){box-shadow:0 1px 0 color-mix(in srgb,var(--border) 75%,transparent)}
+:where(a,button,input,textarea,select,summary){-webkit-tap-highlight-color:transparent}
+:where(button,a,.template-card,.step-card,.category-btn,.contract-option,.quiet-btn){
+  transition:color var(--motion-fast) var(--ease-out),background-color var(--motion-fast) var(--ease-out),border-color var(--motion-fast) var(--ease-out),box-shadow var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out),opacity var(--motion-fast) var(--ease-out);
+}
+:where(button,a,.template-card,.step-card,.category-btn,.contract-option):active{transform:translateY(1px) scale(.99)}
+:where(button,a,input,textarea,select,summary):focus-visible{outline:0;box-shadow:var(--focus-ring)}
+.button{border-radius:9px;box-shadow:0 2px 5px #10234212}
+.button:hover{box-shadow:0 8px 20px #10234220;transform:translateY(-2px)}
+.button:active{transform:translateY(0) scale(.985);box-shadow:none}
+.outline{box-shadow:none}
+.logo-mark{border-radius:10px;transition:transform var(--motion-base) var(--ease-out),background var(--motion-base)}
+.logo:hover .logo-mark{transform:rotate(-5deg) scale(1.04);background:color-mix(in srgb,var(--blue) 8%,var(--white))}
+.template-card,.step-card{border-radius:12px;overflow:hidden}
+.template-card{box-shadow:0 1px 2px #122b5408}
+.template-card:hover{transform:translateY(-5px);box-shadow:0 16px 35px #122b5418}
+.template-icon{border-radius:11px;transition:transform var(--motion-base) var(--ease-out),background var(--motion-base)}
+.template-card:hover .template-icon{transform:translateY(-2px) rotate(-3deg)}
+.step-card{transition:transform var(--motion-base) var(--ease-out),box-shadow var(--motion-base),border-color var(--motion-base)}
+.step-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px #122b5410;border-color:color-mix(in srgb,var(--blue) 40%,var(--border))}
+.search,.catalog-filters,.category-btn,.contract-option,.contract-question-controls,.contract-side-card,.contract-toolbar,.contract-bottom-bar,.contract-result,.contract-final,.contract-table-editor{
+  border-radius:10px;
+}
+:where(input:not([type=checkbox]):not([type=radio]),textarea,select){
+  border-radius:8px;transition:border-color var(--motion-fast),box-shadow var(--motion-fast),background-color var(--motion-fast);
+}
+:where(input,textarea,select):focus{outline:0;box-shadow:var(--focus-ring)}
+:where(select){
+  min-height:42px;padding:9px 38px 9px 12px;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235e6c80' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;background-size:16px;
+  cursor:pointer;
+}
+:where(select):hover{border-color:color-mix(in srgb,var(--blue) 50%,var(--border))}
+.contract-workspace .contract-option{border-radius:9px;min-height:46px}
+.contract-workspace .contract-option:hover{transform:translateY(-1px);box-shadow:0 5px 14px #122b5410}
+.contract-workspace .contract-option.selected{box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 15%,transparent)}
+.contract-workspace .contract-question{scroll-margin-top:112px}
+.contract-workspace .contract-paper{scroll-margin-top:100px}
+.contract-workspace .contract-progress .progress-track>div{transition:width 360ms var(--ease-out)}
+.contract-workspace .contract-toast{animation:toast-in 260ms var(--ease-out) both}
+.contract-workspace .field-error{animation:field-in 180ms var(--ease-out) both}
+.contract-workspace .contract-bottom-bar{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+:where(.contract-workspace,.catalog-page,.popular-section,.faq,.final-cta){animation:page-in 420ms var(--ease-out) both}
+.hero-copy{animation:content-in 550ms var(--ease-out) both}
+.hero-art{animation:art-in 650ms var(--ease-out) 80ms both}
+.feature{animation:content-in 450ms var(--ease-out) both}
+.feature:nth-child(2){animation-delay:45ms}.feature:nth-child(3){animation-delay:90ms}.feature:nth-child(4){animation-delay:135ms}
+.popular-grid>.template-card{animation:card-in 420ms var(--ease-out) both}
+.popular-grid>.template-card:nth-child(2){animation-delay:35ms}.popular-grid>.template-card:nth-child(3){animation-delay:70ms}.popular-grid>.template-card:nth-child(4){animation-delay:105ms}.popular-grid>.template-card:nth-child(5){animation-delay:140ms}
+.faq-items details[open] p{animation:content-in 220ms var(--ease-out) both}
+:where(.contract-workspace,.catalog-page) :where(.contract-question,.template-card){scroll-margin-top:110px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#aebbd0;border:3px solid transparent;border-radius:99px;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#8194ae;border:3px solid transparent;background-clip:padding-box}
+html[data-theme=dark] ::-webkit-scrollbar-thumb{background:#53647d;border:3px solid transparent;background-clip:padding-box}
+@keyframes page-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes content-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes art-in{from{opacity:0;transform:translateX(16px) scale(.985)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes card-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toast-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes field-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:800px){
+ .header{height:68px}
+ .nav.nav-open{border-radius:0 0 12px 12px;box-shadow:0 16px 30px #1023421c}
+ .hero-inner{gap:24px}
+}
+@media(max-width:650px){
+ html{scroll-padding-top:78px}
+ .hero-inner{padding-top:36px}
+ .hero-art{max-width:520px;width:100%;margin-inline:auto}
+ .template-card:hover,.step-card:hover{transform:translateY(-2px)}
+ .contract-workspace .contract-bottom-bar{position:sticky;bottom:8px;z-index:8;margin:14px 0;padding:10px;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 26px #10234220}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
