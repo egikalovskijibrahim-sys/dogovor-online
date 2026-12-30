@@ -61,7 +61,7 @@ with sync_playwright() as p:
     # Theme switching changes presentation only; saved preference survives reload.
     assert page.locator('html').get_attribute('data-theme')=='light'
     progress_button=page.locator('.contract-progress .button').first
-    assert progress_button.evaluate('(el)=>getComputedStyle(el).backgroundColor')=='rgb(200, 46, 60)'
+    assert progress_button.evaluate('(el)=>getComputedStyle(el).backgroundColor')=='rgb(117, 70, 245)'
     field=page.locator('#number')
     field.fill('123')
     page.wait_for_function("getComputedStyle(document.querySelector('#number')).backgroundColor === 'rgb(255, 255, 255)'")
