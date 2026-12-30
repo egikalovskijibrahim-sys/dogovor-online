@@ -1,178 +1,89 @@
 'use client';
 import { useState, useMemo, useEffect } from 'react';
-import { Search, X, FileSearch, ChevronDown } from 'lucide-react';
+import { Search, X, FileSearch, ChevronDown, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { templates, categories } from '@/lib/templates';
 import TemplateCard from './TemplateCard';
 import {matchesCatalogQuery} from '@/lib/catalog-search';
-
 import { Handshake, Briefcase, Users, Wallet, Building2, Home, Car, Heart, Lightbulb, Files, FileText, ShieldAlert, ClipboardList } from 'lucide-react';
 
 const categoryIcons: Record<string, typeof FileText> = {
-  'Сделки с имуществом': Handshake,
-  'Услуги и работы': Briefcase,
-  'Трудовые отношения': Users,
-  'Финансы': Wallet,
-  'Бизнес': Building2,
-  'Недвижимость': Home,
-  'Транспорт': Car,
-  'Семья и личные отношения': Heart,
-  'Интеллектуальные права': Lightbulb,
-  'Корпоративные документы': Files,
-  'Доверенности и расписки': FileText,
-  'Претензии и расторжение': ShieldAlert,
-  'Приложения и акты': ClipboardList
+ 'Сделки с имуществом':Handshake,'Услуги и работы':Briefcase,'Трудовые отношения':Users,
+ 'Финансы':Wallet,'Бизнес':Building2,'Недвижимость':Home,'Транспорт':Car,
+ 'Семья и личные отношения':Heart,'Интеллектуальные права':Lightbulb,
+ 'Корпоративные документы':Files,'Доверенности и расписки':FileText,
+ 'Претензии и расторжение':ShieldAlert,'Приложения и акты':ClipboardList
 };
 
-export default function Catalog() {
-  const [query, setQuery] = useState('');
-  const [opened, setOpened] = useState<string[]>([]);
-  const [closedWhileSearching,setClosedWhileSearching]=useState<string[]>([]);
-  useEffect(()=>{
-    const sync=()=>{setQuery(new URLSearchParams(window.location.search).get('q')||'');setClosedWhileSearching([]);};
-    sync();
-    window.addEventListener('popstate',sync);
-    return ()=>window.removeEventListener('popstate',sync);
-  },[]);
-  function updateQuery(value:string){
-    setQuery(value);setClosedWhileSearching([]);
-    const url=new URL(window.location.href);
-    if(value.trim())url.searchParams.set('q',value);else url.searchParams.delete('q');
-    window.history.replaceState(window.history.state,'',url.toString());
-  }
-
-  const filtered = useMemo(() => templates.filter(t => matchesCatalogQuery(t,query)), [query]);
-
-  const groups = categories
-    .filter(c => c !== 'Все')
-    .map(category => ({
-      category,
-      items: filtered.filter(t => t.category === category)
-    }))
-    .filter(group => group.items.length > 0);
-
-  function toggle(category: string) {
-    if(query.trim()){setClosedWhileSearching(prev=>prev.includes(category)?prev.filter(c=>c!==category):[...prev,category]);return;}
-    setOpened(prev =>
-      prev.includes(category)
-        ? prev.filter(c => c !== category)
-        : [...prev, category]
-    );
-  }
-
-  return (
-    <>
-      <div className="catalog-filters">
-        <label className="search">
-          <Search size={22} />
-          <input
-            type="search"
-            placeholder="Поиск по названию договора"
-            aria-label="Поиск по названию договора"
-            value={query}
-            onChange={e => updateQuery(e.target.value)}
-          />
-          {query && (
-            <button aria-label="Очистить поиск" onClick={() => updateQuery('')}>
-              <X size={18} />
-            </button>
-          )}
-        </label>
-      </div>
-
-      <div className="catalog-count" aria-live="polite">
-        Найдено: {filtered.length} из {templates.length}
-      </div>
-
-      {groups.length ? (
-        <div className="category-groups">
-          {groups.map(group => {
-            const CategoryIcon = categoryIcons[group.category] || FileText;
-const isOpen = query.trim()?!closedWhileSearching.includes(group.category):opened.includes(group.category);
-
-            return (
-              <section
-                key={group.category}
-                style={{
-                  marginBottom: 14,
-                  border: '1px solid var(--border, #e9e5f2)',
-                  borderRadius: 16,
-                  overflow: 'hidden',
-                  background: 'var(--white, #fff)'
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => toggle(group.category)}
-                  aria-expanded={isOpen}
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 12,
-                    padding: '20px 22px',
-                    border: 0,
-                    background: 'transparent',
-                    color: 'inherit',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    fontSize: 16,
-                    fontWeight: 650
-                  }}
-                >
-                  <span style={{display:'flex',alignItems:'center',gap:12}}>
-  <span style={{display:'flex',alignItems:'center',justifyContent:'center',width:42,height:42,borderRadius:12,background:'var(--dark-soft, #F1EBFF)',color:'var(--dark-accent, #7546F5)',flexShrink:0}}>
-    <CategoryIcon size={22} strokeWidth={1.8}/>
-  </span>
-  {group.category}
-                    <span style={{
-                      marginLeft: 10,
-                      color: 'var(--dark-muted, #8b7ca9)',
-                      fontSize: 13,
-                      fontWeight: 500
-                    }}>
-                      {group.items.length}
-                    </span>
-                  </span>
-
-                  <ChevronDown
-                    size={21}
-                    style={{
-                      flexShrink: 0,
-                      transition: 'transform .25s ease',
-                      transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                      color: 'var(--dark-accent, #7546F5)'
-                    }}
-                  />
-                </button>
-
-                {isOpen && (
-                  <div
-                    className="catalog-grid"
-                    style={{ padding: '0 18px 20px' }}
-                  >
-                    {group.items.map(template => (
-                      <TemplateCard
-                        key={template.slug}
-                        template={template}
-                      />
-                    ))}
-                  </div>
-                )}
-              </section>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="empty-state">
-          <FileSearch size={40} />
-          <h2>Ничего не найдено</h2>
-          <p>Попробуйте изменить поисковый запрос.</p>
-          <button className="button" onClick={() => updateQuery('')}>
-            Сбросить поиск
-          </button>
-        </div>
-      )}
-    </>
-  );
+export default function Catalog(){
+ const [query,setQuery]=useState('');
+ const [category,setCategory]=useState('Все');
+ const [sort,setSort]=useState<'popular'|'az'>('popular');
+ const [opened,setOpened]=useState<string[]>([]);
+ const [closedWhileSearching,setClosedWhileSearching]=useState<string[]>([]);
+ useEffect(()=>{
+  const sync=()=>{setQuery(new URLSearchParams(window.location.search).get('q')||'');setClosedWhileSearching([]);};
+  sync();window.addEventListener('popstate',sync);return()=>window.removeEventListener('popstate',sync);
+ },[]);
+ function updateQuery(value:string){
+  setQuery(value);setClosedWhileSearching([]);
+  const url=new URL(window.location.href);
+  if(value.trim())url.searchParams.set('q',value);else url.searchParams.delete('q');
+  window.history.replaceState(window.history.state,'',url.toString());
+ }
+ const filtered=useMemo(()=>{
+  const result=templates.filter(t=>matchesCatalogQuery(t,query)&&(category==='Все'||t.category===category));
+  return [...result].sort((a,b)=>sort==='az'?a.title.localeCompare(b.title,'ru'):(Number(Boolean(b.popular))-Number(Boolean(a.popular))||a.title.localeCompare(b.title,'ru')));
+ },[query,category,sort]);
+ const categoryCounts=useMemo(()=>categories.filter(c=>c!=='Все').map(c=>({name:c,count:templates.filter(t=>t.category===c&&matchesCatalogQuery(t,query)).length})).filter(c=>c.count>0),[query]);
+ const groups=useMemo(()=>{
+  const names=category==='Все'?categories.filter(c=>c!=='Все'):[category];
+  return names.map(name=>({category:name,items:filtered.filter(t=>t.category===name)})).filter(g=>g.items.length);
+ },[filtered,category]);
+ function toggle(name:string){
+  if(query.trim()||category!=='Все'){setClosedWhileSearching(p=>p.includes(name)?p.filter(c=>c!==name):[...p,name]);return;}
+  setOpened(p=>p.includes(name)?p.filter(c=>c!==name):[...p,name]);
+ }
+ const reset=()=>{updateQuery('');setCategory('Все');setSort('popular');};
+ return <>
+  <div className="catalog-filters catalog-filters-modern">
+   <label className="search catalog-search-modern">
+    <Search size={21}/>
+    <input type="search" placeholder="Найти договор: аренда, услуги, автомобиль…" aria-label="Поиск по каталогу договоров" value={query} onChange={e=>updateQuery(e.target.value)}/>
+    {query&&<button type="button" aria-label="Очистить поиск" onClick={()=>updateQuery('')}><X size={18}/></button>}
+    <kbd>Поиск</kbd>
+   </label>
+   <div className="catalog-toolbar">
+    <div className="catalog-category-label"><SlidersHorizontal size={15}/> Категории</div>
+    <div className="catalog-category-chips" role="group" aria-label="Фильтр по категориям">
+     <button type="button" className={'catalog-chip '+(category==='Все'?'active':'')} onClick={()=>setCategory('Все')}>Все <span>{templates.length}</span></button>
+     {categoryCounts.map(item=>{
+      const Icon=categoryIcons[item.name]||FileText;
+      return <button type="button" key={item.name} className={'catalog-chip '+(category===item.name?'active':'')} onClick={()=>setCategory(item.name)}><Icon size={15}/>{item.name}<span>{item.count}</span></button>;
+     })}
+    </div>
+   </div>
+  </div>
+  <div className="catalog-results-bar">
+   <div className="catalog-count" aria-live="polite">Найдено <strong>{filtered.length}</strong> из {templates.length} шаблонов{category!=='Все'?' · '+category:''}</div>
+   <label className="catalog-sort"><span>Сортировка</span><select value={sort} onChange={e=>setSort(e.target.value as 'popular'|'az')}><option value="popular">Сначала популярные</option><option value="az">По алфавиту</option></select></label>
+  </div>
+  {groups.length?(
+   <div className="category-groups">
+    {groups.map(group=>{
+     const Icon=categoryIcons[group.category]||FileText;
+     const isOpen=query.trim()||category!=='Все'?!closedWhileSearching.includes(group.category):opened.includes(group.category);
+     return <section className="catalog-category-section" key={group.category}>
+      <button type="button" className="catalog-category-heading" onClick={()=>toggle(group.category)} aria-expanded={isOpen}>
+       <span className="catalog-category-heading-main"><span className="catalog-category-icon"><Icon size={21} strokeWidth={1.8}/></span><span>{group.category}</span><span className="catalog-category-total">{group.items.length}</span></span>
+       <ChevronDown size={20} className={'catalog-category-chevron '+(isOpen?'expanded':'')}/>
+      </button>
+      {isOpen&&<div className="catalog-grid catalog-category-grid">{group.items.map(template=><TemplateCard key={template.slug} template={template}/>)}</div>}
+     </section>;
+    })}
+   </div>
+  ):(
+   <div className="empty-state"><FileSearch size={40}/><h2>Ничего не найдено</h2><p>Попробуйте изменить запрос или выбрать другую категорию.</p><button className="button" onClick={reset}>Сбросить фильтры</button></div>
+  )}
+  {filtered.length>0&&<div className="catalog-end-note"><Sparkles size={16}/> Все шаблоны доступны бесплатно для заполнения и скачивания.</div>}
+ </>;
 }
