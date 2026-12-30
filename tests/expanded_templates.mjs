@@ -18,6 +18,7 @@ try{
  const {questionContext,exampleClause}=await load('question-editor-copy');
  const {matchesCatalogQuery}=await load('catalog-search');
  const {primaryPartyStatuses}=await load('party-journeys');
+ const {generatedAttachments}=await load('generated-attachments');
  assert.equal(originalTemplates.length,110);
  assert.equal(expandedTemplates.length,300);
  assert.equal(templates.length,410);
@@ -26,7 +27,7 @@ try{
  const oldTitles=new Set(originalTemplates.map(t=>t.title));
  assert(!expandedTemplates.some(t=>oldTitles.has(t.title)), "Repeated title from original catalog");
  assert.equal(new Set(expansionEntries.map(e=>e.field1+'|'+e.field2+'|'+e.focus)).size,300);
- const familyCounts={};let branches=0,questions=0,scenarios=0;
+ const familyCounts={};let branches=0,questions=0,scenarios=0,advanced=0,annexTests=0;
  for(const [i,t] of expandedTemplates.entries()){
   const e=expansionEntries[i],model=contractModel(t),byId=new Map(model.choices.map(q=>[q.id,q]));
   assert.equal(contractKind(t),e.kind);
@@ -45,8 +46,12 @@ try{
   assert(model.fields.some(f=>f.label===e.field2));
   assert(model.choices.some(q=>q.title.includes(e.focus.toLowerCase())));
   const base=Object.fromEntries(model.choices.map(q=>[q.id,q.options[0]]));
+  const basics=Object.fromEntries(model.choices.filter(q=>!q.advanced).map(q=>[q.id,q.options[0]]));
+  assert(activeEditorChoices(model.choices,basics,{},true).every(q=>!q.advanced),t.slug+' old draft exposed optional questions');
+  assert(activeEditorChoices(model.choices,basics,{},false).some(q=>q.advanced),t.slug+' extended settings missing');
+  assert(model.choices.filter(q=>q.advanced).length>=3,t.slug+' missing specialist settings');
   for(const q of model.choices){
-   questions++;
+   questions++;if(q.advanced){advanced++;assert(q.omit,t.slug+q.id);}
    assert(questionContext(q,t.slug).length>=65,t.slug+'/'+q.id);
    assert.equal(q.options.length,q.texts.length);
    assert.equal(new Set(q.options).size,q.options.length);
@@ -65,10 +70,27 @@ try{
      for(const activeQ of active)for(const f of activeQ.details?.[answers[activeQ.id]]||[]){
       assert(!set.has(f.id),t.slug+' duplicate active field '+f.id);set.add(f.id);
      }
-     const document=allText.replace(/\[\[choice:([\w-]+)\]\]/g,(_,id)=>{const c=byId.get(id);return c.texts[c.options.indexOf(answers[id])]||'';}).replace(/\[\[field:([\w-]+)\]\]/g,(_,id)=>{assert(set.has(id));return 'TEST-'+id;});
+     const activeById=new Map(active.map(q=>[q.id,q]));
+     const document=allText.replace(/\[\[choice:([\w-]+)\]\]/g,(_,id)=>{const c=activeById.get(id);return c?.texts[c.options.indexOf(answers[id])]||'';}).replace(/\[\[field:([\w-]+)\]\]/g,(_,id)=>{assert(set.has(id));return 'TEST-'+id;});
      assert(!document.includes('[['),t.slug);
      scenarios++;
     }
+   }
+  }
+  if(byId.has('exp_adv_acceptance_annex')){
+   const selected={...basics,exp_adv_acceptance_annex:'Сформировать проект акта'};
+   const values={status1:'Физическое лицо',status2:'Физическое лицо',subject:'Контрольный предмет',date:'30.12.2026',party1:'Тест 1',party2:'Тест 2'};
+   const actFor=(answers,standard)=>generatedAttachments(t,answers,activeEditorChoices(model.choices,answers,values,standard),values,id=>values[id]||'',id=>Object.hasOwn(values,id));
+   for(const standard of [true,false]){
+    const acts=actFor(selected,standard);
+    assert.equal(acts.filter(a=>a.id==='expanded-handover').length,1,t.slug+' annex absent');
+    assert(acts[0].lines.some(l=>l.includes('Контрольный предмет')),t.slug+' annex subject missing');
+    assert(acts[0].lines.some(l=>l.includes('не подтверждает')),t.slug+' missing draft qualification');
+    const stale={...selected,exp_acceptance:'Иной согласованный документ'};
+    assert(!activeEditorChoices(model.choices,stale,values,standard).some(q=>q.id==='exp_adv_acceptance_annex'),t.slug+' stale question visible');
+    assert(!actFor(stale,standard).some(a=>a.id==='expanded-handover'),t.slug+' stale annex exported');
+    assert(!actFor({...selected,exp_adv_acceptance_annex:'Не включать условие'},standard).some(a=>a.id==='expanded-handover'),t.slug+' omitted annex exported');
+    annexTests++;
    }
   }
   const final=byId.get('final_exp_additional');assert(final.omit&&final.custom);
@@ -80,5 +102,6 @@ try{
  }
  assert.equal(Object.keys(familyCounts).length,16);
  console.log('PASS: 300 additional templates, 16 families, '+questions+' questions, '+branches+' answer branches, '+scenarios+' scenario projections.');
+ console.log('PASS: '+advanced+' optional specialist questions; '+annexTests+' active/stale annex checks.');
  console.log(familyCounts);
 }finally{rmSync(tmp,{recursive:true,force:true});}
