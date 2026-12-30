@@ -90,67 +90,27 @@ export default function Catalog() {
 const isOpen = query.trim()?!closedWhileSearching.includes(group.category):opened.includes(group.category);
 
             return (
-              <section
-                key={group.category}
-                style={{
-                  marginBottom: 14,
-                  border: '1px solid var(--border, #e9e5f2)',
-                  borderRadius: 16,
-                  overflow: 'hidden',
-                  background: 'var(--white, #fff)'
-                }}
-              >
+              <section key={group.category} className="catalog-group">
                 <button
                   type="button"
+                  className="catalog-group-toggle"
                   onClick={() => toggle(group.category)}
                   aria-expanded={isOpen}
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 12,
-                    padding: '20px 22px',
-                    border: 0,
-                    background: 'transparent',
-                    color: 'inherit',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    fontSize: 16,
-                    fontWeight: 650
-                  }}
                 >
-                  <span style={{display:'flex',alignItems:'center',gap:12}}>
-  <span style={{display:'flex',alignItems:'center',justifyContent:'center',width:42,height:42,borderRadius:12,background:'var(--dark-soft, #F1EBFF)',color:'var(--dark-accent, #7546F5)',flexShrink:0}}>
-    <CategoryIcon size={22} strokeWidth={1.8}/>
-  </span>
-  {group.category}
-                    <span style={{
-                      marginLeft: 10,
-                      color: 'var(--dark-muted, #8b7ca9)',
-                      fontSize: 13,
-                      fontWeight: 500
-                    }}>
-                      {group.items.length}
+                  <span className="category-heading">
+                    <span className="category-symbol" aria-hidden="true">
+                      <CategoryIcon size={22} strokeWidth={1.8}/>
                     </span>
+                    <span className="category-name">{group.category}</span>
                   </span>
-
-                  <ChevronDown
-                    size={21}
-                    style={{
-                      flexShrink: 0,
-                      transition: 'transform .25s ease',
-                      transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                      color: 'var(--dark-accent, #7546F5)'
-                    }}
-                  />
+                  <span className="category-trailing">
+                    <span className="category-count">{group.items.length}</span>
+                    <ChevronDown className="category-chevron" size={21} aria-hidden="true"/>
+                  </span>
                 </button>
 
                 {isOpen && (
-                  <div
-                    className="catalog-grid"
-                    style={{ padding: '0 18px 20px' }}
-                  >
+                  <div className="catalog-grid">
                     {group.items.map(template => (
                       <TemplateCard
                         key={template.slug}
