@@ -152,3 +152,45 @@ html[data-theme=dark] ::-webkit-scrollbar-thumb{background:#53647d;border:3px so
  .contract-search-select-menu{min-width:0}
  .contract-search-select-list{max-height:40vh}
 }
+
+/* Modern catalog filters, category chips and result controls. */
+.catalog-filters-modern{display:grid;gap:18px;padding:18px;border-radius:15px;background:linear-gradient(145deg,#f7f5ff,#f5f8ff);border:1px solid #e7e2f5}
+.catalog-search-modern{height:54px;border-radius:11px;padding:0 15px;box-shadow:0 3px 12px #2c23500a}
+.catalog-search-modern:focus-within{outline:0;border-color:#7546f5;box-shadow:0 0 0 4px #7546f51b,0 5px 18px #2c235010}
+.catalog-search-modern kbd{padding:4px 7px;border:1px solid #e5e1ed;border-radius:5px;background:#faf9fc;color:#8b8499;font-size:10px;white-space:nowrap}
+.catalog-toolbar{display:grid;gap:11px}
+.catalog-category-label{display:flex;align-items:center;gap:7px;color:#77718a;font-size:11px;font-weight:750;letter-spacing:.07em;text-transform:uppercase}
+.catalog-category-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 7px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.catalog-chip{display:inline-flex;flex:0 0 auto;align-items:center;gap:7px;min-height:37px;padding:7px 11px;border:1px solid #e3deed;border-radius:9px;background:#fff;color:#4e4960;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.catalog-chip span{display:inline-grid;min-width:20px;height:20px;place-items:center;padding:0 5px;border-radius:6px;background:#f1eef7;color:#827b92;font-size:10px}
+.catalog-chip:hover{border-color:#b9a8f5;background:#fbfaff;transform:translateY(-1px)}
+.catalog-chip.active{border-color:#7546f5;background:#7546f5;color:white;box-shadow:0 5px 13px #7546f52e}
+.catalog-chip.active span{background:#ffffff2b;color:white}
+.catalog-chip.active svg{color:white}
+.catalog-results-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 15px}
+.catalog-results-bar .catalog-count{margin:0}
+.catalog-count strong{color:var(--navy);font-weight:750}
+.catalog-sort{display:flex;align-items:center;gap:9px;color:#817b91;font-size:11px;white-space:nowrap}
+.catalog-sort select{min-height:36px;padding:6px 32px 6px 10px;border:1px solid #e2deeb;border-radius:8px;background-color:#fff;color:#49445b;font-size:12px}
+.catalog-category-section{margin-bottom:13px;border:1px solid #e9e5f2;border-radius:14px;overflow:hidden;background:var(--white,#fff);transition:border-color var(--motion-base),box-shadow var(--motion-base)}
+.catalog-category-section:has(.catalog-category-heading[aria-expanded=true]){border-color:#ded5fa;box-shadow:0 5px 20px #38226b0a}
+.catalog-category-heading{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border:0;background:transparent;color:inherit;text-align:left;font-size:14px;font-weight:700;cursor:pointer}
+.catalog-category-heading:hover{background:#faf9ff}
+.catalog-category-heading-main{display:flex;min-width:0;align-items:center;gap:11px}
+.catalog-category-icon{display:grid;width:39px;height:39px;flex:0 0 39px;place-items:center;border-radius:11px;background:#f1ebff;color:#7546f5}
+.catalog-category-total{display:inline-grid;min-width:23px;height:23px;place-items:center;padding:0 6px;border-radius:7px;background:#f4f1f9;color:#8b849b;font-size:11px;font-weight:600}
+.catalog-category-chevron{flex:0 0 auto;color:#8876bd;transition:transform 220ms var(--ease-out)}
+.catalog-category-chevron.expanded{transform:rotate(180deg)}
+.catalog-category-grid{padding:0 17px 17px;animation:content-in 250ms var(--ease-out) both}
+.catalog-end-note{display:flex;align-items:center;justify-content:center;gap:8px;padding:24px 12px 8px;color:#8a839b;font-size:12px}
+.catalog-end-note svg{color:#9676ef}
+@media(max-width:650px){
+ .catalog-filters-modern{padding:12px;gap:13px}
+ .catalog-search-modern{height:49px;padding:0 10px;gap:8px}
+ .catalog-search-modern kbd{display:none}
+ .catalog-results-bar{align-items:flex-start;flex-direction:column;gap:10px}
+ .catalog-sort{width:100%;justify-content:space-between}
+ .catalog-sort select{flex:1;max-width:230px}
+ .catalog-category-heading{padding:13px}
+ .catalog-category-grid{padding:0 10px 12px}
+}
