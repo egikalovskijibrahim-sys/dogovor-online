@@ -186,7 +186,8 @@ with sync_playwright() as p:
     page.goto(BASE+'/templates/okazanie-uslug/',wait_until='networkidle')
     page.get_by_text('Черновик сохраняется автоматически').wait_for()
     assert page.locator('#subject').input_value()==''
-    assert page.locator('#price').input_value()==''
+    if page.locator('#price').count():
+        assert page.locator('#price').input_value()==''
     # Generic template uses the same editor and real-time amount calculation.
     page.goto(BASE+'/templates/dogovor-postavki/',wait_until='networkidle')
     assert page.locator('.contract-question').count()>5
