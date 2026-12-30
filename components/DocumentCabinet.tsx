@@ -6,7 +6,7 @@ import Link from 'next/link';
 import {Download,FileText,Search,Trash2,Eye,CalendarDays,FolderOpen,ChartNoAxesCombined,Calculator,Users,Share2,UserRound,Plus,ClipboardCheck} from 'lucide-react';
 import type {DocumentContent} from '@/lib/templates';
 import {currentUser,readSession,listWorkspaces,listDocuments,type CloudDocument} from '@/lib/cloud';
-import {localDataKey} from '@/lib/local-data';
+import {localDataKey,localDocumentEntries,replaceLocalDocumentEntries} from '@/lib/local-data';
 type Saved={id:string;slug:string;title:string;updatedAt:string;content:DocumentContent;status?:'draft'|'ready';draft?:{values:Record<string,string>;answers:Record<string,string>;custom:Record<string,string>};cloudId?:string};
 type Tracking={signed:boolean;executed:boolean;until:string;deadline:string;note:string};
 type Contact={id:string;name:string;values:Record<string,string>};
@@ -38,14 +38,73 @@ function matches(doc:Saved,t:Tracking,filter:Filter,today:string,soon:string){
  }
 }
 export default function DocumentCabinet(){
- const [docs,setDocs]=useState<Saved[]>([]),[tracking,setTracking]=useState<Record<string,Tracking>>({}),[contacts,setContacts]=useState<Contact[]>([]);
+ const [localDocs,setLocalDocs]=useState<Saved[]>([]),[remoteDocs,setRemoteDocs]=useState<Saved[]>([]),[tracking,setTracking]=useState<Record<string,Tracking>>({}),[contacts,setContacts]=useState<Contact[]>([]);
+ const [cloudUserId,setCloudUserId]=useState<string|null>(null);
+ const docs=useMemo(()=>[...localDocs,...remoteDocs],[localDocs,remoteDocs]);
  const [storageKeys,setStorageKeys]=useState<{docs:string;tracking:string;contacts:string}|null>(null);
  const [ready,setReady]=useState(false),[query,setQuery]=useState(''),[filter,setFilter]=useState<Filter>('all'),[page,setPage]=useState<Page>('documents'),[active,setActive]=useState<Saved|null>(null);
  const [selectedTracking,setSelectedTracking]=useState<Saved|null>(null),[trackDraft,setTrackDraft]=useState<Tracking|null>(null),[contactDraft,setContactDraft]=useState<Contact|null>(null);
  const [busy,setBusy]=useState<string|null>(null),[message,setMessage]=useState(''),[horizon,setHorizon]=useState('30');
  const [calcAmount,setCalcAmount]=useState(''),[calcRate,setCalcRate]=useState(''),[calcMode,setCalcMode]=useState<'advance'|'vat-add'|'vat-included'>('advance');
- useEffect(()=>{let alive=true;const readArray=<T,>(key:string,fallback:T):T=>{try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback;}catch{return fallback;}};void(async()=>{let user:{id:string}|null=null,offline=false;try{user=await currentUser();}catch{offline=true;const session=readSession();if(session&&!session.user?.id){if(alive)setMessage('Не удалось подтвердить аккаунт. Обновите страницу или войдите заново.');return;}user=session?.user||null;}if(!alive)return;const keys={docs:localDataKey(KEY,user?.id),tracking:localDataKey(TRACKING_KEY,user?.id),contacts:localDataKey(CONTACTS_KEY,user?.id)};const local=readArray<Saved[]>(keys.docs,[]);setStorageKeys(keys);setDocs(local);setTracking(readArray<Record<string,Tracking>>(keys.tracking,{}));setContacts(readArray<Contact[]>(keys.contacts,[]));setReady(true);if(offline){setMessage('Сервер недоступен. Показаны документы этого аккаунта на устройстве.');return;}if(!user)return;try{const workspaces=await listWorkspaces();const selectedId=localStorage.getItem('dogovor-cloud-workspace-v1:'+user.id);const workspace=workspaces.find(w=>w.id===selectedId)||workspaces[0];if(workspace){const cloudDocs=await listDocuments(workspace.id);const remote:Saved[]=cloudDocs.map((d:CloudDocument)=>({id:d.client_id||'cloud-'+d.id,cloudId:d.id,slug:d.template_slug,title:d.title,updatedAt:d.client_updated_at||d.updated_at,content:d.content,status:d.local_status||(d.status==='draft'?'draft':'ready'),draft:d.editor_state||undefined}));const byId=new Map<string,Saved>();for(const doc of local)byId.set(doc.id,doc);for(const doc of remote){const previous=byId.get(doc.id);if(!previous||Date.parse(doc.updatedAt)>=Date.parse(previous.updatedAt))byId.set(doc.id,doc);}if(alive)setDocs(Array.from(byId.values()).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)));}}catch{if(alive)setMessage('Не удалось обновить облачные документы. Проверьте подключение в разделе аккаунта.');}})();return()=>{alive=false;};},[]);
- useEffect(()=>{if(ready&&storageKeys)try{localStorage.setItem(storageKeys.docs,JSON.stringify(docs));localStorage.setItem(storageKeys.tracking,JSON.stringify(tracking));localStorage.setItem(storageKeys.contacts,JSON.stringify(contacts));}catch{setMessage('Не удалось сохранить изменения на этом устройстве. Проверьте доступ браузера к хранилищу.');}},[docs,tracking,contacts,ready,storageKeys]);
+ function readStorage<T>(key:string,fallback:T):T{
+  try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback;}catch{return fallback;}
+ }
+ useEffect(()=>{
+  let alive=true;
+  void(async()=>{
+   let user:{id:string}|null=null,offline=false;
+   try{user=await currentUser();}catch{
+    offline=true;const session=readSession();
+    if(session&&!session.user?.id){if(alive)setMessage('Не удалось подтвердить аккаунт. Обновите страницу или войдите заново.');return;}
+    user=session?.user||null;
+   }
+   if(!alive)return;
+   const keys={docs:localDataKey(KEY,user?.id),tracking:localDataKey(TRACKING_KEY,user?.id),contacts:localDataKey(CONTACTS_KEY,user?.id)};
+   setStorageKeys(keys);setLocalDocs(localDocumentEntries<Saved>(readStorage(keys.docs,[])));
+   setTracking(readStorage<Record<string,Tracking>>(keys.tracking,{}));setContacts(readStorage<Contact[]>(keys.contacts,[]));setReady(true);
+   if(offline){setMessage('Сервер недоступен. Показаны только локальные документы этого аккаунта.');return;}
+   setCloudUserId(user?.id||null);
+  })();
+  return()=>{alive=false;};
+ },[]);
+ useEffect(()=>{
+  if(!storageKeys)return;
+  const storage=(event:StorageEvent)=>{
+   if(event.key===null||event.key===storageKeys.docs)setLocalDocs(localDocumentEntries<Saved>(readStorage(storageKeys.docs,[])));
+   if(event.key===null||event.key===storageKeys.tracking)setTracking(readStorage<Record<string,Tracking>>(storageKeys.tracking,{}));
+   if(event.key===null||event.key===storageKeys.contacts)setContacts(readStorage<Contact[]>(storageKeys.contacts,[]));
+  };
+  window.addEventListener('storage',storage);return()=>window.removeEventListener('storage',storage);
+ },[storageKeys]);
+ useEffect(()=>{
+  if(!cloudUserId)return;
+  let alive=true,revision=0;
+  const workspaceKey='dogovor-cloud-workspace-v1:'+cloudUserId;
+  async function update(){
+   const attempt=++revision;
+   if(!alive)return;
+   setRemoteDocs([]);setActive(p=>p?.cloudId?null:p);setSelectedTracking(p=>p?.cloudId?null:p);
+   try{
+    const workspaces=await listWorkspaces();
+    const selectedId=localStorage.getItem(workspaceKey);
+    const workspace=workspaces.find(w=>w.id===selectedId)||workspaces[0];
+    const cloudDocs=workspace?await listDocuments(workspace.id):[];
+    if(!alive||attempt!==revision||readSession()?.user?.id!==cloudUserId)return;
+    // Remote rows have their own identity and remain in memory. Local copies
+    // are never replaced, and cached rows from previous workspaces stay hidden.
+    setRemoteDocs(cloudDocs.filter(d=>d.workspace_id===workspace?.id).map((d:CloudDocument)=>({
+     id:'cloud-'+d.id,cloudId:d.id,slug:d.template_slug,title:d.title,
+     updatedAt:d.updated_at,content:d.content,status:d.local_status||(d.status==='draft'?'draft':'ready')
+    })));
+   }catch{
+    if(alive&&attempt===revision)setMessage('Не удалось обновить облачные документы. Показаны только локальные копии. Проверьте подключение в разделе аккаунта.');
+   }
+  }
+  const onStorage=(event:StorageEvent)=>{if(event.key===null||event.key===workspaceKey)void update();};
+  void update();
+  window.addEventListener('storage',onStorage);
+  return()=>{alive=false;window.removeEventListener('storage',onStorage);};
+ },[cloudUserId]);
  useEffect(()=>{if(!active&&!selectedTracking&&!contactDraft)return;const close=(e:KeyboardEvent)=>{if(e.key==='Escape'){setActive(null);setSelectedTracking(null);setTrackDraft(null);setContactDraft(null);}};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[active,selectedTracking,contactDraft]);
  const today=localDate(new Date()),limit=new Date();limit.setDate(limit.getDate()+Number(horizon));const soon=localDate(limit);
  const filtered=useMemo(()=>docs.filter(d=>{const t=trackingFor(d,tracking);const contents=[d.title,d.slug,d.updatedAt,dateLabel(d.updatedAt.slice(0,10)),d.content?.meta,d.content?.intro,d.content?.sections?.map(s=>s.title+' '+s.text).join(' '),d.content?.signatures?.map(s=>s.name+' '+s.requisites).join(' '),Object.values(d.draft?.values||{}).join(' '),t.note,t.until,t.deadline].join(' ').toLowerCase();return matches(d,t,filter,today,soon)&&contents.includes(query.trim().toLowerCase());}).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)),[docs,query,tracking,filter,today,soon]);
@@ -62,14 +121,46 @@ export default function DocumentCabinet(){
   catch{setMessage('Не удалось сформировать файл. Попробуйте ещё раз.');}
   finally{setBusy(null);}
  }
- function remove(id:string){if(docs.find(d=>d.id===id)?.cloudId){setMessage('Облачный документ удаляется в разделе аккаунта.');return;}if(!window.confirm('Удалить сохранённый документ?'))return;setDocs(p=>p.filter(d=>d.id!==id));setTracking(p=>{const next={...p};delete next[id];return next;});if(active?.id===id)setActive(null);}
+ function remove(id:string){
+  if(docs.find(d=>d.id===id)?.cloudId){setMessage('Облачный документ удаляется в разделе аккаунта.');return;}
+  if(!storageKeys||!window.confirm('Удалить сохранённый документ?'))return;
+  try{
+   const raw=readStorage<unknown>(storageKeys.docs,[]),next=localDocumentEntries<Saved>(raw).filter(d=>d.id!==id);
+   localStorage.setItem(storageKeys.docs,JSON.stringify(replaceLocalDocumentEntries(raw,next)));setLocalDocs(next);
+   const tracked=readStorage<Record<string,Tracking>>(storageKeys.tracking,{});delete tracked[id];
+   localStorage.setItem(storageKeys.tracking,JSON.stringify(tracked));setTracking(tracked);
+   if(active?.id===id)setActive(null);
+  }catch{setMessage('Не удалось сохранить изменения на этом устройстве.');}
+ }
  function openTracking(doc:Saved){setSelectedTracking(doc);setTrackDraft({...trackingFor(doc,tracking)});}
- function saveTracking(){if(!selectedTracking||!trackDraft)return;setTracking(p=>({...p,[selectedTracking.id]:{...trackDraft,executed:trackDraft.signed&&trackDraft.executed}}));setSelectedTracking(null);setTrackDraft(null);setMessage('Статус и сроки сохранены.');}
- function saveContact(){if(!contactDraft||!contactDraft.name.trim())return;const final={...contactDraft,name:contactDraft.name.trim(),values:{...contactDraft.values,party:contactDraft.name.trim()}};setContacts(p=>[...p.filter(c=>c.id!==final.id),final].sort((a,b)=>a.name.localeCompare(b.name,'ru')));setContactDraft(null);setMessage('Карточка контрагента сохранена.');}
+ function saveTracking(){
+  if(!storageKeys||!selectedTracking||!trackDraft)return;
+  try{
+   const next={...readStorage<Record<string,Tracking>>(storageKeys.tracking,{}),[selectedTracking.id]:{...trackDraft,executed:trackDraft.signed&&trackDraft.executed}};
+   localStorage.setItem(storageKeys.tracking,JSON.stringify(next));setTracking(next);
+   setSelectedTracking(null);setTrackDraft(null);setMessage('Статус и сроки сохранены.');
+  }catch{setMessage('Не удалось сохранить статус и сроки.');}
+ }
+ function saveContact(){
+  if(!storageKeys||!contactDraft||!contactDraft.name.trim())return;
+  const final={...contactDraft,name:contactDraft.name.trim(),values:{...contactDraft.values,party:contactDraft.name.trim()}};
+  try{
+   const next=[...readStorage<Contact[]>(storageKeys.contacts,[]).filter(c=>c.id!==final.id),final].sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+   localStorage.setItem(storageKeys.contacts,JSON.stringify(next));setContacts(next);
+   setContactDraft(null);setMessage('Карточка контрагента сохранена.');
+  }catch{setMessage('Не удалось сохранить карточку контрагента.');}
+ }
+ function removeContact(id:string){
+  if(!storageKeys||!window.confirm('Удалить карточку контрагента?'))return;
+  try{
+   const next=readStorage<Contact[]>(storageKeys.contacts,[]).filter(c=>c.id!==id);
+   localStorage.setItem(storageKeys.contacts,JSON.stringify(next));setContacts(next);
+  }catch{setMessage('Не удалось удалить карточку контрагента.');}
+ }
  function empty(title:string,description:string,link=true){return <div className="cabinet-empty"><FileText size={34}/><h2>{title}</h2><p>{description}</p>{link&&<Link className="button button-red" href="/templates/">Перейти к шаблонам</Link>}</div>;}
  return <div className="cabinet">
   <div className="cabinet-head"><div><span className="kicker">ЛИЧНЫЙ КАБИНЕТ</span><h1>{pageTitles[page]}</h1><p>Документы, сроки и контрагенты в одном месте.</p></div><div className="cabinet-count"><FolderOpen size={20}/><strong>{docs.length}</strong><span>документов</span></div></div>
-  <div className="cabinet-local-note">Локальные документы и документы выбранного облачного кабинета отображаются вместе. Статусы и сроки отмечаете вы; отметка о подписании не является электронной подписью. <Link href="/account/">Облачный кабинет</Link></div>
+  <div className="cabinet-local-note">Локальные копии сохраняются на этом устройстве. Облачные документы загружаются только из выбранного рабочего кабинета. Статусы и сроки отмечаете вы; отметка о подписании не является электронной подписью. <Link href="/account/">Облачный кабинет</Link></div>
   <div className="cabinet-layout">
    <nav className="cabinet-navigation" aria-label="Разделы личного кабинета">
     {([['documents',FileText],['analytics',ChartNoAxesCombined],['dates',CalendarDays],['contacts',Users],['calculations',Calculator]] as const).map(([id,I])=><button key={id} type="button" aria-current={page===id?'page':undefined} className={page===id?'current':''} onClick={()=>switchPage(id)}><I size={19}/>{pageTitles[id]}</button>)}
@@ -82,8 +173,8 @@ export default function DocumentCabinet(){
      <div className="cabinet-toolbar"><label className="cabinet-search"><Search size={18}/><input aria-label="Поиск по документам" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Поиск по названию, стороне, дате, сумме…"/></label><Link className="button button-red" href="/templates/"><Plus size={17}/> Новый документ</Link></div>
      <div className="cabinet-filters" aria-label="Фильтры документов">{controls.map(([id,label],i)=><button key={id} type="button" className={filter===id?'current':''} aria-pressed={filter===id} onClick={()=>setFilter(id)}>{label}<span>{counts[i]}</span></button>)}</div>
      {filtered.length===0?empty(docs.length?'Ничего не найдено':'Пока нет сохранённых документов',docs.length?'Измените фильтр или поисковый запрос.':'Создайте договор в каталоге и сохраните его.',!docs.length):<div className="cabinet-list">{filtered.map(doc=>{const t=trackingFor(doc,tracking);return <article className="cabinet-doc" key={doc.id}>
-      <div className="cabinet-doc-icon"><FileText size={23}/></div><div className="cabinet-doc-main"><h2>{doc.title}</h2><div className="cabinet-status-row"><span className={doc.status==='draft'?'cabinet-tag warn':t.signed?'cabinet-tag good':'cabinet-tag'}>{doc.status==='draft'?'Черновик':t.signed?'Подписан':'Не подписан'}</span>{t.executed&&<span className="cabinet-tag good">Исполнен</span>}{t.until&&<span className={'cabinet-tag '+(t.until<today?'warn':'')}>До {dateLabel(t.until)}</span>}</div><p><CalendarDays size={14}/> {new Date(doc.updatedAt).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'})}</p></div>
-      <div className="cabinet-doc-actions">{doc.draft&&<Link href={'/templates/'+doc.slug+'/?document='+encodeURIComponent(doc.id)}>Редактировать</Link>}<button type="button" onClick={()=>openTracking(doc)}><ClipboardCheck size={16}/> Статус и сроки</button><button type="button" onClick={()=>setActive(doc)}><Eye size={16}/> Просмотр</button><button type="button" disabled={doc.status==='draft'||busy===doc.id+'docx'} onClick={()=>download(doc,'docx')}><Download size={16}/> Word</button><button type="button" disabled={doc.status==='draft'||busy===doc.id+'pdf'} onClick={()=>download(doc,'pdf')}><Download size={16}/> PDF</button>{!doc.cloudId&&<button type="button" className="danger" aria-label="Удалить документ" onClick={()=>remove(doc.id)}><Trash2 size={16}/></button>}</div>
+      <div className="cabinet-doc-icon"><FileText size={23}/></div><div className="cabinet-doc-main"><h2>{doc.title}</h2><div className="cabinet-status-row"><span className="cabinet-tag">{doc.cloudId?'В облаке':'На устройстве'}</span><span className={doc.status==='draft'?'cabinet-tag warn':t.signed?'cabinet-tag good':'cabinet-tag'}>{doc.status==='draft'?'Черновик':t.signed?'Подписан':'Не подписан'}</span>{t.executed&&<span className="cabinet-tag good">Исполнен</span>}{t.until&&<span className={'cabinet-tag '+(t.until<today?'warn':'')}>До {dateLabel(t.until)}</span>}</div><p><CalendarDays size={14}/> {new Date(doc.updatedAt).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'})}</p></div>
+      <div className="cabinet-doc-actions">{doc.draft&&!doc.cloudId&&<Link href={'/templates/'+doc.slug+'/?document='+encodeURIComponent(doc.id)}>Редактировать</Link>}{doc.cloudId&&<Link href="/account/#approval">В облачный кабинет</Link>}<button type="button" onClick={()=>openTracking(doc)}><ClipboardCheck size={16}/> Статус и сроки</button><button type="button" onClick={()=>setActive(doc)}><Eye size={16}/> Просмотр</button><button type="button" disabled={doc.status==='draft'||busy===doc.id+'docx'} onClick={()=>download(doc,'docx')}><Download size={16}/> Word</button><button type="button" disabled={doc.status==='draft'||busy===doc.id+'pdf'} onClick={()=>download(doc,'pdf')}><Download size={16}/> PDF</button>{!doc.cloudId&&<button type="button" className="danger" aria-label="Удалить документ" onClick={()=>remove(doc.id)}><Trash2 size={16}/></button>}</div>
      </article>})}</div>}
     </>}
     {page==='analytics'&&<section className="cabinet-section"><h2>Сводка по вашим документам</h2><p className="muted">Данные рассчитываются по документам и отмеченным вами статусам в этом браузере.</p>
@@ -94,7 +185,7 @@ export default function DocumentCabinet(){
      {!dates.length?empty('Сроки пока не заданы','Откройте «Мои документы» и выберите «Статус и сроки».',false):<div className="cabinet-list">{dates.map(({d,key,label,date,done})=><article className="cabinet-date-row" key={d.id+key}><CalendarDays size={20}/><div><strong>{d.title}</strong><p>{label} · {dateLabel(date)}</p></div><span className={'cabinet-tag '+(done?'good':date<today?'warn':date<=soon?'warn':'')}>{done?'Исполнено':date<today?'Срок прошёл':date<=soon?'Скоро':'Предстоит'}</span><button className="quiet-btn" onClick={()=>openTracking(d)}>Изменить</button></article>)}</div>}
      <button className="button outline" onClick={()=>switchPage('documents')}>К списку документов</button></section>}
     {page==='contacts'&&<section className="cabinet-section"><div className="cabinet-toolbar"><label className="cabinet-search"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Поиск по имени или ИНН"/></label><button className="button button-red" onClick={()=>setContactDraft({id:crypto.randomUUID(),name:'',values:{status:'Юридическое лицо'}})}><Plus size={17}/> Добавить</button></div>
-     {!contacts.length?empty('Нет контрагентов','Создайте карточку или сохраните реквизиты стороны в конструкторе.',false):<div className="cabinet-list">{contacts.filter(c=>(c.name+' '+(c.values?.inn||'')).toLowerCase().includes(query.toLowerCase())).map(c=><article className="cabinet-date-row" key={c.id}><Users size={20}/><div><strong>{c.name}</strong><p>{c.values?.status||'Контрагент'} · ИНН {c.values?.inn||'не указан'}</p></div><button className="quiet-btn" onClick={()=>setContactDraft({...c,values:{...c.values}})}>Изменить</button><button className="quiet-btn danger" aria-label={'Удалить '+c.name} onClick={()=>{if(window.confirm('Удалить карточку контрагента?'))setContacts(p=>p.filter(x=>x.id!==c.id));}}><Trash2 size={16}/></button></article>)}</div>}
+     {!contacts.length?empty('Нет контрагентов','Создайте карточку или сохраните реквизиты стороны в конструкторе.',false):<div className="cabinet-list">{contacts.filter(c=>(c.name+' '+(c.values?.inn||'')).toLowerCase().includes(query.toLowerCase())).map(c=><article className="cabinet-date-row" key={c.id}><Users size={20}/><div><strong>{c.name}</strong><p>{c.values?.status||'Контрагент'} · ИНН {c.values?.inn||'не указан'}</p></div><button className="quiet-btn" onClick={()=>setContactDraft({...c,values:{...c.values}})}>Изменить</button><button className="quiet-btn danger" aria-label={'Удалить '+c.name} onClick={()=>removeContact(c.id)}><Trash2 size={16}/></button></article>)}</div>}
     </section>}
     {page==='calculations'&&<section className="cabinet-section"><h2>Калькулятор суммы договора</h2><p className="muted">Введите свои значения. Калькулятор выполняет арифметические расчёты и не определяет применимую ставку налога.</p><div className="cabinet-calculator"><label>Вид расчёта<select value={calcMode} onChange={e=>setCalcMode(e.target.value as typeof calcMode)}><option value="advance">Аванс и остаток</option><option value="vat-add">Добавить НДС к сумме</option><option value="vat-included">Выделить НДС из суммы</option></select></label><label>Сумма, ₽<input inputMode="decimal" value={calcAmount} onChange={e=>setCalcAmount(e.target.value)} placeholder="100 000"/></label><label>{calcMode==='advance'?'Аванс, %':'Введённая ставка НДС, %'}<input inputMode="decimal" value={calcRate} onChange={e=>setCalcRate(e.target.value)} placeholder="20"/></label>
      {calcResult!==null&&amount!==null?<div className="cabinet-calc-result"><div><span>{calcMode==='advance'?'Размер аванса':'Сумма НДС'}</span><strong>{fmtMoney(calcResult)}</strong></div><div><span>{calcMode==='advance'?'Остаток к оплате':calcMode==='vat-add'?'Сумма с НДС':'Сумма без НДС'}</span><strong>{fmtMoney(calcMode==='vat-add'?amount+Math.round(calcResult*100)/100:amount-Math.round(calcResult*100)/100)}</strong></div></div>:<p className="muted">Введите неотрицательную сумму и процент от 0 до 100.</p>}</div>
