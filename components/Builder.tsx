@@ -126,7 +126,7 @@ export default function Builder({template:t}:{template:Template}){
    const docId=new URLSearchParams(window.location.search).get('document');
    // A normal visit starts with a fresh constructor. Saved documents are restored only
    // when the user explicitly opens one through ?document=<id>.
-   let raw=docId?null:localStorage.getItem(draftKey);
+   let raw:string|null=null;
    const saved=JSON.parse(localStorage.getItem(docsKey)||'[]');
    const draftId=raw?JSON.parse(raw)?.documentId:null;
    const cachedDraft=isLegacyCloudDocument(saved,draftId);
