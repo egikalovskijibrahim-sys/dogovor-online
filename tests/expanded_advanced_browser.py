@@ -95,7 +95,12 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Редактировать',exact=True).click()
     page.reload(wait_until='domcontentloaded')
     page.get_by_text('Черновик сохраняется автоматически').wait_for()
-    progress(page)
+    # A normal constructor visit (including reload without ?document=) starts fresh.
+    expect(page.locator('.contract-progress-top b')).to_have_text('0%')
+    assert page.locator('.contract-question:not(.party-question).answered').count()==0
+    assert page.locator('#party1').input_value()==''
+    assert page.locator('#party2').input_value()==''
+    assert page.locator('#exp_adv_delivery_terms').count()==0
     assert page.locator('#choice_exp_adv_acceptance_annex').count()==0
     assert not errors,errors
     browser.close()
