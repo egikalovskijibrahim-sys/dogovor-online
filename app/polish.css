@@ -92,3 +92,31 @@ html[data-theme=dark] ::-webkit-scrollbar-thumb{background:#53647d;border:3px so
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Choice controls become tidy responsive tiles instead of a long loose row. */
+.contract-workspace .contract-options{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));
+ align-items:stretch;
+ gap:9px;
+}
+.contract-workspace .contract-option{
+ display:flex;width:100%;max-width:none;min-height:48px;
+ align-items:center;padding:11px 13px;border-radius:9px;
+ white-space:normal;overflow-wrap:anywhere;
+}
+.contract-workspace .contract-option>span:last-child{min-width:0}
+.contract-workspace .contract-option.selected{transform:translateY(-1px)}
+.contract-workspace .contract-question-controls fieldset{min-width:0}
+.contract-workspace .contract-guide details{
+ border:1px solid var(--border);border-radius:9px;padding:10px 13px;
+ transition:border-color var(--motion-fast),background var(--motion-fast);
+}
+.contract-workspace .contract-guide details[open]{background:color-mix(in srgb,var(--blue) 4%,var(--white));border-color:color-mix(in srgb,var(--blue) 30%,var(--border))}
+.contract-workspace .contract-guide summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.contract-workspace .contract-folded{border-radius:9px}
+.contract-workspace .contract-outline button{border-radius:7px;padding:8px 9px}
+@media(max-width:600px){
+ .contract-workspace .contract-options{grid-template-columns:minmax(0,1fr);gap:8px}
+ .contract-workspace .contract-option{min-height:46px}
+}
