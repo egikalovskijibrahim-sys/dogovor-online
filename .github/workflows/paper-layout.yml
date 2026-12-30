@@ -24,6 +24,14 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: qa-public
       - run: pip install playwright pymupdf
       - run: python -m playwright install --with-deps chromium
+      - name: Review responsive product interface
+        run: |
+          mkdir -p /tmp/editor-preview
+          ln -sfn "$PWD/out" /tmp/editor-preview/dogovor-online
+          ln -sfn "$PWD/out/fonts" /tmp/editor-preview/fonts
+          python -m http.server 3101 --bind 127.0.0.1 --directory /tmp/editor-preview &
+          trap 'kill $!' EXIT
+          python tests/design_review.py
       - name: Stress-test advanced clauses in both document formats
         run: |
           for round in 1 2; do
@@ -84,6 +92,7 @@ jobs:
           name: document-paper-screenshots
           path: |
             /tmp/dogovor-editor-test/paper
+            /tmp/dogovor-editor-test/design-review
             /tmp/dogovor-editor-test/catalog-journeys
             /tmp/dogovor-editor-test/expanded-advanced
             /tmp/dogovor-editor-test/vehicle-scenarios
