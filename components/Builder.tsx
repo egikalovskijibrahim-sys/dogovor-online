@@ -87,11 +87,37 @@ function TableField({field,value,error,onChange}:{field:Field;value:string;error
   <div className="contract-table-footer"><button type="button" className="button outline button-small" disabled={rows.length>=25} onClick={()=>onChange(JSON.stringify([...rows,config.columns.map(()=> '')]))}>Добавить строку</button>{config.calculate&&<b>Итого: {result.total==='________'?'—':result.total+' ₽'}</b>}</div>{error&&<small className="field-error">Заполните все ячейки таблицы корректными значениями.</small>}
  </div>;
 }
+function SearchableSelect({field,value,onChange,disabled=false}:{field:Field;value:string;onChange:(value:string)=>void;disabled?:boolean}){
+ const [open,setOpen]=useState(false),[query,setQuery]=useState('');
+ const root=useRef<HTMLDivElement>(null),search=useRef<HTMLInputElement>(null);
+ const options=field.options||[];
+ const filtered=useMemo(()=>options.filter(option=>option.toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru'))),[options,query]);
+ useEffect(()=>{
+  if(!open)return;
+  const close=(event:MouseEvent)=>{if(root.current&&!root.current.contains(event.target as Node))setOpen(false);};
+  const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setOpen(false);setQuery('');}};
+  document.addEventListener('mousedown',close);document.addEventListener('keydown',escape);search.current?.focus();
+  return()=>{document.removeEventListener('mousedown',close);document.removeEventListener('keydown',escape);};
+ },[open]);
+ const choose=(option:string)=>{onChange(option);setOpen(false);setQuery('');};
+ return <div className={'contract-search-select '+(open?'is-open':'')} ref={root}>
+  <button type="button" className="contract-search-select-trigger" aria-haspopup="listbox" aria-expanded={open} aria-label={field.label} disabled={disabled} onClick={()=>setOpen(v=>!v)}>
+   <span className={value?'':'placeholder'}>{value||'Выбрать: '+field.label}</span><ChevronDown size={16}/>
+  </button>
+  {open&&<div className="contract-search-select-menu">
+   <div className="contract-search-select-search"><input ref={search} type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Начните вводить для поиска…" aria-label={'Поиск: '+field.label}/></div>
+   <div className="contract-search-select-list" role="listbox" aria-label={field.label}>
+    {filtered.length?filtered.map(option=><button type="button" role="option" aria-selected={option===value} className={'contract-search-select-option '+(option===value?'selected':'')} key={option} onClick={()=>choose(option)}><span>{option}</span>{option===value&&<Check size={16}/>}</button>):<p className="contract-search-select-empty">Ничего не найдено</p>}
+   </div>
+   <div className="contract-search-select-footer">{filtered.length} из {options.length} вариантов</div>
+  </div>}
+ </div>;
+}
 function InlineField({field,value,error,onChange,readOnly=false}:{field:Field;value:string;error:boolean;onChange:(value:string)=>void;readOnly?:boolean}){
  if(field.table)return <TableField field={field} value={value} error={error} onChange={onChange}/>;
  const props={id:field.id,'aria-label':field.label,'aria-invalid':error,value,disabled:readOnly,onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>)=>onChange(e.target.value)};
  return <span className={'contract-field '+(field.type==='textarea'?'contract-field-long ':'')+(error?'invalid ':'')+(value?'filled':'')}>
-  {field.type==='textarea'?<textarea {...props} rows={Math.max(2,Math.min(6,Math.ceil(value.length/65)))} placeholder={field.placeholder||field.label} maxLength={3000}/>:field.type==='select'?<select {...props}><option value="">Выбрать: {field.label}</option>{field.options?.map(o=><option key={o}>{o}</option>)}</select>:<input {...props} type={field.type==='date'?'date':'text'} lang={field.type==='date'?'ru-RU':undefined} placeholder={field.placeholder||field.label} inputMode={field.numeric?(field.numeric.integer?'numeric':'decimal'):undefined} maxLength={500} title={value||field.placeholder||field.label} style={field.type==='date'?undefined:{width:Math.min(60,Math.max(8,Math.ceil((value||field.placeholder||field.label).length*1.13)+3))+'ch'}}/>}
+  {field.type==='textarea'?<textarea {...props} rows={Math.max(2,Math.min(6,Math.ceil(value.length/65)))} placeholder={field.placeholder||field.label} maxLength={3000}/>:field.type==='select'?(field.options?.length||0)>=8?<SearchableSelect field={field} value={value} onChange={onChange} disabled={readOnly}/>:<select {...props}><option value="">Выбрать: {field.label}</option>{field.options?.map(o=><option key={o}>{o}</option>)}</select>:<input {...props} type={field.type==='date'?'date':'text'} lang={field.type==='date'?'ru-RU':undefined} placeholder={field.placeholder||field.label} inputMode={field.numeric?(field.numeric.integer?'numeric':'decimal'):undefined} maxLength={500} title={value||field.placeholder||field.label} style={field.type==='date'?undefined:{width:Math.min(60,Math.max(8,Math.ceil((value||field.placeholder||field.label).length*1.13)+3))+'ch'}}/>}
   {error&&<span className="field-error">{field.numeric?"Введите корректное число":"Заполните поле"}</span>}
  </span>;
 }
