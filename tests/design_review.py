@@ -45,6 +45,15 @@ with sync_playwright() as p:
                 page.get_by_role('button',name='Открыть меню').click()
             page.get_by_role('navigation',name='Главная навигация').get_by_role('link',name='Мои документы').click()
             expect(page.get_by_role('heading',level=1)).to_have_text('Мои документы')
+            counter=page.locator('.cabinet-head .cabinet-count')
+            expect(counter).to_be_visible()
+            assert counter.evaluate("""el => {
+                const box=el.getBoundingClientRect();
+                const head=el.closest('.cabinet-head').getBoundingClientRect();
+                const text=el.querySelector('span').getBoundingClientRect();
+                return box.left>=head.left-1 && box.right<=Math.min(innerWidth,head.right)+1 &&
+                       text.right<=box.right+1 && el.scrollWidth<=el.clientWidth+1;
+            }"""), (prefix,'document counter clipped')
             verify(page,prefix+'-cabinet')
             page.get_by_role('link',name='Облачный кабинет').click()
             expect(page.get_by_role('heading',level=1)).to_have_text('Аккаунт и сотрудники')
