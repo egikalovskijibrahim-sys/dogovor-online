@@ -330,3 +330,33 @@ html[data-theme="dark"] :is(.catalog-end-note,.contract-search-select-empty){col
 html[data-theme="dark"] ::-webkit-scrollbar-thumb{background:#665579;border:3px solid transparent;background-clip:padding-box}
 html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover{background:#8a72a8;border:3px solid transparent;background-clip:padding-box}
 @media(max-width:650px){html[data-theme="dark"] .nav.nav-open{background:#211b2c;border-color:#40344f;box-shadow:0 12px 24px #09061199}}
+
+
+/* Contract editor dark mode: remove the leftover blue document surfaces.
+   Keep the document readable while matching the graphite-violet site palette. */
+html[data-theme="dark"] .contract-workspace .contract-paper[data-paper-theme="site"] {
+  --doc-page:#211b2c; --doc-ink:#f0eafa; --doc-muted:#c0b5d1;
+  --doc-line:#49395b; --doc-panel:#30263e; --doc-panel-active:#3a2c4d;
+  --doc-field:#191523; --doc-field-filled:#251d34; --doc-edge:#655477;
+  --doc-accent:#c0a8ff; --doc-selected:#7546f5; --doc-selected-ink:#fff;
+  --doc-plain:#211b2c; --doc-focus:#a98aff;
+  --navy:#eee8fb; --navy-dark:#f7f2ff; color-scheme:dark;
+}
+html[data-theme="dark"] .contract-workspace .contract-paper[data-paper-theme="site"] .contract-question-controls {
+  background:var(--doc-panel); border-color:var(--doc-line); border-left-color:var(--doc-accent);
+}
+html[data-theme="dark"] .contract-workspace .contract-paper[data-paper-theme="site"] .contract-question.answered .contract-question-controls { background:var(--doc-panel-active); }
+html[data-theme="dark"] .contract-workspace .contract-paper[data-paper-theme="site"] .contract-option {
+  background:var(--doc-plain); border-color:var(--doc-edge); color:var(--doc-ink);
+}
+html[data-theme="dark"] .contract-workspace .contract-paper[data-paper-theme="site"] .contract-option:hover { background:var(--doc-field); border-color:var(--doc-focus); }
+html[data-theme="dark"] .contract-workspace .contract-paper[data-paper-theme="site"] .contract-option.selected {
+  background:var(--doc-selected); border-color:#a98aff; color:#fff;
+}
+html[data-theme="dark"] .contract-workspace .contract-paper[data-paper-theme="site"] :is(.contract-field,.contract-field.filled) :is(input,textarea,select),
+html[data-theme="dark"] .contract-workspace .contract-paper[data-paper-theme="site"] .contract-custom {
+  background:var(--doc-field); border-color:var(--doc-edge); color:var(--doc-ink);
+}
+html[data-theme="dark"] .contract-workspace .contract-paper[data-paper-theme="site"] .contract-attachment-item .quiet-btn {
+  color:#e8dcff; background:#30263e; border-color:var(--doc-line);
+}
