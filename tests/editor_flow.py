@@ -129,11 +129,6 @@ with sync_playwright() as p:
     assert '________________' in zipfile.ZipFile(blank).read('word/document.xml').decode()
     fill_visible_fields(page)
     page.locator('#extra').fill('Согласовано два раунда правок.')
-    page.reload(wait_until='networkidle')
-    page.get_by_text('Черновик сохраняется автоматически').wait_for()
-    assert page.locator('#subject').input_value()=='Разработка дизайн-макета'
-    assert page.locator('#price').input_value()=='30000'
-    assert page.locator('.contract-progress-top b').inner_text()=='100%'
     page.get_by_role('button',name='Предпросмотр').click()
     final=page.locator('.contract-final')
     assert final.is_visible()
@@ -187,6 +182,11 @@ with sync_playwright() as p:
     assert '2 500,00' in page.locator('.cabinet-calc-result').inner_text()
     page.reload(wait_until='networkidle')
     assert page.locator('.cabinet-doc').get_by_text('Подписан',exact=True).is_visible()
+    # A new visit to the constructor must start with blank answers.
+    page.goto(BASE+'/templates/okazanie-uslug/',wait_until='networkidle')
+    page.get_by_text('Черновик сохраняется автоматически').wait_for()
+    assert page.locator('#subject').input_value()==''
+    assert page.locator('#price').input_value()==''
     # Generic template uses the same editor and real-time amount calculation.
     page.goto(BASE+'/templates/dogovor-postavki/',wait_until='networkidle')
     assert page.locator('.contract-question').count()>5
