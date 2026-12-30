@@ -15,7 +15,7 @@ import {readRows,validTable,documentTable,rowAmount} from '@/lib/document-tables
 import DocumentExtras from '@/components/DocumentExtras';
 import {generatedAttachments} from '@/lib/generated-attachments';
 import {currentUser,readSession} from '@/lib/cloud';
-import {localDataKey} from '@/lib/local-data';
+import {localDataKey,localDocumentEntries,isLegacyCloudDocument,replaceLocalDocumentEntries} from '@/lib/local-data';
 import {partyRoster,isCooperation,canExpandParties} from '@/lib/party-roster';
 import {primaryPartyStatuses,partyQuestionOrder,statusOptionText} from '@/lib/party-journeys';
 type Choice=EditorChoice;
@@ -125,12 +125,17 @@ export default function Builder({template:t}:{template:Template}){
   try{
    const docId=new URLSearchParams(window.location.search).get('document');
    let raw=localStorage.getItem(draftKey);
+   const saved=JSON.parse(localStorage.getItem(docsKey)||'[]');
+   const draftId=raw?JSON.parse(raw)?.documentId:null;
+   const cachedDraft=isLegacyCloudDocument(saved,draftId);
+   if(cachedDraft&&raw){const backup=draftKey+'-legacy-cloud-cache';if(!localStorage.getItem(backup))localStorage.setItem(backup,raw);raw=null;}
    if(docId){
-    const saved=JSON.parse(localStorage.getItem(docsKey)||'[]');
-    const selected=Array.isArray(saved)?saved.find(d=>d.id===docId&&d.slug===t.slug&&d.draft):null;
+    const selected=localDocumentEntries<{id:string;slug:string;draft?:{values:Values;answers:Values;custom:Values};cloudId?:string}>(saved).find(d=>d.id===docId&&d.slug===t.slug&&d.draft);
     if(selected)raw=JSON.stringify({...selected.draft,documentId:selected.id});
+    else if(isLegacyCloudDocument(saved,docId)){if(raw){const backup=draftKey+'-before-stale-cloud-link';if(!localStorage.getItem(backup))localStorage.setItem(backup,raw);}raw=null;setMessage('Облачный документ нельзя открыть из старого кэша. Откройте облачный кабинет и создайте копию для редактирования.');}
    }
-   if(!raw){setValues(defaultValues());setAnswers(defaultAnswers());}
+   if(cachedDraft&&!raw)setMessage('Прежний облачный черновик сохранён в резерве и не открыт без проверки доступа. Откройте облачный кабинет.');
+   if(!raw){setValues(defaultValues());setAnswers(defaultAnswers());setCustom({});savedId.current=null;}
    if(raw){const d=JSON.parse(raw);
     if(isVehicleSale&&d.vehicleSchemaVersion!==2&&d.answers&&Object.keys(d.answers).length){
      // A previous draft is recoverable; completed saved/cloud document contents are not rewritten.
@@ -385,11 +390,11 @@ export default function Builder({template:t}:{template:Template}){
   if(!storageReady)throw new Error('Подождите загрузки данных аккаунта.');
   const key=localDataKey('dogovor-online-documents-v1',storageUserId),raw=localStorage.getItem(key);
   const stored=raw?JSON.parse(raw):[];
-  const docs=Array.isArray(stored)?stored:[];
-  const id=!newVersion&&savedId.current?savedId.current:typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+  const docs=localDocumentEntries<{id:string;slug:string;title:string;updatedAt:string;status?:string;content:DocumentContent;draft?:{values:Values;answers:Values;custom:Values};cloudId?:string}>(stored);
+  const id=!newVersion&&savedId.current&&!isLegacyCloudDocument(stored,savedId.current)?savedId.current:typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
   savedId.current=id;
   const draft={values,answers,custom,...(isVehicleSale?{vehicleSchemaVersion:2}:{}),...(isLegalServices?{legalServicesSchemaVersion:1}:{})};
-  localStorage.setItem(key,JSON.stringify([{id,slug:t.slug,title:content.title,updatedAt:new Date().toISOString(),status:complete?'ready':'draft',content,draft},...docs.filter(d=>d.id!==id)]));
+  localStorage.setItem(key,JSON.stringify(replaceLocalDocumentEntries(stored,[{id,slug:t.slug,title:content.title,updatedAt:new Date().toISOString(),status:complete?'ready':'draft',content,draft},...docs.filter(d=>d.id!==id)])));
   localStorage.setItem(localDataKey('dogovor-online-draft-'+t.slug,storageUserId),JSON.stringify({...draft,documentId:id,savedAt:new Date().toISOString()}));
  }
  function save(newVersion=false){

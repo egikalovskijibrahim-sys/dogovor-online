@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {documentEntries,localDocumentEntries,replaceLocalDocumentEntries,isLegacyCloudDocument} from '../lib/local-data.ts';
+const local={id:'local',title:'independent'};
+const cached={id:'local',cloudId:'remote-id',title:'legacy remote cache'};
+const another={id:'another',title:'other independent copy'};
+assert.deepEqual(documentEntries(null),[]);
+assert.deepEqual(localDocumentEntries(['bad',null,{},local,cached]),[local]);
+assert.deepEqual(replaceLocalDocumentEntries([local,cached],[another]),[another,cached]);
+assert.deepEqual(replaceLocalDocumentEntries([cached],[cached,another]),[another,cached]);
+assert.equal(isLegacyCloudDocument([local,cached],'local'),true);
+assert.equal(isLegacyCloudDocument([local,cached],'another'),false);
+assert.equal(isLegacyCloudDocument([cached],null),false);
+console.log('PASS: local document selection and preservation of legacy cloud cache');
