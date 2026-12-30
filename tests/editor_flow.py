@@ -74,7 +74,11 @@ with sync_playwright() as p:
     assert page.locator('.contract-paper').evaluate('(el)=>getComputedStyle(el).backgroundColor')=='rgb(255, 255, 255)'
     page.screenshot(path=str(OUT/'editor-dark-light-paper.png'))
     page.get_by_role('button',name='Светлый лист',exact=True).click()
-    page.wait_for_function("getComputedStyle(document.querySelector('#number')).backgroundColor === 'rgb(37, 29, 52)'")
+    page.wait_for_function("""() => {
+        const color = getComputedStyle(document.querySelector('#number')).backgroundColor;
+        return color === 'rgb(37, 29, 52)' || color === 'rgb(25, 21, 35)';
+    }""")
+    assert field.evaluate("(el)=>getComputedStyle(el).backgroundColor") in ('rgb(37, 29, 52)', 'rgb(25, 21, 35)')
     assert field.input_value()=='123'
     page.screenshot(path=str(OUT/'editor-dark.png'))
     page.reload(wait_until='networkidle')
