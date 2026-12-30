@@ -99,7 +99,8 @@ with sync_playwright() as p:
     expect(page.get_by_text("Для входа подтвердите email",exact=False)).to_be_visible()
     expect(page.get_by_role("button",name="Отправить повторно через",exact=False)).to_be_disabled()
     # The global email limit blocks further mail actions even for another address.
-    page=browser.new_page()
+    context=browser.new_context()
+    page=context.new_page()
     page.route(HOST+"/**",handle)
     page.goto(BASE+"/account/")
     page.get_by_label("Логин или email").fill(EMAIL)
@@ -123,7 +124,7 @@ with sync_playwright() as p:
     expect(page.get_by_role("button",name="Отправить повторно через",exact=False)).to_be_disabled()
     page.get_by_label("Пароль",exact=True).fill(PASSWORD)
     expect(page.get_by_role("button",name="Войти",exact=True).last).to_be_enabled()
-    second=page.context.new_page()
+    second=context.new_page()
     second.route(HOST+"/**",handle)
     second.goto(BASE+"/account/")
     second.get_by_label("Логин или email").fill(EMAIL)
@@ -142,6 +143,7 @@ with sync_playwright() as p:
     page.evaluate("(key)=>localStorage.setItem(key,String(Date.now()+60000))",key)
     expect(second.get_by_role("button",name="Отправить повторно через",exact=False)).to_be_disabled()
     second.close()
+    context.close()
     # Simulated provider redirect, no real tokens anywhere.
     page=browser.new_page()
     page.route(HOST+"/**",handle)
