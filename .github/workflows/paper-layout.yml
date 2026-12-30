@@ -24,6 +24,14 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: qa-public
       - run: pip install playwright pymupdf
       - run: python -m playwright install --with-deps chromium
+      - name: Stress-test advanced clauses in both document formats
+        run: |
+          for round in 1 2; do
+            export QA_ROUND="$round" EXPORT_DIR="/tmp/dogovor-expanded-stress-$round" EXPORT_COUNT=300
+            node --experimental-strip-types tests/qa_expanded_export.mjs
+            python tests/qa_expanded_markers.py
+            python tests/export_quality.py
+          done
       - name: Verify catalogue journeys and document exports
         run: |
           mkdir -p /tmp/editor-preview
@@ -36,6 +44,8 @@ jobs:
           EXPORT_DIR=/tmp/dogovor-editor-test/legal-services EXPORT_COUNT=3 python tests/export_quality.py
           python tests/catalog_journeys.py
           python tests/semantic_branches.py
+          python tests/expanded_advanced_browser.py
+          EXPORT_DIR=/tmp/dogovor-editor-test/expanded-advanced EXPORT_COUNT=1 python tests/export_quality.py
           EXPORT_DIR=/tmp/dogovor-editor-test/catalog-journeys EXPORT_COUNT=18 python tests/export_quality.py
       - name: Verify storage choices and document exports
         run: |
@@ -75,6 +85,7 @@ jobs:
           path: |
             /tmp/dogovor-editor-test/paper
             /tmp/dogovor-editor-test/catalog-journeys
+            /tmp/dogovor-editor-test/expanded-advanced
             /tmp/dogovor-editor-test/vehicle-scenarios
             /tmp/dogovor-editor-test/quality-review-scenarios
             /tmp/dogovor-editor-test/storage-scenarios
