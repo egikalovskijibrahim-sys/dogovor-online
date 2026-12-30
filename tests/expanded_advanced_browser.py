@@ -38,6 +38,8 @@ def content(path):
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM') or None,args=['--no-sandbox','--disable-dev-shm-usage'])
     page=browser.new_page(viewport={'width':1440,'height':900},accept_downloads=True)
+    if os.getenv('BLOCK_CLOUD_API')=='1':
+        page.route('https://*.supabase.co/**',lambda route: route.abort())
     errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
     page.goto(BASE+'/templates/doc-sale-laptop/',wait_until='domcontentloaded')
     page.get_by_text('Черновик сохраняется автоматически').wait_for()
