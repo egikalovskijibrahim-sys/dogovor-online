@@ -530,7 +530,23 @@ export function contractKind(t:Template):Kind|'serviceBase'{
 
 export function contractModel(t:Template):ContractModel{
  const expanded=expansionBySlug.get(t.slug);if(expanded)return expandedContractModel(expanded);
- if(t.slug.startsWith('reference-')){const config=referenceConfig(t);return completeCatalogJourney(t,config.kind,completeFunctionalScenarios(t,config.kind,enhanceModel(t,config.kind,commonFields(t,config))));}
+ if(t.slug.startsWith('reference-')){
+  const config=referenceConfig(t);
+  const model=completeCatalogJourney(t,config.kind,completeFunctionalScenarios(t,config.kind,enhanceModel(t,config.kind,commonFields(t,config))));
+  // Reference templates can carry additional template-specific fields that are
+  // not part of the shared scenario model. Never leave a required field
+  // invisible: surface any spec not already referenced by a generated clause.
+  const referenced=new Set(model.sections.flatMap(section=>Array.from(section.text.matchAll(/\[\[field:([\w-]+)\]\]/g),match=>match[1])));
+  const missing=config.specs.map(([id])=>id).filter(id=>!referenced.has(id));
+  if(missing.length){
+   const labels=new Map(t.fields.map(field=>[field.id,field.label]));
+   model.sections.push({
+    title:'Дополнительные сведения по шаблону',
+    text:missing.map(id=>(labels.get(id)||id)+': '+r(id)+'.').join('\\n')
+   });
+  }
+  return model;
+ }
  if(t.slug==='okazanie-uslug')return completeCatalogJourney(t,'serviceBase',completeFunctionalScenarios(t,'serviceBase',enhanceModel(t,'serviceBase',{fields:serviceFields,choices:serviceChoices,sections:serviceSections})));
  const c=configs[t.slug];if(!c)throw new Error('Нет индивидуальной схемы: '+t.slug);
  if(c.kind==='vehicleSale')return vehicleSaleModel(c.specs.map(field));
