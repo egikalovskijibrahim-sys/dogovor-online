@@ -49,7 +49,7 @@ async def main():
                         if not await q.count(): break
                         await q.first.locator('label.contract-option').first.click()
                     else: raise AssertionError('Unresolved question loop')
-                    inputs=page.locator('.contract-paper .contract-field input, .contract-paper .contract-field textarea, .contract-paper .contract-field select, .contract-paper .contract-table-editor input')
+                    inputs=page.locator('.contract-field input, .contract-field textarea, .contract-field select, .contract-table-editor input')
                     for f in await inputs.all():
                         if not await f.is_visible() or not await f.is_enabled() or await f.input_value(): continue
                         # Regression: optional details must not leave a dangling dash in a unilateral form.
@@ -69,7 +69,7 @@ async def main():
                         summary = await progress_card.inner_text()
                         unresolved_fields = await progress_card.get_attribute('data-unresolved-fields')
                         unresolved_values = await progress_card.get_attribute('data-unresolved-values')
-                        empty_fields = await page.locator('.contract-paper .contract-field input, .contract-paper .contract-field textarea, .contract-paper .contract-field select, .contract-paper .contract-table-editor input').evaluate_all(
+                        empty_fields = await page.locator('.contract-field input, .contract-field textarea, .contract-field select, .contract-table-editor input').evaluate_all(
                             "(els)=>els.filter(el=>!el.disabled && el.getAttribute('type')!=='hidden' && !String(el.value||'').trim()).map(el=>({id:el.id,label:el.getAttribute('aria-label')||el.getAttribute('placeholder')||'',tag:el.tagName})).slice(0,40)"
                         )
                         pending = await page.locator('.contract-question:not(.party-question):not(.answered)').evaluate_all(
@@ -159,7 +159,7 @@ async def main():
                         if not await pending.count():break
                         await pending.first.locator('label.contract-option').first.click()
                     else:raise AssertionError('Role switch left unresolved questions')
-                    for f in await page.locator('.contract-paper .contract-field input, .contract-paper .contract-field textarea, .contract-paper .contract-field select, .contract-paper .contract-table-editor input').all():
+                    for f in await page.locator('.contract-field input, .contract-field textarea, .contract-field select, .contract-table-editor input').all():
                         if not await f.is_visible() or not await f.is_enabled() or await f.input_value():continue
                         if await f.evaluate('(el)=>el.tagName')=='SELECT':await f.select_option(index=1)
                         elif await f.get_attribute('inputmode') in ('decimal','numeric'):await f.fill('2')
