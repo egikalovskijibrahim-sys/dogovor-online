@@ -27,7 +27,7 @@ with sync_playwright() as p:
         search.fill('несуществующий договор')
         expect(page.get_by_role('heading',name='Ничего не найдено')).to_be_visible()
         page.get_by_role('button',name='Сбросить фильтры').click()
-        expect(page.locator('.catalog-count')).to_contain_text('410 из 410')
+        expect(page.locator('.catalog-count')).to_contain_text('810 из 810')
         page.get_by_role('button',name='Включить тёмную тему').click()
         expect(page.locator('html')).to_have_attribute('data-theme','dark')
         page.reload()
