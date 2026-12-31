@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const tmp=mkdtempSync(join(tmpdir(),'dogovor-option-audit-'));
-const modules=['templates','expanded-templates','expanded-contract-model','service-editor','contract-models','scenario-options','functional-scenarios','catalog-journeys','document-tables','generated-attachments','party-roster','vehicle-calculations','loan-calculations','vehicle-guide','question-editor-copy','party-journeys'];
+const modules=['templates','reference-templates','expanded-templates','expanded-contract-model','service-editor','contract-models','scenario-options','functional-scenarios','catalog-journeys','document-tables','generated-attachments','party-roster','vehicle-calculations','loan-calculations','vehicle-guide','question-editor-copy','party-journeys'];
 const OMIT='Не включать условие', CUSTOM='Свой вариант';
 const statuses=['Физическое лицо','Индивидуальный предприниматель','Юридическое лицо'];
 // The six stored but deliberately unavailable answers have specialist replacements.
