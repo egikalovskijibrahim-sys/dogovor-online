@@ -2807,7 +2807,7 @@ const field=(id:string,label:string,placeholder:string,required=true):Field=>({i
 export const referenceTemplates:Template[]=rows.map((r,index)=>({
  slug:'reference-'+String(index+1).padStart(3,'0'),title:r.title,short:r.title,
  description:'Конструктор документа: '+r.subject+'. Заполните существенные условия и проверьте проект перед подписанием.',
- category:r.category,parties:[r.p1,r.p2],icon:'file',subjectLabel:'Предмет документа',subjectPlaceholder:r.subject,
+ category:r.category,parties:[r.p1,r.p2] as [string,string],icon:'file',subjectLabel:'Предмет документа',subjectPlaceholder:r.subject,
  fields:[field('ref_characteristics','Описание и характеристики',r.subject),field('ref_terms','Существенные условия','Укажите согласованные условия, сроки, стоимость и порядок исполнения'),field('ref_documents','Документы и подтверждения','Перечислите приложения, подтверждения и передаваемые документы'),field('ref_extra','Дополнительные условия','При необходимости',false)],
  clauses:[{title:'Предмет документа',text:'Стороны согласовали следующий предмет: {{subject}}. '+r.subject+'.'},{title:'Характеристики и условия',text:'Описание и характеристики: {{ref_characteristics}}. Существенные условия: {{ref_terms}}.'},{title:'Документы и порядок оформления',text:'Документы и подтверждения: {{ref_documents}}.'},{title:'Дополнительные условия',text:'{{ref_extra}}'}]
 }));
