@@ -360,3 +360,107 @@ html[data-theme="dark"] .contract-workspace .contract-paper[data-paper-theme="si
 html[data-theme="dark"] .contract-workspace .contract-paper[data-paper-theme="site"] .contract-attachment-item .quiet-btn {
   color:#e8dcff; background:#30263e; border-color:var(--doc-line);
 }
+
+/* Final interaction + spacing pass: consistent violet hover feedback and
+   safer alignment for dense toolbars, forms and responsive action groups. */
+:root{
+  --brand-glow:rgba(117,70,245,.24);
+  --brand-glow-strong:rgba(117,70,245,.34);
+}
+@media (hover:hover) and (pointer:fine){
+  :where(.button,.theme-toggle,.category-btn,.catalog-chip,.contract-option,
+    .contract-search-select-trigger,.contract-search-select-option,.quiet-btn,
+    .mobile-toggle,.secondary-link,.text-link,.catalog-category-heading,
+    .contract-outline button,.contract-contacts summary,.counterparty-list button)
+    :not(:disabled):hover{
+      filter:brightness(1.075) saturate(1.06);
+  }
+  :where(.button,.theme-toggle,.category-btn,.catalog-chip,.contract-option,
+    .contract-search-select-trigger,.contract-search-select-option,.quiet-btn,
+    .mobile-toggle,.secondary-link,.text-link,.catalog-category-heading,
+    .contract-outline button,.contract-contacts summary,.counterparty-list button)
+    :not(:disabled):hover{
+      box-shadow:0 0 0 1px rgba(117,70,245,.10),0 5px 16px var(--brand-glow);
+  }
+  .button:hover,.button-red:hover{
+    transform:translateY(-2px) scale(1.035);
+    filter:brightness(1.09) saturate(1.08);
+    box-shadow:0 7px 20px var(--brand-glow-strong),0 0 22px var(--brand-glow);
+  }
+  .outline:hover,.theme-toggle:hover,.category-btn:hover,.catalog-chip:hover,
+  .contract-option:hover,.contract-search-select-trigger:hover{
+    transform:translateY(-1px) scale(1.025);
+  }
+  .contract-option.selected:hover{
+    box-shadow:0 0 0 2px rgba(117,70,245,.18),0 6px 18px var(--brand-glow);
+  }
+}
+:where(.button,.theme-toggle,.category-btn,.catalog-chip,.contract-option,
+  .contract-search-select-trigger,.contract-search-select-option,.quiet-btn,
+  .mobile-toggle,.secondary-link,.text-link,.catalog-category-heading,
+  .contract-outline button,.contract-contacts summary,.counterparty-list button){
+  transition:transform 240ms var(--ease-out),filter 240ms var(--ease-out),
+    color 240ms var(--ease-out),background-color 240ms var(--ease-out),
+    border-color 240ms var(--ease-out),box-shadow 240ms var(--ease-out);
+}
+.button:focus-visible,.theme-toggle:focus-visible,.category-btn:focus-visible,
+.catalog-chip:focus-visible,.contract-option:focus-visible{
+  outline:0;
+  box-shadow:0 0 0 3px #7546f54a,0 0 0 6px #7546f51c;
+}
+
+/* More breathing room: prevent controls and labels from colliding when text
+   wraps, and keep action rows aligned instead of squeezing their contents. */
+.header-actions{gap:12px;min-width:0}
+.nav{gap:clamp(16px,2.1vw,30px)}
+.hero-actions{gap:14px 22px}
+.section-heading{gap:24px}
+.form-actions{gap:12px 16px}
+.form-actions>*{max-width:100%}
+.fields{gap:20px}
+.field{min-width:0}
+.field label{overflow-wrap:anywhere}
+.field :is(input,textarea,select){min-width:0;max-width:100%}
+.builder-heading{gap:18px 24px;flex-wrap:wrap}
+.builder-heading> :first-child{min-width:0;flex:1 1 320px}
+.builder-steps{gap:0}
+.builder-step{min-width:0;overflow-wrap:anywhere}
+.builder-step>span{flex:0 0 28px}
+.contract-workspace .contract-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px}
+.contract-workspace .contract-toolbar>*{min-width:0;max-width:100%}
+.contract-workspace .contract-bottom-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px}
+.contract-workspace .contract-bottom-bar>*{min-width:0}
+.contract-workspace .contract-download{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.contract-workspace .contract-download>*{min-width:0;max-width:100%}
+.contract-workspace .contract-question legend{overflow-wrap:anywhere}
+.contract-workspace .contract-question-controls{min-width:0}
+.contract-workspace .contract-field{min-width:0}
+.contract-workspace .contract-field :is(input,textarea,select){max-width:100%;min-width:0}
+.cloud-doc-actions{gap:8px}
+.account-user>div:last-child{gap:10px}
+@media(max-width:800px){
+  .head-inner{gap:14px}
+  .nav{gap:16px}
+  .header-actions{gap:8px}
+  .builder-step{padding:9px 7px;gap:7px}
+}
+@media(max-width:650px){
+  .hero-actions{align-items:stretch;gap:11px}
+  .hero-actions .button{width:100%}
+  .section-heading{align-items:flex-start;flex-direction:column;gap:12px}
+  .builder-heading{align-items:flex-start}
+  .builder-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .builder-step:nth-child(2){border-right:0}
+  .builder-step:nth-child(-n+2){border-bottom:1px solid var(--border)}
+  .form-actions{align-items:stretch}
+  .form-actions .button{flex:1 1 100%}
+  .contract-workspace .contract-bottom-bar{align-items:stretch}
+  .contract-workspace .contract-bottom-bar .button{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){
+  :where(.button,.theme-toggle,.category-btn,.catalog-chip,.contract-option,
+    .contract-search-select-trigger,.contract-search-select-option,.quiet-btn,
+    .mobile-toggle,.secondary-link,.text-link){
+    transition:none!important;
+  }
+}
