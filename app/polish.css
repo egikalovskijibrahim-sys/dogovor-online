@@ -467,3 +467,56 @@ html[data-theme="dark"] .contract-workspace .contract-paper[data-paper-theme="si
 @media(max-width:780px){
   .contract-workspace{padding-bottom:calc(176px + env(safe-area-inset-bottom));}
 }
+
+
+/* Final editor pass: clearer selected states and resilient date/meta fields. */
+.contract-workspace .contract-option{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.contract-workspace .contract-option:hover{
+  border-color:#a58af8;
+  background:#faf8ff;
+  box-shadow:0 4px 12px #7546f51a;
+}
+.contract-workspace .contract-option.selected{
+  border-color:#7546f5;
+  background:#f1ebff;
+  color:#5630bd;
+  box-shadow:inset 0 0 0 1px #7546f5,0 3px 10px #7546f51a;
+}
+.contract-workspace .contract-option.selected .contract-radio{
+  border-color:#7546f5;
+}
+.contract-workspace .contract-option:has(input:focus-visible){
+  outline:3px solid #7546f54d;
+  outline-offset:3px;
+}
+.contract-workspace .contract-meta>span{
+  min-width:0;
+  flex-wrap:wrap;
+}
+.contract-workspace .contract-meta input[type=date]{
+  max-width:100%;
+  min-width:138px;
+}
+@media(max-width:600px){
+  .contract-workspace .contract-meta{
+    align-items:flex-start;
+  }
+  .contract-workspace .contract-meta>span{
+    flex:1 1 100%;
+    justify-content:space-between;
+  }
+  .contract-workspace .contract-meta input[type=date]{
+    width:148px;
+    min-width:0;
+  }
+  .contract-workspace .contract-option{
+    line-height:1.45;
+    padding:10px 11px;
+  }
+  .contract-workspace .contract-bottom-bar{
+    padding-bottom:calc(10px + env(safe-area-inset-bottom));
+  }
+}
