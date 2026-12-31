@@ -286,7 +286,12 @@ function commonFields(t:Template,c:Config):ContractModel {
   if(!choices.some(q=>q.id==='penalty'))add('Ответственность',penalty());
   add('Разногласия и уведомления',disputes());
  }
- if(kind==='supply')add('Приложение № 1 — Спецификация товара','Наименование товара: '+r('goods_name')+'\nКоличество: '+r('goods_quantity')+' '+r('goods_unit')+'\nЦена за единицу: '+r('unit_price')+' руб.\nОбщая стоимость: '+r('price')+' руб.\nТребования к качеству: '+r('goods_quality')+'\nСрок поставки: '+a('term'));
+ if(kind==='supply'){
+  // Earlier catalog drafts use assortment/quantity/quality. Preserve their
+  // saved values rather than introducing a second, disconnected field set.
+  const old=c.specs.some(spec=>spec[0]==='assortment');
+  add('Приложение № 1 — Спецификация товара','Наименование товара: '+r(old?'assortment':'goods_name')+'\nКоличество: '+(old?r('quantity'):r('goods_quantity')+' '+r('goods_unit'))+'\nЦена за единицу: '+r('unit_price')+' руб.\nОбщая стоимость: '+r('price')+' руб.\nТребования к качеству: '+r(old?'quality':'goods_quality')+'\nСрок поставки: '+a('term'));
+ }
  add('Дополнительные договорённости',F('extra','Дополнительные условия','При необходимости','textarea',true).replace('Дополнительные условия: ','').replace(/\.$/,''));
  return {fields,choices,sections};
 }
@@ -498,6 +503,8 @@ function vehicleSaleModel(baseFields:Field[]):ContractModel{
 
 function referenceKind(t:Template):Kind{
  const s=t.title.toLowerCase();
+ if(t.slug==='reference-401'||t.slug==='reference-404')return 'work';
+ if(t.slug==='reference-403')return 'rent';
  if(s.startsWith('договор купли-продажи')||s.startsWith('договор дарения'))return s.startsWith('договор дарения')?'gift':'sale';
  if(s.startsWith('договор аренды')||s.startsWith('договор найма')||s.startsWith('договор проката'))return 'rent';
  if(s.startsWith('договор поставки'))return 'supply';
@@ -517,7 +524,10 @@ function referenceKind(t:Template):Kind{
  return t.category==='Корпоративные документы'?'cooperation':'service';
 }
 function referenceConfig(t:Template):Config{
- return {kind:referenceKind(t),title:t.title,specs:t.fields.map(x=>[x.id,x.label,x.placeholder,x.type,x.required===false] as Spec)};
+ const kind=referenceKind(t),specs=t.fields.map(x=>[x.id,x.label,x.placeholder,x.type,x.required===false] as Spec);
+ if(t.slug==='reference-405')specs.push(...supplySpecs);
+ if(kind==='storage')specs.push(inventory,S('condition','Состояние при передаче','Состояние, упаковка и известные недостатки','textarea'));
+ return {kind,title:t.title,specs};
 }
 /** Stable semantic type for downstream rendering; never infer it from the title. */
 export function contractKind(t:Template):Kind|'serviceBase'{
@@ -539,7 +549,7 @@ export function contractModel(t:Template):ContractModel{
   const referenced=new Set(model.sections.flatMap(section=>Array.from(section.text.matchAll(/\[\[field:([\w-]+)\]\]/g),match=>match[1])));
   const missing=config.specs.map(([id])=>id).filter(id=>!referenced.has(id));
   if(missing.length){
-   const labels=new Map(t.fields.map(field=>[field.id,field.label]));
+   const labels=new Map(config.specs.map(spec=>[spec[0],spec[1]]));
    model.sections.push({
     title:'Дополнительные сведения по шаблону',
     text:missing.map(id=>(labels.get(id)||id)+': '+r(id)+'.').join('\\n')

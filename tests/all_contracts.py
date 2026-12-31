@@ -13,7 +13,7 @@ if selection:
     assert len(PAGES)==len(set(PAGES)) and all(re.fullmatch(r'[a-z0-9-]+',slug) for slug in PAGES), 'Invalid smoke selection'
 else:
     PAGES=sorted(p.parent.name for p in Path('out/templates').glob('*/index.html'))
-    assert len(PAGES)==810
+    assert len(PAGES)==817, f'Expected 817 editor routes (810 public + 7 legacy), got {len(PAGES)}'
 VERIFY_EXPORTS=os.getenv('VERIFY_EXPORTS','1')=='1'
 OUT=Path(os.getenv('TEST_OUTPUT','/tmp/dogovor-editor-test'))/'all-contracts'
 OUT.mkdir(parents=True,exist_ok=True)

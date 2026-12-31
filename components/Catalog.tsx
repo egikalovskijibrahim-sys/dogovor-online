@@ -1,7 +1,7 @@
 'use client';
 import { useState, useMemo, useEffect } from 'react';
 import { Search, X, FileSearch, ChevronDown, SlidersHorizontal, Sparkles } from 'lucide-react';
-import { templates, categories } from '@/lib/templates';
+import { catalogTemplates as templates, categories } from '@/lib/templates';
 import TemplateCard from './TemplateCard';
 import {matchesCatalogQuery} from '@/lib/catalog-search';
 import { Handshake, Briefcase, Users, Wallet, Building2, Home, Car, Heart, Lightbulb, Files, FileText, ShieldAlert, ClipboardList } from 'lucide-react';

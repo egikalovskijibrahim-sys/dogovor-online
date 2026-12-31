@@ -4,7 +4,7 @@ import Link from 'next/link';
 import CounterpartyBook from '@/components/CounterpartyBook';
 import InnLookup from '@/components/InnLookup';
 import {ArrowRight,Check,Download,FileText,LockKeyhole,RotateCcw,AlertCircle,Eye,LoaderCircle,ChevronDown} from 'lucide-react';
-import {basics,partyFields,templates,type Field,type Template,type Values,type Clause,type DocumentContent} from '@/lib/templates';
+import {basics,partyFields,catalogTemplates as templates,type Field,type Template,type Values,type Clause,type DocumentContent} from '@/lib/templates';
 import {fieldRef,choiceRef,activeEditorChoices,type EditorChoice} from '@/lib/service-editor';
 import {contractModel} from '@/lib/contract-models';
 import {paymentTimingWarning} from '@/lib/functional-scenarios';
@@ -356,8 +356,8 @@ export default function Builder({template:t}:{template:Template}){
   sections:cleanSections,
   tables:fields.filter(f=>f.table).map(f=>documentTable(f,values[f.id])),
   ...(hasSupplySpecification&&!byField.has('supply_rows')?{specification:{
-   goods:fieldVal('goods_name'),quantity:[fieldVal('goods_quantity'),fieldVal('goods_unit')].filter(Boolean).join(' '),
-   unitPrice:fieldVal('unit_price')+' руб.',total:fieldVal('price')+' руб.',quality:fieldVal('goods_quality'),
+   goods:fieldVal(byField.has('assortment')?'assortment':'goods_name'),quantity:byField.has('quantity')?fieldVal('quantity'):[fieldVal('goods_quantity'),fieldVal('goods_unit')].filter(Boolean).join(' '),
+   unitPrice:fieldVal('unit_price')+' руб.',total:fieldVal('price')+' руб.',quality:fieldVal(byField.has('quality')?'quality':'goods_quality'),
    term:materialize(choiceRef('term'))
   }}:{}),
   attachments:generatedAttachments(t,answers,choices,values,fieldVal,id=>byField.has(id)),

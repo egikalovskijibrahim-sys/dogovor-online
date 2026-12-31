@@ -24,6 +24,17 @@ with sync_playwright() as p:
         expect(category).to_have_attribute('aria-expanded','true')
         page.reload()
         expect(search).to_have_value('ДКП авто')
+        # A common inflection must find the same storage templates, without duplicate cards.
+        search.fill('хранение')
+        page.wait_for_function("document.querySelectorAll('.catalog-grid a').length >= 30")
+        storage_links=sorted(page.locator('.catalog-grid a').evaluate_all("(els)=>els.map(e=>e.getAttribute('href'))"))
+        expect(page.get_by_role('heading',level=3,name='Договор хранения',exact=True)).to_have_count(1)
+        assert not any(link.endswith('/dogovor-hraneniya/') for link in storage_links),storage_links
+        search.fill('хранения')
+        page.wait_for_function("document.querySelectorAll('.catalog-grid a').length >= 30")
+        assert sorted(page.locator('.catalog-grid a').evaluate_all("(els)=>els.map(e=>e.getAttribute('href'))"))==storage_links
+        search.fill('субподряд')
+        expect(page.get_by_role('heading',level=3,name='Договор субподряда',exact=True)).to_be_visible()
         search.fill('несуществующий договор')
         expect(page.get_by_role('heading',name='Ничего не найдено')).to_be_visible()
         page.get_by_role('button',name='Сбросить фильтры').click()

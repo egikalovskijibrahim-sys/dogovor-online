@@ -9,3 +9,13 @@ assert(!matchesCatalogQuery(car,'несуществующий договор'));
 assert(!matchesCatalogQuery(loan,'авто'));
 assert(normalizeCatalogText('Ёж — договор')==='еж договор');
 console.log('PASS: catalog query normalization, multiple terms, common aliases and no false match');
+
+const storage={slug:'storage-test',title:'Договор хранения имущества',short:'',description:'Приём и возврат вещей',category:'Услуги и работы'};
+const realty={slug:'realty-test',title:'Договор аренды нежилой недвижимости',short:'',description:'',category:'Недвижимость'};
+for(const q of ['хранение','хранения','хранению','хранением','договоры хранения','хран имущества'])assert(matchesCatalogQuery(storage,q),q);
+for(const q of ['аренда недвижимости','аренды недвижимость','недвижимостью'])assert(matchesCatalogQuery(realty,q),q);
+assert(!matchesCatalogQuery(loan,'хранение'));
+assert(!matchesCatalogQuery(storage,'хранительский'));
+assert(matchesCatalogQuery(car,'автомобиля'));
+assert(matchesCatalogQuery(car,'автомобиль'));
+console.log('PASS: common Russian case forms, partial words and aliases');

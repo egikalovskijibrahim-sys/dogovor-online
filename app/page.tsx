@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import {ArrowRight, Zap, ShieldCheck, Download, LockKeyhole, FileText, PenLine, CheckCircle2, ChevronDown} from 'lucide-react';
-import {templates} from '@/lib/templates';
+import {catalogTemplates as templates} from '@/lib/templates';
 import HeroArt from '@/components/HeroArt';
 import HomeSearch from '@/components/HomeSearch';
 import TemplateCard from '@/components/TemplateCard';

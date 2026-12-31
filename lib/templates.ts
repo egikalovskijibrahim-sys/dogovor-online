@@ -577,6 +577,19 @@ icon:'file'
  {slug:'dogovor-sotrudnichestva',title:'Соглашение о сотрудничестве',short:'Сотрудничество',description:'Фиксация направлений и порядка взаимодействия организаций или граждан.',category:'Корпоративные документы',parties:['Участник 1','Участник 2'],icon:'handshake',subjectLabel:'Цель и направления сотрудничества',subjectPlaceholder:'Проект, обязанности и ожидаемые результаты',fields:[f('duties1','Обязанности первого участника','Перечень обязанностей'),f('duties2','Обязанности второго участника','Перечень обязанностей'),f('term','Срок сотрудничества','Период'),f('communication','Порядок взаимодействия','Контакты и обмен информацией')],clauses:[{title:'Предмет сотрудничества',text:'Стороны сотрудничают по следующим направлениям: {{subject}}.'},{title:'Обязанности сторон',text:'Первый участник: {{duties1}}. Второй участник: {{duties2}}.'},{title:'Срок и взаимодействие',text:'Срок: {{term}}. Порядок взаимодействия: {{communication}}.'}]}
 ];
 export const templates:Template[]=[...originalTemplates,...expandedTemplates,...referenceTemplates];
+// These previously published duplicate routes are kept for bookmarks and saved documents.
+// Only their canonical counterparts appear in the public catalogue and sitemap.
+export const legacyTemplateRoutes:Readonly<Partial<Record<string,string>>> = Object.freeze({
+ 'postavka':'dogovor-postavki',
+ 'dogovor-hraneniya':'hranenie',
+ 'perevozka-gruza':'dogovor-perevozki-gruza',
+ 'dogovor-konsultacionnyh-uslug':'dogovor-konsultacii',
+ 'dogovor-podryada-stroitelstvo':'dogovor-stroitelstva',
+ 'reference-001':'prodazha-garazha',
+ 'reference-026':'arenda-zemelnogo-uchastka'
+});
+export const catalogTemplates:Template[]=templates.filter(t=>!Object.hasOwn(legacyTemplateRoutes,t.slug));
+
 export const basics:Field[]=[f('number','Номер договора','1', 'text',false),f('city','Город','Москва'),f('date','Дата договора','','date')];
 export function partyFields(t:Template):Field[]{
  const common=[

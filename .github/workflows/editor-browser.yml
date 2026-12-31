@@ -54,24 +54,29 @@ jobs:
           node --experimental-strip-types tests/model_coverage.mjs
           node --experimental-strip-types tests/scenario_reachability.mjs
           node --experimental-strip-types tests/option_regression.mjs
+          EXPORT_DIR=/tmp/dogovor-direct-replacements node --experimental-strip-types tests/qa_catalog_replacements.mjs
+          EXPORT_DIR=/tmp/dogovor-direct-replacements EXPORT_COUNT=9 python tests/export_quality.py
           python tests/template_coverage.py
           python tests/contact_isolation.py
           python tests/editor_flow.py
           SMOKE_TEMPLATE_SLUGS='reference-138 reference-140 reference-142 reference-143 reference-144 reference-145 reference-146 reference-147 reference-148 reference-149 reference-150 reference-151 reference-152 reference-153 reference-154 reference-155 reference-156 reference-157' VERIFY_EXPORTS=1 python tests/all_contracts.py
           EXPORT_COUNT=18 python tests/export_quality.py
+          TEST_OUTPUT=/tmp/dogovor-replacements SMOKE_TEMPLATE_SLUGS='reference-401 reference-402 reference-403 reference-404 reference-405 reference-406 reference-407' VERIFY_EXPORTS=1 python tests/all_contracts.py
+          EXPORT_DIR=/tmp/dogovor-replacements/all-contracts EXPORT_COUNT=7 python tests/export_quality.py
           EXPORT_DIR=/tmp/dogovor-editor-test/boundaries node --experimental-strip-types tests/qa_export_boundaries.mjs
           EXPORT_DIR=/tmp/dogovor-editor-test/boundaries EXPORT_COUNT=18 python tests/export_quality.py
           EXPORT_DIR=/tmp/dogovor-editor-test/multiparty node --experimental-strip-types tests/qa_export_multiparty.mjs
           EXPORT_DIR=/tmp/dogovor-editor-test/multiparty EXPORT_COUNT=4 python tests/export_quality.py
           python tests/inn_lookup.py
-      - name: Exercise the complete 810-template catalogue
+      - name: Exercise 810 public templates and 7 preserved editor routes
         run: |
           mkdir -p /tmp/full-catalog-preview
           ln -s "$PWD/out" /tmp/full-catalog-preview/dogovor-online
           ln -s "$PWD/out/fonts" /tmp/full-catalog-preview/fonts
           python -m http.server 3101 --bind 127.0.0.1 --directory /tmp/full-catalog-preview &
           trap 'kill $!' EXIT
-          TEST_OUTPUT=/tmp/dogovor-full-catalog VERIFY_EXPORTS=0 python tests/all_contracts.py
+          TEST_OUTPUT=/tmp/dogovor-full-catalog VERIFY_EXPORTS=1 python tests/all_contracts.py
+          EXPORT_DIR=/tmp/dogovor-full-catalog/all-contracts EXPORT_COUNT=817 python tests/export_quality.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
