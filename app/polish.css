@@ -371,15 +371,13 @@ html[data-theme="dark"] .contract-workspace .contract-paper[data-paper-theme="si
   :where(.button,.theme-toggle,.category-btn,.catalog-chip,.contract-option,
     .contract-search-select-trigger,.contract-search-select-option,.quiet-btn,
     .mobile-toggle,.secondary-link,.text-link,.catalog-category-heading,
-    .contract-outline button,.contract-contacts summary,.counterparty-list button)
-    :not(:disabled):hover{
+    .contract-outline button,.contract-contacts summary,.counterparty-list button):not(:disabled):hover{
       filter:brightness(1.075) saturate(1.06);
   }
   :where(.button,.theme-toggle,.category-btn,.catalog-chip,.contract-option,
     .contract-search-select-trigger,.contract-search-select-option,.quiet-btn,
     .mobile-toggle,.secondary-link,.text-link,.catalog-category-heading,
-    .contract-outline button,.contract-contacts summary,.counterparty-list button)
-    :not(:disabled):hover{
+    .contract-outline button,.contract-contacts summary,.counterparty-list button):not(:disabled):hover{
       box-shadow:0 0 0 1px rgba(117,70,245,.10),0 5px 16px var(--brand-glow);
   }
   .button:hover,.button-red:hover{
