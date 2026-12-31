@@ -496,9 +496,33 @@ function vehicleSaleModel(baseFields:Field[]):ContractModel{
  return {fields,choices,sections};
 }
 
+function referenceKind(t:Template):Kind{
+ const s=t.title.toLowerCase();
+ if(s.startsWith('договор купли-продажи')||s.startsWith('договор дарения'))return s.startsWith('договор дарения')?'gift':'sale';
+ if(s.startsWith('договор аренды')||s.startsWith('договор найма')||s.startsWith('договор проката'))return 'rent';
+ if(s.startsWith('договор поставки'))return 'supply';
+ if(s.startsWith('договор перевозки'))return 'cargo';
+ if(s.startsWith('договор хранения'))return 'storage';
+ if(s.startsWith('лицензионный договор'))return 'license';
+ if(s.startsWith('агентский договор')||s.startsWith('договор комиссии')||s.startsWith('договор поручения'))return 'agency';
+ if(s.startsWith('трудовой договор'))return 'employment';
+ if(s.startsWith('акт'))return 'act';
+ if(s.startsWith('доверенность'))return 'authority';
+ if(s.startsWith('расписка'))return 'receipt';
+ if(s.startsWith('дополнительное соглашение'))return 'amendment';
+ if(s.startsWith('соглашение о расторжении'))return 'termination';
+ if(s.startsWith('претензия')||s.startsWith('иск'))return 'claim';
+ if(/согласие|политика|положение|конфиденциаль|неразглаш|cookie|оферта/.test(s))return 'confidential';
+ if(s.startsWith('решение участника'))return 'cooperation';
+ return t.category==='Корпоративные документы'?'cooperation':'service';
+}
+function referenceConfig(t:Template):Config{
+ return {kind:referenceKind(t),title:t.title,specs:t.fields.map(x=>[x.id,x.label,x.placeholder,x.type,x.required===false] as Spec)};
+}
 /** Stable semantic type for downstream rendering; never infer it from the title. */
 export function contractKind(t:Template):Kind|'serviceBase'{
  const expanded=expansionBySlug.get(t.slug);if(expanded)return expanded.kind;
+ if(t.slug.startsWith('reference-'))return referenceKind(t);
  if(t.slug==='okazanie-uslug')return 'serviceBase';
  const config=configs[t.slug];if(!config)throw new Error('Нет индивидуальной схемы: '+t.slug);
  return config.kind;
@@ -506,6 +530,7 @@ export function contractKind(t:Template):Kind|'serviceBase'{
 
 export function contractModel(t:Template):ContractModel{
  const expanded=expansionBySlug.get(t.slug);if(expanded)return expandedContractModel(expanded);
+ if(t.slug.startsWith('reference-')){const config=referenceConfig(t);return completeCatalogJourney(t,config.kind,completeFunctionalScenarios(t,config.kind,enhanceModel(t,config.kind,commonFields(t,config))));}
  if(t.slug==='okazanie-uslug')return completeCatalogJourney(t,'serviceBase',completeFunctionalScenarios(t,'serviceBase',enhanceModel(t,'serviceBase',{fields:serviceFields,choices:serviceChoices,sections:serviceSections})));
  const c=configs[t.slug];if(!c)throw new Error('Нет индивидуальной схемы: '+t.slug);
  if(c.kind==='vehicleSale')return vehicleSaleModel(c.specs.map(field));
