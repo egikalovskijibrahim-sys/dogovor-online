@@ -65,14 +65,17 @@ async def main():
                     await page.wait_for_timeout(300)
                     progress = await page.locator('.contract-progress-top b').inner_text()
                     if progress != '100%':
-                        summary = await page.locator('.contract-progress').inner_text()
-                        empty_fields = await page.locator('.contract-paper input, .contract-paper textarea, .contract-paper select').evaluate_all(
+                        progress_card = page.locator('.contract-progress')
+                        summary = await progress_card.inner_text()
+                        unresolved_fields = await progress_card.get_attribute('data-unresolved-fields')
+                        unresolved_values = await progress_card.get_attribute('data-unresolved-values')
+                        empty_fields = await page.locator('.contract-paper .contract-field input, .contract-paper .contract-field textarea, .contract-paper .contract-field select, .contract-paper .contract-table-editor input').evaluate_all(
                             "(els)=>els.filter(el=>!el.disabled && el.getAttribute('type')!=='hidden' && !String(el.value||'').trim()).map(el=>({id:el.id,label:el.getAttribute('aria-label')||el.getAttribute('placeholder')||'',tag:el.tagName})).slice(0,40)"
                         )
                         pending = await page.locator('.contract-question:not(.party-question):not(.answered)').evaluate_all(
                             "(els)=>els.map(el=>({id:el.id,text:(el.innerText||'').slice(0,140)})).slice(0,30)"
                         )
-                        raise AssertionError(f'Progress {progress}; sidebar={summary!r}; empty_fields={empty_fields!r}; pending={pending!r}')
+                        raise AssertionError(f'Progress {progress}; sidebar={summary!r}; unresolved_fields={unresolved_fields!r}; unresolved_values={unresolved_values!r}; empty_fields={empty_fields!r}; pending={pending!r}')
                     await page.get_by_role('button',name='Предпросмотр').click()
                     final=page.locator('.contract-final')
                     await final.wait_for(timeout=5000)
