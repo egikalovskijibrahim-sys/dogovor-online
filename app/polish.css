@@ -462,3 +462,8 @@ html[data-theme="dark"] .contract-workspace .contract-paper[data-paper-theme="si
     transition:none!important;
   }
 }
+
+/* Keep the mobile editor's final fields and signatures clear of the fixed action bar. */
+@media(max-width:780px){
+  .contract-workspace{padding-bottom:calc(176px + env(safe-area-inset-bottom));}
+}
