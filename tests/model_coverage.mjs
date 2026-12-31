@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const temp=mkdtempSync(join(tmpdir(),'contract-model-'));
 try {
- for(const name of ['templates','expanded-templates','expanded-contract-model','service-editor','contract-models','scenario-options','functional-scenarios','catalog-journeys','document-tables','generated-attachments','party-roster','vehicle-calculations','loan-calculations','vehicle-guide','question-editor-copy']){
+ for(const name of ['templates','reference-templates','expanded-templates','expanded-contract-model','service-editor','contract-models','scenario-options','functional-scenarios','catalog-journeys','document-tables','generated-attachments','party-roster','vehicle-calculations','loan-calculations','vehicle-guide','question-editor-copy']){
   const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/([\w-]+)'/g,"from './$1.ts'");
   writeFileSync(join(temp,name+'.ts'),code);
  }
