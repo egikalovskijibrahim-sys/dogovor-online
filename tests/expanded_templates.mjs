@@ -21,8 +21,8 @@ try{
  const {generatedAttachments}=await load('generated-attachments');
  assert.equal(originalTemplates.length,110);
  assert.equal(expandedTemplates.length,300);
- assert.equal(templates.length,410);
- assert.equal(new Set(templates.map(t=>t.slug)).size,410);
+ assert.equal(templates.length,810);
+ assert.equal(new Set(templates.map(t=>t.slug)).size,810);
  assert.equal(new Set(expandedTemplates.map(t=>t.title)).size,300);
  const oldTitles=new Set(originalTemplates.map(t=>t.title));
  assert(!expandedTemplates.some(t=>oldTitles.has(t.title)), "Repeated title from original catalog");
