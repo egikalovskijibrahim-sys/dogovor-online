@@ -57,7 +57,7 @@ jobs:
           python tests/contact_isolation.py
           python tests/editor_flow.py
           SMOKE_TEMPLATE_SLUGS='reference-138 reference-140 reference-142 reference-143 reference-144 reference-145 reference-146 reference-147 reference-148 reference-149 reference-150 reference-151 reference-152 reference-153 reference-154 reference-155 reference-156 reference-157' VERIFY_EXPORTS=0 python tests/all_contracts.py
-          python tests/export_quality.py
+          EXPORT_COUNT=18 python tests/export_quality.py
           EXPORT_DIR=/tmp/dogovor-editor-test/boundaries node --experimental-strip-types tests/qa_export_boundaries.mjs
           EXPORT_DIR=/tmp/dogovor-editor-test/boundaries EXPORT_COUNT=18 python tests/export_quality.py
           EXPORT_DIR=/tmp/dogovor-editor-test/multiparty node --experimental-strip-types tests/qa_export_multiparty.mjs
