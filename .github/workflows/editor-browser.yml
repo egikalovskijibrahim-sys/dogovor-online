@@ -10,6 +10,7 @@ permissions:
 jobs:
   browser-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -63,6 +64,14 @@ jobs:
           EXPORT_DIR=/tmp/dogovor-editor-test/multiparty node --experimental-strip-types tests/qa_export_multiparty.mjs
           EXPORT_DIR=/tmp/dogovor-editor-test/multiparty EXPORT_COUNT=4 python tests/export_quality.py
           python tests/inn_lookup.py
+      - name: Exercise the complete 810-template catalogue
+        run: |
+          mkdir -p /tmp/full-catalog-preview
+          ln -s "$PWD/out" /tmp/full-catalog-preview/dogovor-online
+          ln -s "$PWD/out/fonts" /tmp/full-catalog-preview/fonts
+          python -m http.server 3101 --bind 127.0.0.1 --directory /tmp/full-catalog-preview &
+          trap 'kill $!' EXIT
+          TEST_OUTPUT=/tmp/dogovor-full-catalog VERIFY_EXPORTS=0 python tests/all_contracts.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
