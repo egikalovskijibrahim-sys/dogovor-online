@@ -1,0 +1,52 @@
+name: Verify PDF and DOCX for all 810 templates
+on:
+  push:
+    branches: [qa/full-catalog-exports-20261231]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  full-catalog-exports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://auth-qa.invalid
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: qa-public
+      BASE_URL: http://127.0.0.1:3101/dogovor-online
+      TEST_OUTPUT: /tmp/dogovor-full-export-qa
+      VERIFY_EXPORTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run build
+      - run: pip install playwright pymupdf
+      - run: python -m playwright install --with-deps chromium
+      - name: Generate DOCX and PDF for each of the 810 templates
+        run: |
+          mkdir -p /tmp/full-export-preview /tmp/full-export-reports
+          ln -s "$PWD/out" /tmp/full-export-preview/dogovor-online
+          ln -s "$PWD/out/fonts" /tmp/full-export-preview/fonts
+          python -m http.server 3101 --bind 127.0.0.1 --directory /tmp/full-export-preview &
+          trap 'kill $!' EXIT
+          python -u tests/all_contracts.py 2>&1 | tee /tmp/full-export-reports/browser.log
+      - name: Validate every export pair, text parity, formatting and page boundaries
+        if: always() && !cancelled()
+        env:
+          EXPORT_DIR: /tmp/dogovor-full-export-qa/all-contracts
+          EXPORT_COUNT: '810'
+        run: |
+          mkdir -p /tmp/full-export-reports
+          python -u tests/export_quality.py 2>&1 | tee /tmp/full-export-reports/export-quality.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-catalog-export-qa-reports
+          path: /tmp/full-export-reports
+          if-no-files-found: warn
