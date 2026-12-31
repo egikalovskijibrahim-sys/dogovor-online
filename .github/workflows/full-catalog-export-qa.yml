@@ -5,6 +5,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+defaults:
+  run:
+    shell: bash
+concurrency:
+  group: full-catalog-export-qa
+  cancel-in-progress: true
 jobs:
   full-catalog-exports:
     runs-on: ubuntu-latest
