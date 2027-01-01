@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const temp=mkdtempSync(join(tmpdir(),'contract-model-'));
 try {
- for(const name of ['templates','reference-templates','expanded-templates','expanded-contract-model','service-editor','contract-models','scenario-options','functional-scenarios','catalog-journeys','document-tables','generated-attachments','party-roster','vehicle-calculations','loan-calculations','vehicle-guide','question-editor-copy']){
+ for(const name of ['templates','reference-templates','expanded-templates','expanded-contract-model','service-editor','contract-models','scenario-options','functional-scenarios','catalog-journeys','document-tables','generated-attachments','party-roster','party-journeys','vehicle-calculations','loan-calculations','vehicle-guide','question-editor-copy']){
   const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/([\w-]+)'/g,"from './$1.ts'");
   writeFileSync(join(temp,name+'.ts'),code);
  }
@@ -23,6 +23,14 @@ try {
  assert.equal(free[1].details['on-payment'],undefined);
  assert.equal(activeEditorChoices(optionConditional,{fee:'paid',transfer:'on-payment'}).length,3);
  const {originalTemplates:templates}=await import(pathToFileURL(join(temp,'templates.ts')).href);
+ const {primaryPartyStatuses,statusOptionText}=await import(pathToFileURL(join(temp,'party-journeys.ts')).href);
+ const premisesStatuses=['Физическое лицо','Самозанятый','Юридическое лицо','Индивидуальный предприниматель'];
+ for(const slug of ['arenda','arenda-ofisa','subarenda-pomeshcheniya']){
+  const template=templates.find(t=>t.slug===slug);assert(template,slug+' template exists');
+  assert.deepEqual(primaryPartyStatuses(template,1,[]),premisesStatuses,slug+' landlord statuses');
+  assert.deepEqual(primaryPartyStatuses(template,2,[]),premisesStatuses,slug+' tenant statuses');
+  assert.equal(statusOptionText(template,1,'Самозанятый'),'Самозанятый гражданин',slug+' self-employed label');
+ }
  const {contractModel}=await import(pathToFileURL(join(temp,'contract-models.ts')).href);
  const {questionContext,editorQuestionTitle,editorOptionLabel,exampleClause,additionalEditorOptions}=await import(pathToFileURL(join(temp,'question-editor-copy.ts')).href);
  const {vehicleTaxTotals,VAT_INCLUDED,VAT_ON_TOP}=await import(pathToFileURL(join(temp,'vehicle-calculations.ts')).href);
