@@ -57,12 +57,22 @@ prefixes={
  'dogovor-porucheniya':'final_agency_frequency catalog_mandate_authority opening_mandate_area',
  'dogovor-komissii':'opening_commission_subject opening_commission_channel term',
  'raspiska-dolga':'receipt_purpose opening_receipt_basis payment_method',
- 'subarenda-pomeshcheniya':'journey_rent_asset_type term premises_owner premises_identity premises_duration premises_extension premises_payment premises_deposit premises_vat premises_utilities premises_meters premises_internet premises_agent premises_equipment premises_repairs premises_use premises_late_transfer premises_late_payment premises_damage premises_late_return premises_termination premises_notices premises_sublease_consent premises_disputes',
+ 
  'dogovor-zaloga':'opening_pledge_kind catalog_pledge_basis term pledge_possession final_pledge_substitute final_pledge_scope final_pledge_other_rights',
  'dogovor-rassrochki':'opening_debt_origin opening_debt_past_charges review_debt_term installment_table final_debt_interest payment_method final_debt_allocation review_debt_overdue',
  'remont-avtomobilya':'opening_auto_repair_kind third opening_auto_repair_site opening_auto_repair_transfer term opening_work_materials',
  'remont-tehniki':'adapt_digital_stages third opening_work_materials term',
  'partnerstvo':'semantic_coop_goal final_coop_contributions coop_decisions final_coop_authority final_coop_territory coop_profit final_coop_cost_limit final_coop_marketing final_coop_admin final_coop_distribution opening_coop_governance',
+}
+required_choices={
+ 'subarenda-pomeshcheniya':[
+  'term','transfer','transfer_docs','specific_condition','contract_force','final_validity','final_appendix',
+  'premises_owner','premises_identity','premises_duration','premises_extension','premises_payment',
+  'premises_deposit','premises_vat','premises_utilities','premises_meters','premises_internet',
+  'premises_agent','premises_equipment','premises_repairs','premises_use','premises_sublease_consent',
+  'premises_late_transfer','premises_late_payment','premises_damage','premises_late_return',
+  'premises_termination','premises_notices','premises_disputes'
+ ]
 }
 def card(p,id):return p.locator('#choice_'+id)
 def pick(p,id,value):
@@ -86,6 +96,9 @@ with sync_playwright() as pw:
             expected=prefixes[slug].split()
             got=p.locator('.contract-question:not(.party-question)').evaluate_all("(els)=>els.map(e=>e.id.replace('choice_',''))")
             assert got[:len(expected)]==expected,(slug,got,expected)
+        if slug in required_choices:
+            missing=[qid for qid in required_choices[slug] if qid not in got]
+            assert not missing,(slug,'missing required questions',missing,'actual',got)
         if slug=='dogovor-postavki':
             expect(card(p,'supply_list')).to_have_count(0)
             pick(p,'supply_goods_kind','Готовые изделия');expect(card(p,'supply_list')).to_have_count(0)
