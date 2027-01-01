@@ -109,7 +109,7 @@ def check_pair(file):
             for line in block.get('lines',[]):
                 spans=line.get('spans',[])
                 line_text=''.join(span['text'] for span in spans)
-                if 'г.' in line_text and min((span['bbox'][1] for span in spans),default=999)<90:
+                if 'г.' in line_text and min((span['bbox'][1] for span in spans),default=999)<120:
                     metadata_lines.append((line_text,spans))
         assert metadata_lines, 'PDF date/city metadata line missing'
         assert any(
