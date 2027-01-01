@@ -104,19 +104,16 @@ def check_pair(file):
         if file.stem.startswith('boundary-') and 'Проверочное приложение выдачи' in full_word:
             assert any('Проверочное приложение выдачи' in ' '.join(t.split()) and 'Назначение' in t for t in texts), 'short table row split across pages'
         assert all(t.strip() for t in texts)
-        metadata_lines=[]
+        metadata_spans=[]
         for block in pdf[0].get_text('dict')['blocks']:
             for line in block.get('lines',[]):
-                spans=line.get('spans',[])
-                line_text=''.join(span['text'] for span in spans)
-                if 'г.' in line_text and min((span['bbox'][1] for span in spans),default=999)<120:
-                    metadata_lines.append((line_text,spans))
-        assert metadata_lines, 'PDF date/city metadata line missing'
-        assert any(
-            min(span['bbox'][0] for span in spans) <= 90
-            and max(span['bbox'][2] for span in spans) >= pdf[0].rect.width-48
-            for _,spans in metadata_lines
-        ), 'PDF date/city metadata is not aligned left/right on one line'
+                for span in line.get('spans',[]):
+                    if span['text'].strip() and span['bbox'][1]<120:
+                        metadata_spans.append(span)
+        left_date=[span for span in metadata_spans if span['bbox'][0]<=90]
+        right_city=[span for span in metadata_spans if 'г.' in span['text'] and span['bbox'][2]>=pdf[0].rect.width-48]
+        assert left_date and right_city, 'PDF date/city metadata line missing'
+        assert any(abs(left['bbox'][1]-right['bbox'][1])<=2 for left in left_date for right in right_city), 'PDF date and city must share one baseline with opposite alignment'
         pdf_text = '\n'.join(texts)
         assert '₽' not in full_word and '₽' not in pdf_text
         assert 'руб..' not in full_word and 'руб..' not in pdf_text
