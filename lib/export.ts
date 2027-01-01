@@ -11,13 +11,13 @@ const twip=(mm:number)=>Math.round(mm*MM_TO_TWIP);
 const printable=(text:string)=>text.replace(/(\d)[ \u00a0]*₽\.?/g,'$1 руб.').replace(/₽\.?/g,'руб.');
 // Older drafts stored city and date in one string. Normalize them for both exports.
 function splitDocumentMeta(meta:string){
- const parts=meta.trim().split(/\\s{2,}/).filter(Boolean);
+ const parts=meta.trim().split(/\s{2,}/).filter(Boolean);
  if(parts.length>=2){
   const left=parts[0].trim(),right=parts.slice(1).join(' ').trim();
-  if(/^г\\./i.test(left))return {date:right,city:left};
-  if(/^г\\./i.test(right))return {date:left,city:right};
+  if(/^г\./i.test(left))return {date:right,city:left};
+  if(/^г\./i.test(right))return {date:left,city:right};
  }
- return /^г\\./i.test(meta.trim())?{date:'',city:meta.trim()}:{date:meta.trim(),city:''};
+ return /^г\./i.test(meta.trim())?{date:'',city:meta.trim()}:{date:meta.trim(),city:''};
 }
 const signatureGroups=<T,>(items:T[]):T[][]=>Array.from({length:Math.ceil(items.length/2)},(_,i)=>items.slice(i*2,i*2+2));
 const signatureLines=(s:DocumentContent['signatures'][number])=>[
