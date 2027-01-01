@@ -57,7 +57,7 @@ prefixes={
  'dogovor-porucheniya':'final_agency_frequency catalog_mandate_authority opening_mandate_area',
  'dogovor-komissii':'opening_commission_subject opening_commission_channel term',
  'raspiska-dolga':'receipt_purpose opening_receipt_basis payment_method',
- 'subarenda-pomeshcheniya':'catalog_subrent_consent term',
+ 'subarenda-pomeshcheniya':'term transfer transfer_docs specific_condition contract_force final_validity final_appendix premises_owner premises_identity',
  'dogovor-zaloga':'opening_pledge_kind catalog_pledge_basis term pledge_possession final_pledge_substitute final_pledge_scope final_pledge_other_rights',
  'dogovor-rassrochki':'opening_debt_origin opening_debt_past_charges review_debt_term installment_table final_debt_interest payment_method final_debt_allocation review_debt_overdue',
  'remont-avtomobilya':'opening_auto_repair_kind third opening_auto_repair_site opening_auto_repair_transfer term opening_work_materials',
