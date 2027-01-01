@@ -13,7 +13,7 @@ const printable=(text:string)=>text.replace(/(\d)[ \u00a0]*₽\.?/g,'$1 руб.'
 // the deliberate whitespace separator so both exports can align them cleanly.
 function splitDocumentMeta(meta:string){
  const match=meta.match(/^\\s*(г\\.\\s*.*?)\\s{2,}(.+?)\\s*$/);
- return match?{city:match[1].trim(),date:match[2].trim()}:{city:meta.trim(),date:''};
+ return match?{date:match[2].trim(),city:match[1].trim()}:{date:'',city:meta.trim()};
 }
 const signatureGroups=<T,>(items:T[]):T[][]=>Array.from({length:Math.ceil(items.length/2)},(_,i)=>items.slice(i*2,i*2+2));
 const signatureLines=(s:DocumentContent['signatures'][number])=>[
@@ -88,8 +88,8 @@ export async function exportDocx(content:DocumentContent,name:string){
   tabStops:[{type:TabStopType.RIGHT,position:twip(PAGE.width-PAGE.left-PAGE.right)}],
   spacing:{after:100,line:360},
   children:[
-   new TextRun({text:printable(meta.city),font:'Times New Roman',size:BODY_PT*2,color:'000000'}),
-   ...(meta.date?[new TextRun({text:'\\t'+printable(meta.date),font:'Times New Roman',size:BODY_PT*2,color:'000000'})]:[])
+   new TextRun({text:printable(meta.date),font:'Times New Roman',size:BODY_PT*2,color:'000000'}),
+   ...(meta.city?[new TextRun({text:'\\t'+printable(meta.city),font:'Times New Roman',size:BODY_PT*2,color:'000000'})]:[])
   ]
  });
  const cell=(lines:string[])=>new TableCell({
@@ -245,8 +245,8 @@ export async function exportPdf(content:DocumentContent,name:string){
   ensure(h);
   style(BODY_PT);
   const baseline=y+BODY_PT*25.4/72;
-  pdf.text(printable(meta.city),PAGE.left,baseline);
-  if(meta.date)pdf.text(printable(meta.date),PAGE.width-PAGE.right,baseline,{align:'right'});
+  if(meta.date)pdf.text(printable(meta.date),PAGE.left,baseline);
+  if(meta.city)pdf.text(printable(meta.city),PAGE.width-PAGE.right,baseline,{align:'right'});
   y+=h+1;
  }
  function columns(groups:string[][],heading:string){
