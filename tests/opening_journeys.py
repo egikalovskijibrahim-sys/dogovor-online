@@ -92,9 +92,10 @@ with sync_playwright() as pw:
             for side,expected in [(1,a),(2,b)]:
                 actual=p.locator('#status'+str(side)+' input[type=radio]').evaluate_all('(els)=>els.map(e=>e.value)')
                 assert actual==expected,(slug,side,actual,expected)
+        if slug in prefixes or slug in required_choices:
+            got=p.locator('.contract-question:not(.party-question)').evaluate_all("(els)=>els.map(e=>e.id.replace('choice_',''))")
         if slug in prefixes:
             expected=prefixes[slug].split()
-            got=p.locator('.contract-question:not(.party-question)').evaluate_all("(els)=>els.map(e=>e.id.replace('choice_',''))")
             assert got[:len(expected)]==expected,(slug,got,expected)
         if slug in required_choices:
             missing=[qid for qid in required_choices[slug] if qid not in got]
