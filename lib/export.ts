@@ -95,7 +95,7 @@ export async function exportDocx(content:DocumentContent,name:string){
    spacing:{after:100,line:360},
    children:[
     new TextRun({text:printable(content.metaLeft||''),font:'Times New Roman',size:BODY_PT*2,color:'000000'}),
-    new TextRun({text:'\\t',font:'Times New Roman',size:BODY_PT*2,color:'000000'}),
+    new TextRun({text:'\t',font:'Times New Roman',size:BODY_PT*2,color:'000000'}),
     new TextRun({text:printable(content.metaRight||''),font:'Times New Roman',size:BODY_PT*2,color:'000000'})
    ]
   }):p(content.meta,false,false,BODY_PT,false),
