@@ -63,7 +63,7 @@ function getSpec(content:DocumentContent){
 export async function exportDocx(content:DocumentContent,name:string){
  const {
   Document,Packer,Paragraph,TextRun,AlignmentType,
-  Table,TableRow,TableCell,WidthType,PageBreak,TabStopType
+  Table,TableRow,TableCell,WidthType,PageBreak,BorderStyle
  }=await import('docx');
 
  const p=(text:string,bold=false,center=false,size=BODY_PT,body=!bold&&!center)=>
@@ -89,15 +89,14 @@ export async function exportDocx(content:DocumentContent,name:string){
 
  const children:(InstanceType<typeof Paragraph>|InstanceType<typeof Table>)[]=[
   p(content.title.toUpperCase(),true,true,16),
-  (content.metaLeft||content.metaRight)?new Paragraph({
-   alignment:AlignmentType.LEFT,
-   tabStops:[{type:TabStopType.RIGHT,position:twip(PAGE.width-PAGE.left-PAGE.right)}],
-   spacing:{after:100,line:360},
-   children:[
-    new TextRun({text:printable(content.metaLeft||''),font:'Times New Roman',size:BODY_PT*2,color:'000000'}),
-    new TextRun({text:'\t',font:'Times New Roman',size:BODY_PT*2,color:'000000'}),
-    new TextRun({text:printable(content.metaRight||''),font:'Times New Roman',size:BODY_PT*2,color:'000000'})
-   ]
+  (content.metaLeft||content.metaRight)?new Table({
+   width:{size:twip(PAGE.width-PAGE.left-PAGE.right),type:WidthType.DXA},
+   columnWidths:[twip((PAGE.width-PAGE.left-PAGE.right)/2),twip((PAGE.width-PAGE.left-PAGE.right)/2)],
+   borders:{top:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},bottom:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},left:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},right:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},insideVertical:{style:BorderStyle.NIL,size:0,color:'FFFFFF'}},
+   rows:[new TableRow({children:[
+    new TableCell({width:{size:twip((PAGE.width-PAGE.left-PAGE.right)/2),type:WidthType.DXA},margins:{top:0,bottom:0,left:0,right:0},borders:{top:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},bottom:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},left:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},right:{style:BorderStyle.NIL,size:0,color:'FFFFFF'}},children:[new Paragraph({spacing:{after:100,line:360},children:[new TextRun({text:printable(content.metaLeft||''),font:'Times New Roman',size:BODY_PT*2,color:'000000'})]})]}),
+    new TableCell({width:{size:twip((PAGE.width-PAGE.left-PAGE.right)/2),type:WidthType.DXA},margins:{top:0,bottom:0,left:0,right:0},borders:{top:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},bottom:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},left:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},right:{style:BorderStyle.NIL,size:0,color:'FFFFFF'}},children:[new Paragraph({alignment:AlignmentType.RIGHT,spacing:{after:100,line:360},children:[new TextRun({text:printable(content.metaRight||''),font:'Times New Roman',size:BODY_PT*2,color:'000000'})]})]})
+   ]})]
   }):p(content.meta,false,false,BODY_PT,false),
   ...content.intro.split('\n').map(line=>p(line))
  ];
