@@ -466,9 +466,9 @@ export default function Builder({template:t}:{template:Template}){
  async function download(type:'pdf'|'docx',blankDoc=false){
   if(blankDoc&&!canDownloadBlank){setMessage('Выберите статусы сторон и все условия, чтобы скачать бланк.');focusIssue(unresolved.filter(id=>id.startsWith('choice_')||id.startsWith('status')));return;}
   if(!blankDoc&&!complete){review();return;}if(busy)return;
-  if(type==='pdf'){setConditionsOnly(false);setPreview(true);setErrors([]);setMessage('Выберите «Сохранить как PDF» в окне печати.');setPrintPending(true);return;}
+  if(type==='pdf'&&/Win/i.test(navigator.platform)){setConditionsOnly(false);setPreview(true);setErrors([]);setMessage('Выберите «Сохранить как PDF» в окне печати.');setPrintPending(true);return;}
   setBusy(type);setMessage('');
-  try{const exp=await import('@/lib/export');await exp.exportDocx(content,t.slug+(blankDoc&&!complete?'-blank':''));if(blankDoc&&!complete){setMessage('Бланк со свободными полями скачан. Заполните его в Word перед использованием.');return;}try{persist();setMessage('Файл сформирован. Документ сохранён в «Мои документы».');}catch{setMessage('Файл сформирован, но не удалось сохранить документ в кабинете.');}}
+  try{const exp=await import('@/lib/export');await(type==='pdf'?exp.exportPdf(content,t.slug):exp.exportDocx(content,t.slug+(blankDoc&&!complete?'-blank':'')));if(blankDoc&&!complete){setMessage('Бланк со свободными полями скачан. Заполните его в Word перед использованием.');return;}try{persist();setMessage('Файл сформирован. Документ сохранён в «Мои документы».');}catch{setMessage('Файл сформирован, но не удалось сохранить документ в кабинете.');}}
   catch(e){console.error(e);setMessage('Не удалось сформировать файл. Попробуйте ещё раз.');}
   finally{setBusy(null);}
  }
