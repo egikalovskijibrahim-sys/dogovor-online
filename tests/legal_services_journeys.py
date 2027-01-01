@@ -162,8 +162,12 @@ with sync_playwright() as pw:
     pick(p,'legal_authority','Нет');expect(p.locator('#legal_authority_scope')).to_have_count(0)
     pick(p,'contract_notice',CUSTOM);card(p,'contract_notice').locator('textarea.contract-custom').fill('Передача через согласованный кабинет.')
     preview_export(p,'legal-usd-custom',['1000','400','600','Передача через согласованный кабинет'],['20000','30000','Нотариальные расходы','Скрытая инстанция'])
-    p.wait_for_function("""() => { for(let i=0;i<localStorage.length;i++){ const v=localStorage.getItem(localStorage.key(i))||''; if(v.includes('"legalServicesSchemaVersion":1')&&v.includes('"legal_advance_usd":"400"')&&v.includes('"legal_balance_usd":"600"')) return true; } return false; }""")
-    p.reload(wait_until='domcontentloaded');p.get_by_text('Черновик сохраняется автоматически').wait_for()
+    p.get_by_role('button',name='Сохранить документ',exact=True).click()
+    expect(p.get_by_text('Документ сохранён в «Мои документы».')).to_be_visible()
+    document_id=p.evaluate("""() => { for(let i=0;i<localStorage.length;i++){ try{const v=JSON.parse(localStorage.getItem(localStorage.key(i))||'null'); if(v?.documentId&&v?.values?.legal_advance_usd==='400'&&v?.values?.legal_balance_usd==='600') return v.documentId;}catch{} } return null; }""")
+    assert document_id,'saved legal-services document id not found'
+    p.goto(p.url.split('?')[0]+'?document='+document_id,wait_until='domcontentloaded')
+    p.get_by_text('Черновик сохраняется автоматически').wait_for()
     expect(p.locator('#legal_advance_usd')).to_have_value('400')
     expect(card(p,'contract_notice').locator('textarea.contract-custom')).to_have_value('Передача через согласованный кабинет.')
     assert not errors,errors
