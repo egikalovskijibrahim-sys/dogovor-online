@@ -285,7 +285,7 @@ export function completeCatalogJourney(t:Template,kind:string,m:ContractModel):C
  if(['arenda','arenda-ofisa','subarenda-pomeshcheniya'].includes(t.slug)){
   const legacy=new Set([
    'final_rent_ownership','final_rent_extension','final_rent_utilities','final_rent_meter','final_rent_internet',
-   'catalog_rent_broker','maintenance','rent_improvements','adapt_rent_return',
+   'catalog_rent_broker','catalog_subrent_consent','maintenance','rent_improvements','adapt_rent_return',
    'final_rent_transfer_delay','final_rent_pay_delay','final_rent_damage','final_rent_return_delay',
    'contract_end','contract_notice'
   ]);
