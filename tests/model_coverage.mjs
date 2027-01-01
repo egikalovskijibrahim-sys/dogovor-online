@@ -177,8 +177,9 @@ try {
  const supplyNew=contractModel(templates.find(t=>t.slug==='dogovor-postavki'));
  assert.deepEqual(activeEditorChoices(supplyNew.choices,{supply_goods_kind:'Ассортимент в спецификации'},{},true).find(q=>q.id==='supply_list').options,['Таблица нескольких позиций']);
  const subrent=contractModel(templates.find(t=>t.slug==='subarenda-pomeshcheniya'));
- assert(!activeEditorChoices(subrent.choices,{},{},true).some(q=>q.id==='final_rent_ownership'));
- assert.deepEqual(activeEditorChoices(subrent.choices,{},{},false).find(q=>q.id==='final_rent_ownership').options,['Иное подтверждённое основание']);
+ const subrentQuestions=activeEditorChoices(subrent.choices,{},{},false);
+ assert(!subrentQuestions.some(q=>q.id==='final_rent_ownership'));
+ assert.deepEqual(subrentQuestions.find(q=>q.id==='premises_owner').options,['Да','Нет']);
  for(const slug of ['licenzionny-dogovor','dogovor-sublicenzii','franshiza']){
   const license=contractModel(templates.find(t=>t.slug===slug));
   assert(!license.fields.some(f=>f.id==='territory'));
