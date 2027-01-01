@@ -319,7 +319,7 @@ export async function exportPdf(content:DocumentContent,name:string){
   style(BODY_PT);
   const baseline=y+BODY_PT*25.4/72;
   if(content.metaLeft)pdf.text(printable(content.metaLeft),PAGE.left,baseline);
-  if(content.metaRight)pdf.text(printable(content.metaRight),PAGE.width-PAGE.right,baseline,{align:'right'});
+  if(content.metaRight){const city=printable(content.metaRight);pdf.text(city,PAGE.width-PAGE.right-pdf.getTextWidth(city),baseline);}
   y+=lineHeight(BODY_PT);
  }else paragraph(content.meta,BODY_PT,false,false,false);
  paragraph(content.intro);
