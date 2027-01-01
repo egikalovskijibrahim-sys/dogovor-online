@@ -16,7 +16,6 @@ const knownBlocked=new Set([
  'franshiza/final_license_object/Средство индивидуализации',
  'franshiza/final_license_object/Другой объект',
  'franshiza/rights_price/Без отдельной платы',
- 'subarenda-pomeshcheniya/final_rent_ownership/Право собственности'
 ]);
 const domain=q=>q?[undefined,...q.options,...(q.omit?[OMIT]:[]),...(q.custom!==false?[CUSTOM]:[])]:[undefined];
 const allowed=(q,a)=>q.options.includes(a)||(a===OMIT&&q.omit)||(a===CUSTOM&&q.custom!==false);
