@@ -2233,7 +2233,7 @@
         "date": "2027-01-01",
         "source": "Shared premises model based on the reviewed premises-rental reference; independent source comparison pending",
         "currentQuestionGroups": 33,
-        "currentExplicitOptions": 144,
+        "currentExplicitOptions": 98,
         "addedQuestionIds": [
           "premises_owner",
           "premises_identity",
@@ -2869,8 +2869,8 @@
       "followUp": {
         "date": "2027-01-01",
         "source": "Shared premises model based on the reviewed premises-rental reference; independent source comparison pending",
-        "currentQuestionGroups": 34,
-        "currentExplicitOptions": 146,
+        "currentQuestionGroups": 33,
+        "currentExplicitOptions": 98,
         "addedQuestionIds": [
           "premises_owner",
           "premises_identity",
@@ -3568,7 +3568,7 @@
         "date": "2027-01-01",
         "source": "https://dogovor.ru/contracts/view/dogovor-arendy-pomeshcheniya",
         "currentQuestionGroups": 33,
-        "currentExplicitOptions": 146,
+        "currentExplicitOptions": 100,
         "addedQuestionIds": [
           "premises_owner",
           "premises_identity",
