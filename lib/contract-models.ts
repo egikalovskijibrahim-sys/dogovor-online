@@ -159,7 +159,11 @@ const penalty=()=>question('penalty','Дополнительная догово�
  ['Пени','Размер и порядок начисления пени: '+r('penalty_terms')+'.',[p('penalty_terms','Размер, основание и предел начисления')]],
  ['Штраф','Штраф согласован в следующем размере и случаях: '+r('penalty_terms')+'.',[p('penalty_terms','Размер и условия штрафа')]]
 ],true);
-const disputes=()=>question('disputes','Порядок урегулирования разногласий',[
+const disputes=(premises=false)=>premises?question('premises_disputes','Срок рассмотрения претензии',[
+ ['10 календарных дней','Споры и разногласия разрешаются в досудебном порядке путём направления письменной претензии. Срок её рассмотрения составляет 10 календарных дней с момента получения. Если урегулировать спор не удалось, он передаётся на рассмотрение суда в соответствии с законодательством Российской Федерации.'],
+ ['10 рабочих дней','Споры и разногласия разрешаются в досудебном порядке путём направления письменной претензии. Срок её рассмотрения составляет 10 рабочих дней с момента получения. Если урегулировать спор не удалось, он передаётся на рассмотрение суда в соответствии с законодательством Российской Федерации.'],
+ ['Свой вариант','Срок рассмотрения письменной претензии составляет '+r('premises_claim_days')+' с момента получения; далее спор разрешается в установленном законом порядке.',[p('premises_claim_days','Срок рассмотрения претензии')]]
+]):question('disputes','Порядок урегулирования разногласий',[
  ['Переговоры','Стороны стремятся разрешить разногласия переговорами, далее применяется установленный законом порядок.'],
  ['Письменная претензия','Срок рассмотрения письменной претензии — '+r('claim_days')+'. Далее применяется установленный законом порядок.',[p('claim_days','Срок рассмотрения')]]
 ],true);
@@ -170,6 +174,7 @@ function commonFields(t:Template,c:Config):ContractModel {
  const kind=c.kind;
  const sale=['sale','vehicleSale','gift','vehicleGift','exchange','supply','preliminary'].includes(kind);
  const rent=['rent','housing','vehicleRent','freeUse','storage'].includes(kind);
+ const premisesRent=['arenda','arenda-ofisa','subarenda-pomeshcheniya'].includes(t.slug);
  const service=['work','service','digital','education','cargo'].includes(kind);
  const forms=['claim','act','receipt','authority','amendment','termination','installment','settlement'].includes(kind);
  const special=c.specific?question('specific_condition',c.specific[0],[
@@ -233,7 +238,6 @@ function commonFields(t:Template,c:Config):ContractModel {
  }
  if(rent){
   add(kind==='storage'?'Срок хранения и выдача':'Срок и передача',terms(),transfer(),docs());
-  const premisesRent=['arenda','arenda-ofisa','subarenda-pomeshcheniya'].includes(t.slug);
   if(premisesRent){
    add('Право сдачи помещения и его описание',
     question('premises_owner','Является ли арендодатель собственником помещения?',[
@@ -413,7 +417,7 @@ function commonFields(t:Template,c:Config):ContractModel {
  if(special&&kind!=='claim')add('Особые условия исполнения',special);
  if(!forms&&kind!=='employment'&&kind!=='remoteEmployment'){
   if(!choices.some(q=>q.id==='penalty'))add('Ответственность',penalty());
-  add('Разногласия и уведомления',disputes());
+  add('Разногласия и уведомления',disputes(premisesRent));
  }
  if(kind==='supply'){
   // Earlier catalog drafts use assortment/quantity/quality. Preserve their
