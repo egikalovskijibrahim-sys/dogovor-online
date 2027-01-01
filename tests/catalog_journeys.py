@@ -196,10 +196,10 @@ with sync_playwright() as p:
             choose(page,'catalog_digital_author','Исполнитель организует создание')
             exports(page,slug,['Вид результата','веб-сайт','привлечённые авторы'])
         elif slug=='arenda':
-            choose(page,'catalog_rent_broker','Комиссия согласована')
-            page.locator('#catalog_rent_broker_terms').fill('Согласованная проверочная комиссия')
-            choose(page,'final_rent_internet','Платит арендатор')
-            exports(page,slug,['Согласованная проверочная комиссия','интернет оплачивает арендатор'])
+            choose(page,'premises_agent','Да (50% от арендной платы)')
+            page.locator('#premises_agent_terms').fill('Согласованная проверочная комиссия')
+            choose(page,'premises_internet','Арендатор')
+            exports(page,slug,['Согласованная проверочная комиссия','Услуги интернет-провайдера оплачивает арендатор'])
         elif slug=='podryad':
             choose(page,'catalog_work_permit','Необходимое разрешение имеется')
             page.locator('#catalog_work_permit_number').fill('Согласованное проверочное разрешение')
@@ -222,6 +222,8 @@ with sync_playwright() as p:
             exports(page,slug,['Контрольное кредитное условие'])
         elif slug=='subarenda-pomeshcheniya':
             expect(card(page,'final_rent_ownership')).to_have_count(0)
+            expect(card(page,'premises_sublease_consent')).to_have_count(1)
+            expect(card(page,'premises_disputes')).to_have_count(1)
         elif slug=='dogovor-sublicenzii':
             choose(page,'catalog_license_territory','Иная согласованная территория')
             page.locator('#territory').fill('Скрытая прежняя территория')
