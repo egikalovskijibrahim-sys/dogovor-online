@@ -11,7 +11,7 @@ const t={slug:'partnerstvo',parties:['Участник 1','Участник 2']}
 for(const count of [3,4,6,10]){
  const roster=partyRoster(t,{party_count:String(count)});
  if(roster.length!==count||roster.at(-1).side!==count)throw new Error('Incorrect roster');
- const content={title:'Тест многостороннего документа',meta:'г. Казань 28.12.2026',intro:'Участники согласовали условия.',sections:[{title:'Вклады',text:roster.map(({side})=>'Уникальный вклад участника '+side+'.').join('\n')}],signatures:roster.map(({side,label})=>({label,name:'Уникальное имя '+side,requisites:'Адрес: специальный адрес '+side+'\nПаспорт: специальный документ '+side}))};
+ const content={title:'Тест многостороннего документа',meta:'г. Казань 28.12.2026',metaLeft:'28.12.2026',metaRight:'г. Казань',intro:'Участники согласовали условия.',sections:[{title:'Вклады',text:roster.map(({side})=>'Уникальный вклад участника '+side+'.').join('\n')}],signatures:roster.map(({side,label})=>({label,name:'Уникальное имя '+side,requisites:'Адрес: специальный адрес '+side+'\nПаспорт: специальный документ '+side}))};
  const name='parties-'+count;await exportDocx(content,name);await saved;await exportPdf(content,folder+'/'+name);
 }
 console.log('Four pairs with 3, 4, 6 and 10 signatures generated');
