@@ -2187,7 +2187,7 @@
       "title": "Договор аренды офиса",
       "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-ofisa",
       "match": "same-purpose",
-      "referenceReopened": true,
+      "referenceReopened": false,
       "questionsBefore": 28,
       "questionsAfter": 30,
       "optionsBefore": 73,
@@ -2231,7 +2231,7 @@
       "status": "second-pass model changed",
       "followUp": {
         "date": "2027-01-01",
-        "source": "https://dogovor.ru/contracts/view/dogovor-arendy-ofisa",
+        "source": "Shared premises model based on the reviewed premises-rental reference; independent source comparison pending",
         "currentQuestionGroups": 50,
         "currentExplicitOptions": 165,
         "addedQuestionIds": [
@@ -2256,7 +2256,7 @@
           "premises_termination",
           "premises_notices"
         ],
-        "coverage": "Visible public form compared; rental branches tested in browser with DOCX and PDF exports. This is functional QA, not a legal-completeness certification."
+        "coverage": "Shared premises model applied and browser-tested with DOCX/PDF exports; this template's own reference has not been independently re-opened in this follow-up."
       }
     },
     {
@@ -2823,7 +2823,7 @@
       "title": "Договор субаренды помещения",
       "reference": "https://dogovor.ru/contracts/view/dogowor-subarendy-nezhilogo-pomeshcheniya",
       "match": "same-purpose",
-      "referenceReopened": true,
+      "referenceReopened": false,
       "questionsBefore": 28,
       "questionsAfter": 30,
       "optionsBefore": 73,
@@ -2867,7 +2867,7 @@
       "status": "second-pass model changed",
       "followUp": {
         "date": "2027-01-01",
-        "source": "https://dogovor.ru/contracts/view/dogowor-subarendy-nezhilogo-pomeshcheniya",
+        "source": "Shared premises model based on the reviewed premises-rental reference; independent source comparison pending",
         "currentQuestionGroups": 51,
         "currentExplicitOptions": 167,
         "addedQuestionIds": [
@@ -2893,7 +2893,7 @@
           "premises_notices",
           "premises_sublease_consent"
         ],
-        "coverage": "Visible public form compared; rental branches tested in browser with DOCX and PDF exports. This is functional QA, not a legal-completeness certification."
+        "coverage": "Shared premises model applied and browser-tested with DOCX/PDF exports; this template's own reference has not been independently re-opened in this follow-up."
       }
     },
     {
@@ -3589,7 +3589,7 @@
           "premises_termination",
           "premises_notices"
         ],
-        "coverage": "Visible public form compared; rental branches tested in browser with DOCX and PDF exports. This is functional QA, not a legal-completeness certification."
+        "coverage": "Visible public form compared; rental branches tested in browser with DOCX and PDF exports. Functional QA only, not a legal-completeness certification."
       }
     },
     {
