@@ -201,6 +201,10 @@ with sync_playwright() as p:
             choose(page,'catalog_digital_author','Исполнитель организует создание')
             exports(page,slug,['Вид результата','веб-сайт','привлечённые авторы'])
         elif slug=='arenda':
+            expect(card(page,'final_rent_ownership')).to_have_count(0)
+            expect(card(page,'final_rent_extension')).to_have_count(0)
+            expect(card(page,'final_rent_internet')).to_have_count(0)
+            expect(card(page,'catalog_rent_broker')).to_have_count(0)
             choose(page,'premises_agent','Да (50% от арендной платы)')
             page.locator('#premises_agent_terms').fill('Согласованная проверочная комиссия')
             choose(page,'premises_internet','Арендатор')
@@ -227,6 +231,7 @@ with sync_playwright() as p:
             exports(page,slug,['Контрольное кредитное условие'])
         elif slug=='subarenda-pomeshcheniya':
             expect(card(page,'final_rent_ownership')).to_have_count(0)
+            expect(card(page,'catalog_subrent_consent')).to_have_count(0)
             expect(card(page,'premises_sublease_consent')).to_have_count(1)
             expect(card(page,'premises_disputes')).to_have_count(1)
         elif slug=='dogovor-sublicenzii':
