@@ -171,5 +171,5 @@ with sync_playwright() as pw:
     expect(p.locator('#legal_advance_usd')).to_have_value('400')
     expect(card(p,'contract_notice').locator('textarea.contract-custom')).to_have_value('Передача через согласованный кабинет.')
     assert not errors,errors
-    print('PASS legal services: 16 ordered groups, 63 answers, branch-specific fields, 3 PDF/DOCX pairs and draft reload')
+    print('PASS legal services: 16 ordered groups, 63 answers, branch-specific fields, 3 PDF/DOCX pairs and saved-document reopen')
     browser.close()
