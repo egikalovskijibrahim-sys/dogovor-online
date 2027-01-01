@@ -9,6 +9,16 @@ const twip=(mm:number)=>Math.round(mm*MM_TO_TWIP);
 // Liberation Serif lacks U+20BD. Preserve the currency in both download
 // formats instead of silently dropping the symbol in PDF.
 const printable=(text:string)=>text.replace(/(\d)[ \u00a0]*₽\.?/g,'$1 руб.').replace(/₽\.?/g,'руб.');
+// Older drafts stored city and date in one string. Normalize them for both exports.
+function splitDocumentMeta(meta:string){
+ const parts=meta.trim().split(/\\s{2,}/).filter(Boolean);
+ if(parts.length>=2){
+  const left=parts[0].trim(),right=parts.slice(1).join(' ').trim();
+  if(/^г\\./i.test(left))return {date:right,city:left};
+  if(/^г\\./i.test(right))return {date:left,city:right};
+ }
+ return /^г\\./i.test(meta.trim())?{date:'',city:meta.trim()}:{date:meta.trim(),city:''};
+}
 const signatureGroups=<T,>(items:T[]):T[][]=>Array.from({length:Math.ceil(items.length/2)},(_,i)=>items.slice(i*2,i*2+2));
 const signatureLines=(s:DocumentContent['signatures'][number])=>[
  `${s.label}: ${s.name}`,
@@ -87,17 +97,18 @@ export async function exportDocx(content:DocumentContent,name:string){
   }))
  });
 
+ const meta=content.metaLeft||content.metaRight?{date:content.metaLeft||'',city:content.metaRight||''}:splitDocumentMeta(content.meta);
  const children:(InstanceType<typeof Paragraph>|InstanceType<typeof Table>)[]=[
   p(content.title.toUpperCase(),true,true,16),
-  (content.metaLeft||content.metaRight)?new Table({
+  (meta.date||meta.city)?new Table({
    width:{size:twip(PAGE.width-PAGE.left-PAGE.right),type:WidthType.DXA},
    columnWidths:[twip((PAGE.width-PAGE.left-PAGE.right)/2),twip((PAGE.width-PAGE.left-PAGE.right)/2)],
    borders:{top:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},bottom:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},left:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},right:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},insideVertical:{style:BorderStyle.NIL,size:0,color:'FFFFFF'}},
    rows:[new TableRow({children:[
-    new TableCell({width:{size:twip((PAGE.width-PAGE.left-PAGE.right)/2),type:WidthType.DXA},margins:{top:0,bottom:0,left:0,right:0},borders:{top:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},bottom:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},left:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},right:{style:BorderStyle.NIL,size:0,color:'FFFFFF'}},children:[new Paragraph({spacing:{after:100,line:360},children:[new TextRun({text:printable(content.metaLeft||''),font:'Times New Roman',size:BODY_PT*2,color:'000000'})]})]}),
-    new TableCell({width:{size:twip((PAGE.width-PAGE.left-PAGE.right)/2),type:WidthType.DXA},margins:{top:0,bottom:0,left:0,right:0},borders:{top:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},bottom:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},left:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},right:{style:BorderStyle.NIL,size:0,color:'FFFFFF'}},children:[new Paragraph({alignment:AlignmentType.RIGHT,spacing:{after:100,line:360},children:[new TextRun({text:printable(content.metaRight||''),font:'Times New Roman',size:BODY_PT*2,color:'000000'})]})]})
+    new TableCell({width:{size:twip((PAGE.width-PAGE.left-PAGE.right)/2),type:WidthType.DXA},margins:{top:0,bottom:0,left:0,right:0},borders:{top:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},bottom:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},left:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},right:{style:BorderStyle.NIL,size:0,color:'FFFFFF'}},children:[new Paragraph({spacing:{after:100,line:360},children:[new TextRun({text:printable(meta.date),font:'Times New Roman',size:BODY_PT*2,color:'000000'})]})]}),
+    new TableCell({width:{size:twip((PAGE.width-PAGE.left-PAGE.right)/2),type:WidthType.DXA},margins:{top:0,bottom:0,left:0,right:0},borders:{top:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},bottom:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},left:{style:BorderStyle.NIL,size:0,color:'FFFFFF'},right:{style:BorderStyle.NIL,size:0,color:'FFFFFF'}},children:[new Paragraph({alignment:AlignmentType.RIGHT,spacing:{after:100,line:360},children:[new TextRun({text:printable(meta.city),font:'Times New Roman',size:BODY_PT*2,color:'000000'})]})]})
    ]})]
-  }):p(content.meta,false,false,BODY_PT,false),
+  }):p('',false,false,BODY_PT,false),
   ...content.intro.split('\n').map(line=>p(line))
  ];
 
@@ -315,11 +326,12 @@ export async function exportPdf(content:DocumentContent,name:string){
  const spec=getSpec(content);
  let number=0;
  paragraph(content.title.toUpperCase(),16,true,true);
- if(content.metaLeft||content.metaRight){
+ const meta=content.metaLeft||content.metaRight?{date:content.metaLeft||'',city:content.metaRight||''}:splitDocumentMeta(content.meta);
+ if(meta.date||meta.city){
   style(BODY_PT);
   const baseline=y+BODY_PT*25.4/72;
-  if(content.metaLeft)pdf.text(printable(content.metaLeft),PAGE.left,baseline);
-  if(content.metaRight){const city=printable(content.metaRight);pdf.text(city,PAGE.width-PAGE.right-pdf.getTextWidth(city),baseline);}
+  if(meta.date)pdf.text(printable(meta.date),PAGE.left,baseline);
+  if(meta.city){const city=printable(meta.city);pdf.text(city,PAGE.width-PAGE.right-pdf.getTextWidth(city),baseline);}
   y+=lineHeight(BODY_PT);
  }else paragraph(content.meta,BODY_PT,false,false,false);
  paragraph(content.intro);
