@@ -351,6 +351,8 @@ export default function Builder({template:t}:{template:Template}){
  const content:DocumentContent={
   title:t.title+(values.number?.trim()?' № '+values.number.trim():''),
   meta:'г. '+fieldVal('city')+'     '+fieldVal('date'),
+  metaLeft:fieldVal('date'),
+  metaRight:'г. '+fieldVal('city'),
   ...(unilateral?{signatureHeading:unilateralHeading}:{}),
   intro:unilateral?unilateralIntro:isVehicleSale?vehiclePartyText(1)+' '+vehiclePartyText(2)+' '+vehicleIntroEnd:rosterIntro,
   sections:cleanSections,
