@@ -421,6 +421,7 @@ try {
   const row=registry.templates.find(x=>x.slug===t.slug),m=contractModel(t);
   const active=new Set(activeEditorChoices(m.choices,{},{},true).map(c=>c.id));
   const order=[...new Set(m.sections.flatMap(s=>Array.from(s.text.matchAll(/\[\[choice:([\w-]+)\]\]/g),r=>r[1])))].filter(id=>active.has(id));
+  if(t.slug==='arenda-ofisa')console.log('CATALOG AUDIT DEBUG',process.cwd(),JSON.stringify(row.standardInitialOrder));
   assert.deepEqual(row.standardInitialOrder,order,t.slug+' catalog audit sequence');
  }
  console.log('PASS full-catalog mapping and newly reviewed branches: all 110 routes, 81 observed reference forms.');
