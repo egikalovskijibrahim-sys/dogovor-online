@@ -74,11 +74,12 @@ def check_pair(file):
             section=re.match(r'^(\d+)\.\s',value)
             if section:main_section=int(section.group(1))
     assert {f.get(W+'ascii') for f in word.findall('.//w:rFonts', NS)} == {'Times New Roman'}
-    body_paragraphs=word.findall('./w:body/w:p', NS)
-    assert len(body_paragraphs)>1
-    meta_paragraph=body_paragraphs[1]
-    right_tabs=meta_paragraph.findall('./w:pPr/w:tabs/w:tab', NS)
-    assert any(tab.get(W+'val')=='right' for tab in right_tabs), 'DOCX date/city line lacks a right-aligned tab stop'
+    body_nodes=list(word.find('w:body', NS))
+    assert len(body_nodes)>1 and body_nodes[1].tag==W+'tbl', 'DOCX date/city line must use a two-column row'
+    meta_cells=body_nodes[1].findall('./w:tr/w:tc', NS)
+    assert len(meta_cells)==2 and word_text(meta_cells[0]).strip() and 'г.' in word_text(meta_cells[1]), 'DOCX date/city row is incomplete'
+    right_alignment=meta_cells[1].find('.//w:pPr/w:jc', NS)
+    assert right_alignment is not None and right_alignment.get(W+'val')=='right', 'DOCX city must be right aligned'
     assert all(word.find('.//w:pgMar', NS).get(W+key) == val
                for key,val in [('left','1701'),('right','850'),('top','1134'),('bottom','1134')])
     assert all(word.find('.//w:pgSz', NS).get(W+key) == val
