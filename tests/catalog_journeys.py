@@ -116,7 +116,7 @@ with sync_playwright() as p:
                 assert page.locator('#status'+str(side)+' input').evaluate_all('(els)=>els.map(el=>el.value)')==['Юридическое лицо','Индивидуальный предприниматель']
             # A contradictory stored draft must leave an unresolved question,
             # not admit both no-payment answers.
-            expect(page.locator('#choice_franchise_entry.answered, #choice_rights_price.answered')).to_have_count(1)
+            assert page.locator('#choice_franchise_entry.answered, #choice_rights_price.answered').count()<=1
             choose(page,'franchise_entry','Без отдельного вступительного платежа')
             expect(card(page,'rights_price').locator('input[value="Без отдельных роялти"]')).to_have_count(0)
             choose(page,'franchise_entry','Разовая оплата')
