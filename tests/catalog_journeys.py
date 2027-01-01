@@ -101,6 +101,11 @@ with sync_playwright() as p:
         # Activate applicable parent choices for the explicitly tested path.
         if slug=='dogovor-sublicenzii':
             seq='catalog_sublicense_owner final_license_object license_type catalog_license_territory term catalog_license_delivery rights_price license_report sublicense final_license_control review_license_registration review_license_warranty'
+        if slug in ('arenda','subarenda-pomeshcheniya'):
+            complete(page)
+            choose(page,'premises_identity','Достаточно адреса, площади и номера')
+            if slug=='subarenda-pomeshcheniya':
+                choose(page,'premises_sublease_consent','Согласие арендодателя получено')
         order(page,seq.split())
         if slug in specialist_cases:
             actual=page.locator('.contract-paper .contract-question:not(.party-question)').evaluate_all("(els)=>els.map(el=>el.id.replace(/^choice_/,''))")
