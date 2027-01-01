@@ -1,13 +1,6 @@
 name: Verify live website after deployment
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/production-smoke.yml'
-      - 'tests/all_contracts.py'
-      - 'tests/expanded_advanced_browser.py'
-      - 'tests/export_quality.py'
   workflow_run:
     workflows: ['Deploy website']
     types: [completed]
