@@ -291,8 +291,8 @@ export function completeCatalogJourney(t:Template,kind:string,m:ContractModel):C
   ]);
   m.choices=m.choices.filter(choice=>!legacy.has(choice.id));
   for(const section of m.sections){
-   section.text=section.text.split('\\n').filter(line=>!Array.from(legacy).some(id=>line.trim()===q(id))).join('\\n');
-   section.text=section.text.split('\\n').filter(line=>line.trim()!==q('premises_disputes')).join('\\n');
+   section.text=section.text.split('\n').filter(line=>!Array.from(legacy).some(id=>line.trim()===q(id))).join('\n');
+   section.text=section.text.split('\n').filter(line=>line.trim()!==q('premises_disputes')).join('\n');
   }
   const noticeSection=m.sections.find(section=>section.text.includes(q('premises_notices')));
   if(noticeSection)noticeSection.text+='\\n'+q('premises_disputes');
