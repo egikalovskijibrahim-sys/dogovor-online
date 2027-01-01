@@ -2065,7 +2065,7 @@
         "contract_notice",
         "final_validity"
       ],
-      "referenceScope": "visible public material, plus independent scenario review; not complete conditional branch parity"
+      "referenceScope": "visible public material, plus independent scenario review; not complete conditional branch parity; premises-specific payment, deposit, tax, utilities, responsibility and notice branches added with DOCX/PDF regression coverage"
     },
     {
       "slug": "arenda-spectehniki",
@@ -2714,7 +2714,7 @@
         "contract_notice",
         "final_validity"
       ],
-      "referenceScope": "visible public material, plus independent scenario review; not complete conditional branch parity"
+      "referenceScope": "visible public material, plus independent scenario review; not complete conditional branch parity; premises-specific payment, deposit, tax, utilities, responsibility and notice branches added with DOCX/PDF regression coverage"
     },
     {
       "slug": "arenda-zemelnogo-uchastka",
@@ -3214,7 +3214,7 @@
         "contract_notice",
         "final_validity"
       ],
-      "referenceScope": "visible public material, plus independent scenario review; not complete conditional branch parity"
+      "referenceScope": "visible public material, plus independent scenario review; not complete conditional branch parity; premises-specific payment, deposit, tax, utilities, responsibility and notice branches added with DOCX/PDF regression coverage"
     },
     {
       "slug": "okazanie-uslug",
