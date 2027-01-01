@@ -70,7 +70,7 @@ with sync_playwright() as p:
       'dogovor-dizayna':'catalog_digital_object final_task_spec term service_delivery_form rights price_calculation third final_change_task final_author_warranty final_delay_performer',
       'podryad':'adapt_digital_stages catalog_work_permit third opening_work_materials term price_calculation acceptance work_warranty final_fee_confidential work_result_rights final_delay_performer final_quality_remedy work_retention contract_force contract_end disputes',
       'dogovor-arendy-kvartiry':'final_rent_ownership term housing_extension housing_residents final_housing_guests pets housing_smoking housing_meters maintenance rent_interval utilities housing_internet deposit payment_method housing_inventory final_housing_initial adapt_rent_return',
-      'arenda':'journey_rent_asset_type term premises_owner premises_identity premises_duration premises_extension premises_payment premises_deposit premises_vat premises_utilities premises_meters premises_internet premises_agent premises_equipment premises_repairs premises_use premises_late_transfer premises_late_payment premises_damage premises_late_return premises_termination premises_notices premises_disputes',
+      'arenda':'term premises_owner premises_identity premises_duration premises_extension premises_payment premises_deposit premises_vat premises_utilities premises_meters premises_internet premises_agent premises_equipment premises_repairs premises_use premises_late_transfer premises_late_payment premises_damage premises_late_return premises_termination premises_notices premises_disputes',
       'subarenda-pomeshcheniya':'journey_rent_asset_type term premises_owner premises_identity premises_duration premises_extension premises_payment premises_deposit premises_vat premises_utilities premises_meters premises_internet premises_agent premises_equipment premises_repairs premises_use premises_late_transfer premises_late_payment premises_damage premises_late_return premises_termination premises_notices premises_sublease_consent premises_disputes',
       'dogovor-perevozki-gruza':'final_cargo_carrier final_cargo_subcontract catalog_cargo_retention final_cargo_route_stops catalog_cargo_preparation cargo_loading cargo_unloading cargo_accept cargo_insurance final_cargo_refusal payment catalog_cargo_wrong_info catalog_cargo_vehicle_failure final_cargo_wait final_cargo_loss',
       'prodazha-garazha':'sale_rights catalog_sale_credit catalog_sale_deposit payment payment_method final_property_expenses catalog_sale_broker final_property_registration transfer catalog_sale_items',
@@ -102,6 +102,7 @@ with sync_playwright() as p:
         if slug=='dogovor-sublicenzii':
             seq='catalog_sublicense_owner final_license_object license_type catalog_license_territory term catalog_license_delivery rights_price license_report sublicense final_license_control review_license_registration review_license_warranty'
         if slug in ('arenda','subarenda-pomeshcheniya'):
+            expect(card(page,'premises_owner')).to_be_visible()
             complete(page)
             choose(page,'premises_identity','Достаточно адреса, площади и номера')
             if slug=='subarenda-pomeshcheniya':
