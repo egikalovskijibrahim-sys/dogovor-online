@@ -7440,6 +7440,12 @@
       "standardInitialOrder": [
         "journey_rent_asset_type",
         "term",
+        "transfer",
+        "transfer_docs",
+        "specific_condition",
+        "contract_force",
+        "final_validity",
+        "final_appendix",
         "premises_owner",
         "premises_identity",
         "premises_duration",
