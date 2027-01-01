@@ -105,7 +105,7 @@ with sync_playwright() as p:
             complete(page)
             choose(page,'premises_identity','Достаточно адреса, площади и номера')
             if slug=='subarenda-pomeshcheniya':
-                choose(page,'premises_sublease_consent','Согласие арендодателя получено')
+                choose(page,'premises_sublease_consent','Согласие собственника получено')
         order(page,seq.split())
         if slug in specialist_cases:
             actual=page.locator('.contract-paper .contract-question:not(.party-question)').evaluate_all("(els)=>els.map(el=>el.id.replace(/^choice_/,''))")
