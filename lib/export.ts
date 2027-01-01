@@ -9,6 +9,12 @@ const twip=(mm:number)=>Math.round(mm*MM_TO_TWIP);
 // Liberation Serif lacks U+20BD. Preserve the currency in both download
 // formats instead of silently dropping the symbol in PDF.
 const printable=(text:string)=>text.replace(/(\d)[ \u00a0]*₽\.?/g,'$1 руб.').replace(/₽\.?/g,'руб.');
+// The editor stores the location and date in one legacy string. Split it at
+// the deliberate whitespace separator so both exports can align them cleanly.
+function splitDocumentMeta(meta:string){
+ const match=meta.match(/^\\s*(г\\.\\s*.*?)\\s{2,}(.+?)\\s*$/);
+ return match?{city:match[1].trim(),date:match[2].trim()}:{city:meta.trim(),date:''};
+}
 const signatureGroups=<T,>(items:T[]):T[][]=>Array.from({length:Math.ceil(items.length/2)},(_,i)=>items.slice(i*2,i*2+2));
 const signatureLines=(s:DocumentContent['signatures'][number])=>[
  `${s.label}: ${s.name}`,
@@ -63,7 +69,7 @@ function getSpec(content:DocumentContent){
 export async function exportDocx(content:DocumentContent,name:string){
  const {
   Document,Packer,Paragraph,TextRun,AlignmentType,
-  Table,TableRow,TableCell,WidthType,PageBreak
+  Table,TableRow,TableCell,WidthType,PageBreak,TabStopType
  }=await import('docx');
 
  const p=(text:string,bold=false,center=false,size=BODY_PT,body=!bold&&!center)=>
@@ -77,6 +83,15 @@ export async function exportDocx(content:DocumentContent,name:string){
    })]
   });
 
+ const meta=splitDocumentMeta(content.meta);
+ const metaParagraph=new Paragraph({
+  tabStops:[{type:TabStopType.RIGHT,position:twip(PAGE.width-PAGE.left-PAGE.right)}],
+  spacing:{after:100,line:360},
+  children:[
+   new TextRun({text:printable(meta.city),font:'Times New Roman',size:BODY_PT*2,color:'000000'}),
+   ...(meta.date?[new TextRun({text:'\\t'+printable(meta.date),font:'Times New Roman',size:BODY_PT*2,color:'000000'})]:[])
+  ]
+ });
  const cell=(lines:string[])=>new TableCell({
   children:lines.map((line,i)=>p(line,i===0,false,CELL_PT,false))
  });
@@ -89,7 +104,7 @@ export async function exportDocx(content:DocumentContent,name:string){
 
  const children:(InstanceType<typeof Paragraph>|InstanceType<typeof Table>)[]=[
   p(content.title.toUpperCase(),true,true,16),
-  p(content.meta,false,false,BODY_PT,false),
+  metaParagraph,
   ...content.intro.split('\n').map(line=>p(line))
  ];
 
@@ -225,6 +240,15 @@ export async function exportPdf(content:DocumentContent,name:string){
   }
   if(bold||center)y+=1.7;
  }
+ function metaLine(metaText:string){
+  const meta=splitDocumentMeta(metaText),h=lineHeight(BODY_PT);
+  ensure(h);
+  style(BODY_PT);
+  const baseline=y+BODY_PT*25.4/72;
+  pdf.text(printable(meta.city),PAGE.left,baseline);
+  if(meta.date)pdf.text(printable(meta.date),PAGE.width-PAGE.right,baseline,{align:'right'});
+  y+=h+1;
+ }
  function columns(groups:string[][],heading:string){
   if(!groups.length)return;
   const gap=6,colWidth=(width-gap*(Math.min(groups.length,2)-1))/Math.min(groups.length,2),h=lineHeight(CELL_PT);
@@ -307,7 +331,7 @@ export async function exportPdf(content:DocumentContent,name:string){
  const spec=getSpec(content);
  let number=0;
  paragraph(content.title.toUpperCase(),16,true,true);
- paragraph(content.meta,BODY_PT,false,false,false);
+ metaLine(content.meta);
  paragraph(content.intro);
  content.sections.forEach((s,i)=>{
   if(spec&&i===spec.index)return;
