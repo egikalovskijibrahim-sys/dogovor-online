@@ -136,7 +136,6 @@ export default function Builder({template:t}:{template:Template}){
  useEffect(()=>{try{setLightPaper(localStorage.getItem('dogovor-paper-theme-v1')!=='site');}catch{}},[]);
  function togglePaper(){const next=!lightPaper;setLightPaper(next);try{localStorage.setItem('dogovor-paper-theme-v1',next?'light':'site');}catch{}}
  const savedId=useRef<string|null>(null),paperRef=useRef<HTMLElement>(null);
-  useEffect(()=>{if(!printPending||!preview||!complete)return;const afterPrint=()=>{setPrintPending(false);setPreview(false);};window.addEventListener('afterprint',afterPrint,{once:true});const frame=window.requestAnimationFrame(()=>window.print());return()=>{window.cancelAnimationFrame(frame);window.removeEventListener('afterprint',afterPrint);};},[printPending,preview,complete]);
  const [storageUserId,setStorageUserId]=useState<string|null>(null),[storageReady,setStorageReady]=useState(false);
  const docsKey=localDataKey('dogovor-online-documents-v1',storageUserId);
  const draftKey=localDataKey('dogovor-online-draft-'+t.slug,storageUserId);
@@ -270,6 +269,7 @@ export default function Builder({template:t}:{template:Template}){
  const requiredChoices=choices.filter(q=>!!answers[q.id]||(!q.advanced&&(!standardChoiceIds||standardChoiceIds.has(q.id))));
  const unresolved=[...required.filter(f=>!fieldDone(f,valueFor(f.id))).map(f=>f.id),...requiredChoices.filter(q=>!done(q,answers,custom)).map(q=>'choice_'+q.id)];
  const complete=unresolved.length===0;
+  useEffect(()=>{if(!printPending||!preview||!complete)return;const afterPrint=()=>{setPrintPending(false);setPreview(false);};window.addEventListener('afterprint',afterPrint,{once:true});const frame=window.requestAnimationFrame(()=>window.print());return()=>{window.cancelAnimationFrame(frame);window.removeEventListener('afterprint',afterPrint);};},[printPending,preview,complete]);
  const completion=Math.round((required.length+requiredChoices.length-unresolved.length)/Math.max(1,required.length+requiredChoices.length)*100);
  const countAnswers=requiredChoices.filter(q=>done(q,answers,custom)).length;
  const canDownloadBlank=statusesFields.every(f=>!!values[f.id]&&f.options?.includes(values[f.id]))&&countAnswers===requiredChoices.length;
