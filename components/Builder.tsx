@@ -130,12 +130,13 @@ export default function Builder({template:t}:{template:Template}){
  const defaultValues=():Values=>t.slug==='kuplya-prodazha-avto'?{status1:'Физическое лицо',status2:'Физическое лицо'}:{...loanDefaults,...legalDefaults};
  const defaultAnswers=():Values=>isLegalServices?Object.fromEntries(model.choices.filter(q=>!q.advanced&&q.primaryOptions?.length).map(q=>[q.id,q.primaryOptions![0]])):{};
  const [values,setValues]=useState<Values>(defaultValues),[answers,setAnswers]=useState<Values>(defaultAnswers),[custom,setCustom]=useState<Values>({});
- const [ready,setReady]=useState(false),[errors,setErrors]=useState<string[]>([]),[hints,setHints]=useState(true),[compact,setCompact]=useState(false),[expanded,setExpanded]=useState<string[]>([]),[preview,setPreview]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState<'pdf'|'docx'|null>(null),[reset,setReset]=useState(false),[conditionsOnly,setConditionsOnly]=useState(false);
+ const [ready,setReady]=useState(false),[errors,setErrors]=useState<string[]>([]),[hints,setHints]=useState(true),[compact,setCompact]=useState(false),[expanded,setExpanded]=useState<string[]>([]),[preview,setPreview]=useState(false),[printPending,setPrintPending]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState<'pdf'|'docx'|null>(null),[reset,setReset]=useState(false),[conditionsOnly,setConditionsOnly]=useState(false);
  const [lightPaper,setLightPaper]=useState(true);
  const [openGuides,setOpenGuides]=useState<string[]>([]);
  useEffect(()=>{try{setLightPaper(localStorage.getItem('dogovor-paper-theme-v1')!=='site');}catch{}},[]);
  function togglePaper(){const next=!lightPaper;setLightPaper(next);try{localStorage.setItem('dogovor-paper-theme-v1',next?'light':'site');}catch{}}
  const savedId=useRef<string|null>(null),paperRef=useRef<HTMLElement>(null);
+  useEffect(()=>{if(!printPending||!preview||!complete)return;const afterPrint=()=>{setPrintPending(false);setPreview(false);};window.addEventListener('afterprint',afterPrint,{once:true});const frame=window.requestAnimationFrame(()=>window.print());return()=>{window.cancelAnimationFrame(frame);window.removeEventListener('afterprint',afterPrint);};},[printPending,preview,complete]);
  const [storageUserId,setStorageUserId]=useState<string|null>(null),[storageReady,setStorageReady]=useState(false);
  const docsKey=localDataKey('dogovor-online-documents-v1',storageUserId);
  const draftKey=localDataKey('dogovor-online-draft-'+t.slug,storageUserId);
@@ -465,8 +466,9 @@ export default function Builder({template:t}:{template:Template}){
  async function download(type:'pdf'|'docx',blankDoc=false){
   if(blankDoc&&!canDownloadBlank){setMessage('Выберите статусы сторон и все условия, чтобы скачать бланк.');focusIssue(unresolved.filter(id=>id.startsWith('choice_')||id.startsWith('status')));return;}
   if(!blankDoc&&!complete){review();return;}if(busy)return;
+  if(type==='pdf'){setConditionsOnly(false);setPreview(true);setErrors([]);setMessage('Выберите «Сохранить как PDF» в окне печати.');setPrintPending(true);return;}
   setBusy(type);setMessage('');
-  try{const exp=await import('@/lib/export');await (type==='pdf'?exp.exportPdf(content,t.slug):exp.exportDocx(content,t.slug+(blankDoc&&!complete?'-blank':'')));if(blankDoc&&!complete){setMessage('Бланк со свободными полями скачан. Заполните его в Word перед использованием.');return;}try{persist();setMessage('Файл сформирован. Документ сохранён в «Мои документы».');}catch{setMessage('Файл сформирован, но не удалось сохранить документ в кабинете.');}}
+  try{const exp=await import('@/lib/export');await exp.exportDocx(content,t.slug+(blankDoc&&!complete?'-blank':''));if(blankDoc&&!complete){setMessage('Бланк со свободными полями скачан. Заполните его в Word перед использованием.');return;}try{persist();setMessage('Файл сформирован. Документ сохранён в «Мои документы».');}catch{setMessage('Файл сформирован, но не удалось сохранить документ в кабинете.');}}
   catch(e){console.error(e);setMessage('Не удалось сформировать файл. Попробуйте ещё раз.');}
   finally{setBusy(null);}
  }
