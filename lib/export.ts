@@ -63,7 +63,7 @@ function getSpec(content:DocumentContent){
 export async function exportDocx(content:DocumentContent,name:string){
  const {
   Document,Packer,Paragraph,TextRun,AlignmentType,
-  Table,TableRow,TableCell,WidthType,PageBreak
+  Table,TableRow,TableCell,WidthType,PageBreak,TabStopType
  }=await import('docx');
 
  const p=(text:string,bold=false,center=false,size=BODY_PT,body=!bold&&!center)=>
@@ -89,7 +89,16 @@ export async function exportDocx(content:DocumentContent,name:string){
 
  const children:(InstanceType<typeof Paragraph>|InstanceType<typeof Table>)[]=[
   p(content.title.toUpperCase(),true,true,16),
-  p(content.meta,false,false,BODY_PT,false),
+  (content.metaLeft||content.metaRight)?new Paragraph({
+   alignment:AlignmentType.LEFT,
+   tabStops:[{type:TabStopType.RIGHT,position:twip(PAGE.width-PAGE.left-PAGE.right)}],
+   spacing:{after:100,line:360},
+   children:[
+    new TextRun({text:printable(content.metaLeft||''),font:'Times New Roman',size:BODY_PT*2,color:'000000'}),
+    new TextRun({text:'\\t',font:'Times New Roman',size:BODY_PT*2,color:'000000'}),
+    new TextRun({text:printable(content.metaRight||''),font:'Times New Roman',size:BODY_PT*2,color:'000000'})
+   ]
+  }):p(content.meta,false,false,BODY_PT,false),
   ...content.intro.split('\n').map(line=>p(line))
  ];
 
@@ -307,7 +316,13 @@ export async function exportPdf(content:DocumentContent,name:string){
  const spec=getSpec(content);
  let number=0;
  paragraph(content.title.toUpperCase(),16,true,true);
- paragraph(content.meta,BODY_PT,false,false,false);
+ if(content.metaLeft||content.metaRight){
+  style(BODY_PT);
+  const baseline=y+BODY_PT*25.4/72;
+  if(content.metaLeft)pdf.text(printable(content.metaLeft),PAGE.left,baseline);
+  if(content.metaRight)pdf.text(printable(content.metaRight),PAGE.width-PAGE.right,baseline,{align:'right'});
+  y+=lineHeight(BODY_PT);
+ }else paragraph(content.meta,BODY_PT,false,false,false);
  paragraph(content.intro);
  content.sections.forEach((s,i)=>{
   if(spec&&i===spec.index)return;
