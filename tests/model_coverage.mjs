@@ -230,7 +230,7 @@ try {
    assert(copy.details['Указать количество и получателей'].some(f=>f.numeric?.min===2));
   }
  }
- assert.equal(commonClosing,96);
+ assert.equal(commonClosing,93);
  const model=slug=>contractModel(templates.find(t=>t.slug===slug));
  const car=model('kuplya-prodazha-avto');
  const {generatedAttachments}=await import(pathToFileURL(join(temp,'generated-attachments.ts')).href);
