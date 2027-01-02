@@ -7408,7 +7408,7 @@
         "excerptQuestionHeadings": 8
       },
       "referencePreviouslyObservedInitialGroups": 19,
-      "standardInitialGroupsExcludingPartySelectors": 28,
+      "standardInitialGroupsExcludingPartySelectors": 23,
       "standardInitialExplicitAndOptionalOptions": 133,
       "extendedInitialGroupsExcludingPartySelectors": 31,
       "extendedTotalGroups": 33,
@@ -7440,12 +7440,6 @@
       "standardInitialOrder": [
         "journey_rent_asset_type",
         "term",
-        "transfer",
-        "transfer_docs",
-        "specific_condition",
-        "contract_force",
-        "final_validity",
-        "final_appendix",
         "premises_owner",
         "premises_identity",
         "premises_duration",
