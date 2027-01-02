@@ -287,11 +287,11 @@ export function completeCatalogJourney(t:Template,kind:string,m:ContractModel):C
    'final_rent_ownership','final_rent_extension','final_rent_utilities','final_rent_meter','final_rent_internet',
    'catalog_rent_broker','catalog_subrent_consent','maintenance','rent_improvements','adapt_rent_return',
    'final_rent_transfer_delay','final_rent_pay_delay','final_rent_damage','final_rent_return_delay',
-   'contract_end','contract_notice',
-   // The commercial-premises journey replaces these generic rent questions
-   // with its dedicated owner, premises, payment, utilities and handover flow.
-   'transfer','transfer_docs','specific_condition','contract_force','final_validity','final_appendix'
+   'contract_end','contract_notice'
   ]);
+  // Only the generic "arenda" template has a separately reviewed, redesigned
+  // opening flow. Office lease and sublease retain the observed generic clauses.
+  if(t.slug==='arenda')for(const id of ['transfer','transfer_docs','specific_condition','contract_force','final_validity','final_appendix'])legacy.add(id);
   m.choices=m.choices.filter(choice=>!legacy.has(choice.id));
   for(const section of m.sections){
    section.text=section.text.split('\n').filter(line=>!Array.from(legacy).some(id=>line.trim()===q(id))).join('\n');
