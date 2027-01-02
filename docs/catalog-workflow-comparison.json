@@ -7487,7 +7487,7 @@
       },
       "fullCatalogObservation": {
         "method": "direct-browser-initial-visible-radio-groups",
-        "initialRadioGroups": 19,
+        "initialRadioGroups": 25,
         "includesPartySelectors": true,
         "conditionalBranchComparison": "not exhaustive",
         "newQuestionIds": [
