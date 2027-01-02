@@ -259,8 +259,10 @@ with sync_playwright() as p:
     legacy=browser.new_page()
     draft_key='dogovor-online-draft-kuplya-prodazha-avto:user:anonymous'
     old={'values':{'status1':'Физическое лицо','status2':'Физическое лицо','party1':'ТЕСТ СТАРЫЙ ЧЕРНОВИК','vin':'STOREDVIN123'},'answers':{'vehicle_encumbrance':'Не известны','vehicle_capacity':'Подтверждают','mileage':'Указать'},'custom':{}}
-    legacy.add_init_script("localStorage.setItem("+json.dumps(draft_key)+","+json.dumps(json.dumps(old,ensure_ascii=False))+")")
     legacy.goto(URL,wait_until='domcontentloaded')
+    legacy.get_by_text('Черновик сохраняется автоматически').wait_for()
+    legacy.evaluate('(data)=>localStorage.setItem(data.key,JSON.stringify(data.value))',{'key':draft_key,'value':old})
+    legacy.reload(wait_until='domcontentloaded')
     legacy.get_by_text('Черновик сохраняется автоматически').wait_for()
     expect(legacy.locator('#party1')).to_have_value('ТЕСТ СТАРЫЙ ЧЕРНОВИК')
     expect(legacy.locator('#vin')).to_have_value('STOREDVIN123')
