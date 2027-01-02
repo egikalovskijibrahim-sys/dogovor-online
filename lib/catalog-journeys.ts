@@ -290,7 +290,8 @@ export function completeCatalogJourney(t:Template,kind:string,m:ContractModel):C
    'contract_end','contract_notice'
   ]);
   // Only the generic "arenda" template has a separately reviewed, redesigned
-  // opening flow. Office lease and sublease retain the observed reference order.
+  // opening flow and omits six duplicated shared prompts. Office lease and
+  // sublease retain the observed reference order and full question set.
   if(t.slug==='arenda')for(const id of ['transfer','transfer_docs','specific_condition','contract_force','final_validity','final_appendix'])legacy.add(id);
   m.choices=m.choices.filter(choice=>!legacy.has(choice.id));
   for(const section of m.sections){
