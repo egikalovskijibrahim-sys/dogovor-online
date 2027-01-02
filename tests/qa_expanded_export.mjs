@@ -68,7 +68,7 @@ try{
   const attachments=generatedAttachments(t,answers,active,values,id=>values[id]||'________________',id=>chosen.has(id));
   const annex=active.some(q=>q.id==='exp_adv_acceptance_annex')&&answers.exp_adv_acceptance_annex==='Сформировать проект акта';
   assert.equal(attachments.some(a=>a.id==='expanded-handover'),annex,t.slug);
-  const content={attachments,title:t.title+' № '+(index+1),meta:'г. Казань     30.12.2026',intro:'Участник 1 и Участник 2 согласовали следующие условия:',sections,signatures:t.parties.map((label,i)=>({label,name:'Участник '+(i+1),requisites:'Адрес: тестовый адрес\nРеквизиты: тестовые данные'}))};
+  const content={attachments,title:t.title+' № '+(index+1),meta:'г. Казань     30.12.2026',metaLeft:'30.12.2026',metaRight:'г. Казань',intro:'Участник 1 и Участник 2 согласовали следующие условия:',sections,signatures:t.parties.map((label,i)=>({label,name:'Участник '+(i+1),requisites:'Адрес: тестовый адрес\nРеквизиты: тестовые данные'}))};
   await exportDocx(content,t.slug);await saved;
   await exportPdf(content,join(folder,t.slug));
   manifest[t.slug]={used,stale,annex,custom:round===1?customText:null};

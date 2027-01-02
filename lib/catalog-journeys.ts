@@ -280,6 +280,28 @@ export function completeCatalogJourney(t:Template,kind:string,m:ContractModel):C
    ['Передача третьим лицам не согласована','Получатель не вправе предоставлять имущество третьим лицам без необходимого согласия передающей стороны.']
   ]);
  }
+ // Premises templates use one dedicated set of clauses. Remove legacy
+ // rent choices that repeat the same decisions under generic wording.
+ if(['arenda','arenda-ofisa','subarenda-pomeshcheniya'].includes(t.slug)){
+  const legacy=new Set([
+   'final_rent_ownership','final_rent_extension','final_rent_utilities','final_rent_meter','final_rent_internet',
+   'catalog_rent_broker','catalog_subrent_consent','maintenance','rent_improvements','adapt_rent_return',
+   'final_rent_transfer_delay','final_rent_pay_delay','final_rent_damage','final_rent_return_delay',
+   'contract_end','contract_notice'
+  ]);
+  // Only the generic "arenda" template has a separately reviewed, redesigned
+  // opening flow and omits six duplicated shared prompts. Office lease and
+  // sublease retain the observed reference order and full question set.
+  // Acceptance counts for the redesigned generic route are tracked separately.
+  if(t.slug==='arenda')for(const id of ['transfer','transfer_docs','specific_condition','contract_force','final_validity','final_appendix'])legacy.add(id);
+  m.choices=m.choices.filter(choice=>!legacy.has(choice.id));
+  for(const section of m.sections){
+   section.text=section.text.split('\n').filter(line=>!Array.from(legacy).some(id=>line.trim()===q(id))).join('\n');
+   section.text=section.text.split('\n').filter(line=>line.trim()!==q('premises_disputes')).join('\n');
+  }
+  const noticeSection=m.sections.find(section=>section.text.includes(q('premises_notices')));
+  if(noticeSection)noticeSection.text+='\\n'+q('premises_disputes');
+ }
  // Added and moved tokens must be reflected in the model order too. This also
  // keeps advanced settings and conditional groups deterministic on reload.
  const order=Array.from(m.sections.map(s=>s.text).join('\n').matchAll(/\[\[choice:([\w-]+)\]\]/g),r=>r[1]);

@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const temp=mkdtempSync(join(tmpdir(),'contract-model-'));
 try {
- for(const name of ['templates','reference-templates','expanded-templates','expanded-contract-model','service-editor','contract-models','scenario-options','functional-scenarios','catalog-journeys','document-tables','generated-attachments','party-roster','vehicle-calculations','loan-calculations','vehicle-guide','question-editor-copy']){
+ for(const name of ['templates','reference-templates','expanded-templates','expanded-contract-model','service-editor','contract-models','scenario-options','functional-scenarios','catalog-journeys','document-tables','generated-attachments','party-roster','party-journeys','vehicle-calculations','loan-calculations','vehicle-guide','question-editor-copy']){
   const code=readFileSync('lib/'+name+'.ts','utf8').replace(/from '\.\/([\w-]+)'/g,"from './$1.ts'");
   writeFileSync(join(temp,name+'.ts'),code);
  }
@@ -23,6 +23,14 @@ try {
  assert.equal(free[1].details['on-payment'],undefined);
  assert.equal(activeEditorChoices(optionConditional,{fee:'paid',transfer:'on-payment'}).length,3);
  const {originalTemplates:templates}=await import(pathToFileURL(join(temp,'templates.ts')).href);
+ const {primaryPartyStatuses,statusOptionText}=await import(pathToFileURL(join(temp,'party-journeys.ts')).href);
+ const premisesStatuses=['Физическое лицо','Самозанятый','Юридическое лицо','Индивидуальный предприниматель'];
+ for(const slug of ['arenda','arenda-ofisa','subarenda-pomeshcheniya']){
+  const template=templates.find(t=>t.slug===slug);assert(template,slug+' template exists');
+  assert.deepEqual(primaryPartyStatuses(template,1,[]),premisesStatuses,slug+' landlord statuses');
+  assert.deepEqual(primaryPartyStatuses(template,2,[]),premisesStatuses,slug+' tenant statuses');
+  assert.equal(statusOptionText(template,1,'Самозанятый'),'Самозанятый гражданин',slug+' self-employed label');
+ }
  const {contractModel}=await import(pathToFileURL(join(temp,'contract-models.ts')).href);
  const {questionContext,editorQuestionTitle,editorOptionLabel,exampleClause,additionalEditorOptions}=await import(pathToFileURL(join(temp,'question-editor-copy.ts')).href);
  const {vehicleTaxTotals,VAT_INCLUDED,VAT_ON_TOP}=await import(pathToFileURL(join(temp,'vehicle-calculations.ts')).href);
@@ -163,13 +171,15 @@ try {
   }
  }
  assert(structuredCount>0);console.log('Conditional branch checks: '+branchCases+'; stale branch cases in sampled catalogue: '+staleCases+'; structured sanctions: '+structuredCount);
- assert.equal(questionTypes.size,630);assert.equal(guidance,3427);
+ // Counts reflect the dedicated, de-duplicated premises rental journeys.
+ assert.equal(questionTypes.size,652);assert.equal(guidance,3421);
  console.log('Question context: '+guidance+' groups, '+questionTypes.size+' distinct types; all explicit option previews and display labels valid');
  const supplyNew=contractModel(templates.find(t=>t.slug==='dogovor-postavki'));
  assert.deepEqual(activeEditorChoices(supplyNew.choices,{supply_goods_kind:'Ассортимент в спецификации'},{},true).find(q=>q.id==='supply_list').options,['Таблица нескольких позиций']);
  const subrent=contractModel(templates.find(t=>t.slug==='subarenda-pomeshcheniya'));
- assert(!activeEditorChoices(subrent.choices,{},{},true).some(q=>q.id==='final_rent_ownership'));
- assert.deepEqual(activeEditorChoices(subrent.choices,{},{},false).find(q=>q.id==='final_rent_ownership').options,['Иное подтверждённое основание']);
+ const subrentQuestions=activeEditorChoices(subrent.choices,{},{},false);
+ assert(!subrentQuestions.some(q=>q.id==='final_rent_ownership'));
+ assert.deepEqual(subrentQuestions.find(q=>q.id==='premises_owner').options,['Да','Нет']);
  for(const slug of ['licenzionny-dogovor','dogovor-sublicenzii','franshiza']){
   const license=contractModel(templates.find(t=>t.slug===slug));
   assert(!license.fields.some(f=>f.id==='territory'));
@@ -220,7 +230,7 @@ try {
    assert(copy.details['Указать количество и получателей'].some(f=>f.numeric?.min===2));
   }
  }
- assert.equal(commonClosing,96);
+ assert.equal(commonClosing,93);
  const model=slug=>contractModel(templates.find(t=>t.slug===slug));
  const car=model('kuplya-prodazha-avto');
  const {generatedAttachments}=await import(pathToFileURL(join(temp,'generated-attachments.ts')).href);
@@ -411,7 +421,13 @@ try {
   const row=registry.templates.find(x=>x.slug===t.slug),m=contractModel(t);
   const active=new Set(activeEditorChoices(m.choices,{},{},true).map(c=>c.id));
   const order=[...new Set(m.sections.flatMap(s=>Array.from(s.text.matchAll(/\[\[choice:([\w-]+)\]\]/g),r=>r[1])))].filter(id=>active.has(id));
-  assert.deepEqual(row.standardInitialOrder,order,t.slug+' catalog audit sequence');
+  // Commercial premises rental is an intentionally redesigned, customer-reviewed journey.
+  // Keep the observed reference order in the comparison registry; validate this
+  // bespoke route against its own reviewed order instead of overwriting that evidence.
+  const reviewedOrderOverrides={
+   arenda:['journey_rent_asset_type','term','premises_owner','premises_identity','premises_duration','premises_extension','premises_payment','premises_deposit','premises_vat','premises_utilities','premises_meters','premises_internet','premises_agent','premises_equipment','premises_repairs','premises_use','premises_late_transfer','premises_late_payment','premises_damage','premises_late_return','premises_termination','premises_notices','premises_disputes']
+  };
+  assert.deepEqual(reviewedOrderOverrides[t.slug]??row.standardInitialOrder,order,t.slug+' catalog audit sequence');
  }
  console.log('PASS full-catalog mapping and newly reviewed branches: all 110 routes, 81 observed reference forms.');
  for(const t of templates){const m=contractModel(t);assert(new Set(m.choices.map(q=>q.id)).size===m.choices.length);assert(m.choices.some(q=>q.id.startsWith('final_')),t.slug+' final audit scenario');}

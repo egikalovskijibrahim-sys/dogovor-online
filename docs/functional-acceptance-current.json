@@ -2036,9 +2036,9 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-ofisa",
       "referenceMatch": "same-purpose",
       "referenceStatus": "public-initial-form-observed-catalog-pass",
-      "initialQuestions": 31,
+      "initialQuestions": 32,
       "questionGroups": 33,
-      "explicitOptions": 109,
+      "explicitOptions": 98,
       "structuredSanctions": 3,
       "acceptance": "pending external legal/branch acceptance",
       "specialty": [],
@@ -2065,7 +2065,7 @@
         "contract_notice",
         "final_validity"
       ],
-      "referenceScope": "visible public material, plus independent scenario review; not complete conditional branch parity"
+      "referenceScope": "visible public material, plus independent scenario review; not complete conditional branch parity; premises-specific payment, deposit, tax, utilities, responsibility and notice branches added with DOCX/PDF regression coverage"
     },
     {
       "slug": "arenda-spectehniki",
@@ -2684,9 +2684,9 @@
       "reference": "https://dogovor.ru/contracts/view/dogowor-subarendy-nezhilogo-pomeshcheniya",
       "referenceMatch": "same-purpose",
       "referenceStatus": "public-initial-form-observed-catalog-pass",
-      "initialQuestions": 31,
+      "initialQuestions": 32,
       "questionGroups": 33,
-      "explicitOptions": 108,
+      "explicitOptions": 98,
       "structuredSanctions": 3,
       "acceptance": "pending external legal/branch acceptance",
       "specialty": [],
@@ -2714,7 +2714,7 @@
         "contract_notice",
         "final_validity"
       ],
-      "referenceScope": "visible public material, plus independent scenario review; not complete conditional branch parity"
+      "referenceScope": "visible public material, plus independent scenario review; not complete conditional branch parity; premises-specific payment, deposit, tax, utilities, responsibility and notice branches added with DOCX/PDF regression coverage"
     },
     {
       "slug": "arenda-zemelnogo-uchastka",
@@ -3185,9 +3185,9 @@
       "reference": "https://dogovor.ru/contracts/view/dogovor-arendy-pomeshcheniya",
       "referenceMatch": "same-purpose",
       "referenceStatus": "public-initial-form-observed-catalog-pass",
-      "initialQuestions": 31,
-      "questionGroups": 33,
-      "explicitOptions": 111,
+      "initialQuestions": 26,
+      "questionGroups": 27,
+      "explicitOptions": 84,
       "structuredSanctions": 3,
       "acceptance": "pending external legal/branch acceptance",
       "specialty": [],
@@ -3214,7 +3214,7 @@
         "contract_notice",
         "final_validity"
       ],
-      "referenceScope": "visible public material, plus independent scenario review; not complete conditional branch parity"
+      "referenceScope": "visible public material, plus independent scenario review; not complete conditional branch parity; premises-specific payment, deposit, tax, utilities, responsibility and notice branches added with DOCX/PDF regression coverage"
     },
     {
       "slug": "okazanie-uslug",

@@ -74,6 +74,12 @@ def check_pair(file):
             section=re.match(r'^(\d+)\.\s',value)
             if section:main_section=int(section.group(1))
     assert {f.get(W+'ascii') for f in word.findall('.//w:rFonts', NS)} == {'Times New Roman'}
+    body_nodes=list(word.find('w:body', NS))
+    assert len(body_nodes)>1 and body_nodes[1].tag==W+'tbl', 'DOCX date/city line must use a two-column row'
+    meta_cells=body_nodes[1].findall('./w:tr/w:tc', NS)
+    assert len(meta_cells)==2 and word_text(meta_cells[0]).strip() and 'г.' in word_text(meta_cells[1]), 'DOCX date/city row is incomplete'
+    right_alignment=meta_cells[1].find('.//w:pPr/w:jc', NS)
+    assert right_alignment is not None and right_alignment.get(W+'val')=='right', 'DOCX city must be right aligned'
     assert all(word.find('.//w:pgMar', NS).get(W+key) == val
                for key,val in [('left','1701'),('right','850'),('top','1134'),('bottom','1134')])
     assert all(word.find('.//w:pgSz', NS).get(W+key) == val
@@ -98,6 +104,16 @@ def check_pair(file):
         if file.stem.startswith('boundary-') and 'Проверочное приложение выдачи' in full_word:
             assert any('Проверочное приложение выдачи' in ' '.join(t.split()) and 'Назначение' in t for t in texts), 'short table row split across pages'
         assert all(t.strip() for t in texts)
+        metadata_spans=[]
+        for block in pdf[0].get_text('dict')['blocks']:
+            for line in block.get('lines',[]):
+                for span in line.get('spans',[]):
+                    if span['text'].strip() and span['bbox'][1]<120:
+                        metadata_spans.append(span)
+        left_date=[span for span in metadata_spans if span['bbox'][0]<=90]
+        right_city=[span for span in metadata_spans if 'г.' in span['text'] and span['bbox'][2]>=pdf[0].rect.width-48]
+        assert left_date and right_city, 'PDF date/city metadata line missing'
+        assert any(abs(left['bbox'][1]-right['bbox'][1])<=2 for left in left_date for right in right_city), 'PDF date and city must share one baseline with opposite alignment'
         pdf_text = '\n'.join(texts)
         assert '₽' not in full_word and '₽' not in pdf_text
         assert 'руб..' not in full_word and 'руб..' not in pdf_text

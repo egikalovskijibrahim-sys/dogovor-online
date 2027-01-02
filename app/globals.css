@@ -702,3 +702,42 @@ body:has(.builder-page){background:#f5f7fa}
 .contract-timing-warning{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border:1px solid #d8ac62;border-radius:9px;background:#fff8e9;color:#6c4718;font-size:14px;line-height:1.45;margin:12px 0}.contract-timing-warning svg{flex:none;margin-top:2px}
 
 .loan-calculation-note{font: 13px/1.5 var(--font-sans,Arial,sans-serif);color:inherit;border-inline-start:3px solid #7893ad;padding:8px 12px;margin:10px 0 2px;opacity:.9}.loan-calculation-note.invalid{border-color:#c84747;color:#b33434}
+
+
+/* Keep primary action controls visually consistent across the site. */
+.button,
+.button-small {
+  min-height: 46px;
+  padding: 12px 18px;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.contract-workspace .contract-toolbar .button-small {
+  min-height: 46px;
+  padding: 12px 18px;
+  font-size: 14px;
+}
+
+
+/* PDF export through the browser print engine uses the locally installed
+   Times New Roman font. No proprietary font files are redistributed. */
+@media print{
+ @page{size:A4;margin:20mm 15mm}
+ html,body{background:#fff!important;margin:0!important;padding:0!important}
+ body *{visibility:hidden!important}
+ .contract-paper,.contract-paper *{visibility:visible!important}
+ .contract-paper{position:absolute!important;left:0!important;top:0!important;width:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;background:#fff!important;color:#000!important}
+ .contract-final,.contract-final *{font-family:"Times New Roman",Times,serif!important;color:#000!important}
+ .contract-final{font-size:14pt!important;line-height:1.5!important}
+ .contract-final h2{font-size:16pt!important;font-weight:700!important;text-align:center!important;letter-spacing:0!important;margin:0 0 12pt!important}
+ .contract-final h3{font-size:14pt!important;font-weight:700!important;margin:12pt 0 6pt!important}
+ .contract-final p{font-size:14pt!important;line-height:1.5!important;text-align:justify!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;margin:0 0 5pt!important}
+ .contract-final .contract-meta{display:flex!important;justify-content:space-between!important;align-items:flex-start!important;width:100%!important;margin:0 0 12pt!important;font-size:14pt!important}
+ .contract-final section{margin:10pt 0!important;break-inside:auto!important}
+ .contract-final h2,.contract-final h3{break-after:avoid!important}
+ .contract-final table{width:100%!important;border-collapse:collapse!important;break-inside:auto!important}
+ .contract-final tr,.contract-final img{break-inside:avoid!important}
+ .contract-final td,.contract-final th{border:1px solid #000!important;padding:4pt!important;font-family:"Times New Roman",Times,serif!important;font-size:11pt!important}
+ .contract-final .contract-signatures{break-inside:avoid!important}
+ a{color:#000!important;text-decoration:none!important}
+}

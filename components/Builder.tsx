@@ -130,7 +130,7 @@ export default function Builder({template:t}:{template:Template}){
  const defaultValues=():Values=>t.slug==='kuplya-prodazha-avto'?{status1:'Физическое лицо',status2:'Физическое лицо'}:{...loanDefaults,...legalDefaults};
  const defaultAnswers=():Values=>isLegalServices?Object.fromEntries(model.choices.filter(q=>!q.advanced&&q.primaryOptions?.length).map(q=>[q.id,q.primaryOptions![0]])):{};
  const [values,setValues]=useState<Values>(defaultValues),[answers,setAnswers]=useState<Values>(defaultAnswers),[custom,setCustom]=useState<Values>({});
- const [ready,setReady]=useState(false),[errors,setErrors]=useState<string[]>([]),[hints,setHints]=useState(true),[compact,setCompact]=useState(false),[expanded,setExpanded]=useState<string[]>([]),[preview,setPreview]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState<'pdf'|'docx'|null>(null),[reset,setReset]=useState(false),[conditionsOnly,setConditionsOnly]=useState(false);
+ const [ready,setReady]=useState(false),[errors,setErrors]=useState<string[]>([]),[hints,setHints]=useState(true),[compact,setCompact]=useState(false),[expanded,setExpanded]=useState<string[]>([]),[preview,setPreview]=useState(false),[printPending,setPrintPending]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState<'pdf'|'docx'|null>(null),[reset,setReset]=useState(false),[conditionsOnly,setConditionsOnly]=useState(false);
  const [lightPaper,setLightPaper]=useState(true);
  const [openGuides,setOpenGuides]=useState<string[]>([]);
  useEffect(()=>{try{setLightPaper(localStorage.getItem('dogovor-paper-theme-v1')!=='site');}catch{}},[]);
@@ -153,6 +153,12 @@ export default function Builder({template:t}:{template:Template}){
    // A normal visit starts with a fresh constructor. Saved documents are restored only
    // when the user explicitly opens one through ?document=<id>.
    let raw:string|null=null;
+   // Recover an older vehicle-sale draft before the autosave effect can replace it.
+   // Current-schema drafts still require an explicit document link, as intended.
+   const cachedDraftRaw=localStorage.getItem(draftKey);
+   if(!docId&&isVehicleSale&&cachedDraftRaw){
+    try{const cached=JSON.parse(cachedDraftRaw);if(cached?.vehicleSchemaVersion!==2)raw=cachedDraftRaw;}catch{}
+   }
    const saved=JSON.parse(localStorage.getItem(docsKey)||'[]');
    const draftId=raw?JSON.parse(raw)?.documentId:null;
    const cachedDraft=isLegacyCloudDocument(saved,draftId);
@@ -269,6 +275,7 @@ export default function Builder({template:t}:{template:Template}){
  const requiredChoices=choices.filter(q=>!!answers[q.id]||(!q.advanced&&(!standardChoiceIds||standardChoiceIds.has(q.id))));
  const unresolved=[...required.filter(f=>!fieldDone(f,valueFor(f.id))).map(f=>f.id),...requiredChoices.filter(q=>!done(q,answers,custom)).map(q=>'choice_'+q.id)];
  const complete=unresolved.length===0;
+  useEffect(()=>{if(!printPending||!preview||!complete)return;const afterPrint=()=>{setPrintPending(false);setPreview(false);};window.addEventListener('afterprint',afterPrint,{once:true});const frame=window.requestAnimationFrame(()=>window.print());return()=>{window.cancelAnimationFrame(frame);window.removeEventListener('afterprint',afterPrint);};},[printPending,preview,complete]);
  const completion=Math.round((required.length+requiredChoices.length-unresolved.length)/Math.max(1,required.length+requiredChoices.length)*100);
  const countAnswers=requiredChoices.filter(q=>done(q,answers,custom)).length;
  const canDownloadBlank=statusesFields.every(f=>!!values[f.id]&&f.options?.includes(values[f.id]))&&countAnswers===requiredChoices.length;
@@ -351,6 +358,8 @@ export default function Builder({template:t}:{template:Template}){
  const content:DocumentContent={
   title:t.title+(values.number?.trim()?' № '+values.number.trim():''),
   meta:'г. '+fieldVal('city')+'     '+fieldVal('date'),
+  metaLeft:fieldVal('date'),
+  metaRight:'г. '+fieldVal('city'),
   ...(unilateral?{signatureHeading:unilateralHeading}:{}),
   intro:unilateral?unilateralIntro:isVehicleSale?vehiclePartyText(1)+' '+vehiclePartyText(2)+' '+vehicleIntroEnd:rosterIntro,
   sections:cleanSections,
@@ -463,8 +472,9 @@ export default function Builder({template:t}:{template:Template}){
  async function download(type:'pdf'|'docx',blankDoc=false){
   if(blankDoc&&!canDownloadBlank){setMessage('Выберите статусы сторон и все условия, чтобы скачать бланк.');focusIssue(unresolved.filter(id=>id.startsWith('choice_')||id.startsWith('status')));return;}
   if(!blankDoc&&!complete){review();return;}if(busy)return;
+  if(type==='pdf'&&!blankDoc&&/Win/i.test(navigator.platform)){setConditionsOnly(false);setPreview(true);setErrors([]);try{persist();setMessage('Выберите «Сохранить как PDF» в окне печати. Документ сохранён в «Мои документы».');}catch{setMessage('Выберите «Сохранить как PDF» в окне печати. Не удалось сохранить документ в кабинете.');}setPrintPending(true);return;}
   setBusy(type);setMessage('');
-  try{const exp=await import('@/lib/export');await (type==='pdf'?exp.exportPdf(content,t.slug):exp.exportDocx(content,t.slug+(blankDoc&&!complete?'-blank':'')));if(blankDoc&&!complete){setMessage('Бланк со свободными полями скачан. Заполните его в Word перед использованием.');return;}try{persist();setMessage('Файл сформирован. Документ сохранён в «Мои документы».');}catch{setMessage('Файл сформирован, но не удалось сохранить документ в кабинете.');}}
+  try{const exp=await import('@/lib/export');await(type==='pdf'?exp.exportPdf(content,t.slug):exp.exportDocx(content,t.slug+(blankDoc&&!complete?'-blank':'')));if(blankDoc&&!complete){setMessage('Бланк со свободными полями скачан. Заполните его в Word перед использованием.');return;}try{persist();setMessage('Файл сформирован. Документ сохранён в «Мои документы».');}catch{setMessage('Файл сформирован, но не удалось сохранить документ в кабинете.');}}
   catch(e){console.error(e);setMessage('Не удалось сформировать файл. Попробуйте ещё раз.');}
   finally{setBusy(null);}
  }
@@ -568,7 +578,7 @@ export default function Builder({template:t}:{template:Template}){
   {timingWarning&&<div className="contract-timing-warning" role="status"><AlertCircle size={18}/><span>{timingWarning}</span></div>}
   <div className="contract-layout">
    <article ref={paperRef} className="contract-paper" data-paper-theme={lightPaper?'light':'site'} aria-label={canShowPreview?'Готовый текст договора':'Редактор договора'}>
-    {canShowPreview?<div className="contract-final"><h2>{content.title}</h2><div className="contract-meta">{content.meta}</div><p>{content.intro}</p>{content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((p,j)=><p key={j}>{p}</p>)}</section>)}<DocumentExtras content={{tables:content.tables}}/><h3>{content.signatureHeading||"Реквизиты и подписи"}</h3><div className="contract-signatures">{content.signatures.map((s,i)=><div key={i}><b>{s.label}</b><p>{s.name}</p><p>{s.requisites}</p><p>Подпись: __________________</p></div>)}</div><DocumentExtras content={{specification:content.specification,attachments:content.attachments,signatures:content.signatures}}/></div>:<>
+    {canShowPreview?<div className="contract-final"><h2>{content.title}</h2><div className="contract-meta"><span>{content.metaLeft}</span><span>{content.metaRight}</span></div><p>{content.intro}</p>{content.sections.map((s,i)=><section key={i}><h3>{i+1}. {s.title}</h3>{s.text.split('\n').map((p,j)=><p key={j}>{p}</p>)}</section>)}<DocumentExtras content={{tables:content.tables}}/><h3>{content.signatureHeading||"Реквизиты и подписи"}</h3><div className="contract-signatures">{content.signatures.map((s,i)=><div key={i}><b>{s.label}</b><p>{s.name}</p><p>{s.requisites}</p><p>Подпись: __________________</p></div>)}</div><DocumentExtras content={{specification:content.specification,attachments:content.attachments,signatures:content.signatures}}/></div>:<>
     <div className="contract-doc-title"><h2>{t.title}</h2><span>№ {renderField('number')}</span></div>
     <div className="contract-meta"><span>г. {renderField('city')}</span><span>Дата: {renderField('date')}</span></div>
     <section id="contract-parties" className="contract-section contract-preamble"><h3 className="contract-editor-caption">{isForm?'Участники документа':'Стороны договора'}</h3><details className="contract-contacts"><summary>Загрузить или сохранить контрагента <ChevronDown size={15}/></summary>{storageReady&&<CounterpartyBook key={storageUserId||'anonymous'} values={values} onChange={update} roster={roster.map(r=>({...r,activeFields:['status'+r.side,'party'+r.side,'requisites'+r.side,...partyDetails[r.side-1].map(f=>f.id)]}))} userId={storageUserId}/>}</details>{canExpandParties(t)&&<label className="contract-party-count" htmlFor="party_count">{isCooperation(t)?'Сколько участников заключают соглашение?':'Состав нанимателей'}<select id="party_count" value={String(roster.length)} onChange={e=>update('party_count',e.target.value)}>{isCooperation(t)?<><option value={2}>Два участника</option><option value={3}>Три участника</option><optgroup label="Более трёх участников">{Array.from({length:7},(_,i)=><option key={i+4} value={i+4}>{i+4} {i===0?'участника':'участников'}</option>)}</optgroup></>:<><option value="2">Один наниматель</option><option value="3">Два нанимателя</option></>}</select></label>}{partyQuestionOrder(t)[0]===2&&roster.length===2? <>{partyQuestionOrder(t).map(side=><div key={side}>{statusCard(side)}</div>)}{roster.map(({side})=><div key={side}>{partyIntro(side,false)}</div>)}</>:roster.map(({side})=><div key={side}>{partyIntro(side)}</div>)}<p>{isVehicleSale?vehicleIntroEnd:isForm?formIntroEnd:contractIntroEnd}</p></section>

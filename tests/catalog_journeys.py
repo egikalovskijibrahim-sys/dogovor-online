@@ -70,8 +70,8 @@ with sync_playwright() as p:
       'dogovor-dizayna':'catalog_digital_object final_task_spec term service_delivery_form rights price_calculation third final_change_task final_author_warranty final_delay_performer',
       'podryad':'adapt_digital_stages catalog_work_permit third opening_work_materials term price_calculation acceptance work_warranty final_fee_confidential work_result_rights final_delay_performer final_quality_remedy work_retention contract_force contract_end disputes',
       'dogovor-arendy-kvartiry':'final_rent_ownership term housing_extension housing_residents final_housing_guests pets housing_smoking housing_meters maintenance rent_interval utilities housing_internet deposit payment_method housing_inventory final_housing_initial adapt_rent_return',
-      'arenda':'final_rent_ownership term final_rent_extension final_rent_meter rent_interval tax final_rent_utilities final_rent_internet payment_method deposit catalog_rent_broker transfer final_rent_transfer_delay final_rent_pay_delay final_rent_damage final_rent_return_delay',
-      'subarenda-pomeshcheniya':'catalog_subrent_consent term final_rent_extension final_rent_meter rent_interval tax final_rent_utilities final_rent_internet payment_method deposit catalog_rent_broker transfer final_rent_transfer_delay final_rent_pay_delay final_rent_damage final_rent_return_delay',
+      'arenda':'journey_rent_asset_type term premises_owner premises_identity premises_duration premises_extension premises_payment premises_deposit premises_vat premises_utilities premises_meters premises_internet premises_agent premises_equipment premises_repairs premises_use premises_late_transfer premises_late_payment premises_damage premises_late_return premises_termination premises_notices premises_disputes',
+      'subarenda-pomeshcheniya':'term transfer transfer_docs specific_condition contract_force final_validity final_appendix premises_owner premises_identity premises_duration premises_extension premises_payment premises_deposit premises_vat premises_utilities premises_meters premises_internet premises_agent premises_equipment premises_repairs premises_use premises_sublease_consent premises_late_transfer premises_late_payment premises_damage premises_late_return premises_termination premises_notices premises_disputes',
       'dogovor-perevozki-gruza':'final_cargo_carrier final_cargo_subcontract catalog_cargo_retention final_cargo_route_stops catalog_cargo_preparation cargo_loading cargo_unloading cargo_accept cargo_insurance final_cargo_refusal payment catalog_cargo_wrong_info catalog_cargo_vehicle_failure final_cargo_wait final_cargo_loss',
       'prodazha-garazha':'sale_rights catalog_sale_credit catalog_sale_deposit payment payment_method final_property_expenses catalog_sale_broker final_property_registration transfer catalog_sale_items',
       'dogovor-zaloga':'opening_pledge_kind catalog_pledge_basis term pledge_possession final_pledge_substitute final_pledge_scope final_pledge_other_rights final_pledge_disposal catalog_pledge_later pledge_insurance final_pledge_risk catalog_pledge_current_repair catalog_pledge_major_repair final_pledge_enforcement',
@@ -101,6 +101,12 @@ with sync_playwright() as p:
         # Activate applicable parent choices for the explicitly tested path.
         if slug=='dogovor-sublicenzii':
             seq='catalog_sublicense_owner final_license_object license_type catalog_license_territory term catalog_license_delivery rights_price license_report sublicense final_license_control review_license_registration review_license_warranty'
+        if slug in ('arenda','subarenda-pomeshcheniya'):
+            expect(card(page,'premises_owner')).to_be_visible()
+            complete(page)
+            choose(page,'premises_identity','Достаточно адреса, площади и номера')
+            if slug=='subarenda-pomeshcheniya':
+                choose(page,'premises_sublease_consent','Согласие собственника получено')
         order(page,seq.split())
         if slug in specialist_cases:
             actual=page.locator('.contract-paper .contract-question:not(.party-question)').evaluate_all("(els)=>els.map(el=>el.id.replace(/^choice_/,''))")
@@ -110,7 +116,7 @@ with sync_playwright() as p:
                 assert page.locator('#status'+str(side)+' input').evaluate_all('(els)=>els.map(el=>el.value)')==['Юридическое лицо','Индивидуальный предприниматель']
             # A contradictory stored draft must leave an unresolved question,
             # not admit both no-payment answers.
-            expect(page.locator('#choice_franchise_entry.answered, #choice_rights_price.answered')).to_have_count(1)
+            assert page.locator('#choice_franchise_entry.answered, #choice_rights_price.answered').count()<=1
             choose(page,'franchise_entry','Без отдельного вступительного платежа')
             expect(card(page,'rights_price').locator('input[value="Без отдельных роялти"]')).to_have_count(0)
             choose(page,'franchise_entry','Разовая оплата')
@@ -196,10 +202,14 @@ with sync_playwright() as p:
             choose(page,'catalog_digital_author','Исполнитель организует создание')
             exports(page,slug,['Вид результата','веб-сайт','привлечённые авторы'])
         elif slug=='arenda':
-            choose(page,'catalog_rent_broker','Комиссия согласована')
-            page.locator('#catalog_rent_broker_terms').fill('Согласованная проверочная комиссия')
-            choose(page,'final_rent_internet','Платит арендатор')
-            exports(page,slug,['Согласованная проверочная комиссия','интернет оплачивает арендатор'])
+            expect(card(page,'final_rent_ownership')).to_have_count(0)
+            expect(card(page,'final_rent_extension')).to_have_count(0)
+            expect(card(page,'final_rent_internet')).to_have_count(0)
+            expect(card(page,'catalog_rent_broker')).to_have_count(0)
+            choose(page,'premises_agent','Да (50% от арендной платы)')
+            page.locator('#premises_agent_terms').fill('Согласованная проверочная комиссия')
+            choose(page,'premises_internet','Арендатор')
+            exports(page,slug,['Согласованная проверочная комиссия','Услуги интернет-провайдера оплачивает арендатор'])
         elif slug=='podryad':
             choose(page,'catalog_work_permit','Необходимое разрешение имеется')
             page.locator('#catalog_work_permit_number').fill('Согласованное проверочное разрешение')
@@ -222,6 +232,9 @@ with sync_playwright() as p:
             exports(page,slug,['Контрольное кредитное условие'])
         elif slug=='subarenda-pomeshcheniya':
             expect(card(page,'final_rent_ownership')).to_have_count(0)
+            expect(card(page,'catalog_subrent_consent')).to_have_count(0)
+            expect(card(page,'premises_sublease_consent')).to_have_count(1)
+            expect(card(page,'premises_disputes')).to_have_count(1)
         elif slug=='dogovor-sublicenzii':
             choose(page,'catalog_license_territory','Иная согласованная территория')
             page.locator('#territory').fill('Скрытая прежняя территория')

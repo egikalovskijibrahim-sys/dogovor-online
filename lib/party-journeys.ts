@@ -15,7 +15,7 @@ function register(slugs:string,a:string,b:string,order?:[number,number]){
  for(const slug of slugs.split(' '))profiles[slug]={options:[a,b],order};
 }
 register('zaim procentny-zaim besprocentny-zaim','FLIU','FLI');
-register('kuplya-prodazha-avto kuplya-prodazha dareniye darenie-avtomobilya dogovor-arendy-komnaty dogovor-arendy-doma naym-zhilya arenda-parkinga arenda-ofisa arenda-zemelnogo-uchastka arenda-oborudovaniya','FLI','FLI');
+register('kuplya-prodazha-avto kuplya-prodazha dareniye darenie-avtomobilya dogovor-arendy-komnaty dogovor-arendy-doma naym-zhilya arenda-parkinga arenda-zemelnogo-uchastka arenda-oborudovaniya','FLI','FLI');
 register('dogovor-postavki postavka','LIF','LIF');
 register('dogovor-hraneniya hranenie dogovor-hraneniya-platnogo','LIF','LIF');
 register('podryad remont-kvartiry dogovor-stroitelstva dogovor-podryada-stroitelstvo','FLI','FSXIL');
@@ -25,7 +25,7 @@ register('dogovor-uborki-pomeshcheniya kliningovye-uslugi','LIF','LIFSX');
 register('dogovor-konsultacii dogovor-konsultacionnyh-uslug yuridicheskie-uslugi buhgalterskie-uslugi','FIL','FISL');
 register('okazanie-uslug','FIL','FISLX');
 register('dogovor-fotosyomki fotograf-uslugi dogovor-videosemki videosemka','FIL','FISLX');
-register('arenda subarenda-pomeshcheniya arenda-sklada','FSLI','FSLI');
+register('arenda subarenda-pomeshcheniya arenda-sklada arenda-ofisa','FSLI','FSLI');
 register('arenda-garazha','FLI','FXLI');
 register('arenda-avtomobilya','FLI','FLIX');
 register('dogovor-arendy-kvartiry','FSLI','FXLI');
@@ -63,6 +63,7 @@ export function primaryPartyStatuses(t:Template,side:number,legacy:string[],sele
  return options;
 }
 export function statusOptionText(t:Template,side:number,value:string):string{
+ if(['arenda','arenda-ofisa','subarenda-pomeshcheniya'].includes(t.slug)&&value==='Самозанятый')return 'Самозанятый гражданин';
  if(t.slug==='trudovoy'&&side===2&&value==='Физическое лицо')return 'Гражданин России';
  return value;
 }
