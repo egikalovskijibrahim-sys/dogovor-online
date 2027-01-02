@@ -153,6 +153,12 @@ export default function Builder({template:t}:{template:Template}){
    // A normal visit starts with a fresh constructor. Saved documents are restored only
    // when the user explicitly opens one through ?document=<id>.
    let raw:string|null=null;
+   // Recover an older vehicle-sale draft before the autosave effect can replace it.
+   // Current-schema drafts still require an explicit document link, as intended.
+   const cachedDraftRaw=localStorage.getItem(draftKey);
+   if(!docId&&isVehicleSale&&cachedDraftRaw){
+    try{const cached=JSON.parse(cachedDraftRaw);if(cached?.vehicleSchemaVersion!==2)raw=cachedDraftRaw;}catch{}
+   }
    const saved=JSON.parse(localStorage.getItem(docsKey)||'[]');
    const draftId=raw?JSON.parse(raw)?.documentId:null;
    const cachedDraft=isLegacyCloudDocument(saved,draftId);
